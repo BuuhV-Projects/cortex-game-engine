@@ -6,7 +6,7 @@
 
 # Interface: PhysicsBody
 
-Defined in: [src/physics/RapierPhysics.ts:142](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L142)
+Defined in: [src/physics/RapierPhysics.ts:92](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L92)
 
 Handle de um corpo físico (não vaza o tipo do Rapier). Além de ler a pose
 ([PhysicsBody.translation](#translation)/[PhysicsBody.rotation](#rotation)), expõe as operações
@@ -30,7 +30,7 @@ ball?.reset({ x: 0, y: 0.5, z: 0 })
 
 > **angvel**(): [`Vec3Like`](Vec3Like.md)
 
-Defined in: [src/physics/RapierPhysics.ts:150](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L150)
+Defined in: [src/physics/RapierPhysics.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L100)
 
 Velocidade angular atual (rad/s).
 
@@ -44,7 +44,7 @@ Velocidade angular atual (rad/s).
 
 > **applyImpulse**(`impulse`, `wakeUp?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:157](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L157)
+Defined in: [src/physics/RapierPhysics.ts:107](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L107)
 
 Aplica um **impulso** (mudança instantânea de momento) no centro do corpo —
 o jeito típico de "chutar"/"empurrar" um corpo dinâmico. Acorda o corpo.
@@ -69,7 +69,7 @@ o jeito típico de "chutar"/"empurrar" um corpo dinâmico. Acorda o corpo.
 
 > **applyTorqueImpulse**(`torque`, `wakeUp?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:159](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L159)
+Defined in: [src/physics/RapierPhysics.ts:109](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L109)
 
 Aplica um **impulso de torque** (gira o corpo). Acorda o corpo.
 
@@ -93,7 +93,7 @@ Aplica um **impulso de torque** (gira o corpo). Acorda o corpo.
 
 > **linvel**(): [`Vec3Like`](Vec3Like.md)
 
-Defined in: [src/physics/RapierPhysics.ts:148](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L148)
+Defined in: [src/physics/RapierPhysics.ts:98](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L98)
 
 Velocidade linear atual (unidades/s).
 
@@ -107,7 +107,7 @@ Velocidade linear atual (unidades/s).
 
 > **reset**(`position?`, `rotation?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:175](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L175)
+Defined in: [src/physics/RapierPhysics.ts:125](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L125)
 
 **Reseta** o corpo: zera as velocidades (linear+angular) e, se passar `position`/
 `rotation`, teleporta pra lá. Ideal pra "recolocar a bola no centro" sem o corpo
@@ -133,7 +133,7 @@ sair voando com a velocidade que tinha.
 
 > **rotation**(): [`QuatLike`](QuatLike.md)
 
-Defined in: [src/physics/RapierPhysics.ts:146](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L146)
+Defined in: [src/physics/RapierPhysics.ts:96](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L96)
 
 Rotação atual (quaternion).
 
@@ -147,7 +147,7 @@ Rotação atual (quaternion).
 
 > **setAngvel**(`velocity`, `wakeUp?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:163](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L163)
+Defined in: [src/physics/RapierPhysics.ts:113](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L113)
 
 Define a **velocidade angular** diretamente. Acorda o corpo.
 
@@ -171,7 +171,7 @@ Define a **velocidade angular** diretamente. Acorda o corpo.
 
 > **setLinvel**(`velocity`, `wakeUp?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:161](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L161)
+Defined in: [src/physics/RapierPhysics.ts:111](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L111)
 
 Define a **velocidade linear** diretamente (sobrescreve a atual). Acorda o corpo.
 
@@ -195,7 +195,7 @@ Define a **velocidade linear** diretamente (sobrescreve a atual). Acorda o corpo
 
 > **setNextKinematicTranslation**(`p`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:152](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L152)
+Defined in: [src/physics/RapierPhysics.ts:102](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L102)
 
 Move um corpo `kinematic` (aplicado no próximo `step`).
 
@@ -215,7 +215,7 @@ Move um corpo `kinematic` (aplicado no próximo `step`).
 
 > **setRotation**(`q`, `wakeUp?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:167](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L167)
+Defined in: [src/physics/RapierPhysics.ts:117](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L117)
 
 Define a rotação (quaternion) diretamente.
 
@@ -239,7 +239,7 @@ Define a rotação (quaternion) diretamente.
 
 > **setTranslation**(`p`, `wakeUp?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:165](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L165)
+Defined in: [src/physics/RapierPhysics.ts:115](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L115)
 
 **Teleporta** o corpo (pose). Pra dinâmico, considere [PhysicsBody.reset](#reset).
 
@@ -263,7 +263,7 @@ Defined in: [src/physics/RapierPhysics.ts:165](https://github.com/BuuhV-Projects
 
 > **translation**(): [`Vec3Like`](Vec3Like.md)
 
-Defined in: [src/physics/RapierPhysics.ts:144](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L144)
+Defined in: [src/physics/RapierPhysics.ts:94](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L94)
 
 Posição atual (centro do corpo).
 
@@ -277,7 +277,7 @@ Posição atual (centro do corpo).
 
 > **wakeUp**(): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:169](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L169)
+Defined in: [src/physics/RapierPhysics.ts:119](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L119)
 
 Acorda o corpo (corpos parados "dormem" e ignoram forças até serem acordados).
 

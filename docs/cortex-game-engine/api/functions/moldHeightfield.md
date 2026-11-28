@@ -24,7 +24,7 @@ visita a caixa dele ± alcance.
 
 ### grid
 
-[`HeightfieldGrid`](../interfaces/HeightfieldGrid.md)
+`HeightfieldGrid`
 
 ### centerline
 

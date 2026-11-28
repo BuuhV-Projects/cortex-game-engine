@@ -662,6 +662,7 @@
 - [splitRest](functions/splitRest.md)
 - [startDialogue](functions/startDialogue.md)
 - [t](functions/t.md)
+- [terrainHeightfield](functions/terrainHeightfield.md)
 - [toBufferGeometry](functions/toBufferGeometry.md)
 - [toNativeUnderwater](functions/toNativeUnderwater.md)
 - [uiFontShorthand](functions/uiFontShorthand.md)

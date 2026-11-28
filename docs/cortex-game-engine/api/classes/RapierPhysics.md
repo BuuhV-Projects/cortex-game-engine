@@ -6,7 +6,7 @@
 
 # Class: RapierPhysics
 
-Defined in: [src/physics/RapierPhysics.ts:197](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L197)
+Defined in: [src/physics/RapierPhysics.ts:147](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L147)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [src/physics/RapierPhysics.ts:197](https://github.com/BuuhV-Projects
 
 > **maxStepsPerFrame**: `number` = `MAX_PHYSICS_STEPS`
 
-Defined in: [src/physics/RapierPhysics.ts:204](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L204)
+Defined in: [src/physics/RapierPhysics.ts:154](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L154)
 
 Máximo de passos por [RapierPhysics.advance](#advance) (ADR-0672; default [MAX\_PHYSICS\_STEPS](../variables/MAX_PHYSICS_STEPS.md)). Suba para a
 física acompanhar o relógio em quadros lentos, ao custo de mais passos justo quando o quadro pesa.
@@ -25,7 +25,7 @@ física acompanhar o relógio em quadros lentos, ao custo de mais passos justo q
 
 > `readonly` **world**: `World`
 
-Defined in: [src/physics/RapierPhysics.ts:199](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L199)
+Defined in: [src/physics/RapierPhysics.ts:149](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L149)
 
 Mundo do Rapier (uso avançado).
 
@@ -35,7 +35,7 @@ Mundo do Rapier (uso avançado).
 
 > **addBody**(`spec`): [`PhysicsBody`](../interfaces/PhysicsBody.md)
 
-Defined in: [src/physics/RapierPhysics.ts:218](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L218)
+Defined in: [src/physics/RapierPhysics.ts:168](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L168)
 
 Adiciona um corpo (RigidBody + Collider) e devolve seu handle.
 
@@ -51,11 +51,52 @@ Adiciona um corpo (RigidBody + Collider) e devolve seu handle.
 
 ***
 
+### addHeightfield()
+
+> **addHeightfield**(`grid`): `void`
+
+Defined in: [src/physics/RapierPhysics.ts:239](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L239)
+
+Adiciona uma **grade de alturas** estática (SPEC-0759) — ver [terrainHeightfield](../functions/terrainHeightfield.md).
+
+#### Parameters
+
+##### grid
+
+[`HeightfieldGrid`](../interfaces/HeightfieldGrid.md)
+
+#### Returns
+
+`void`
+
+***
+
+### addTerrainFromObject()
+
+> **addTerrainFromObject**(`obj`): `void`
+
+Defined in: [src/physics/RapierPhysics.ts:250](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L250)
+
+Chão de um terreno (SPEC-0759): grade de alturas em cada nó de `Terrain` sem giro, trimesh no resto. Um Rapier sem
+o `ColliderDesc.heightfield` (o shim do Studio anterior à SPEC-0759, no export) leva tudo como trimesh.
+
+#### Parameters
+
+##### obj
+
+`Object3D`
+
+#### Returns
+
+`void`
+
+***
+
 ### addTrimesh()
 
 > **addTrimesh**(`vertices`, `indices`, `position?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:271](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L271)
+Defined in: [src/physics/RapierPhysics.ts:221](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L221)
 
 Adiciona um collider **trimesh estático** (fixo) — pro chão/terreno/road.
 
@@ -83,7 +124,7 @@ Adiciona um collider **trimesh estático** (fixo) — pro chão/terreno/road.
 
 > **addTrimeshFromObject**(`obj`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:284](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L284)
+Defined in: [src/physics/RapierPhysics.ts:234](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L234)
 
 Cria colliders trimesh estáticos a partir das MALHAS de um `Object3D` (geometria
 em espaço-mundo) — ex.: terreno + road viram chão pras rodas do [Vehicle](Vehicle.md)
@@ -105,7 +146,7 @@ raycastarem. Uma malha = um collider.
 
 > **advance**(`dt`, `beforeEachStep?`): `number`
 
-Defined in: [src/physics/RapierPhysics.ts:256](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L256)
+Defined in: [src/physics/RapierPhysics.ts:206](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L206)
 
 Avança a simulação `dt` segundos em passos IGUAIS de no máximo
 [MAX\_PHYSICS\_STEP\_S](../variables/MAX_PHYSICS_STEP_S.md) (semi-fixed timestep — ADR-0257), com no máximo
@@ -150,7 +191,7 @@ physics.advance(dtSeconds, (step) => vehicle.update(step));
 
 > **createVehicle**(`spec`): [`Vehicle`](Vehicle.md)
 
-Defined in: [src/physics/RapierPhysics.ts:294](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L294)
+Defined in: [src/physics/RapierPhysics.ts:267](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L267)
 
 Cria um **veículo raycast** (ADR-0081) — chassi (rigid body dinâmico + box) +
 rodas por raycast com suspensão/esterço/motor/freio, via o
@@ -173,7 +214,7 @@ rodas por raycast com suspensão/esterço/motor/freio, via o
 
 > **dispose**(): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:302](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L302)
+Defined in: [src/physics/RapierPhysics.ts:275](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L275)
 
 Libera o mundo (memória WASM).
 
@@ -187,7 +228,7 @@ Libera o mundo (memória WASM).
 
 > **step**(): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:233](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L233)
+Defined in: [src/physics/RapierPhysics.ts:183](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L183)
 
 Avança a simulação um passo (timestep fixo configurado no mundo).
 
@@ -201,7 +242,7 @@ Avança a simulação um passo (timestep fixo configurado no mundo).
 
 > `static` **create**(`gravity?`): `Promise`\<`RapierPhysics`\>
 
-Defined in: [src/physics/RapierPhysics.ts:212](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L212)
+Defined in: [src/physics/RapierPhysics.ts:162](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L162)
 
 Inicializa o Rapier (async) e cria o mundo com a gravidade dada.
 
