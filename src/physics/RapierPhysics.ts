@@ -243,11 +243,16 @@ export class RapierPhysics {
     this.world.createCollider(R.ColliderDesc.heightfield(grid.rows, grid.cols, grid.heights, grid.scale), body);
   }
 
-  /** Chão de um terreno (SPEC-0759): grade de alturas em cada nó de `Terrain` sem giro, trimesh no resto. */
+  /**
+   * Chão de um terreno (SPEC-0759): grade de alturas em cada nó de `Terrain` sem giro, trimesh no resto. Um Rapier sem
+   * o `ColliderDesc.heightfield` (o shim do Studio anterior à SPEC-0759, no export) leva tudo como trimesh.
+   */
   addTerrainFromObject(obj: Object3D): void {
     obj.updateWorldMatrix(true, true);
+    const gridOk = typeof (rapier().ColliderDesc as { heightfield?: unknown }).heightfield === 'function';
     obj.traverse((o) => {
-      const grid = (o as Mesh).isMesh && o.userData['cortexOutline'] !== true ? terrainHeightfield(o as Mesh) : null;
+      const isGrid = gridOk && (o as Mesh).isMesh && o.userData['cortexOutline'] !== true;
+      const grid = isGrid ? terrainHeightfield(o as Mesh) : null;
       if (grid) this.addHeightfield(grid);
       else worldTrimeshOf(o, (v, i) => this.addTrimesh(v, i));
     });

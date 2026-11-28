@@ -52,6 +52,18 @@ No host nativo, o shim (`native/js/src/shims/rapier-compat.js`) recebe o `Collid
 `rn_collider_heightfield` (`native/rapier-native/src/lib.rs`): `DMatrix::from_column_slice(rows+1, cols+1, …)` e
 `ColliderBuilder::heightfield(matriz, escala)`, a mesma ordem do rapier3d-compat.
 
+**Host ou Studio anterior a esta SPEC.** O jogo vendoriza a engine nova, mas o shim entra no bundle pelo `bundle.mjs`
+do Studio que exporta e o `__rapierNative` vem do `cortex_host` compilado; os dois podem ser de antes. Nenhum dos
+casos quebra o chão:
+
+- shim antigo (sem `ColliderDesc.heightfield`): o `addTerrainFromObject` confere
+  `typeof ColliderDesc.heightfield === 'function'` e, sem ela, leva o terreno inteiro pelo trimesh de antes;
+- shim novo com host antigo (sem `__rapierNative.colliderHeightfield`): o `createCollider` do shim monta o trimesh
+  da mesma grade (`heightfieldTrimesh`, em `native/js/src/shims/rapier-compat-heightfield.js`: linha em Z, coluna
+  em X, centrada no corpo, diagonal `p10`–`p01`) e vai ao `colliderTrimesh`.
+
+Nos dois, a memória é a do trimesh de antes; a economia só vem com o Studio e o host desta SPEC.
+
 ### 3. A grade do raycast nativo (`native/src/physics/raycast/height_grid.*`)
 
 O `RaycastWorld` passa a guardar formas (`RaycastShape`: `raycastFirst` e `sphere`), e a `TriangleBvh` é uma delas.
@@ -78,7 +90,9 @@ com `userData.cortexHeightGrid = resolution`, e o `classify()` do `nativeRaycast
 - `tests/physics/nativeRaycastGrid.test.ts`: o `classify` manda o terreno para a `addGrid` e o resto para a
   `addGeometry`, e cai na `addGeometry` sem a `addGrid`;
 - `tests/native/rapier-compat-heightfield.test.ts`: o shim do host leva o `ColliderDesc.heightfield` ao
-  `colliderHeightfield` com linhas, colunas, alturas e escala;
+  `colliderHeightfield` com linhas, colunas, alturas e escala, e ao `colliderTrimesh` no host sem ele;
+- `tests/physics/terrainHeightfield.test.ts` também: sem o `ColliderDesc.heightfield` o terreno cai no trimesh, e o
+  `heightfieldTrimesh` do shim acerta os mesmos raios que o heightfield do WASM;
 - `native/tests/raycast_grid_test.cpp`: a `HeightGrid` contra a `TriangleBvh` da mesma grade, raio a raio (aleatórios,
   verticais nos vértices e nas arestas, rasantes e paralelos às linhas da grade), e a recusa de buffer que não é grade.
 

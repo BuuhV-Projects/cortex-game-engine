@@ -14,6 +14,8 @@ const g = globalThis as NativeBridge;
 const COLLIDER_HANDLE = 42;
 const ROWS = 3;
 const COLS = 2;
+const XYZ = 3;
+const TRIS_PER_CELL = 2;
 
 let calls: { fn: string; args: unknown[] }[];
 
@@ -55,5 +57,18 @@ describe('ColliderDesc.heightfield no host (SPEC-0759)', () => {
     world.createCollider(ColliderDesc.trimesh(new Float32Array(9), new Uint32Array([0, 1, 2])), body);
     world.createCollider(ColliderDesc.cuboid(1, 1, 1), body);
     expect(calls.map((c) => c.fn)).toEqual(['colliderTrimesh', 'colliderShape']);
+  });
+
+  it('host sem colliderHeightfield (anterior à SPEC-0759): a grade vai ao colliderTrimesh', () => {
+    delete (g.__rapierNative as Record<string, unknown>)['colliderHeightfield'];
+    const world = new World({ x: 0, y: 0, z: 0 });
+    const body = world.createRigidBody(RigidBodyDesc.fixed());
+    const heights = new Float32Array((ROWS + 1) * (COLS + 1));
+    world.createCollider(ColliderDesc.heightfield(ROWS, COLS, heights, { x: 260, y: 1, z: 180 }), body);
+    expect(calls.map((c) => c.fn)).toEqual(['colliderTrimesh']);
+    const [, handle, verts, indices] = calls[0]!.args as [number, number, Float32Array, Uint32Array];
+    expect(handle).toBe(body.handle);
+    expect(verts).toHaveLength((ROWS + 1) * (COLS + 1) * XYZ);
+    expect(indices).toHaveLength(ROWS * COLS * TRIS_PER_CELL * XYZ);
   });
 });

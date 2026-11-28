@@ -9,6 +9,7 @@ import { RapierPhysics } from '../../src/physics/RapierPhysics.js';
 import { rapier } from '../../src/physics/rapierRuntime.js';
 import { terrainHeightfield } from '../../src/physics/terrainHeightfield.js';
 import { Terrain } from '../../src/scene/Terrain.js';
+import { heightfieldTrimesh } from '../../native/js/src/shims/rapier-compat-heightfield.js';
 
 const WIDTH = 260;
 const DEPTH = 180;
@@ -24,6 +25,7 @@ const SEED = 759;
 const LCG_A = 1664525;
 const LCG_C = 1013904223;
 const UINT32 = 2 ** 32;
+const XYZ = 3;
 
 /** Morros e um degrau (o da estrada cortada). */
 function hills(res = RES): Float32Array {
@@ -136,6 +138,54 @@ describe('terreno como heightfield (SPEC-0759)', () => {
     physics.step();
     expect(physics.world.colliders.len()).toBe(1);
     expect(down(physics, OFFSET.x, OFFSET.z)).not.toBeNull();
+  });
+
+  it('Rapier sem ColliderDesc.heightfield (shim do Studio anterior): o terreno cai no trimesh', async () => {
+    const t = tile(OFFSET.x, OFFSET.z);
+    const desc = rapier().ColliderDesc as unknown as Record<string, unknown>;
+    const original = desc['heightfield'];
+    const physics = await RapierPhysics.create();
+    const trimesh = await RapierPhysics.create();
+    trimesh.addTrimeshFromObject(t.mesh);
+    try {
+      desc['heightfield'] = undefined;
+      physics.addTerrainFromObject(t.mesh);
+    } finally {
+      desc['heightfield'] = original;
+    }
+    for (const p of [physics, trimesh]) p.step();
+    expect(physics.world.colliders.len()).toBe(1);
+    const rnd = random(SEED);
+    for (let k = 0; k < RANDOM_RAYS / 4; k++) {
+      const x = OFFSET.x + (rnd() - 0.5) * WIDTH;
+      const z = OFFSET.z + (rnd() - 0.5) * DEPTH;
+      expectSame(down(physics, x, z), down(trimesh, x, z));
+    }
+  });
+
+  it('o trimesh do shim para o host sem colliderHeightfield acerta o mesmo que o heightfield', async () => {
+    const t = tile(OFFSET.x, OFFSET.z);
+    const g = terrainHeightfield(t.mesh)!;
+    const grid = await RapierPhysics.create();
+    grid.addHeightfield(g);
+    const mesh = heightfieldTrimesh({ nrows: g.rows, ncols: g.cols, heights: g.heights, scale: g.scale });
+    const flat = new Float32Array(mesh.vertices);
+    for (let k = 0; k < flat.length; k += XYZ) {
+      flat[k] += g.translation.x;
+      flat[k + 1] += g.translation.y;
+      flat[k + 2] += g.translation.z;
+    }
+    const trimesh = await RapierPhysics.create();
+    trimesh.addTrimesh(flat, mesh.indices);
+    for (const p of [grid, trimesh]) p.step();
+    const rnd = random(SEED + 1);
+    for (let k = 0; k < RANDOM_RAYS; k++) {
+      const x = OFFSET.x + (rnd() - 0.5) * WIDTH * 1.1;
+      const z = OFFSET.z + (rnd() - 0.5) * DEPTH * 1.1;
+      expectSame(down(grid, x, z), down(trimesh, x, z));
+      const d = { x: rnd() - 0.5, y: -1, z: rnd() - 0.5 };
+      expectSame(slanted(grid, { x, y: RAY_TOP, z }, d), slanted(trimesh, { x, y: RAY_TOP, z }, d));
+    }
   });
 
   it('nó que não é terreno não vira grade', () => {

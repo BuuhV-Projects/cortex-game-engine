@@ -5,6 +5,7 @@
 // Consultas e veículo moram em módulos próprios (SPEC-0671); este instala os dois no World.
 import { castRayAndGetNormal, castRay, contactPairsWith, contactPair } from './rapier-compat-queries.js';
 import { VehicleController, createVehicleController, vehicleControllersProperty } from './rapier-compat-vehicle.js';
+import { heightfieldTrimesh } from './rapier-compat-heightfield.js';
 
 const KIND = { dynamic: 0, fixed: 1, kinematicPositionBased: 2 };
 const SHAPE = { cuboid: 0, ball: 1, capsule: 2 };
@@ -355,6 +356,11 @@ Object.defineProperty(World.prototype, 'numRigidBodies', {
 });
 World.prototype.createCollider = function (desc, body) {
   const hf = desc.heightfield;
+  // host anterior a SPEC-0759 (sem colliderHeightfield): a mesma grade vira trimesh
+  if (hf && typeof __rapierNative.colliderHeightfield !== 'function') {
+    const mesh = heightfieldTrimesh(hf);
+    return __rapierNative.colliderTrimesh(this.__ptr, body.handle, mesh.vertices, mesh.indices);
+  }
   if (hf) {
     return __rapierNative.colliderHeightfield(
       this.__ptr, body.handle, hf.nrows, hf.ncols, hf.heights,
