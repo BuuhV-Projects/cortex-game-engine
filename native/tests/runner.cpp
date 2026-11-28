@@ -31,6 +31,7 @@ void testRelaunchFailureOnlyQuits();
 void testDx12CompilerPicksDxcBesideExe();
 void testUploadBudgetIgnoresSmallWrites();
 void testUploadBudgetFlushesAtBatchAndResets();
+void testUploadBudgetResetsWhenGpuIdle();
 void testUploadBudgetDisabledWithZero();
 void testUploadBudgetEnvParsing();
 void testDx12CompilerFallsBackToFxc();
@@ -165,6 +166,7 @@ int main() {
   tests::testDx12CompilerPicksDxcBesideExe();
   tests::testUploadBudgetIgnoresSmallWrites();
   tests::testUploadBudgetFlushesAtBatchAndResets();
+  tests::testUploadBudgetResetsWhenGpuIdle();
   tests::testUploadBudgetDisabledWithZero();
   tests::testUploadBudgetEnvParsing();
   tests::testDx12CompilerFallsBackToFxc();

@@ -117,7 +117,10 @@ napi_value bufferUnmap(napi_env env, napi_callback_info info) {
   size_t argc = 0;
   auto* buffer =
       static_cast<WGPUBuffer>(njs::unwrapThis(env, info, &argc, nullptr));
-  if (buffer) wgpuBufferUnmap(buffer);
+  if (!buffer) return njs::undefined(env);
+  // A malha do three sobe pelo mappedAtCreation (createBuffer + getMappedRange
+  // + unmap): o staging dela entra no lote como as escritas de fila (SPEC-0761).
+  if (!unmapMappedAtCreation(gpuState(), buffer)) wgpuBufferUnmap(buffer);
   return njs::undefined(env);
 }
 

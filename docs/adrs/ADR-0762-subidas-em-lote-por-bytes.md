@@ -30,6 +30,8 @@ pagarem espera.
 ## Consequências
 
 - O carregamento espera a GPU a cada lote: o boot fica um pouco mais lento (a medir junto com a RAM).
-- No jogo, um streaming acima de 64 MiB entre esperas paga uma espera de até um quadro de GPU.
+- No jogo, a soma zera a cada quadro em que a fila esvazia (o poll por quadro): só um streaming acima de 64 MiB com a
+  GPU atrás paga uma espera de até um quadro de GPU.
+- A malha do three (buffers mapeados na criação) conta no lote pelo unmap, junto com as escritas de fila.
 - Os blocos já abertos continuam no alocador: o ganho é não abrir os blocos do pico, não devolvê-los.
 - A semântica de ordem do WebGPU se mantém: as escritas de fila só são adiantadas para antes do próximo submit.

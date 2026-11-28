@@ -13,7 +13,8 @@ quando a GPU termina a submissão que o consumiu. No carregamento, um quadro sob
 primeiro `submit`, e o `gpu-allocator` abre um bloco de upload atrás do outro. Ele guarda os blocos depois: a marca
 d'água do maior pico fica residente até o fim do processo.
 
-Um protótipo mediu o mecanismo (n=1, Ato 2): WC 1600 → 1116/1216 MB, WS 4741 → 4189/4305 MB.
+Um protótipo mediu o mecanismo (n=1, Ato 2): WC 1600 → 1116/1216 MB, WS 4741 → 4189/4305 MB. Ele só cobria as
+escritas de fila (as texturas); a malha, que sobe pelo `mappedAtCreation`, entrou depois e falta medir.
 
 ## Decisão
 
@@ -23,8 +24,11 @@ Um protótipo mediu o mecanismo (n=1, Ato 2): WC 1600 → 1116/1216 MB, WS 4741 
 
 - `add(bytes) -> bool` soma só as subidas a partir de `kMinTrackedUploadBytes` (64 KiB: textura e malha; os
   uniformes de cada quadro não entram e não pagam espera). Quando a soma chega a `batchBytes`, zera e devolve `true`
-  (hora de esvaziar). A soma atravessa quadros: no carregamento a CPU apresenta mais rápido do que a GPU termina as
-  cópias, e o staging de vários quadros fica vivo junto;
+  (hora de esvaziar). A soma atravessa quadros enquanto a GPU está atrás: no carregamento a CPU apresenta mais rápido
+  do que a GPU termina as cópias, e o staging de vários quadros fica vivo junto;
+- `onGpuIdle()` zera a soma sem esperar. O poll por quadro o chama quando a fila esvaziou (seção 3): o staging de tudo
+  que foi somado já voltou ao alocador. Assim o streaming do jogo (por exemplo 1 MiB por quadro de `writeBuffer` de
+  instâncias) não acumula até um lote nem paga uma espera bloqueante a cada ~64 quadros;
 - `batchBytes == 0` desliga: `add` sempre devolve `false`;
 - `flushes()` conta os esvaziamentos (para o log de depuração).
 
@@ -33,7 +37,13 @@ O padrão é `kUploadBatchBytes` = 64 MiB.
 ### 2. O esvaziamento (`native/src/webgpu/upload_throttle.cpp`)
 
 `throttleUpload(gpu, bytes)` roda depois de cada `wgpuQueueWriteBuffer` e `wgpuQueueWriteTexture` (o
-`queueWriteBuffer`, o `queueWriteTexture` e o `queueCopyExternalImageToTexture` dos bindings). Quando o lote pede, ele
+`queueWriteBuffer`, o `queueWriteTexture` e o `queueCopyExternalImageToTexture` dos bindings) e depois do unmap de um
+buffer mapeado na criação (`unmapMappedAtCreation`, chamado pelo `bufferUnmap`). A malha do three sobe assim: todo
+atributo de geometria é `createBuffer({ mappedAtCreation: true })` + `getMappedRange` + `unmap`. Sem `MAP_WRITE`, o
+wgpu-core escreve num staging da mesma memória de upload, e a cópia do unmap só o consome no próximo submit, como uma
+escrita de fila. O unmap entra no lote com o tamanho do buffer quando o uso não tem `MAP_READ` nem `MAP_WRITE` (então
+o único jeito de estar mapeado é o `mappedAtCreation`) e o estado é `Mapped`. Com `MAP_WRITE` o mapeamento é o próprio
+buffer, e um `MAP_READ` pode ser readback do `mapAsync`: os dois ficam fora. Quando o lote pede, ele
 faz `wgpuQueueSubmitForIndex(queue, 0, nullptr)` e `wgpuDevicePoll(device, true, &índice)`: o submit vazio leva as
 escritas pendentes para a GPU, e o poll espera a GPU terminar e devolve o staging ao alocador antes do próximo lote.
 
@@ -46,7 +56,8 @@ mais lento; no jogo, só um streaming que passe de 64 MiB paga uma espera de at�
 
 Depois do `wgpuSurfacePresent` (`captureThenPresent`, `surface.cpp`), o host chama
 `wgpuDevicePoll(device, false, nullptr)`: não bloqueia, e recicla o que as submissões já concluídas soltaram. Sem ele,
-o wgpu só recicla quando algum outro caminho faz poll.
+o wgpu só recicla quando algum outro caminho faz poll. Quando o poll devolve `true` (fila vazia), o host chama o
+`onGpuIdle()` do lote. Com o poll por quadro desligado, a soma só zera no esvaziamento.
 
 ### 4. Variáveis de ambiente (para medir no mesmo build)
 
@@ -66,10 +77,12 @@ O `buffers.cpp` passava de 500 linhas. A destruição adiada e a telemetria de V
 ## Testes
 
 - `native/tests/upload_budget_test.cpp`: o lote ignora as subidas pequenas, pede o esvaziamento ao passar do lote e
-  zera, soma entre chamadas, desligado com 0, e a leitura das variáveis (`uploadBatchBytesFromEnv`,
+  zera, soma entre chamadas, zera com a fila vazia (1 MiB por quadro nunca esvazia) e atravessa quadros com a GPU
+  atrás, desligado com 0, e a leitura das variáveis (`uploadBatchBytesFromEnv`,
   `pollEachFrameFromEnv`).
-- `tests/native/upload-budget.test.ts` (Vitest): os três bindings de subida chamam o `throttleUpload`, o present chama
-  o `pollCompletedUploads`, e o teste nativo está no `CMakeLists.txt` e no runner.
+- `tests/native/upload-budget.test.ts` (Vitest): os três bindings de subida chamam o `throttleUpload`, o unmap do
+  buffer mapeado na criação entra no lote (só sem `MAP_*` e mapeado), o poll zera o lote com a fila vazia, o present
+  chama o `pollCompletedUploads`, e o teste nativo está no `CMakeLists.txt` e no runner.
 
 ## Como medir
 

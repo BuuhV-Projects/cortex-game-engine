@@ -56,7 +56,23 @@ void pollCompletedUploads(HostGpu* gpu) {
     core::appendPerfLog("poll-each-frame: %s", on ? "ligado" : "desligado");
     return on;
   }();
-  if (enabled && gpu && gpu->device) wgpuDevicePoll(gpu->device, false, nullptr);
+  if (!enabled || !gpu || !gpu->device) return;
+  // true = fila vazia: tudo que foi submetido terminou e o staging voltou.
+  if (wgpuDevicePoll(gpu->device, false, nullptr)) budget().onGpuIdle();
+}
+
+bool unmapMappedAtCreation(HostGpu* gpu, WGPUBuffer buffer) {
+  // Sem MAP_READ/MAP_WRITE, um buffer só fica Mapped pelo mappedAtCreation, e
+  // aí o wgpu escreveu num staging de upload que a cópia do unmap consome no
+  // próximo submit, como uma escrita de fila. Com MAP_WRITE o mapeamento é o
+  // próprio buffer, e com MAP_READ pode ser um readback do mapAsync: fora.
+  constexpr WGPUBufferUsage kMapUsages = WGPUBufferUsage_MapRead | WGPUBufferUsage_MapWrite;
+  if (!gpu || !buffer || (wgpuBufferGetUsage(buffer) & kMapUsages) != 0) return false;
+  if (wgpuBufferGetMapState(buffer) != WGPUBufferMapState_Mapped) return false;
+  const size_t size = static_cast<size_t>(wgpuBufferGetSize(buffer));
+  wgpuBufferUnmap(buffer);
+  throttleUpload(gpu, size);
+  return true;
 }
 
 }  // namespace webgpu

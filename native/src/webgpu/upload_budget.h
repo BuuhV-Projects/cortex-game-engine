@@ -29,8 +29,14 @@ class UploadBudget {
       : batchBytes_(batchBytes), minTrackedBytes_(minTrackedBytes) {}
 
   // Soma uma subida. Devolve true quando a soma chegou ao lote (e zera): é a
-  // hora de submeter e esperar a GPU. A soma atravessa quadros.
+  // hora de submeter e esperar a GPU. A soma atravessa quadros enquanto a GPU
+  // não esvazia a fila (ver onGpuIdle).
   bool add(size_t bytes);
+  // A GPU ficou sem nada na fila (o poll por quadro viu tudo concluído): o
+  // staging de tudo que já foi somado voltou ao alocador, então a soma zera
+  // sem esperar. Só a soma de quando a GPU está atrás (o carregamento)
+  // atravessa quadros; o streaming do jogo não acumula até um lote.
+  void onGpuIdle() { pendingBytes_ = 0; }
 
   bool enabled() const { return batchBytes_ > 0; }
   size_t batchBytes() const { return batchBytes_; }

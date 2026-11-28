@@ -2,7 +2,8 @@
  * Subidas da fila em lotes e poll por quadro (SPEC-0761, ADR-0762).
  *
  * A conta do lote é testada no harness nativo (`native/tests/upload_budget_test.cpp`). Aqui se trava a ligação: os
- * três bindings de subida passam pelo `throttleUpload`, os dois presents pelo `pollCompletedUploads`, e os fontes e
+ * três bindings de subida passam pelo `throttleUpload`, o unmap do `mappedAtCreation` (a malha do three) também, o poll
+ * por quadro zera o lote com a fila vazia, os dois presents passam pelo `pollCompletedUploads`, e os fontes e
  * o teste estão no build. Sem isso, um binding novo de subida ficaria fora do lote sem ninguém ver.
  */
 import { describe, it, expect } from 'vitest';
@@ -33,6 +34,25 @@ describe('lote de subidas (SPEC-0761)', () => {
       const throttle = body.indexOf('throttleUpload(gpu,');
       expect(throttle, `${fn} sem throttleUpload`).toBeGreaterThan(write);
     }
+  });
+
+  it('o unmap do buffer mapeado na criação (a malha do three) entra no lote', () => {
+    const unmap = functionBody(read('src/webgpu/buffers.cpp'), 'bufferUnmap');
+    expect(unmap).toContain('unmapMappedAtCreation(gpuState(), buffer)');
+    const throttle = read('src/webgpu/upload_throttle.cpp');
+    const start = throttle.indexOf('bool unmapMappedAtCreation(');
+    expect(start).toBeGreaterThanOrEqual(0);
+    const body = throttle.slice(start, throttle.indexOf('\n}\n', start));
+    // só sem MAP_READ/MAP_WRITE (staging do wgpu) e só se estiver mapeado
+    expect(body).toContain('WGPUBufferUsage_MapRead | WGPUBufferUsage_MapWrite');
+    expect(body).toContain('WGPUBufferMapState_Mapped');
+    expect(body.indexOf('throttleUpload(gpu, size)')).toBeGreaterThan(body.indexOf('wgpuBufferUnmap(buffer)'));
+  });
+
+  it('o poll por quadro zera a soma do lote quando a fila esvazia', () => {
+    const throttle = read('src/webgpu/upload_throttle.cpp');
+    expect(throttle).toContain('if (wgpuDevicePoll(gpu->device, false, nullptr)) budget().onGpuIdle();');
+    expect(read('tests/runner.cpp')).toContain('tests::testUploadBudgetResetsWhenGpuIdle();');
   });
 
   it('o present do jogo e o da splash fazem o poll depois do wgpuSurfacePresent', () => {

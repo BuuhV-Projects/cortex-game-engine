@@ -111,6 +111,11 @@ WGPUTexture acquireSurfaceTexture(HostGpu* gpu);
 // staging do wgpu voltar ao alocador antes do próximo lote.
 void throttleUpload(HostGpu* gpu, size_t bytes);
 // Depois do present: poll NÃO bloqueante, recicla o que a GPU já concluiu.
+// Zera a soma do lote quando a fila esvaziou (onGpuIdle).
 void pollCompletedUploads(HostGpu* gpu);
+// unmap de um buffer mapeado na criação sem MAP_*: desmapeia, conta o tamanho
+// no lote (a malha do three sobe assim) e devolve true. Nos outros casos não
+// mexe no buffer e devolve false (o chamador faz o unmap comum).
+bool unmapMappedAtCreation(HostGpu* gpu, WGPUBuffer buffer);
 
 }  // namespace webgpu

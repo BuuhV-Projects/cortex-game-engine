@@ -34,6 +34,25 @@ void testUploadBudgetFlushesAtBatchAndResets() {
   CHECK(budget.flushes() == 2);
 }
 
+void testUploadBudgetResetsWhenGpuIdle() {
+  // 1 MiB por quadro, como o streaming do jogo: a GPU esvazia a fila a cada
+  // quadro e a soma nunca chega ao lote (sem espera periódica).
+  constexpr int kFrames = 1024;
+  constexpr size_t kPerFrame = webgpu::kBytesPerMiB;
+  webgpu::UploadBudget budget(webgpu::kUploadBatchBytes);
+  for (int i = 0; i < kFrames; ++i) {
+    CHECK(!budget.add(kPerFrame));
+    budget.onGpuIdle();
+  }
+  CHECK(budget.flushes() == 0);
+  CHECK(budget.pendingBytes() == 0);
+  // sem a fila esvaziar (GPU atrás), a soma atravessa os quadros e esvazia
+  constexpr size_t kBusyWrite = 32 * webgpu::kBytesPerMiB;
+  CHECK(!budget.add(kBusyWrite));
+  CHECK(budget.add(kBusyWrite));
+  CHECK(budget.flushes() == 1);
+}
+
 void testUploadBudgetDisabledWithZero() {
   webgpu::UploadBudget budget(0);
   CHECK(!budget.enabled());
