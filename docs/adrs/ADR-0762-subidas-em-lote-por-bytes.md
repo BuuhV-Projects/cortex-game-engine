@@ -32,6 +32,8 @@ pagarem espera.
 - O carregamento espera a GPU a cada lote: o boot fica um pouco mais lento (a medir junto com a RAM).
 - No jogo, a soma zera a cada quadro em que a fila esvazia (o poll por quadro): só um streaming acima de 64 MiB com a
   GPU atrás paga uma espera de até um quadro de GPU.
-- A malha do three (buffers mapeados na criação) conta no lote pelo unmap, junto com as escritas de fila.
+- A malha do three (buffers mapeados na criação) conta no lote pelo unmap, junto com as escritas de fila. O host
+  guarda quais buffers estão mapeados na criação, porque o `wgpuBufferGetMapState` do wgpu-native v29 dá panic "not
+  implemented". Trocar a versão do wgpu-native não muda isso, mas a nova versão pode trazer a função.
 - Os blocos já abertos continuam no alocador: o ganho é não abrir os blocos do pico, não devolvê-los.
 - A semântica de ordem do WebGPU se mantém: as escritas de fila só são adiantadas para antes do próximo submit.

@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstddef>
+#include <unordered_map>
 
 namespace webgpu {
 
@@ -48,6 +49,26 @@ class UploadBudget {
   size_t minTrackedBytes_;
   size_t pendingBytes_ = 0;
   size_t flushes_ = 0;
+};
+
+// Os buffers criados com mappedAtCreation (sem MAP_READ/MAP_WRITE) e o tamanho
+// de cada um, até o unmap. O host guarda isso porque o wgpu-native v29 não
+// implementa wgpuBufferGetMapState: chamar dá panic "not implemented" e derruba
+// o jogo no boot (src/unimplemented.rs; issue gfx-rs/wgpu-native#400).
+class MappedAtCreationRegistry {
+ public:
+  void note(const void* buffer, size_t bytes) {
+    if (buffer != nullptr) pending_[buffer] = bytes;
+  }
+  // Tira o buffer do registro. true (com o tamanho) se estava mapeado na
+  // criação e ainda não tinha sido desmapeado.
+  bool take(const void* buffer, size_t* bytes);
+  // O buffer foi liberado sem unmap: o endereço pode voltar num buffer novo.
+  void forget(const void* buffer) { pending_.erase(buffer); }
+  size_t size() const { return pending_.size(); }
+
+ private:
+  std::unordered_map<const void*, size_t> pending_;
 };
 
 }  // namespace webgpu

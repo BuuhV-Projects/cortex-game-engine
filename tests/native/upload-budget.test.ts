@@ -43,10 +43,21 @@ describe('lote de subidas (SPEC-0761)', () => {
     const start = throttle.indexOf('bool unmapMappedAtCreation(');
     expect(start).toBeGreaterThanOrEqual(0);
     const body = throttle.slice(start, throttle.indexOf('\n}\n', start));
-    // só sem MAP_READ/MAP_WRITE (staging do wgpu) e só se estiver mapeado
-    expect(body).toContain('WGPUBufferUsage_MapRead | WGPUBufferUsage_MapWrite');
-    expect(body).toContain('WGPUBufferMapState_Mapped');
-    expect(body.indexOf('throttleUpload(gpu, size)')).toBeGreaterThan(body.indexOf('wgpuBufferUnmap(buffer)'));
+    // pelo registro do host: o wgpu-native v29 não implementa wgpuBufferGetMapState (panic no boot)
+    expect(body).toContain('mappedRegistry().take(buffer, &bytes)');
+    expect(body.indexOf('throttleUpload(gpu, bytes)')).toBeGreaterThan(body.indexOf('wgpuBufferUnmap(buffer)'));
+    // só sem MAP_READ/MAP_WRITE (staging do wgpu) entra no registro
+    expect(throttle).toContain('WGPUBufferUsage_MapRead | WGPUBufferUsage_MapWrite');
+    const buffers = read('src/webgpu/buffers.cpp');
+    const create = functionBody(buffers, 'deviceCreateBuffer');
+    expect(create.indexOf('noteMappedAtCreation(buffer, desc.usage, desc.mappedAtCreation')).toBeGreaterThan(
+      create.indexOf('wgpuDeviceCreateBuffer(device, &desc)'),
+    );
+    // o finalize tira do registro antes de liberar (o endereço pode voltar num buffer novo)
+    const finalize = buffers.slice(buffers.indexOf('void finalizeBuffer('), buffers.indexOf('void finalizeBindGroup('));
+    expect(finalize.indexOf('forgetMappedAtCreation(')).toBeGreaterThanOrEqual(0);
+    expect(finalize.indexOf('forgetMappedAtCreation(')).toBeLessThan(finalize.indexOf('wgpuBufferRelease('));
+    expect(read('tests/runner.cpp')).toContain('tests::testMappedAtCreationRegistry();');
   });
 
   it('o poll por quadro zera a soma do lote quando a fila esvazia', () => {

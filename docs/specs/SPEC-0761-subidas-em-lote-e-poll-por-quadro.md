@@ -41,9 +41,16 @@ O padrão é `kUploadBatchBytes` = 64 MiB.
 buffer mapeado na criação (`unmapMappedAtCreation`, chamado pelo `bufferUnmap`). A malha do three sobe assim: todo
 atributo de geometria é `createBuffer({ mappedAtCreation: true })` + `getMappedRange` + `unmap`. Sem `MAP_WRITE`, o
 wgpu-core escreve num staging da mesma memória de upload, e a cópia do unmap só o consome no próximo submit, como uma
-escrita de fila. O unmap entra no lote com o tamanho do buffer quando o uso não tem `MAP_READ` nem `MAP_WRITE` (então
-o único jeito de estar mapeado é o `mappedAtCreation`) e o estado é `Mapped`. Com `MAP_WRITE` o mapeamento é o próprio
-buffer, e um `MAP_READ` pode ser readback do `mapAsync`: os dois ficam fora. Quando o lote pede, ele
+escrita de fila. O unmap entra no lote com o tamanho do buffer quando ele foi criado com `mappedAtCreation` e o uso
+não tem `MAP_READ` nem `MAP_WRITE`. Com `MAP_WRITE` o mapeamento é o próprio buffer, e um `MAP_READ` pode ser readback
+do `mapAsync`: os dois ficam fora.
+
+O host guarda esse estado sozinho, sem perguntar ao wgpu. No wgpu-native v29.0.1.1, o `wgpuBufferGetMapState` é só
+`unimplemented!()`: a primeira versão do PR chamava a função no unmap, e o jogo caía no boot com panic "not
+implemented". Nenhuma release implementa a função (só o PR gfx-rs/wgpu-native#630, aberto; issue #400). O
+`deviceCreateBuffer` anota no `MappedAtCreationRegistry` (`upload_budget.h`) o buffer e o tamanho do descriptor, o
+`unmapMappedAtCreation` tira a anotação e desmapeia, e o finalize do buffer apaga a que sobrou (o endereço pode voltar
+num buffer novo). O segundo unmap do mesmo buffer não está mais no registro e cai no unmap comum. Quando o lote pede, ele
 faz `wgpuQueueSubmitForIndex(queue, 0, nullptr)` e `wgpuDevicePoll(device, true, &índice)`: o submit vazio leva as
 escritas pendentes para a GPU, e o poll espera a GPU terminar e devolve o staging ao alocador antes do próximo lote.
 
@@ -79,10 +86,16 @@ O `buffers.cpp` passava de 500 linhas. A destruição adiada e a telemetria de V
 - `native/tests/upload_budget_test.cpp`: o lote ignora as subidas pequenas, pede o esvaziamento ao passar do lote e
   zera, soma entre chamadas, zera com a fila vazia (1 MiB por quadro nunca esvazia) e atravessa quadros com a GPU
   atrás, desligado com 0, e a leitura das variáveis (`uploadBatchBytesFromEnv`,
-  `pollEachFrameFromEnv`).
+  `pollEachFrameFromEnv`), e o registro dos buffers mapeados na criação (anota, tira uma vez, esquece no finalize,
+  ignora o nulo).
 - `tests/native/upload-budget.test.ts` (Vitest): os três bindings de subida chamam o `throttleUpload`, o unmap do
-  buffer mapeado na criação entra no lote (só sem `MAP_*` e mapeado), o poll zera o lote com a fila vazia, o present
+  buffer mapeado na criação entra no lote pelo registro (anotado no `deviceCreateBuffer`, esquecido no finalize antes
+  do release), o poll zera o lote com a fila vazia, o present
   chama o `pollCompletedUploads`, e o teste nativo está no `CMakeLists.txt` e no runner.
+
+- `tests/native/wgpu-unimplemented.test.ts` (Vitest): nenhum fonte de `native/src` e `native/tests` chama as 35
+  funções que o `src/unimplemented.rs` do wgpu-native v29.0.1.1 deixa sem corpo (comentários não contam), e a versão
+  da lista é a do `fetch-deps.ps1`. Trocar a versão reprova o teste até a lista ser refeita.
 
 ## Como medir
 

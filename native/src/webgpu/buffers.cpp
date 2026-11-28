@@ -19,6 +19,7 @@ namespace {
 
 void finalizeBuffer(napi_env, void* data, void*) {
   if (data) {
+    forgetMappedAtCreation(static_cast<WGPUBuffer>(data));
     wgpuBufferRelease(static_cast<WGPUBuffer>(data));
     countFinalizedBuffer();
   }
@@ -211,6 +212,8 @@ napi_value deviceCreateBuffer(napi_env env, napi_callback_info info) {
 
   WGPUBuffer buffer = wgpuDeviceCreateBuffer(device, &desc);
   countCreatedBuffer(desc.size);
+  noteMappedAtCreation(buffer, desc.usage, desc.mappedAtCreation,
+                       static_cast<size_t>(desc.size));
   napi_value obj = njs::wrapHandle(env, buffer, finalizeBuffer);
   njs::setMethod(env, obj, "destroy", bufferDestroy);
   njs::setMethod(env, obj, "getMappedRange", bufferGetMappedRange);

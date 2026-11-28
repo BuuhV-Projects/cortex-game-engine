@@ -34,6 +34,7 @@ void testUploadBudgetFlushesAtBatchAndResets();
 void testUploadBudgetResetsWhenGpuIdle();
 void testUploadBudgetDisabledWithZero();
 void testUploadBudgetEnvParsing();
+void testMappedAtCreationRegistry();
 void testDx12CompilerFallsBackToFxc();
 void testDxcLoadsRejectsInvalidDll();
 void testDescribeCurrentException();
@@ -169,6 +170,7 @@ int main() {
   tests::testUploadBudgetResetsWhenGpuIdle();
   tests::testUploadBudgetDisabledWithZero();
   tests::testUploadBudgetEnvParsing();
+  tests::testMappedAtCreationRegistry();
   tests::testDx12CompilerFallsBackToFxc();
   tests::testDxcLoadsRejectsInvalidDll();
   tests::testDescribeCurrentException();

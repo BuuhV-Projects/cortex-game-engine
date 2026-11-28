@@ -32,6 +32,11 @@ UploadBudget& budget() {
   return instance;
 }
 
+MappedAtCreationRegistry& mappedRegistry() {
+  static MappedAtCreationRegistry instance;
+  return instance;
+}
+
 bool uploadLogEnabled() {
   static const bool enabled = SDL_getenv("CORTEX_UPLOAD_LOG") != nullptr;
   return enabled;
@@ -61,17 +66,25 @@ void pollCompletedUploads(HostGpu* gpu) {
   if (wgpuDevicePoll(gpu->device, false, nullptr)) budget().onGpuIdle();
 }
 
-bool unmapMappedAtCreation(HostGpu* gpu, WGPUBuffer buffer) {
-  // Sem MAP_READ/MAP_WRITE, um buffer só fica Mapped pelo mappedAtCreation, e
-  // aí o wgpu escreveu num staging de upload que a cópia do unmap consome no
-  // próximo submit, como uma escrita de fila. Com MAP_WRITE o mapeamento é o
-  // próprio buffer, e com MAP_READ pode ser um readback do mapAsync: fora.
+void noteMappedAtCreation(WGPUBuffer buffer, WGPUBufferUsage usage, bool mappedAtCreation,
+                          size_t bytes) {
+  // Sem MAP_READ/MAP_WRITE, o mappedAtCreation escreve num staging de upload que
+  // a cópia do unmap consome no próximo submit, como uma escrita de fila. Com
+  // MAP_WRITE o mapeamento é o próprio buffer, e com MAP_READ pode ser um
+  // readback do mapAsync: fora do lote.
   constexpr WGPUBufferUsage kMapUsages = WGPUBufferUsage_MapRead | WGPUBufferUsage_MapWrite;
-  if (!gpu || !buffer || (wgpuBufferGetUsage(buffer) & kMapUsages) != 0) return false;
-  if (wgpuBufferGetMapState(buffer) != WGPUBufferMapState_Mapped) return false;
-  const size_t size = static_cast<size_t>(wgpuBufferGetSize(buffer));
+  if (!mappedAtCreation || (usage & kMapUsages) != 0) return;
+  mappedRegistry().note(buffer, bytes);
+}
+
+void forgetMappedAtCreation(WGPUBuffer buffer) { mappedRegistry().forget(buffer); }
+
+bool unmapMappedAtCreation(HostGpu* gpu, WGPUBuffer buffer) {
+  // Pelo registro, nunca pelo wgpuBufferGetMapState (não implementado no v29).
+  size_t bytes = 0;
+  if (!buffer || !mappedRegistry().take(buffer, &bytes)) return false;
   wgpuBufferUnmap(buffer);
-  throttleUpload(gpu, size);
+  throttleUpload(gpu, bytes);
   return true;
 }
 

@@ -76,4 +76,27 @@ void testUploadBudgetEnvParsing() {
   CHECK(!webgpu::pollEachFrameFromEnv("0"));
 }
 
+void testMappedAtCreationRegistry() {
+  // os buffers são só endereços para o registro: dois "buffers" quaisquer
+  int first = 0;
+  int second = 0;
+  constexpr size_t kMeshBytes = 3 * webgpu::kBytesPerMiB;
+  webgpu::MappedAtCreationRegistry registry;
+  size_t bytes = 0;
+  // o que nunca foi anotado (buffer comum, MAP_READ) cai no unmap comum
+  CHECK(!registry.take(&first, &bytes));
+  registry.note(&first, kMeshBytes);
+  registry.note(&second, kMeshBytes);
+  registry.note(nullptr, kMeshBytes);
+  CHECK(registry.size() == 2);
+  CHECK(registry.take(&first, &bytes));
+  CHECK(bytes == kMeshBytes);
+  // o segundo unmap do mesmo buffer não conta de novo no lote
+  CHECK(!registry.take(&first, &bytes));
+  // liberado sem unmap: o endereço reaproveitado não herda a marca
+  registry.forget(&second);
+  CHECK(!registry.take(&second, &bytes));
+  CHECK(registry.size() == 0);
+}
+
 }  // namespace tests
