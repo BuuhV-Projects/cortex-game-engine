@@ -6,9 +6,9 @@
 
 # Interface: VehicleWheelSpec
 
-Defined in: [src/physics/RapierPhysics.ts:75](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L75)
+Defined in: [src/physics/vehicleSpec.ts:5](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L5)
 
-Uma roda do [Vehicle](../classes/Vehicle.md) (posição relativa ao chassi + flags).
+Uma roda do `Vehicle` (posição relativa ao chassi + flags).
 
 ## Properties
 
@@ -16,7 +16,7 @@ Uma roda do [Vehicle](../classes/Vehicle.md) (posição relativa ao chassi + fla
 
 > `optional` **gripScale?**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:85](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L85)
+Defined in: [src/physics/vehicleSpec.ts:15](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L15)
 
 Multiplica o grip desta roda (ex.: traseira 0.7 = escapa mais → sobreesterço). Default 1.
 
@@ -26,7 +26,7 @@ Multiplica o grip desta roda (ex.: traseira 0.7 = escapa mais → sobreesterço)
 
 > **position**: [`Vec3Like`](Vec3Like.md)
 
-Defined in: [src/physics/RapierPhysics.ts:77](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L77)
+Defined in: [src/physics/vehicleSpec.ts:7](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L7)
 
 Posição da roda relativa ao centro do chassi.
 
@@ -36,7 +36,7 @@ Posição da roda relativa ao centro do chassi.
 
 > `optional` **powered?**: `boolean`
 
-Defined in: [src/physics/RapierPhysics.ts:83](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L83)
+Defined in: [src/physics/vehicleSpec.ts:13](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L13)
 
 Tem tração (motor)?
 
@@ -46,7 +46,7 @@ Tem tração (motor)?
 
 > **radius**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:79](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L79)
+Defined in: [src/physics/vehicleSpec.ts:9](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L9)
 
 Raio da roda (m).
 
@@ -56,6 +56,6 @@ Raio da roda (m).
 
 > `optional` **steering?**: `boolean`
 
-Defined in: [src/physics/RapierPhysics.ts:81](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L81)
+Defined in: [src/physics/vehicleSpec.ts:11](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L11)
 
 Esterça? (dianteiras = `true`).

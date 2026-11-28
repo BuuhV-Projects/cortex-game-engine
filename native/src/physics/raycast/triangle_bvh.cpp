@@ -38,14 +38,7 @@ bool rayHitsBox(const LocalRay& ray, const float* bmin, const float* bmax, doubl
   return true;
 }
 
-/** `Triangle.getNormal(a, b, c)` do three: (c − b) × (a − b), normalizada; nula se degenerada. */
-Vec3 faceNormal(const Vec3& a, const Vec3& b, const Vec3& c) {
-  const Vec3 n = cross(sub(c, b), sub(a, b));
-  const double lenSq = dot(n, n);
-  if (lenSq <= 0) return {};
-  const double inv = 1 / std::sqrt(lenSq);
-  return {n.x * inv, n.y * inv, n.z * inv};
-}
+}  // namespace
 
 Sphere boundingSphere(const PositionLayout& p) {
   Box box{};
@@ -73,8 +66,6 @@ Sphere boundingSphere(const PositionLayout& p) {
   s.radius = std::sqrt(maxSq);
   return s;
 }
-
-}  // namespace
 
 std::unique_ptr<TriangleBvh> TriangleBvh::build(const PositionLayout& positions, const uint32_t* index,
                                                 size_t indexCount) {

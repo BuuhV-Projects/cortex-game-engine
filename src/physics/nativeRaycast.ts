@@ -38,6 +38,11 @@ export interface RaycastBridge {
     vertexCount: number,
     index: Uint16Array | Uint32Array | null,
   ): RaycastToken | null;
+  /**
+   * Grade de alturas `columns × rows` (vértice `j·columns + i`; SPEC-0759): o host guarda só X, Z e Y, sem índice
+   * nem BVH, e testa os triângulos na ordem do `gridIndex`. `null` se o buffer não for essa grade. Host antigo: ausente.
+   */
+  addGrid?(positions: Float32Array, stride: number, offset: number, columns: number, rows: number): RaycastToken | null;
   addInstances(matrices: Float32Array, count: number): RaycastToken | null;
   setInstances(token: RaycastToken, matrices: Float32Array, count: number): boolean;
   first(
@@ -67,6 +72,8 @@ const NO_INSTANCES = -1;
 /** Capacidade inicial dos buffers de candidatas (cresce sob demanda). */
 const INITIAL_CAPACITY = 64;
 const XYZ = 3;
+/** Índices por célula da grade do `Terrain` (dois triângulos). */
+const GRID_INDICES_PER_CELL = 6;
 
 let bridgeOverride: RaycastBridge | null | undefined;
 let resolved: RaycastBridge | null | undefined;
@@ -191,7 +198,23 @@ function register(bridge: RaycastBridge, g: BufferGeometry, pos: PositionAttr): 
   if (g.drawRange.start !== 0 || g.drawRange.count < total) return null; // drawRange parcial: fica no JS
   const stride = interleaved ? (pos as InterleavedBufferAttribute).data.stride : pos.itemSize;
   const offset = interleaved ? (pos as InterleavedBufferAttribute).offset : 0;
+  const grid = gridSide(g, pos.count);
+  if (grid > 0 && bridge.addGrid) {
+    const token = bridge.addGrid(array, stride, offset, grid, grid);
+    if (token) return token;
+  }
   return bridge.addGeometry(array, stride, offset, pos.count, indexArray as Uint16Array | Uint32Array | null);
+}
+
+/**
+ * Vértices por lado da grade do `Terrain` (`userData.cortexHeightGrid` = resolução, SPEC-0759), ou 0 quando a
+ * geometria não é essa grade. O host confere o buffer (X por coluna, Z por linha) e recusa o que não for.
+ */
+function gridSide(g: BufferGeometry, vertexCount: number): number {
+  const res = g.userData['cortexHeightGrid'];
+  if (typeof res !== 'number' || !Number.isInteger(res) || res < 1) return 0;
+  const side = res + 1;
+  return side * side === vertexCount && g.index !== null && g.index.count === res * res * GRID_INDICES_PER_CELL ? side : 0;
 }
 
 /** Id do conjunto de instâncias no host (sobe as matrizes quando `version`/`count` mudam). */

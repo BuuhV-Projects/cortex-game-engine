@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.6.0...v1.6.1) (2026-11-28)
+
+
+### Performance Improvements
+
+* **physics:** terreno como grade de alturas no Rapier e no raycast nativo (SPEC-0759) ([#120](https://github.com/BuuhV-Projects/cortex-game-engine/issues/120)) ([5ef5af6](https://github.com/BuuhV-Projects/cortex-game-engine/commit/5ef5af656861d01b48591c6fc49589b8bb66ed76))
+
 # [1.6.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.5.0...v1.6.0) (2026-11-28)
 
 

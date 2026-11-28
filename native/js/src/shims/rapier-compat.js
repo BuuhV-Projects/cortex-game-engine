@@ -5,6 +5,7 @@
 // Consultas e veículo moram em módulos próprios (SPEC-0671); este instala os dois no World.
 import { castRayAndGetNormal, castRay, contactPairsWith, contactPair } from './rapier-compat-queries.js';
 import { VehicleController, createVehicleController, vehicleControllersProperty } from './rapier-compat-vehicle.js';
+import { heightfieldTrimesh } from './rapier-compat-heightfield.js';
 
 const KIND = { dynamic: 0, fixed: 1, kinematicPositionBased: 2 };
 const SHAPE = { cuboid: 0, ball: 1, capsule: 2 };
@@ -36,6 +37,7 @@ function ColliderDesc(shape, a, b, c) {
   this.massMode = 0; this.massValue = 0;
   this.ox = 0; this.oy = 0; this.oz = 0;
   this.trimeshVerts = null; this.trimeshIndices = null;
+  this.heightfield = null;
 }
 ColliderDesc.prototype.setFriction = function (v) { this.friction = v; return this; };
 ColliderDesc.prototype.setRestitution = function (v) { this.restitution = v; return this; };
@@ -55,6 +57,13 @@ ColliderDesc.trimesh = function (vertices, indices) {
   const desc = new ColliderDesc(-1);
   desc.trimeshVerts = vertices;
   desc.trimeshIndices = indices;
+  return desc;
+};
+// Grade de alturas (SPEC-0759): a ordem do rapier3d-compat -- nrows x ncols
+// celulas, `heights` column-major com (nrows+1)*(ncols+1) alturas, `scale` {x,y,z}.
+ColliderDesc.heightfield = function (nrows, ncols, heights, scale) {
+  const desc = new ColliderDesc(-1);
+  desc.heightfield = { nrows: nrows, ncols: ncols, heights: heights, scale: scale };
   return desc;
 };
 
@@ -346,6 +355,18 @@ Object.defineProperty(World.prototype, 'numRigidBodies', {
   get: function () { return this.__bodies.length; },
 });
 World.prototype.createCollider = function (desc, body) {
+  const hf = desc.heightfield;
+  // host anterior a SPEC-0759 (sem colliderHeightfield): a mesma grade vira trimesh
+  if (hf && typeof __rapierNative.colliderHeightfield !== 'function') {
+    const mesh = heightfieldTrimesh(hf);
+    return __rapierNative.colliderTrimesh(this.__ptr, body.handle, mesh.vertices, mesh.indices);
+  }
+  if (hf) {
+    return __rapierNative.colliderHeightfield(
+      this.__ptr, body.handle, hf.nrows, hf.ncols, hf.heights,
+      hf.scale.x, hf.scale.y, hf.scale.z,
+    );
+  }
   if (desc.trimeshVerts) {
     return __rapierNative.colliderTrimesh(
       this.__ptr, body.handle, desc.trimeshVerts, desc.trimeshIndices,

@@ -444,6 +444,19 @@ alvo é **Rapier** (WASM) como motor dinâmico único, estilo Unity.
     patch — fixo e cinemático parado quase não custam por passo. No Studio (WASM
     0.19) cinemático parado AINDA custa (o Rapier nunca o tira do conjunto ativo).
     `Vehicle.keepUpright` não escreve nada com o carro nivelado (SPEC-0337).
+  - **Chão do terreno em grade de alturas** (SPEC-0759, ADR-0760):
+    `addTerrainFromObject(obj)` percorre a cena; para cada nó de `Terrain`, o
+    `terrainHeightfield` lê o Y do atributo `position` (column-major, a diagonal do
+    `gridIndex`) e devolve a `TerrainHeightfieldGrid`, e o `addHeightfield` cria o
+    `ColliderDesc.heightfield` num corpo fixo, sem vértices, índice nem BVH do
+    trimesh. O que não é grade (estrada, props, nó que a grade recusa) segue
+    `addTrimesh`, e um Rapier sem `ColliderDesc.heightfield` (Studio ou host
+    anterior à SPEC-0759) leva tudo como trimesh. No export, o `rapier-compat`
+    chama o `rn_collider_heightfield` do crate; com host antigo (sem o
+    `colliderHeightfield`), converte a mesma grade em trimesh
+    (`rapier-compat-heightfield.js`). O raycast nativo da câmera e do personagem
+    tem o par dele: a geometria com `userData.cortexHeightGrid` vai pelo
+    `addGrid` do host (`HeightGrid`, ver o mapa do `native/`).
   - **Veículo** (ADR-0081): `createVehicle` → `Vehicle` (raycast do Rapier), de
     **simulação**. Um carro só: `VehicleControlSystem` (input + câmera + passo).
     **Arcade / vários carros (ADR-0256, SPEC-0259):** `VehicleArcadeSystem(physics)`
@@ -734,6 +747,14 @@ level.json (nó)  ──buildScene──▶  Object3D (mesh)  + Entidade ECS (co
 
 ## 8. Armadilhas conhecidas (já mordemos)
 
+- **Terreno que volta para trimesh sem avisar (SPEC-0759).** `terrainHeightfield`
+  devolve `null`, e o nó vira trimesh com a memória de antes, quando o nó de
+  `Terrain` tem giro, escala não positiva, morph ou o `position` fora de `(res+1)²`
+  vértices. O mesmo vale para o Studio ou o host anterior à grade (sem
+  `ColliderDesc.heightfield` / `colliderHeightfield`) e, no raycast nativo, para
+  o host sem `addGrid` ou o buffer que o `HeightGrid` recusa (X diferente numa
+  coluna, Z numa linha). O chão continua certo; só a economia some. Para medir a
+  RAM da grade, confira que o terreno não caiu nesse caminho.
 - **Vite do projeto varrendo as worktrees em `.claude/` (SPEC-0696).** O padrão do
   vite parte o pré-bundle de todo `.html` da raiz e observa a raiz inteira. Com 43
   worktrees do jogo em `.claude/worktrees/` (66 mil entradas), o 1º Play do DDD 00

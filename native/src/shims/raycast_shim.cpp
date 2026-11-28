@@ -1,5 +1,6 @@
 // Ver raycast_shim.h (SPEC-0347).
 //   addGeometry(pos: Float32Array, passo, deslocamento, vértices, índice|null) → token|null
+//   addGrid(pos: Float32Array, passo, deslocamento, colunas, linhas) → token|null (SPEC-0759)
 //   addInstances(matrizes: Float32Array, quantas) → token|null
 //   setInstances(token, matrizes: Float32Array, quantas) → bool
 //   first(raio: Float64Array(8), n, slots: Int32Array(3n), matrizes: Float64Array[],
@@ -11,12 +12,14 @@
 #include <vector>
 
 #include "../napi/napi_util.h"
+#include "../physics/raycast/height_grid.h"
 #include "../physics/raycast/raycast_world.h"
 
 namespace shims {
 namespace {
 
 constexpr size_t kArgsAddGeometry = 5;
+constexpr size_t kArgsAddGrid = 5;
 constexpr size_t kArgsAddInstances = 2;
 constexpr size_t kArgsSetInstances = 3;
 constexpr size_t kArgsFirst = 6;
@@ -129,6 +132,27 @@ napi_value jsAddGeometry(napi_env env, napi_callback_info info) {
   return makeToken(env, world().addGeometry(std::move(bvh)), finalizeGeometry);
 }
 
+/** Grade de alturas do Terrain (SPEC-0759): `null` se o buffer não for uma grade `colunas × linhas`. */
+napi_value jsAddGrid(napi_env env, napi_callback_info info) {
+  size_t argc = kArgsAddGrid;
+  napi_value args[kArgsAddGrid] = {};
+  napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+  Typed pos;
+  if (argc < kArgsAddGrid || !typedOf(env, args[0], napi_float32_array, 1, &pos)) return null(env);
+  const size_t columns = toSize(env, args[3]);
+  const size_t rows = toSize(env, args[4]);
+  raycast::PositionLayout layout{static_cast<const float*>(pos.data), toSize(env, args[1]), toSize(env, args[2]),
+                                 columns * rows};
+  constexpr size_t kXyz = 3;
+  if (layout.stride < kXyz || layout.vertexCount == 0 ||
+      layout.offset + (layout.vertexCount - 1) * layout.stride + kXyz > pos.length) {
+    return null(env);
+  }
+  auto grid = raycast::HeightGrid::build(layout, columns, rows);
+  if (!grid) return null(env);
+  return makeToken(env, world().addGeometry(std::move(grid)), finalizeGeometry);
+}
+
 bool fillInstances(napi_env env, int32_t id, napi_value matrices, napi_value count) {
   raycast::InstanceSet* set = world().instances(id);
   Typed m;
@@ -224,6 +248,7 @@ void registerRaycast(napi_env env) {
   napi_get_global(env, &global);
   napi_value api = njs::makeObject(env);
   njs::setMethod(env, api, "addGeometry", jsAddGeometry);
+  njs::setMethod(env, api, "addGrid", jsAddGrid);
   njs::setMethod(env, api, "addInstances", jsAddInstances);
   njs::setMethod(env, api, "setInstances", jsSetInstances);
   njs::setMethod(env, api, "first", jsFirst);

@@ -46,7 +46,7 @@ struct Hit {
 class RaycastWorld {
  public:
   /** Guarda a geometria; devolve o id. */
-  int32_t addGeometry(std::unique_ptr<TriangleBvh> bvh);
+  int32_t addGeometry(std::unique_ptr<RaycastShape> shape);
   void removeGeometry(int32_t id);
   int32_t addInstances();
   InstanceSet* instances(int32_t id);
@@ -60,12 +60,12 @@ class RaycastWorld {
   bool firstHit(const WorldRay& ray, const Candidate* candidates, size_t count, Hit* out);
 
  private:
-  const TriangleBvh* geometry(int32_t id) const;
+  const RaycastShape* geometry(int32_t id) const;
   /** Testa a malha com matriz `world`; troca `*best` se acertar antes. */
-  static bool testMesh(const TriangleBvh& bvh, Side side, const double* world, const WorldRay& ray, Hit* best,
+  static bool testMesh(const RaycastShape& bvh, Side side, const double* world, const WorldRay& ray, Hit* best,
                        bool haveBest);
 
-  std::vector<std::unique_ptr<TriangleBvh>> geometries_;
+  std::vector<std::unique_ptr<RaycastShape>> geometries_;
   std::vector<int32_t> freeGeometries_;
   size_t liveGeometries_ = 0;
   std::vector<std::unique_ptr<InstanceSet>> instanceSets_;
