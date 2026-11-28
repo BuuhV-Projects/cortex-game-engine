@@ -101,6 +101,16 @@ com `userData.cortexHeightGrid = resolution`, e o `classify()` do `nativeRaycast
   linha, e os raios no vértice do meio e no meio das arestas internas conferem cada altura; trocar X por Z ou tirar a
   grade do centro reprova.
 
+### 5. Verificação rodada (2026-11-28, commit 87a584ff)
+
+- `cargo test --release` no `native/rapier-native`: 11 passaram, 1 ignorado (o bench), com o
+  `heightfield_follows_the_terrain_column_major_layout`.
+- `yarn test:native` (o `cortex_host_tests`, com o `raycast_grid_test.cpp`): 5783 checks, 0 falhas.
+- `yarn vitest run`: 3304 testes passaram, 11 pulados, nenhuma falha. Os três arquivos da grade
+  (`terrainHeightfield`, `nativeRaycastGrid`, `rapier-compat-heightfield`) somam 15 testes.
+- O export do Port Hollow com esta engine roda o Ato 2 inteiro do autopiloto (300 s) sem queda: WS mediano 3802 MB
+  contra 3856 MB da mesma main com a engine anterior (n=1; a medida do jogo entra no PR dele).
+
 ## Memória (estimativa, por análogo)
 
 - Rapier: de ~120 B por triângulo (vértices, índice, BVH do trimesh) para 4 B por vértice (~2 B por triângulo):
