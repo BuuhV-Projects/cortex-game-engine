@@ -444,10 +444,10 @@ alvo é **Rapier** (WASM) como motor dinâmico único, estilo Unity.
     patch — fixo e cinemático parado quase não custam por passo. No Studio (WASM
     0.19) cinemático parado AINDA custa (o Rapier nunca o tira do conjunto ativo).
     `Vehicle.keepUpright` não escreve nada com o carro nivelado (SPEC-0337).
-  - **Chão do terreno como grade de alturas** (SPEC-0759, ADR-0760):
-    `addTerrainFromObject(obj)` percorre as malhas; em cada nó de `Terrain`,
-    `terrainHeightfield(mesh)` monta a `TerrainHeightfieldGrid` (Y do atributo `position`,
-    column-major, a diagonal do `gridIndex`) e `addHeightfield` cria o
+  - **Chão do terreno em grade de alturas** (SPEC-0759, ADR-0760):
+    `addTerrainFromObject(obj)` percorre a cena; para cada nó de `Terrain`, o
+    `terrainHeightfield` lê o Y do atributo `position` (column-major, a diagonal do
+    `gridIndex`) e devolve a `TerrainHeightfieldGrid`, e o `addHeightfield` cria o
     `ColliderDesc.heightfield` num corpo fixo, sem vértices, índice nem BVH do
     trimesh. O que não é grade (estrada, props, nó que a grade recusa) segue
     `addTrimesh`, e um Rapier sem `ColliderDesc.heightfield` (Studio ou host
