@@ -4,7 +4,7 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import type { Vector3, Quaternion, Object3D, Mesh } from 'three';
 import { physicsSubsteps, type PhysicsSubsteps } from './physicsSubsteps.js';
 import { RapierBody, colliderDescFor, forEachWorldTrimesh, loadRapier, rapier, worldTrimeshOf } from './rapierRuntime.js';
-import { terrainHeightfield, type HeightfieldGrid } from './terrainHeightfield.js';
+import { terrainHeightfield, type TerrainHeightfieldGrid } from './terrainHeightfield.js';
 import {
   DEFAULT_SUSPENSION_REST_LENGTH,
   DEFAULT_SUSPENSION_STIFFNESS,
@@ -236,7 +236,7 @@ export class RapierPhysics {
   }
 
   /** Adiciona uma **grade de alturas** estática (SPEC-0759) — ver {@link terrainHeightfield}. */
-  addHeightfield(grid: HeightfieldGrid): void {
+  addHeightfield(grid: TerrainHeightfieldGrid): void {
     const R = rapier();
     const { x, y, z } = grid.translation;
     const body = this.world.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(x, y, z));

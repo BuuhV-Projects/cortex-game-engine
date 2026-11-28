@@ -6,7 +6,7 @@
 
 # Function: terrainHeightfield()
 
-> **terrainHeightfield**(`mesh`): [`HeightfieldGrid`](../interfaces/HeightfieldGrid.md) \| `null`
+> **terrainHeightfield**(`mesh`): [`TerrainHeightfieldGrid`](../interfaces/TerrainHeightfieldGrid.md) \| `null`
 
 Defined in: [src/physics/terrainHeightfield.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/terrainHeightfield.ts#L51)
 
@@ -22,4 +22,4 @@ são o Y do atributo (a altura efetiva, com o corte das estradas).
 
 ## Returns
 
-[`HeightfieldGrid`](../interfaces/HeightfieldGrid.md) \| `null`
+[`TerrainHeightfieldGrid`](../interfaces/TerrainHeightfieldGrid.md) \| `null`

@@ -6,7 +6,7 @@
 import type { BufferAttribute, InterleavedBufferAttribute, Mesh, Object3D } from 'three';
 
 /** Grade pronta para o `ColliderDesc.heightfield(rows, cols, heights, scale)` do rapier3d-compat. */
-export interface HeightfieldGrid {
+export interface TerrainHeightfieldGrid {
   /** Células em Z (linhas da matriz do parry). */
   rows: number;
   /** Células em X (colunas da matriz do parry). */
@@ -48,7 +48,7 @@ function terrainShape(o: Object3D): TerrainShape | null {
  * não é terreno, com giro, escala não positiva, morph ou o atributo `position` fora de `(res+1)²` vértices. As alturas
  * são o Y do atributo (a altura efetiva, com o corte das estradas).
  */
-export function terrainHeightfield(mesh: Mesh): HeightfieldGrid | null {
+export function terrainHeightfield(mesh: Mesh): TerrainHeightfieldGrid | null {
   const shape = terrainShape(mesh);
   if (!shape || !mesh.geometry) return null;
   const e = mesh.matrixWorld.elements;

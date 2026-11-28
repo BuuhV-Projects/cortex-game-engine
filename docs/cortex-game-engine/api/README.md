@@ -252,6 +252,7 @@
 - [SubtreeMergeStats](interfaces/SubtreeMergeStats.md)
 - [SunShadowCascadeSample](interfaces/SunShadowCascadeSample.md)
 - [SunShadowSample](interfaces/SunShadowSample.md)
+- [TerrainHeightfieldGrid](interfaces/TerrainHeightfieldGrid.md)
 - [TerrainOptions](interfaces/TerrainOptions.md)
 - [TerrainPaintData](interfaces/TerrainPaintData.md)
 - [TerrainPaintLayer](interfaces/TerrainPaintLayer.md)

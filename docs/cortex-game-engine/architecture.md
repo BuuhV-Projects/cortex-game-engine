@@ -446,7 +446,7 @@ alvo é **Rapier** (WASM) como motor dinâmico único, estilo Unity.
     `Vehicle.keepUpright` não escreve nada com o carro nivelado (SPEC-0337).
   - **Chão do terreno como grade de alturas** (SPEC-0759, ADR-0760):
     `addTerrainFromObject(obj)` percorre as malhas; em cada nó de `Terrain`,
-    `terrainHeightfield(mesh)` monta a `HeightfieldGrid` (Y do atributo `position`,
+    `terrainHeightfield(mesh)` monta a `TerrainHeightfieldGrid` (Y do atributo `position`,
     column-major, a diagonal do `gridIndex`) e `addHeightfield` cria o
     `ColliderDesc.heightfield` num corpo fixo, sem vértices, índice nem BVH do
     trimesh. O que não é grade (estrada, props, nó que a grade recusa) segue

@@ -63,7 +63,7 @@ Adiciona uma **grade de alturas** estática (SPEC-0759) — ver [terrainHeightfi
 
 ##### grid
 
-[`HeightfieldGrid`](../interfaces/HeightfieldGrid.md)
+[`TerrainHeightfieldGrid`](../interfaces/TerrainHeightfieldGrid.md)
 
 #### Returns
 
