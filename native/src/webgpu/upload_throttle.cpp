@@ -55,6 +55,8 @@ void throttleUpload(HostGpu* gpu, size_t bytes) {
   }
 }
 
+void uploadsSubmitted() { budget().onSubmit(); }
+
 void pollCompletedUploads(HostGpu* gpu) {
   static const bool enabled = [] {
     const bool on = pollEachFrameFromEnv(SDL_getenv("CORTEX_POLL_EACH_FRAME"));

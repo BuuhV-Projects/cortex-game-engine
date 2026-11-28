@@ -110,6 +110,9 @@ WGPUTexture acquireSurfaceTexture(HostGpu* gpu);
 // lote de subidas grandes, submete as escritas pendentes e espera a GPU, para o
 // staging do wgpu voltar ao alocador antes do próximo lote.
 void throttleUpload(HostGpu* gpu, size_t bytes);
+// Depois do queue.submit do JS: as escritas pendentes foram com ele. Os submits
+// internos do host não avisam: o lote só zera menos (esvazia mais cedo).
+void uploadsSubmitted();
 // Depois do present: poll NÃO bloqueante, recicla o que a GPU já concluiu.
 // Zera a soma do lote quando a fila esvaziou (onGpuIdle).
 void pollCompletedUploads(HostGpu* gpu);

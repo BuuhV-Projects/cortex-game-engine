@@ -64,7 +64,12 @@ mais lento; no jogo, só um streaming que passe de 64 MiB paga uma espera de at�
 Depois do `wgpuSurfacePresent` (`captureThenPresent`, `surface.cpp`), o host chama
 `wgpuDevicePoll(device, false, nullptr)`: não bloqueia, e recicla o que as submissões já concluídas soltaram. Sem ele,
 o wgpu só recicla quando algum outro caminho faz poll. Quando o poll devolve `true` (fila vazia), o host chama o
-`onGpuIdle()` do lote. Com o poll por quadro desligado, a soma só zera no esvaziamento.
+`onGpuIdle()` do lote. A fila vazia só diz que o que foi **submetido** terminou: as escritas feitas depois do último
+submit seguem no staging. Por isso o lote guarda a parte da soma ainda não submetida (`unsubmittedBytes`), o
+`queueSubmit` do JS chama o `uploadsSubmitted()` depois do `wgpuQueueSubmit` (zera essa parte), e o `onGpuIdle()`
+deixa na soma só o que não foi submetido. Os submits internos do host (sombra, bloom, supersample) não avisam o
+lote: ele só zera menos e esvazia mais cedo, que é o lado seguro. Com o poll por quadro desligado, a soma só zera no
+esvaziamento.
 
 ### 4. Variáveis de ambiente (para medir no mesmo build)
 
@@ -84,8 +89,8 @@ O `buffers.cpp` passava de 500 linhas. A destruição adiada e a telemetria de V
 ## Testes
 
 - `native/tests/upload_budget_test.cpp`: o lote ignora as subidas pequenas, pede o esvaziamento ao passar do lote e
-  zera, soma entre chamadas, zera com a fila vazia (1 MiB por quadro nunca esvazia) e atravessa quadros com a GPU
-  atrás, desligado com 0, e a leitura das variáveis (`uploadBatchBytesFromEnv`,
+  zera, soma entre chamadas, zera com a fila vazia (1 MiB por quadro com submit nunca esvazia), mantém na soma o
+  que não foi submetido (soma, poll ocioso, soma de novo esvazia) e atravessa quadros com a GPU atrás, desligado com 0, e a leitura das variáveis (`uploadBatchBytesFromEnv`,
   `pollEachFrameFromEnv`), e o registro dos buffers mapeados na criação (anota, tira uma vez, esquece no finalize,
   ignora o nulo).
 - `tests/native/upload-budget.test.ts` (Vitest): os três bindings de subida chamam o `throttleUpload`, o unmap do

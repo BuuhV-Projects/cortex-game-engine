@@ -33,21 +33,28 @@ class UploadBudget {
   // hora de submeter e esperar a GPU. A soma atravessa quadros enquanto a GPU
   // não esvazia a fila (ver onGpuIdle).
   bool add(size_t bytes);
-  // A GPU ficou sem nada na fila (o poll por quadro viu tudo concluído): o
-  // staging de tudo que já foi somado voltou ao alocador, então a soma zera
-  // sem esperar. Só a soma de quando a GPU está atrás (o carregamento)
-  // atravessa quadros; o streaming do jogo não acumula até um lote.
-  void onGpuIdle() { pendingBytes_ = 0; }
+  // Um submit da fila levou as escritas pendentes para a GPU: o staging delas
+  // volta ao alocador quando essa submissão terminar.
+  void onSubmit() { unsubmittedBytes_ = 0; }
+  // A GPU terminou tudo que foi submetido (o poll por quadro viu a fila vazia):
+  // o staging das escritas já submetidas voltou ao alocador. As escritas feitas
+  // depois do último submit seguem no staging e continuam na soma. Só a soma
+  // de quando a GPU está atrás (o carregamento) atravessa quadros; o streaming
+  // do jogo não acumula até um lote.
+  void onGpuIdle() { pendingBytes_ = unsubmittedBytes_; }
 
   bool enabled() const { return batchBytes_ > 0; }
   size_t batchBytes() const { return batchBytes_; }
   size_t pendingBytes() const { return pendingBytes_; }
+  size_t unsubmittedBytes() const { return unsubmittedBytes_; }
   size_t flushes() const { return flushes_; }
 
  private:
   size_t batchBytes_;
   size_t minTrackedBytes_;
   size_t pendingBytes_ = 0;
+  // a parte da soma escrita depois do último submit (ainda sem GPU por trás)
+  size_t unsubmittedBytes_ = 0;
   size_t flushes_ = 0;
 };
 

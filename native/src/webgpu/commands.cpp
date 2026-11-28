@@ -625,6 +625,7 @@ napi_value queueSubmit(napi_env env, napi_callback_info info) {
   if (!buffers.empty()) {
     bumpSubmit();
     wgpuQueueSubmit(gpu->queue, buffers.size(), buffers.data());
+    uploadsSubmitted();  // SPEC-0761: o poll ocioso só zera o que foi submetido
   }
   return njs::undefined(env);
 }

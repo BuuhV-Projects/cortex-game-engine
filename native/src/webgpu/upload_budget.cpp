@@ -40,8 +40,11 @@ bool MappedAtCreationRegistry::take(const void* buffer, size_t* bytes) {
 bool UploadBudget::add(size_t bytes) {
   if (!enabled() || bytes < minTrackedBytes_) return false;
   pendingBytes_ += bytes;
+  unsubmittedBytes_ += bytes;
   if (pendingBytes_ < batchBytes_) return false;
+  // o esvaziamento submete as escritas pendentes e espera a GPU terminar
   pendingBytes_ = 0;
+  unsubmittedBytes_ = 0;
   ++flushes_;
   return true;
 }

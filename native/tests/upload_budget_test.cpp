@@ -42,6 +42,7 @@ void testUploadBudgetResetsWhenGpuIdle() {
   webgpu::UploadBudget budget(webgpu::kUploadBatchBytes);
   for (int i = 0; i < kFrames; ++i) {
     CHECK(!budget.add(kPerFrame));
+    budget.onSubmit();  // o render do quadro leva as escritas
     budget.onGpuIdle();
   }
   CHECK(budget.flushes() == 0);
@@ -51,6 +52,27 @@ void testUploadBudgetResetsWhenGpuIdle() {
   CHECK(!budget.add(kBusyWrite));
   CHECK(budget.add(kBusyWrite));
   CHECK(budget.flushes() == 1);
+}
+
+void testUploadBudgetKeepsUnsubmittedWhenGpuIdle() {
+  // as escritas depois do último submit seguram o staging: o poll ocioso não as
+  // zera, e a soma chega ao lote mesmo com a GPU parada entre os quadros
+  constexpr size_t kWrite = 40 * webgpu::kBytesPerMiB;
+  webgpu::UploadBudget budget(webgpu::kUploadBatchBytes);
+  CHECK(!budget.add(kWrite));
+  budget.onGpuIdle();
+  CHECK(budget.pendingBytes() == kWrite);
+  CHECK(budget.add(kWrite));  // 80 MiB sem submit: esvazia
+  CHECK(budget.pendingBytes() == 0);
+  CHECK(budget.unsubmittedBytes() == 0);
+  // só o que foi submetido sai no poll ocioso
+  CHECK(!budget.add(kWrite));
+  budget.onSubmit();
+  constexpr size_t kLate = 8 * webgpu::kBytesPerMiB;
+  CHECK(!budget.add(kLate));
+  budget.onGpuIdle();
+  CHECK(budget.pendingBytes() == kLate);
+  CHECK(budget.unsubmittedBytes() == kLate);
 }
 
 void testUploadBudgetDisabledWithZero() {

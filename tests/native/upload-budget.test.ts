@@ -64,6 +64,11 @@ describe('lote de subidas (SPEC-0761)', () => {
     const throttle = read('src/webgpu/upload_throttle.cpp');
     expect(throttle).toContain('if (wgpuDevicePoll(gpu->device, false, nullptr)) budget().onGpuIdle();');
     expect(read('tests/runner.cpp')).toContain('tests::testUploadBudgetResetsWhenGpuIdle();');
+    // o poll ocioso só zera o que foi submetido: o submit do JS avisa o lote depois do wgpuQueueSubmit
+    const submit = functionBody(read('src/webgpu/commands.cpp'), 'queueSubmit');
+    expect(submit.indexOf('uploadsSubmitted();')).toBeGreaterThan(submit.indexOf('wgpuQueueSubmit(gpu->queue'));
+    expect(read('src/webgpu/upload_budget.h')).toContain('void onGpuIdle() { pendingBytes_ = unsubmittedBytes_; }');
+    expect(read('tests/runner.cpp')).toContain('tests::testUploadBudgetKeepsUnsubmittedWhenGpuIdle();');
   });
 
   it('o present do jogo e o da splash fazem o poll depois do wgpuSurfacePresent', () => {
