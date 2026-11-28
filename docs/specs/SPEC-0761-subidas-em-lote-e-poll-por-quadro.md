@@ -14,7 +14,7 @@ primeiro `submit`, e o `gpu-allocator` abre um bloco de upload atrás do outro. 
 d'água do maior pico fica residente até o fim do processo.
 
 Um protótipo mediu o mecanismo (n=1, Ato 2): WC 1600 → 1116/1216 MB, WS 4741 → 4189/4305 MB. Ele só cobria as
-escritas de fila (as texturas); a malha, que sobe pelo `mappedAtCreation`, entrou depois e falta medir.
+escritas de fila (as texturas); a malha, que sobe pelo `mappedAtCreation`, entrou depois (a medida está no fim).
 
 ## Decisão
 
@@ -101,3 +101,21 @@ O `buffers.cpp` passava de 500 linhas. A destruição adiada e a telemetria de V
 
 No mesmo export, compare `CORTEX_UPLOAD_BATCH_MB=0 CORTEX_POLL_EACH_FRAME=0` (o comportamento anterior) com o padrão,
 e o lote em 32/128 MiB para a curva memória × tempo de boot.
+
+## Medida (2026-11-28)
+
+Export nativo do Port Hollow (main `beb5f9e4`, seed `seed-ato2`, 300 s, autopiloto), com esta engine, o mesmo
+export nas duas variantes e rodadas intercaladas (n=3 de cada). "Desligado" é `CORTEX_UPLOAD_BATCH_MB=0
+CORTEX_POLL_EACH_FRAME=0`. Mediana das amostras depois do carregamento, em MB:
+
+| Rodada | WS ligado | WS desligado | private ligado | private desligado | GPU Shared ligado | GPU Shared desligado |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 3491 | 3992 | 6081 | 6590 | 1210 | 1722 |
+| 2 | 3633 | 3887 | 6223 | 6487 | 1340 | 1594 |
+| 3 | 3471 | 4014 | 6058 | 6615 | 1211 | 1725 |
+| **Mediana** | **3491** | **3992** | **6081** | **6590** | **1211** | **1722** |
+
+O lote corta ~500 MB do working set, e o corte é o do staging de upload (GPU Shared −511 MB). A VRAM não muda
+(2546–2548 MB). O custo por quadro do jogo fica igual: JS mediano de 32,8 contra 32,5 ms, present ~1 ms e o poll por
+quadro 0,04 ms. O fps do relatório (26,3 contra 28,4 na mediana) acompanha a cena que o autopiloto pegou (2,2–3,1 M
+triângulos nas rodadas ligadas, 2,1 M nas desligadas), não o lote.
