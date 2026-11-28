@@ -97,6 +97,7 @@ void configureSurface(HostGpu* gpu, int w, int h) {
 void captureThenPresent(HostGpu* gpu, WGPUTexture swap) {
   if (renderParityCaptureEnabled()) maybeCaptureFrame(gpu, swap);
   wgpuSurfacePresent(gpu->surface);
+  pollCompletedUploads(gpu);  // SPEC-0761
 }
 
 }  // namespace

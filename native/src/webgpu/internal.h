@@ -106,4 +106,11 @@ napi_value contextGetCurrentTexture(napi_env env, napi_callback_info info);
 // splash (splash.cpp), que apresenta um frame próprio por cima.
 WGPUTexture acquireSurfaceTexture(HostGpu* gpu);
 
+// upload_throttle.cpp (SPEC-0761) — depois de cada escrita de fila: passou do
+// lote de subidas grandes, submete as escritas pendentes e espera a GPU, para o
+// staging do wgpu voltar ao alocador antes do próximo lote.
+void throttleUpload(HostGpu* gpu, size_t bytes);
+// Depois do present: poll NÃO bloqueante, recicla o que a GPU já concluiu.
+void pollCompletedUploads(HostGpu* gpu);
+
 }  // namespace webgpu

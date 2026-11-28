@@ -77,6 +77,9 @@ add_executable(cortex_host
   ${TP}/basisu/basisu_transcoder.cpp
   ${TP}/zstd/zstddeclib.c
   src/webgpu/buffers.cpp
+  src/webgpu/deferred_destroy.cpp
+  src/webgpu/upload_budget.cpp
+  src/webgpu/upload_throttle.cpp
   src/webgpu/pass_timing.cpp
   src/webgpu/commands.cpp
   src/webgpu/device.cpp
@@ -373,6 +376,7 @@ add_executable(cortex_host_tests
   tests/font_registry_test.cpp
   tests/relaunch_test.cpp
   tests/dx12_compiler_test.cpp
+  tests/upload_budget_test.cpp
   src/shims/font_registry.cpp
   src/shims/inflate.cpp
   src/shims/audio_decode.cpp
@@ -383,6 +387,7 @@ add_executable(cortex_host_tests
   src/physics/raycast/raycast_world.cpp
   src/webgpu/enums.cpp
   src/webgpu/underwater_params.cpp
+  src/webgpu/upload_budget.cpp
   src/core/crash_handler.cpp
   src/core/relaunch.cpp
   src/core/dx12_compiler.cpp

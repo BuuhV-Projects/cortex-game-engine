@@ -316,6 +316,7 @@ bool splashFrame(HostGpu* gpu, double elapsedMs) {
 
   wgpuTextureViewRelease(swapView);
   wgpuSurfacePresent(gpu->surface);
+  pollCompletedUploads(gpu);  // SPEC-0761: a splash apresenta durante o carregamento
   wgpuTextureRelease(swap);
   return true;
 }
