@@ -253,6 +253,7 @@ napi_value queueWriteTexture(napi_env env, napi_callback_info info) {
   WGPUExtent3D extent = parseExtent(env, args[3]);
   wgpuQueueWriteTexture(gpu->queue, &destination, data, size, &layout,
                         &extent);
+  throttleUpload(gpu, size);  // SPEC-0761
   return njs::undefined(env);
 }
 
@@ -314,6 +315,7 @@ napi_value queueCopyExternalImageToTexture(napi_env env,
   WGPUExtent3D extent = parseExtent(env, args[2]);
   wgpuQueueWriteTexture(gpu->queue, &destination, upload, rowBytes * height,
                         &layout, &extent);
+  throttleUpload(gpu, rowBytes * height);  // SPEC-0761
   return njs::undefined(env);
 }
 

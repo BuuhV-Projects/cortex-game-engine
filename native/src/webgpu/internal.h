@@ -67,12 +67,14 @@ napi_value deviceCreateComputePipeline(napi_env env, napi_callback_info info);
 napi_value deviceCreateComputePipelineAsync(napi_env env,
                                             napi_callback_info info);
 
-// commands.cpp
+// commands.cpp (render_bundles.cpp: o render bundle)
 napi_value deviceCreateCommandEncoder(napi_env env, napi_callback_info info);
 napi_value queueSubmit(napi_env env, napi_callback_info info);
 napi_value queueOnSubmittedWorkDone(napi_env env, napi_callback_info info);
 napi_value deviceCreateRenderBundleEncoder(napi_env env,
                                            napi_callback_info info);
+// compute_pass.cpp — método do GPUCommandEncoder
+napi_value encoderBeginComputePass(napi_env env, napi_callback_info info);
 
 // buffers.cpp — recursos de dados (GPUBuffer, bind groups)
 napi_value deviceCreateBuffer(napi_env env, napi_callback_info info);
@@ -105,5 +107,26 @@ napi_value contextGetCurrentTexture(napi_env env, napi_callback_info info);
 // nullptr se a surface estiver indisponível no frame. Usada pelo present e pela
 // splash (splash.cpp), que apresenta um frame próprio por cima.
 WGPUTexture acquireSurfaceTexture(HostGpu* gpu);
+
+// upload_throttle.cpp (SPEC-0761) — depois de cada escrita de fila: passou do
+// lote de subidas grandes, submete as escritas pendentes e espera a GPU, para o
+// staging do wgpu voltar ao alocador antes do próximo lote.
+void throttleUpload(HostGpu* gpu, size_t bytes);
+// Depois do queue.submit do JS: as escritas pendentes foram com ele. Os submits
+// internos do host não avisam: o lote só zera menos (esvazia mais cedo).
+void uploadsSubmitted();
+// Depois do present: poll NÃO bloqueante, recicla o que a GPU já concluiu.
+// Zera a soma do lote quando a fila esvaziou (onGpuIdle).
+void pollCompletedUploads(HostGpu* gpu);
+// createBuffer: anota o buffer criado com mappedAtCreation sem MAP_* e o
+// tamanho (o wgpu-native v29 não implementa wgpuBufferGetMapState).
+void noteMappedAtCreation(WGPUBuffer buffer, WGPUBufferUsage usage, bool mappedAtCreation,
+                          size_t bytes);
+// finalize do buffer: tira do registro o que nunca foi desmapeado.
+void forgetMappedAtCreation(WGPUBuffer buffer);
+// unmap de um buffer anotado: desmapeia, conta o tamanho no lote (a malha do
+// three sobe assim) e devolve true. Nos outros casos não mexe no buffer e
+// devolve false (o chamador faz o unmap comum).
+bool unmapMappedAtCreation(HostGpu* gpu, WGPUBuffer buffer);
 
 }  // namespace webgpu
