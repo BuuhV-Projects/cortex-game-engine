@@ -383,3 +383,58 @@ fn pooled_prop_is_reshaped_and_turned_dynamic() {
         rn_world_free(w);
     }
 }
+
+/// Altura do chão em (x, z) por um raio de cima pra baixo (o início do `ray_down`).
+unsafe fn ground_height(w: *mut World, x: f64, z: f64) -> Option<f64> {
+    const RAY_START_Y: f64 = 50.0;
+    let hit = rn_world_cast_ray(w, x, RAY_START_Y, z, 0.0, -1.0, 0.0, RAY_LEN, 1.0, 0.0, NO_EXCLUDE);
+    (hit == 1.0).then(|| RAY_START_Y - (&*w).scratch[0])
+}
+
+/// A grade do `rn_collider_heightfield` (SPEC-0759) segue a convenção do
+/// `terrainHeightfield` do jogo: `heights[j + i·(res+1)]` é a altura do vértice
+/// da coluna `i` (anda em X) e da linha `j` (anda em Z), com a grade centrada
+/// na translação do corpo. As alturas sobem 1 por coluna e 10 por linha, então
+/// trocar X por Z (ou tirar a grade do centro) muda cada altura conferida. Os
+/// pontos ficam nas arestas internas, onde a altura é a média dos dois vértices
+/// para qualquer diagonal.
+#[test]
+fn heightfield_follows_the_terrain_column_major_layout() {
+    const RES: usize = 2;
+    const PER_COLUMN: f32 = 1.0;
+    const PER_ROW: f32 = 10.0;
+    const BASE: f32 = 1.0;
+    const SCALE: (f64, f64, f64) = (4.0, 1.0, 8.0);
+    const ORIGIN: (f64, f64) = (10.0, 20.0);
+    let side = RES + 1;
+    let mut heights = vec![0.0_f32; side * side];
+    for i in 0..side {
+        for j in 0..side {
+            heights[j + i * side] = BASE + PER_COLUMN * i as f32 + PER_ROW * j as f32;
+        }
+    }
+    unsafe {
+        let w = rn_world_new(0.0, GRAVITY, 0.0);
+        let body = rn_body_create(w, KIND_FIXED, ORIGIN.0, 0.0, ORIGIN.1, CAN_SLEEP);
+        let collider =
+            rn_collider_heightfield(w, body, heights.as_ptr(), RES, RES, SCALE.0, SCALE.1, SCALE.2);
+        assert!(collider >= 0.0, "a grade vira collider");
+        rn_world_step(w);
+        // (x, z) no mundo e a altura esperada: o vértice do meio e o meio de
+        // arestas internas em X e em Z (célula de 2 m em X e 4 m em Z)
+        let cases = [
+            (ORIGIN.0, ORIGIN.1, 12.0),       // i=1, j=1
+            (ORIGIN.0 - 1.0, ORIGIN.1, 11.5), // entre i=0 e i=1, j=1
+            (ORIGIN.0 + 1.0, ORIGIN.1, 12.5), // entre i=1 e i=2, j=1
+            (ORIGIN.0, ORIGIN.1 - 2.0, 7.0),  // i=1, entre j=0 e j=1
+            (ORIGIN.0, ORIGIN.1 + 2.0, 17.0), // i=1, entre j=1 e j=2
+        ];
+        for (x, z, expected) in cases {
+            let y = ground_height(w, x, z).expect("o raio acerta a grade");
+            assert!((y - expected).abs() < F32_TOLERANCE * 10.0, "({x}, {z}): {y} em vez de {expected}");
+        }
+        // fora da grade (a borda está a 2 m em X do centro) o raio não acerta
+        assert!(ground_height(w, ORIGIN.0 + SCALE.0, ORIGIN.1).is_none(), "nada fora da grade");
+        rn_world_free(w);
+    }
+}

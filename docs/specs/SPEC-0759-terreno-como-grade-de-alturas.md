@@ -95,6 +95,11 @@ com `userData.cortexHeightGrid = resolution`, e o `classify()` do `nativeRaycast
   `heightfieldTrimesh` do shim acerta os mesmos raios que o heightfield do WASM;
 - `native/tests/raycast_grid_test.cpp`: a `HeightGrid` contra a `TriangleBvh` da mesma grade, raio a raio (aleatórios,
   verticais nos vértices e nas arestas, rasantes e paralelos às linhas da grade), e a recusa de buffer que não é grade.
+- `native/rapier-native/src/tests.rs` (`heightfield_follows_the_terrain_column_major_layout`, `cargo test`): o
+  `rn_collider_heightfield` do crate do export segue a ordem do `terrainHeightfield` (`heights[j + i·(res+1)]`, a
+  coluna anda em X e a linha em Z) com a grade centrada na translação do corpo. As alturas sobem 1 por coluna e 10 por
+  linha, e os raios no vértice do meio e no meio das arestas internas conferem cada altura; trocar X por Z ou tirar a
+  grade do centro reprova.
 
 ## Memória (estimativa, por análogo)
 
