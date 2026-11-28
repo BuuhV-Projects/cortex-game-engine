@@ -82,6 +82,8 @@ add_executable(cortex_host
   src/webgpu/upload_throttle.cpp
   src/webgpu/pass_timing.cpp
   src/webgpu/commands.cpp
+  src/webgpu/render_bundles.cpp
+  src/webgpu/compute_pass.cpp
   src/webgpu/device.cpp
   src/webgpu/enums.cpp
   src/webgpu/layouts.cpp

@@ -67,12 +67,14 @@ napi_value deviceCreateComputePipeline(napi_env env, napi_callback_info info);
 napi_value deviceCreateComputePipelineAsync(napi_env env,
                                             napi_callback_info info);
 
-// commands.cpp
+// commands.cpp (render_bundles.cpp: o render bundle)
 napi_value deviceCreateCommandEncoder(napi_env env, napi_callback_info info);
 napi_value queueSubmit(napi_env env, napi_callback_info info);
 napi_value queueOnSubmittedWorkDone(napi_env env, napi_callback_info info);
 napi_value deviceCreateRenderBundleEncoder(napi_env env,
                                            napi_callback_info info);
+// compute_pass.cpp — método do GPUCommandEncoder
+napi_value encoderBeginComputePass(napi_env env, napi_callback_info info);
 
 // buffers.cpp — recursos de dados (GPUBuffer, bind groups)
 napi_value deviceCreateBuffer(napi_env env, napi_callback_info info);

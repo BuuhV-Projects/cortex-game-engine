@@ -81,10 +81,12 @@ esvaziamento.
 
 A configuração que ficou valendo vai para o `perf-log.txt` no primeiro uso (`upload-batch: …`).
 
-### 5. Divisão do `buffers.cpp`
+### 5. Divisão do `buffers.cpp` e do `commands.cpp`
 
 O `buffers.cpp` passava de 500 linhas. A destruição adiada e a telemetria de VRAM (ADR-0153) saem para
-`native/src/webgpu/deferred_destroy.cpp`, sem mudança de comportamento.
+`native/src/webgpu/deferred_destroy.cpp`, sem mudança de comportamento. O `commands.cpp` também passava de 500 linhas (o `queueSubmit`
+avisa o lote): o render bundle sai para `render_bundles.cpp` e o compute pass para `compute_pass.cpp`, também sem
+mudança de comportamento.
 
 ## Testes
 
