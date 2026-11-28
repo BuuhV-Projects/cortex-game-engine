@@ -105,22 +105,32 @@ function sequentialIndices(n: number): Uint32Array {
 export function forEachWorldTrimesh(obj: Object3D, add: (verts: Float32Array, indices: Uint32Array) => void): void {
   obj.updateWorldMatrix(true, true);
   const v = new Vector3();
-  obj.traverse((o) => {
-    const mesh = o as Mesh;
-    if (mesh.userData['cortexOutline'] === true) return;
-    if (!(mesh as { isMesh?: boolean }).isMesh || !mesh.geometry) return;
-    const pos = mesh.geometry.attributes['position'];
-    if (!pos) return;
-    const verts = new Float32Array(pos.count * 3);
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
-      verts[i * 3] = v.x;
-      verts[i * 3 + 1] = v.y;
-      verts[i * 3 + 2] = v.z;
-    }
-    // Typed → typed, sem array JS no meio: no Hermes o `Uint32Array.from` montava um array do tamanho
-    // da malha e estourava o heap do export com ~1,2 M vértices de rua + terreno (SPEC-0661).
-    const idx = mesh.geometry.index;
-    add(verts, idx ? new Uint32Array(idx.array) : sequentialIndices(pos.count));
-  });
+  obj.traverse((o) => worldTrimeshOf(o, add, v));
+}
+
+/**
+ * O trimesh em espaço-mundo de UM nó (`add` não é chamado se ele não for malha, for outline ou não tiver
+ * posição), com a `matrixWorld` já em dia.
+ */
+export function worldTrimeshOf(
+  o: Object3D,
+  add: (verts: Float32Array, indices: Uint32Array) => void,
+  v: Vector3 = new Vector3(),
+): void {
+  const mesh = o as Mesh;
+  if (mesh.userData['cortexOutline'] === true) return;
+  if (!(mesh as { isMesh?: boolean }).isMesh || !mesh.geometry) return;
+  const pos = mesh.geometry.attributes['position'];
+  if (!pos) return;
+  const verts = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+    verts[i * 3] = v.x;
+    verts[i * 3 + 1] = v.y;
+    verts[i * 3 + 2] = v.z;
+  }
+  // Typed → typed, sem array JS no meio: no Hermes o `Uint32Array.from` montava um array do tamanho
+  // da malha e estourava o heap do export com ~1,2 M vértices de rua + terreno (SPEC-0661).
+  const idx = mesh.geometry.index;
+  add(verts, idx ? new Uint32Array(idx.array) : sequentialIndices(pos.count));
 }

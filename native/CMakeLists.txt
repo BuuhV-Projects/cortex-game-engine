@@ -63,6 +63,7 @@ add_executable(cortex_host
   src/shims/rapier.cpp
   src/shims/raycast_shim.cpp
   src/physics/raycast/triangle_bvh.cpp
+  src/physics/raycast/height_grid.cpp
   src/physics/raycast/instance_set.cpp
   src/physics/raycast/raycast_world.cpp
   src/shims/steam_api.cpp
@@ -366,6 +367,7 @@ add_executable(cortex_host_tests
   tests/underwater_test.cpp
   tests/raycast_test.cpp
   tests/raycast_parity_test.cpp
+  tests/raycast_grid_test.cpp
   tests/window_size_test.cpp
   tests/inflate_test.cpp
   tests/audio_decode_test.cpp
@@ -379,6 +381,7 @@ add_executable(cortex_host_tests
   src/shims/audio_voices.cpp
   src/shims/stb_image_impl.cpp
   src/physics/raycast/triangle_bvh.cpp
+  src/physics/raycast/height_grid.cpp
   src/physics/raycast/instance_set.cpp
   src/physics/raycast/raycast_world.cpp
   src/webgpu/enums.cpp

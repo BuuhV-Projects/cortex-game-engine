@@ -135,6 +135,8 @@ export class Terrain {
     geo.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
     geo.setAttribute('normal', new BufferAttribute(new Float32Array(positions.length), 3));
     geo.setIndex(new BufferAttribute(gridIndex(this.resolution), 1));
+    // grade de alturas: o raycast nativo guarda só os Y, sem índice nem BVH (SPEC-0759)
+    geo.userData['cortexHeightGrid'] = this.resolution;
     this.geometry = geo;
     this.refreshShading();
 

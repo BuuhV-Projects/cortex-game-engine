@@ -23,6 +23,10 @@ double rn_collider_shape(RnWorld* world, double body, double shapeKind,
 double rn_collider_trimesh(RnWorld* world, double body, const float* verts,
                            size_t nverts, const uint32_t* indices,
                            size_t nidx);
+// Grade de alturas (SPEC-0759): column-major, (nrows+1)*(ncols+1) alturas.
+double rn_collider_heightfield(RnWorld* world, double body,
+                               const float* heights, size_t nrows,
+                               size_t ncols, double sx, double sy, double sz);
 void rn_body_get(RnWorld* world, double body, double what);
 void rn_body_set(RnWorld* world, double body, double what, double x, double y,
                  double z, double qw, double wake);
@@ -177,6 +181,39 @@ napi_value jsColliderTrimesh(napi_env env, napi_callback_info info) {
                                idxCount));
 }
 
+// (world, body, nrows, ncols, Float32Array heights, sx, sy, sz) -- SPEC-0759.
+napi_value jsColliderHeightfield(napi_env env, napi_callback_info info) {
+  constexpr size_t kArgs = 8;
+  constexpr size_t kHeights = 4;
+  size_t argc = kArgs;
+  napi_value values[kArgs];
+  napi_get_cb_info(env, info, &argc, values, nullptr, nullptr);
+  if (argc < kArgs) return njs::undefined(env);
+  double num[kArgs] = {};
+  for (size_t i = 0; i < kArgs; ++i) {
+    if (i != kHeights) napi_get_value_double(env, values[i], &num[i]);
+  }
+  napi_typedarray_type type;
+  size_t count = 0;
+  void* heights = nullptr;
+  napi_value ab = nullptr;
+  size_t offset = 0;
+  if (napi_get_typedarray_info(env, values[kHeights], &type, &count, &heights,
+                               &ab, &offset) != napi_ok ||
+      type != napi_float32_array) {
+    return njs::undefined(env);
+  }
+  const size_t nrows = num[2] > 0 ? static_cast<size_t>(num[2]) : 0;
+  const size_t ncols = num[3] > 0 ? static_cast<size_t>(num[3]) : 0;
+  if (nrows == 0 || ncols == 0 || count < (nrows + 1) * (ncols + 1)) {
+    return njs::undefined(env);
+  }
+  return numberResult(
+      env, rn_collider_heightfield(worldFromArg(num[0]), num[1],
+                                   static_cast<const float*>(heights), nrows,
+                                   ncols, num[5], num[6], num[7]));
+}
+
 napi_value jsBodyGet(napi_env env, napi_callback_info info) {
   readArgs(env, info, 3);
   rn_body_get(worldFromArg(args[0]), args[1], args[2]);
@@ -313,6 +350,7 @@ void registerRapier(napi_env env) {
   njs::setMethod(env, native, "bodyCreate", jsBodyCreate);
   njs::setMethod(env, native, "colliderShape", jsColliderShape);
   njs::setMethod(env, native, "colliderTrimesh", jsColliderTrimesh);
+  njs::setMethod(env, native, "colliderHeightfield", jsColliderHeightfield);
   njs::setMethod(env, native, "bodyGet", jsBodyGet);
   njs::setMethod(env, native, "bodySet", jsBodySet);
   // Veiculo raycast (SPEC-0209) — o que faltava pra jogo de carro rodar no host.

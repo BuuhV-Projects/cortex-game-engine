@@ -211,6 +211,38 @@ pub unsafe extern "C" fn rn_collider_trimesh(
     (index as u64 + ((generation as u64) << 32)) as f64
 }
 
+/// Grade de alturas (SPEC-0759), na ordem do `ColliderDesc.heightfield` do
+/// rapier3d-compat: `nrows` × `ncols` células, `heights` com
+/// (nrows+1)·(ncols+1) alturas em column-major (a linha anda em Z, a coluna
+/// em X) e a escala do parry. Sem `ZIGZAG_SUBDIVISION`: a diagonal padrão
+/// (p10–p01) já é a do `gridIndex` do Terrain. Devolve -1 com grade vazia.
+///
+/// # Safety: heights aponta pra (nrows+1)·(ncols+1) f32.
+#[no_mangle]
+pub unsafe extern "C" fn rn_collider_heightfield(
+    world: *mut World,
+    body: f64,
+    heights: *const f32,
+    nrows: usize,
+    ncols: usize,
+    sx: f64,
+    sy: f64,
+    sz: f64,
+) -> f64 {
+    if nrows == 0 || ncols == 0 || heights.is_null() {
+        return -1.0;
+    }
+    let w = &mut *world;
+    let slice = std::slice::from_raw_parts(heights, (nrows + 1) * (ncols + 1));
+    let matrix = rapier3d::na::DMatrix::from_column_slice(nrows + 1, ncols + 1, slice);
+    let builder = ColliderBuilder::heightfield(matrix, vector![sx as f32, sy as f32, sz as f32]);
+    let handle =
+        w.colliders
+            .insert_with_parent(builder, unpack_handle(body), &mut w.bodies);
+    let (index, generation) = handle.into_raw_parts();
+    (index as u64 + ((generation as u64) << 32)) as f64
+}
+
 /// what: 0 = translation · 1 = rotation (xyzw) · 2 = linvel · 3 = angvel ·
 /// 4 = tipo · 5 = nº colliders · 6 = massa · 7 = ligado (0/1) ·
 /// 8 = dormindo (0/1)

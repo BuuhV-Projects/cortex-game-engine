@@ -92,10 +92,11 @@ export async function setupVehicle(
   cfg: VehicleSetupConfig,
 ): Promise<VehicleHandle> {
   const physics = await RapierPhysics.create();
-  // Terreno + road viram colliders estáticos (as rodas raycastam no WASM).
+  // Terreno (grade de alturas, SPEC-0759) + road (trimesh) viram colliders estáticos (as rodas raycastam no WASM).
   game.scene.getThreeScene().traverse((o: Object3D) => {
     const ud = o.userData as Record<string, unknown>;
-    if (ud['cortexTerrain'] || ud['cortexRoad']) physics.addTrimeshFromObject(o);
+    if (ud['cortexTerrain']) physics.addTerrainFromObject(o);
+    else if (ud['cortexRoad']) physics.addTrimeshFromObject(o);
   });
   const vehicle = physics.createVehicle({
     position: { x: carObj.position.x, y: carObj.position.y + 2, z: carObj.position.z },
