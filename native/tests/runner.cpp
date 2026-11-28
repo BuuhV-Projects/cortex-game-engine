@@ -13,6 +13,9 @@ void testRaycastMatrizComEscalaNaoUniforme();
 void testRaycastBvhIgualForcaBruta();
 void testRaycastInstanciasEPodaPorEntrada();
 void testRaycastRecusaIndiceForaDoBuffer();
+void testRaycastGradeIgualBvh();
+void testRaycastGradeNasArestasEVertices();
+void testRaycastGradeNoMundoERecusa();
 void testRaycastBateComOGoldenDoJs();
 void testFormatFromString();
 void testWindowSizeParse();
@@ -287,6 +290,9 @@ int main() {
   tests::testRaycastBvhIgualForcaBruta();
   tests::testRaycastInstanciasEPodaPorEntrada();
   tests::testRaycastRecusaIndiceForaDoBuffer();
+  tests::testRaycastGradeIgualBvh();
+  tests::testRaycastGradeNasArestasEVertices();
+  tests::testRaycastGradeNoMundoERecusa();
   tests::testRaycastBateComOGoldenDoJs();
   return testing::summary();
 }

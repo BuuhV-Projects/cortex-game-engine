@@ -1464,6 +1464,30 @@ simples; a migração do player pro CharacterController do Rapier vem depois (TD
 Autoria data-driven do Rapier (nó na cena + Inspector) ainda **não** existe — por ora
 o Rapier é montado em código (`main.ts`).
 
+### Chão estático: terreno como grade de alturas — SPEC-0759 / ADR-0760
+
+- **`RapierPhysics.addTerrainFromObject(obj)`** — o chão de um terreno: cada nó de `Terrain` sem giro vira
+  **grade de alturas** (`HeightField` do parry, sem vértices, índice nem BVH do trimesh) e o resto das malhas
+  (estrada, props) segue **trimesh**, como no `addTrimeshFromObject`. Com um Rapier sem o
+  `ColliderDesc.heightfield` (shim do Studio ou host anterior à SPEC-0759, no export), leva tudo como trimesh.
+- **`RapierPhysics.addHeightfield(grid)`** — adiciona uma `TerrainHeightfieldGrid` como corpo fixo, na translação da grade.
+- **`terrainHeightfield(mesh)`** — a `TerrainHeightfieldGrid` de um nó de `Terrain` (com a `matrixWorld` em dia), ou `null`
+  quando a grade não reproduz o trimesh (não é terreno, tem giro, escala não positiva, morph ou o `position` fora de
+  `(res+1)²` vértices). As alturas são o Y do atributo (com o corte das estradas).
+- **`TerrainHeightfieldGrid`** — `{ rows, cols, heights, scale, translation }`: `rows` células em Z, `cols` em X, `heights`
+  com `(rows+1)·(cols+1)` alturas em column-major (`heights[j + i·(rows+1)]`, i em X e j em Z), `scale` do parry
+  (largura em X, multiplicador da altura, profundidade em Z) e `translation` = centro da grade em mundo.
+
+```ts
+import { RapierPhysics, terrainHeightfield } from 'cortex-game-engine'
+
+const physics = await RapierPhysics.create()
+physics.addTerrainFromObject(terrainRoot) // grade no Terrain, trimesh na estrada
+// ou à mão, para um nó só:
+const grid = terrainHeightfield(terrainMesh)
+if (grid) physics.addHeightfield(grid)
+```
+
 ## Veículos: carro de simulação e frota arcade (kart / corrida) — ADR-0256 / SPEC-0259
 
 Dois modos. **Simulação** (um carro, suspensão de verdade, capota): `setupVehicle`

@@ -40,7 +40,7 @@ bool releaseSlot(std::vector<std::unique_ptr<T>>& slots, std::vector<int32_t>& f
 
 }  // namespace
 
-int32_t RaycastWorld::addGeometry(std::unique_ptr<TriangleBvh> bvh) {
+int32_t RaycastWorld::addGeometry(std::unique_ptr<RaycastShape> bvh) {
   if (!bvh) return kNone;
   liveGeometries_++;
   return acquireSlot(geometries_, freeGeometries_, std::move(bvh));
@@ -61,12 +61,12 @@ InstanceSet* RaycastWorld::instances(int32_t id) {
 
 void RaycastWorld::removeInstances(int32_t id) { releaseSlot(instanceSets_, freeInstanceSets_, id); }
 
-const TriangleBvh* RaycastWorld::geometry(int32_t id) const {
+const RaycastShape* RaycastWorld::geometry(int32_t id) const {
   if (id < 0 || static_cast<size_t>(id) >= geometries_.size()) return nullptr;
   return geometries_[static_cast<size_t>(id)].get();
 }
 
-bool RaycastWorld::testMesh(const TriangleBvh& bvh, Side side, const double* world, const WorldRay& ray, Hit* best,
+bool RaycastWorld::testMesh(const RaycastShape& bvh, Side side, const double* world, const WorldRay& ray, Hit* best,
                             bool haveBest) {
   double inv[kMatrixElements];
   if (!invertAffine(world, inv)) return false;
@@ -93,7 +93,7 @@ bool RaycastWorld::firstHit(const WorldRay& ray, const Candidate* candidates, si
   for (size_t i = 0; i < count; i++) {
     const Candidate& c = candidates[i];
     if (have && c.entry > out->distance) break;  // nada daqui pra frente acerta antes
-    const TriangleBvh* bvh = geometry(c.geometry);
+    const RaycastShape* bvh = geometry(c.geometry);
     if (bvh == nullptr || c.matrix == nullptr) continue;
     if (c.instances == kNone) {
       if (testMesh(*bvh, c.side, c.matrix, ray, out, have)) {
