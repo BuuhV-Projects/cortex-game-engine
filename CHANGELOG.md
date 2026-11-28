@@ -1,3 +1,10 @@
+## [1.6.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.6.1...v1.6.2) (2026-11-28)
+
+
+### Performance Improvements
+
+* **native:** subidas grandes em lotes de 64 MiB e poll por quadro (SPEC-0761) ([#121](https://github.com/BuuhV-Projects/cortex-game-engine/issues/121)) ([031cfbd](https://github.com/BuuhV-Projects/cortex-game-engine/commit/031cfbd93ba7d674d9fd7d93f1dc95d21e69897b))
+
 ## [1.6.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.6.0...v1.6.1) (2026-11-28)
 
 
