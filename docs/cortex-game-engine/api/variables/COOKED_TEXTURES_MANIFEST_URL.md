@@ -8,6 +8,6 @@
 
 > `const` **COOKED\_TEXTURES\_MANIFEST\_URL**: `"assets/cooked-textures.json"` = `'assets/cooked-textures.json'`
 
-Defined in: [src/scene/cookedTextures.ts:16](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/cookedTextures.ts#L16)
+Defined in: src/scene/cookedTextures.ts:16
 
 URL do manifesto que o cook grava no pak.

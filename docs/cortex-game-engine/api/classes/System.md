@@ -6,7 +6,7 @@
 
 # Abstract Class: System
 
-Defined in: [src/ecs/System.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L36)
+Defined in: src/ecs/System.ts:36
 
 Classe base para todos os sistemas do ECS.
 
@@ -77,7 +77,7 @@ class MovementSystem extends System {
 
 > **keepOnClear**: `boolean` = `false`
 
-Defined in: [src/ecs/System.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L51)
+Defined in: src/ecs/System.ts:51
 
 Se `true`, `World.clear()` PRESERVA este sistema (não chama `dispose`
 nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
@@ -90,7 +90,7 @@ nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: [src/ecs/System.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L80)
+Defined in: src/ecs/System.ts:80
 
 Predicado opcional de PAUSA: se definido e retornar `true` num tick, o
 `World` pula o `update` deste sistema nesse frame. Usado, por ex., pra pausar
@@ -107,7 +107,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `0`
 
-Defined in: [src/ecs/System.ts:43](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L43)
+Defined in: src/ecs/System.ts:43
 
 Prioridade de execução deste sistema.
 
@@ -120,7 +120,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` `optional` **profileLabel?**: `string`
 
-Defined in: [src/ecs/System.ts:58](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L58)
+Defined in: src/ecs/System.ts:58
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -132,7 +132,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: `ComponentClass`[] = `[]`
 
-Defined in: [src/ecs/System.ts:72](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L72)
+Defined in: src/ecs/System.ts:72
 
 Construtores dos componentes que este sistema requer.
 
@@ -154,7 +154,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **dispose**(): `void`
 
-Defined in: [src/ecs/System.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L100)
+Defined in: src/ecs/System.ts:100
 
 Libera recursos ao remover o sistema — chamado por [World.clear](World.md#clear) (e
 pode ser chamado manualmente). No-op por padrão; sobrescreva pra liberar
@@ -171,7 +171,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > `abstract` **update**(`entities`, `deltaTime`): `void`
 
-Defined in: [src/ecs/System.ts:92](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L92)
+Defined in: src/ecs/System.ts:92
 
 Executa a lógica do sistema para o frame/passo atual.
 

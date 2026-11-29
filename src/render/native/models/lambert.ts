@@ -204,7 +204,7 @@ fn vs(vin : VIn) -> VOut {
  * `emissive`, `normalGeometry` (before the face flip) and `normal`, `sunColor` (with the sun
  * shadow when the variant receives it).
  */
-export function litSurfaceWgsl(variant: readonly string[], diffuseWgsl?: string): string {
+export function litSurfaceWgsl(variant: readonly string[], diffuseWgsl?: string, normalSampleWgsl?: string): string {
   const has = (f: string) => variant.includes(f);
   // `diffuseWgsl` replaces the base color (a material whose colorNode the native renderer reproduces, SPEC-0662)
   const base = diffuseWgsl ?? /* wgsl */ `
@@ -221,19 +221,22 @@ export function litSurfaceWgsl(variant: readonly string[], diffuseWgsl?: string)
   let normalGeometry = normalize(in.normalView);
   var normal = normalGeometry;
   ${has('doubleSide') ? 'normal = normalGeometry * vec3<f32>((f32(isFront) * 2.0) - 1.0);' : ''}
-  ${has('normalMap') ? normalMapWgsl(has('doubleSide')) : ''}
+  ${has('normalMap') ? normalMapWgsl(has('doubleSide')) : normalSampleWgsl !== undefined ? normalMapWgsl(has('doubleSide'), normalSampleWgsl) : ''}
   var sunColor = lights.sunColor;
   ${has('receiveShadow') ? 'sunColor = sunColor * nativeShadow(in.positionWorld, normalize((vec4<f32>(normal, 0.0) * view.view).xyz), in.positionView);' : ''}
   let sunDirection = nativeSunDirection();
 `;
 }
 
+/** The material's `normalMap` sample (`sampleWgsl` of `normalMapWgsl` replaces it: the terrain's blend, SPEC-0780). */
+const NORMAL_MAP_SAMPLE = 'textureSample(normalTexture, normalSampler, (params.normalMapTransform * vec3<f32>(in.uv, 1.0)).xy)';
+
 /**
  * Tangent-space normal map without a tangent attribute (SPEC-0659): the three's `TangentUtils`
  * frame from screen derivatives, in the order of its WGSL (WebGPU negates the y derivatives).
  * Only `standard` accepts `normalMap`, so `params.normalMapTransform`/`normalScale` are its fields.
  */
-function normalMapWgsl(doubleSide: boolean): string {
+function normalMapWgsl(doubleSide: boolean, sampleWgsl = NORMAL_MAP_SAMPLE): string {
   const face = doubleSide ? '((f32(isFront) * 2.0) - 1.0)' : '1.0';
   return /* wgsl */ `
   let q1perp = cross(-dpdy(in.positionView), normal);
@@ -249,7 +252,7 @@ function normalMapWgsl(doubleSide: boolean): string {
   }
   let faceSign = ${face};
   let tbn = mat3x3<f32>((frameT * vec3<f32>(frameScale)) * vec3<f32>(faceSign), (frameB * frameScale) * vec3<f32>(faceSign), normal);
-  let normalSample = (textureSample(normalTexture, normalSampler, (params.normalMapTransform * vec3<f32>(in.uv, 1.0)).xy) * vec4<f32>(2.0)) - vec4<f32>(1.0);
+  let normalSample = (${sampleWgsl} * vec4<f32>(2.0)) - vec4<f32>(1.0);
   normal = normalize(tbn * vec3<f32>(normalSample.xy * params.normalScale, normalSample.z));`;
 }
 

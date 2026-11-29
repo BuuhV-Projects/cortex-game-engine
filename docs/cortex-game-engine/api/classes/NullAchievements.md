@@ -6,7 +6,7 @@
 
 # Class: NullAchievements
 
-Defined in: [src/core/achievements.ts:99](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/achievements.ts#L99)
+Defined in: src/core/achievements.ts:99
 
 Sem plataforma: guarda na sessão e registra no `debug`. Não persiste.
 
@@ -30,7 +30,7 @@ Sem plataforma: guarda na sessão e registra no `debug`. Não persiste.
 
 > `readonly` **backend**: `"null"` = `'null'`
 
-Defined in: [src/core/achievements.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/achievements.ts#L100)
+Defined in: src/core/achievements.ts:100
 
 Implementação ligada (log, testes, UI que só faz sentido com plataforma).
 
@@ -44,7 +44,7 @@ Implementação ligada (log, testes, UI que só faz sentido com plataforma).
 
 > **has**(`id`): `boolean`
 
-Defined in: [src/core/achievements.ts:110](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/achievements.ts#L110)
+Defined in: src/core/achievements.ts:110
 
 `true` se a conquista já está desbloqueada.
 
@@ -68,7 +68,7 @@ Defined in: [src/core/achievements.ts:110](https://github.com/BuuhV-Projects/cor
 
 > **unlock**(`id`): `boolean`
 
-Defined in: [src/core/achievements.ts:103](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/achievements.ts#L103)
+Defined in: src/core/achievements.ts:103
 
 Desbloqueia a conquista. Idempotente: se ela já foi desbloqueada, não chama
 a plataforma de novo.

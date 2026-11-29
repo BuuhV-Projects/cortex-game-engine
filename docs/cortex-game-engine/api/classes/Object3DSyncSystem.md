@@ -6,7 +6,7 @@
 
 # Class: Object3DSyncSystem
 
-Defined in: [src/systems/Object3DSyncSystem.ts:29](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/Object3DSyncSystem.ts#L29)
+Defined in: src/systems/Object3DSyncSystem.ts:29
 
 Sincroniza `TransformComponent` → `Object3D.position` / `rotation.y`.
 
@@ -51,7 +51,7 @@ congela). Para mover uma delas, [Object3DSyncSystem.unfreeze](#unfreeze).
 
 > **keepOnClear**: `boolean` = `false`
 
-Defined in: [src/ecs/System.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L51)
+Defined in: src/ecs/System.ts:51
 
 Se `true`, `World.clear()` PRESERVA este sistema (não chama `dispose`
 nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
@@ -68,7 +68,7 @@ nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: [src/ecs/System.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L80)
+Defined in: src/ecs/System.ts:80
 
 Predicado opcional de PAUSA: se definido e retornar `true` num tick, o
 `World` pula o `update` deste sistema nesse frame. Usado, por ex., pra pausar
@@ -89,7 +89,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `10`
 
-Defined in: [src/systems/Object3DSyncSystem.ts:32](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/Object3DSyncSystem.ts#L32)
+Defined in: src/systems/Object3DSyncSystem.ts:32
 
 Prioridade de execução deste sistema.
 
@@ -106,7 +106,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"Object3DSyncSystem"` = `'Object3DSyncSystem'`
 
-Defined in: [src/systems/Object3DSyncSystem.ts:30](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/Object3DSyncSystem.ts#L30)
+Defined in: src/systems/Object3DSyncSystem.ts:30
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -122,7 +122,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: (*typeof* [`TransformComponent`](TransformComponent.md) \| *typeof* [`Object3DComponent`](Object3DComponent.md))[]
 
-Defined in: [src/systems/Object3DSyncSystem.ts:31](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/Object3DSyncSystem.ts#L31)
+Defined in: src/systems/Object3DSyncSystem.ts:31
 
 Construtores dos componentes que este sistema requer.
 
@@ -148,7 +148,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **dispose**(): `void`
 
-Defined in: [src/ecs/System.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L100)
+Defined in: src/ecs/System.ts:100
 
 Libera recursos ao remover o sistema — chamado por [World.clear](World.md#clear) (e
 pode ser chamado manualmente). No-op por padrão; sobrescreva pra liberar
@@ -169,7 +169,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > **update**(`entities`): `void`
 
-Defined in: [src/systems/Object3DSyncSystem.ts:93](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/Object3DSyncSystem.ts#L93)
+Defined in: src/systems/Object3DSyncSystem.ts:93
 
 Executa a lógica do sistema para o frame/passo atual.
 
@@ -199,7 +199,7 @@ Entidades filtradas pelo `World` que possuem todos os
 
 > `static` **freeze**(`entity`): `boolean`
 
-Defined in: [src/systems/Object3DSyncSystem.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/Object3DSyncSystem.ts#L51)
+Defined in: src/systems/Object3DSyncSystem.ts:51
 
 Congela a entidade (SPEC-0684): copia o transform para o `Object3D` uma vez
 (posição, ordem `YXZ` e yaw — o que um quadro do sync faria) e a tira do laço
@@ -230,7 +230,7 @@ Object3DSyncSystem.freeze(placa); // não se move mais; o sync deixa de visitá-
 
 > `static` **isFrozen**(`entity`): `boolean`
 
-Defined in: [src/systems/Object3DSyncSystem.ts:81](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/Object3DSyncSystem.ts#L81)
+Defined in: src/systems/Object3DSyncSystem.ts:81
 
 A entidade está congelada (fora do laço do sync, SPEC-0684)?
 
@@ -250,7 +250,7 @@ A entidade está congelada (fora do laço do sync, SPEC-0684)?
 
 > `static` **unfreeze**(`entity`): `void`
 
-Defined in: [src/systems/Object3DSyncSystem.ts:73](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/Object3DSyncSystem.ts#L73)
+Defined in: src/systems/Object3DSyncSystem.ts:73
 
 Devolve a entidade ao laço (SPEC-0684): no próximo quadro o transform volta a
 ser copiado para o `Object3D`. Para mover uma estática que o merge congelou —

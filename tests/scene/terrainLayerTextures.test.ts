@@ -59,7 +59,7 @@ describe('texturas de camada do terreno (SPEC-0652, SPEC-0757)', () => {
     await settle();
     releaseOld();
     await settle();
-    const nodes = (t as unknown as { layerTexNodes: { value: Texture | null }[] }).layerTexNodes;
+    const nodes = (t as unknown as { painter: { layerTexNodes: { value: Texture | null }[] } }).painter.layerTexNodes;
     expect(nodes[0]!.value).toBe(textures.get('assets/nova.png'));
   });
 });

@@ -6,7 +6,7 @@
 
 # Interface: UnderwaterUniforms
 
-Defined in: [src/core/UnderwaterPass.ts:34](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/UnderwaterPass.ts#L34)
+Defined in: src/core/UnderwaterPass.ts:34
 
 Uniforms do efeito, compartilhados entre o pipeline próprio e o grafo do `PostFX` (opção `underwater`).
 
@@ -16,7 +16,7 @@ Uniforms do efeito, compartilhados entre o pipeline próprio e o grafo do `PostF
 
 > **amount**: `object`
 
-Defined in: [src/core/UnderwaterPass.ts:35](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/UnderwaterPass.ts#L35)
+Defined in: src/core/UnderwaterPass.ts:35
 
 #### value
 
@@ -28,7 +28,7 @@ Defined in: [src/core/UnderwaterPass.ts:35](https://github.com/BuuhV-Projects/co
 
 > **amplitude**: `object`
 
-Defined in: [src/core/UnderwaterPass.ts:38](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/UnderwaterPass.ts#L38)
+Defined in: src/core/UnderwaterPass.ts:38
 
 #### value
 
@@ -40,7 +40,7 @@ Defined in: [src/core/UnderwaterPass.ts:38](https://github.com/BuuhV-Projects/co
 
 > **brightness**: `object`
 
-Defined in: [src/core/UnderwaterPass.ts:37](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/UnderwaterPass.ts#L37)
+Defined in: src/core/UnderwaterPass.ts:37
 
 #### value
 
@@ -52,7 +52,7 @@ Defined in: [src/core/UnderwaterPass.ts:37](https://github.com/BuuhV-Projects/co
 
 > **color**: `object`
 
-Defined in: [src/core/UnderwaterPass.ts:41](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/UnderwaterPass.ts#L41)
+Defined in: src/core/UnderwaterPass.ts:41
 
 #### value
 
@@ -64,7 +64,7 @@ Defined in: [src/core/UnderwaterPass.ts:41](https://github.com/BuuhV-Projects/co
 
 > **frequency**: `object`
 
-Defined in: [src/core/UnderwaterPass.ts:39](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/UnderwaterPass.ts#L39)
+Defined in: src/core/UnderwaterPass.ts:39
 
 #### value
 
@@ -76,7 +76,7 @@ Defined in: [src/core/UnderwaterPass.ts:39](https://github.com/BuuhV-Projects/co
 
 > **speed**: `object`
 
-Defined in: [src/core/UnderwaterPass.ts:40](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/UnderwaterPass.ts#L40)
+Defined in: src/core/UnderwaterPass.ts:40
 
 #### value
 
@@ -88,7 +88,7 @@ Defined in: [src/core/UnderwaterPass.ts:40](https://github.com/BuuhV-Projects/co
 
 > **tint**: `object`
 
-Defined in: [src/core/UnderwaterPass.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/UnderwaterPass.ts#L36)
+Defined in: src/core/UnderwaterPass.ts:36
 
 #### value
 

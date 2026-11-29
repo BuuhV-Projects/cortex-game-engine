@@ -6,7 +6,7 @@
 
 # Class: FollowCamera2DSystem
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:64](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L64)
+Defined in: src/systems/FollowCamera2DSystem.ts:64
 
 Câmera de plataforma 2.5D: segue o alvo (entidade com
 [FollowCameraTargetComponent](FollowCameraTargetComponent.md)) no **plano XY** (sobe/desce/lados), com
@@ -25,7 +25,7 @@ característico do 2.5D — o `pitch` reforça a profundidade/parallax.
 
 > **new FollowCamera2DSystem**(`camera`, `options?`): `FollowCamera2DSystem`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L80)
+Defined in: src/systems/FollowCamera2DSystem.ts:80
 
 #### Parameters
 
@@ -51,7 +51,7 @@ Defined in: [src/systems/FollowCamera2DSystem.ts:80](https://github.com/BuuhV-Pr
 
 > **keepOnClear**: `boolean` = `false`
 
-Defined in: [src/ecs/System.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L51)
+Defined in: src/ecs/System.ts:51
 
 Se `true`, `World.clear()` PRESERVA este sistema (não chama `dispose`
 nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
@@ -68,7 +68,7 @@ nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: [src/ecs/System.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L80)
+Defined in: src/ecs/System.ts:80
 
 Predicado opcional de PAUSA: se definido e retornar `true` num tick, o
 `World` pula o `update` deste sistema nesse frame. Usado, por ex., pra pausar
@@ -89,7 +89,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `30`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:67](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L67)
+Defined in: src/systems/FollowCamera2DSystem.ts:67
 
 Prioridade de execução deste sistema.
 
@@ -106,7 +106,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"FollowCamera2DSystem"` = `'FollowCamera2DSystem'`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:65](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L65)
+Defined in: src/systems/FollowCamera2DSystem.ts:65
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -122,7 +122,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: (*typeof* [`TransformComponent`](TransformComponent.md) \| *typeof* [`FollowCameraTargetComponent`](FollowCameraTargetComponent.md))[]
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:66](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L66)
+Defined in: src/systems/FollowCamera2DSystem.ts:66
 
 Construtores dos componentes que este sistema requer.
 
@@ -148,7 +148,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **dispose**(): `void`
 
-Defined in: [src/ecs/System.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L100)
+Defined in: src/ecs/System.ts:100
 
 Libera recursos ao remover o sistema — chamado por [World.clear](World.md#clear) (e
 pode ser chamado manualmente). No-op por padrão; sobrescreva pra liberar
@@ -169,7 +169,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > **getPitch**(): `number`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:111](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L111)
+Defined in: src/systems/FollowCamera2DSystem.ts:111
 
 Pitch (X) atual da câmera, em radianos.
 
@@ -183,7 +183,7 @@ Pitch (X) atual da câmera, em radianos.
 
 > **getRoll**(): `number`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:101](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L101)
+Defined in: src/systems/FollowCamera2DSystem.ts:101
 
 Roll (Z) atual da câmera, em radianos.
 
@@ -197,7 +197,7 @@ Roll (Z) atual da câmera, em radianos.
 
 > **getYaw**(): `number`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:121](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L121)
+Defined in: src/systems/FollowCamera2DSystem.ts:121
 
 Yaw (Y) atual da câmera, em radianos.
 
@@ -211,7 +211,7 @@ Yaw (Y) atual da câmera, em radianos.
 
 > **setIsometric**(`yaw?`, `pitch?`): `void`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:131](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L131)
+Defined in: src/systems/FollowCamera2DSystem.ts:131
 
 Aplica o **preset isométrico** (yaw 45° + pitch ≈35.264°). Sem args usa o
 ângulo iso clássico; passe overrides em radianos pra ajustar. Combine com uma
@@ -238,7 +238,7 @@ isométrica".
 
 > **setPitch**(`radians`): `void`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:106](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L106)
+Defined in: src/systems/FollowCamera2DSystem.ts:106
 
 Muda o pitch (X) da câmera em runtime — tilt pra profundidade/parallax.
 
@@ -258,7 +258,7 @@ Muda o pitch (X) da câmera em runtime — tilt pra profundidade/parallax.
 
 > **setRoll**(`radians`): `void`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:96](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L96)
+Defined in: src/systems/FollowCamera2DSystem.ts:96
 
 Muda o roll (Z) da câmera em runtime — o leve giro do 2.5D.
 
@@ -278,7 +278,7 @@ Muda o roll (Z) da câmera em runtime — o leve giro do 2.5D.
 
 > **setYaw**(`radians`): `void`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:116](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L116)
+Defined in: src/systems/FollowCamera2DSystem.ts:116
 
 Muda o yaw (Y vertical) da câmera em runtime — o giro 3/4 isométrico.
 
@@ -298,7 +298,7 @@ Muda o yaw (Y vertical) da câmera em runtime — o giro 3/4 isométrico.
 
 > **update**(`entities`, `deltaTime`): `void`
 
-Defined in: [src/systems/FollowCamera2DSystem.ts:136](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FollowCamera2DSystem.ts#L136)
+Defined in: src/systems/FollowCamera2DSystem.ts:136
 
 Executa a lógica do sistema para o frame/passo atual.
 

@@ -6,7 +6,7 @@
 
 # Interface: BodySpec
 
-Defined in: [src/physics/RapierPhysics.ts:60](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L60)
+Defined in: src/physics/RapierPhysics.ts:60
 
 Spec declarativa de um corpo (vira RigidBody + Collider no Rapier).
 
@@ -16,7 +16,7 @@ Spec declarativa de um corpo (vira RigidBody + Collider no Rapier).
 
 > `optional` **friction?**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:70](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L70)
+Defined in: src/physics/RapierPhysics.ts:70
 
 Atrito.
 
@@ -26,7 +26,7 @@ Atrito.
 
 > `optional` **isSensor?**: `boolean`
 
-Defined in: [src/physics/RapierPhysics.ts:72](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L72)
+Defined in: src/physics/RapierPhysics.ts:72
 
 `true` = trigger (detecta sobreposição mas NÃO bloqueia).
 
@@ -36,7 +36,7 @@ Defined in: [src/physics/RapierPhysics.ts:72](https://github.com/BuuhV-Projects/
 
 > `optional` **position?**: [`Vec3Like`](Vec3Like.md)
 
-Defined in: [src/physics/RapierPhysics.ts:64](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L64)
+Defined in: src/physics/RapierPhysics.ts:64
 
 Posição inicial. Default origem.
 
@@ -46,7 +46,7 @@ Posição inicial. Default origem.
 
 > `optional` **restitution?**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:68](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L68)
+Defined in: src/physics/RapierPhysics.ts:68
 
 Quão "quicante" (0 = não quica).
 
@@ -56,7 +56,7 @@ Quão "quicante" (0 = não quica).
 
 > **shape**: [`PhysicsShape`](../type-aliases/PhysicsShape.md)
 
-Defined in: [src/physics/RapierPhysics.ts:66](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L66)
+Defined in: src/physics/RapierPhysics.ts:66
 
 Forma do collider.
 
@@ -66,6 +66,6 @@ Forma do collider.
 
 > **type**: `"dynamic"` \| `"fixed"` \| `"kinematic"`
 
-Defined in: [src/physics/RapierPhysics.ts:62](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L62)
+Defined in: src/physics/RapierPhysics.ts:62
 
 `dynamic` cai/é empurrado; `fixed` é imóvel (chão/parede); `kinematic` você move.

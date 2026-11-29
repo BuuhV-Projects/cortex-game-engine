@@ -6,7 +6,7 @@
 
 # Class: DomUiBackend
 
-Defined in: [src/ui/runtime/DomUiBackend.ts:13](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/DomUiBackend.ts#L13)
+Defined in: src/ui/runtime/DomUiBackend.ts:13
 
 ## Implements
 
@@ -18,7 +18,7 @@ Defined in: [src/ui/runtime/DomUiBackend.ts:13](https://github.com/BuuhV-Project
 
 > **new DomUiBackend**(`container?`): `DomUiBackend`
 
-Defined in: [src/ui/runtime/DomUiBackend.ts:19](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/DomUiBackend.ts#L19)
+Defined in: src/ui/runtime/DomUiBackend.ts:19
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [src/ui/runtime/DomUiBackend.ts:19](https://github.com/BuuhV-Project
 
 > **dispose**(): `void`
 
-Defined in: [src/ui/runtime/DomUiBackend.ts:73](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/DomUiBackend.ts#L73)
+Defined in: src/ui/runtime/DomUiBackend.ts:73
 
 Remove tudo (troca de cena/shutdown).
 
@@ -54,7 +54,7 @@ Remove tudo (troca de cena/shutdown).
 
 > **render**(): `void`
 
-Defined in: [src/ui/runtime/DomUiBackend.ts:69](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/DomUiBackend.ts#L69)
+Defined in: src/ui/runtime/DomUiBackend.ts:69
 
 Desenha o frame de UI (no DOM é no-op — o browser pinta sozinho).
 
@@ -72,7 +72,7 @@ Desenha o frame de UI (no DOM é no-op — o browser pinta sozinho).
 
 > **sync**(`widgets`, `viewport`, `scale?`): `void`
 
-Defined in: [src/ui/runtime/DomUiBackend.ts:28](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/DomUiBackend.ts#L28)
+Defined in: src/ui/runtime/DomUiBackend.ts:28
 
 Sincroniza visuais com a lista de widgets (cria/atualiza/remove). O
 `viewport` é o de DESIGN (espaço lógico do layout, ver `layout.ts`); o

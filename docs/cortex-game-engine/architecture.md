@@ -283,7 +283,9 @@ senão o **editor do Studio** não resolve o tipo (runtime funciona, IntelliSens
   reto entre as cabeceiras; os vértices cujo segmento mais próximo é de vão só cortam (delta ≤ 0, `GradePoint.bridge` no `moldHeightfield`), nunca aterram. `bridgeParts` (ADR-0649): `RoadBridgeParts` clona os modelos do jogo ao
   longo de cada vão como filhos da malha da estrada (herdam `cortexRoad`); `applyRoad` devolve a promessa delas. A fita leva `userData.cortexRoad` (chão do carro:
   `setupVehicle` faz trimesh; o merge estático preserva). Overlay `data.road[id]` vence
-  o nó. ⚠️ O trimesh do carro é montado no `setupVehicle`: editar a estrada no F2 só
+  o nó. Opt-in da SPEC-0780: `normalTexture`/`armTexture` (cache linear `roadDataTexture`, à parte do de
+  cor), `roughness`, `uvAcross: 'meters'` (U em metros na fita) e `profile` (acostamento/valeta no
+  `moldHeightfield`, depois o talude); sem esses campos, material, UV e delta são os de antes. ⚠️ O trimesh do carro é montado no `setupVehicle`: editar a estrada no F2 só
   vale pra física do carro depois de recarregar.
 - **Partículas (`Particles.ts`, ADR-0168 / SPEC-0169)** — nó `particles` e a API
   `ParticleEmitter`/`spawnParticles`: fagulha, poeira, fumaça, respingo, clarão.
@@ -849,6 +851,17 @@ level.json (nó)  ──buildScene──▶  Object3D (mesh)  + Entidade ECS (co
   uma BC7 subiria vazio), e todas as estradas da mesma URL dividem a textura. A camada do
   terreno chega por promessa: o `Terrain` só a põe no nó se a camada ainda for a mesma. A
   carga que chega depois de um `clear()` do cache é descartada.
+  A pintura do terreno (splat, camadas, pincel, serialização, material) mora em
+  `scene/terrainPaint.ts`; o `Terrain` só delega. O cache de camada é **um por tipo e
+  anisotropia** (`terrainLayerTextures.ts`, SPEC-0780): cor em sRGB, normal/ARM/normalRough
+  lineares (`NoColorSpace`), e a anisotropia de um terreno não vaza para outro com a mesma URL.
+- **Orçamento de 16 texturas do terreno no nativo** (SPEC-0780). O WebGPU padrão dá 16
+  texturas amostradas por estágio, e o grupo 1 já usa 6 (as cascatas de sombra): o grupo 2 do
+  `terrainSplat` tem 10. Splat + 4 cores + DFG = 6; cada tipo de textura de camada ligado
+  (normal, ARM ou normalRough) soma 4. Dois tipos juntos (14) fazem o modelo **recusar** e o
+  terreno volta ao three em JS (censo: `terrainSplat:textureBudget`) — o fps cai sem erro.
+  Normal + rugosidade variável no nativo = `normalRough` (uma textura). Mais que isso exige
+  `texture_2d_array` (backlog da SPEC-0780).
 
 - **Glifo exótico na UI aparece no Studio e VIRA CAIXINHA no export.** O
   rasterizador nativo (`text_raster.cpp`) tem UMA fonte (`Roboto-Medium.ttf`, 2772
@@ -1565,7 +1578,7 @@ Substitui o `three` no desenho do export **por objeto**, a caminho de 0 recusas 
   `ior`/`specular*` (vira o parâmetro `specularF0`, sem variante), uma textura metal/rough (`.z`/`.y`),
   `normalMap` em espaço tangente com base TBN por derivadas (no prólogo comum, **antes** da sombra,
   que desvia pelo normal perturbado) e cor de vértice. Recusa mapas metal/rough diferentes,
-  atributo `tangent`, `flatShading` e mapas de specular. O **terreno pintado** (`Terrain` → `buildTerrainSplatMaterial`) é desenhado pelo material do jogo `terrainSplat` (SPEC-0662): o `standard` com a cor difusa trocada pelo blend do splat (`standardWgsl(variant, extras)`); splat, camadas e tiling são lidos dos nós TSL guardados num `WeakMap`, nunca no `userData`. Recusas temporárias do `lambert` (emissivo não
+  atributo `tangent`, `flatShading` e mapas de specular. O **terreno pintado** (`Terrain` → `buildTerrainSplatMaterial`) é desenhado pelo material do jogo `terrainSplat` (SPEC-0662): o `standard` com a cor difusa trocada pelo blend do splat (`standardWgsl(variant, extras)`); splat, camadas e tiling são lidos dos nós TSL guardados num `WeakMap`, nunca no `userData`. Os campos PBR opt-in da SPEC-0780 (normal, ARM, normalRough, rugosidade, anti-ladrilho) viram features da variante; sem eles o WGSL é o de antes, byte a byte. Recusas temporárias do `lambert` (emissivo não
   preto, instanciado, `receiveShadow`): ver o backlog do PRD-0466. O bloco
   `frame/lights.ts` é um UBO por quadro com sol + hemisfério + até 8 spots (o que a `DynamicLighting`
   do `three` dá aos shaders). **Armadilha**: o `beginFrame` roda antes de o `three` coletar as luzes

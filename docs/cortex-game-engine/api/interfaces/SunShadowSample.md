@@ -6,7 +6,7 @@
 
 # Interface: SunShadowSample
 
-Defined in: [src/core/PerfTrace.ts:169](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L169)
+Defined in: src/core/PerfTrace.ts:169
 
 Campo `sunShadow`: redesenhos e devoluções do passe na janela, e a última recusa.
 
@@ -16,7 +16,7 @@ Campo `sunShadow`: redesenhos e devoluções do passe na janela, e a última rec
 
 > `optional` **cascades?**: [`SunShadowCascadeSample`](SunShadowCascadeSample.md)[]
 
-Defined in: [src/core/PerfTrace.ts:176](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L176)
+Defined in: src/core/PerfTrace.ts:176
 
 O último desenho de cada cascata da CSM nativa, na amostra em que algum valor mudou (SPEC-0690).
 
@@ -26,7 +26,7 @@ O último desenho de cada cascata da CSM nativa, na amostra em que algum valor m
 
 > `optional` **counts?**: `string`
 
-Defined in: [src/core/PerfTrace.ts:173](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L173)
+Defined in: src/core/PerfTrace.ts:173
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [src/core/PerfTrace.ts:173](https://github.com/BuuhV-Projects/cortex
 
 > `optional` **csmReceivers?**: `number`
 
-Defined in: [src/core/PerfTrace.ts:178](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L178)
+Defined in: src/core/PerfTrace.ts:178
 
 Draws nativos que amostraram a CSM na janela (SPEC-0690); ausente com zero.
 
@@ -44,7 +44,7 @@ Draws nativos que amostraram a CSM na janela (SPEC-0690); ausente com zero.
 
 > **drawn**: `number`
 
-Defined in: [src/core/PerfTrace.ts:170](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L170)
+Defined in: src/core/PerfTrace.ts:170
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [src/core/PerfTrace.ts:170](https://github.com/BuuhV-Projects/cortex
 
 > **handedBack**: `number`
 
-Defined in: [src/core/PerfTrace.ts:171](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L171)
+Defined in: src/core/PerfTrace.ts:171
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [src/core/PerfTrace.ts:171](https://github.com/BuuhV-Projects/cortex
 
 > `optional` **offender?**: [`ShadowOffender`](ShadowOffender.md)
 
-Defined in: [src/core/PerfTrace.ts:174](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L174)
+Defined in: src/core/PerfTrace.ts:174
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [src/core/PerfTrace.ts:174](https://github.com/BuuhV-Projects/cortex
 
 > `optional` **pendingGeometry?**: `number`
 
-Defined in: [src/core/PerfTrace.ts:180](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L180)
+Defined in: src/core/PerfTrace.ts:180
 
 Geometrias de caster ainda sem buffer no registro do passe, no último quadro (ADR-0692); ausente com zero.
 
@@ -78,4 +78,4 @@ Geometrias de caster ainda sem buffer no registro do passe, no último quadro (A
 
 > `optional` **reason?**: `string`
 
-Defined in: [src/core/PerfTrace.ts:172](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L172)
+Defined in: src/core/PerfTrace.ts:172

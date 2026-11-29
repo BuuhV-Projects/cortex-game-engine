@@ -6,8 +6,8 @@
 
 # Variable: TERRAIN\_MAX\_LAYERS
 
-> `const` **TERRAIN\_MAX\_LAYERS**: `4` = `4`
+> `const` **TERRAIN\_MAX\_LAYERS**: `4` = `TERRAIN_SPLAT_LAYERS`
 
-Defined in: [src/scene/Terrain.ts:62](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L62)
+Defined in: src/scene/Terrain.ts:76
 
 Máximo de camadas pintáveis (1 canal RGBA do splatmap por camada).

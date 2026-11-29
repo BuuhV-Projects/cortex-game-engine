@@ -6,7 +6,7 @@
 
 # Interface: RoadRibbon
 
-Defined in: [src/road/RoadMesh.ts:23](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadMesh.ts#L23)
+Defined in: src/road/RoadMesh.ts:27
 
 Dados crus da fita (flat arrays) + índices dos triângulos.
 
@@ -16,7 +16,7 @@ Dados crus da fita (flat arrays) + índices dos triângulos.
 
 > **indices**: `number`[]
 
-Defined in: [src/road/RoadMesh.ts:27](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadMesh.ts#L27)
+Defined in: src/road/RoadMesh.ts:31
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/road/RoadMesh.ts:27](https://github.com/BuuhV-Projects/cortex-g
 
 > **normals**: `number`[]
 
-Defined in: [src/road/RoadMesh.ts:26](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadMesh.ts#L26)
+Defined in: src/road/RoadMesh.ts:30
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/road/RoadMesh.ts:26](https://github.com/BuuhV-Projects/cortex-g
 
 > **positions**: `number`[]
 
-Defined in: [src/road/RoadMesh.ts:24](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadMesh.ts#L24)
+Defined in: src/road/RoadMesh.ts:28
 
 ***
 
@@ -40,4 +40,4 @@ Defined in: [src/road/RoadMesh.ts:24](https://github.com/BuuhV-Projects/cortex-g
 
 > **uvs**: `number`[]
 
-Defined in: [src/road/RoadMesh.ts:25](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadMesh.ts#L25)
+Defined in: src/road/RoadMesh.ts:29

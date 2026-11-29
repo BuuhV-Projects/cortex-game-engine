@@ -30,6 +30,20 @@ const bridgePartsSchema = z.object({
 export type RoadBridgeParts = z.infer<typeof bridgePartsSchema>;
 const color = z.union([z.number(), z.string()]);
 
+/**
+ * Perfil transversal da moldagem (SPEC-0780), em metros a partir da **borda** da pista, igual nos dois lados.
+ * Depois do perfil, o talude volta ao terreno original como sem perfil. Acostamento com `width` 0 e valeta com
+ * `width` ou `depth` 0 contam como ausentes.
+ */
+const profileSchema = z.object({
+  /** Acostamento: faixa de `width` m que cai `slope` por metro (substitui o platô mínimo da moldagem). */
+  shoulder: z.object({ width: z.number().nonnegative(), slope: z.number() }).optional(),
+  /** Valeta de seção cosseno centrada a `offset` m da borda, com `width` m de boca e `depth` m de fundo. */
+  ditch: z.object({ offset: z.number().nonnegative(), width: z.number().nonnegative(), depth: z.number().nonnegative() }).optional(),
+});
+/** Perfil transversal da moldagem (acostamento e valeta, SPEC-0780). */
+export type RoadProfile = z.infer<typeof profileSchema>;
+
 /** Campos editáveis da estrada (todos opcionais, exceto `points` no nó). */
 export const roadFieldsSchema = z.object({
   /** Pontos da curva (≥2), `[x, y, z]` em metros, coordenadas de mundo. */
@@ -48,6 +62,18 @@ export const roadFieldsSchema = z.object({
   texture: z.string().optional(),
   /** Metros de pista por repetição da textura. Default 8. */
   tile: z.number().positive().optional(),
+  /** Normal map da pista (OpenGL, linear; mesmo UV da cor). Ausente = sem normal (SPEC-0780). */
+  normalTexture: z.string().optional(),
+  /** Força do normal map. Default 1. */
+  normalScale: z.number().nonnegative().optional(),
+  /** Textura ARM linear: G = rugosidade, B = metalicidade (R ignorado, sem `aoMap`). Ausente = sem ARM. */
+  armTexture: z.string().optional(),
+  /** Rugosidade da pista (multiplica o G do ARM quando houver). Default 0.95. */
+  roughness: z.number().min(0).max(1).optional(),
+  /** U na largura: `'width'` (default, 0..1) ou `'meters'` (deslocamento lateral em m / `tile`). */
+  uvAcross: z.enum(['width', 'meters']).optional(),
+  /** Perfil transversal da moldagem (acostamento/valeta). Ausente = platô mínimo + talude (SPEC-0780). */
+  profile: profileSchema.optional(),
   /** Cor da pista (sem textura). Com textura, o default é branco. */
   color: color.optional(),
   /** Chão do carro (`userData.cortexRoad`). Default true. */

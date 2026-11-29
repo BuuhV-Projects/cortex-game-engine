@@ -1,7 +1,8 @@
 /**
  * **Fita da pista** (ADR-0630, SPEC-0631 §4) a partir das amostras da spline. Para cada
  * amostra, uma linha de vértices atravessando a largura (lateral = up × tangente);
- * linhas consecutivas viram quads. UV: U atravessa a largura (0..1); V corre ao longo
+ * linhas consecutivas viram quads. UV: U atravessa a largura (0..1, ou metros / `tile` com
+ * `uvAcross: 'meters'`, SPEC-0780); V corre ao longo
  * do comprimento **por distância real** (a textura tila sem esticar nas curvas).
  *
  * A pista é **plana na largura**: todos os vértices de uma linha ficam no mesmo Y (o
@@ -18,6 +19,9 @@ const MIN_COLUMNS = 2;
 const MAX_COLUMNS = 16;
 /** Meia-largura mínima (evita fita degenerada). */
 const MIN_HALF_WIDTH = 0.05;
+
+/** Como o U atravessa a largura: `'width'` = 0..1; `'meters'` = deslocamento lateral (m) / tile. */
+export type RoadUvAcross = 'width' | 'meters';
 
 /** Dados crus da fita (flat arrays) + índices dos triângulos. */
 export interface RoadRibbon {
@@ -39,6 +43,7 @@ export function roadColumns(width: number): number {
  * @param samples amostras da spline ({@link sampleSpline})
  * @param width largura total (m)
  * @param tileMeters metros por repetição da textura no comprimento
+ * @param uvAcross U de 0 a 1 na largura (default) ou em metros / `tileMeters`
  * @example
  * const r = roadRibbon(sampleSpline(pts), 8, 8, undefined, grade, 0.05)
  */
@@ -48,6 +53,7 @@ export function roadRibbon(
   tileMeters = ROAD_DEFAULT_TILE_METERS,
   gradeY?: readonly number[],
   lift = 0,
+  uvAcross: RoadUvAcross = 'width',
 ): RoadRibbon {
   const positions: number[] = [];
   const uvs: number[] = [];
@@ -76,7 +82,7 @@ export function roadRibbon(
       const off = (f - 0.5) * half * 2;
       positions.push(s.pos[0] + right[0] * off, y, s.pos[2] + right[2] * off);
       normals.push(0, 1, 0);
-      uvs.push(f, dist / tile);
+      uvs.push(uvAcross === 'meters' ? off / tile : f, dist / tile);
     }
   }
   for (let i = 0; i < samples.length - 1; i++) {

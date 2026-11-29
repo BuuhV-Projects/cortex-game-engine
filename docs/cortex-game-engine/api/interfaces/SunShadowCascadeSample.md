@@ -6,7 +6,7 @@
 
 # Interface: SunShadowCascadeSample
 
-Defined in: [src/core/PerfTrace.ts:184](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L184)
+Defined in: src/core/PerfTrace.ts:184
 
 Uma cascata em `sunShadow.cascades`: `status` é `ok`, `cleared-empty`, `not-ready`, `skipped`, `refused:<motivo>`.
 
@@ -16,7 +16,7 @@ Uma cascata em `sunShadow.cascades`: `status` é `ok`, `cleared-empty`, `not-rea
 
 > **drawn**: `number`
 
-Defined in: [src/core/PerfTrace.ts:186](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L186)
+Defined in: src/core/PerfTrace.ts:186
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/core/PerfTrace.ts:186](https://github.com/BuuhV-Projects/cortex
 
 > **excluded**: `number`
 
-Defined in: [src/core/PerfTrace.ts:188](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L188)
+Defined in: src/core/PerfTrace.ts:188
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/core/PerfTrace.ts:188](https://github.com/BuuhV-Projects/cortex
 
 > **ms**: `number`
 
-Defined in: [src/core/PerfTrace.ts:190](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L190)
+Defined in: src/core/PerfTrace.ts:190
 
 ms da chamada `drawShadowPass` desta cascata (0 quando recusou antes da chamada).
 
@@ -42,7 +42,7 @@ ms da chamada `drawShadowPass` desta cascata (0 quando recusou antes da chamada)
 
 > **skipped**: `number`
 
-Defined in: [src/core/PerfTrace.ts:187](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L187)
+Defined in: src/core/PerfTrace.ts:187
 
 ***
 
@@ -50,4 +50,4 @@ Defined in: [src/core/PerfTrace.ts:187](https://github.com/BuuhV-Projects/cortex
 
 > **status**: `string`
 
-Defined in: [src/core/PerfTrace.ts:185](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L185)
+Defined in: src/core/PerfTrace.ts:185
