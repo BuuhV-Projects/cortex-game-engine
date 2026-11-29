@@ -203,10 +203,11 @@ print('THUMB_DONE', len(results))
 `
 }
 
-function runBlender(blenderBin: string, scriptPath: string): Promise<void> {
+/** Roda um script Python no Blender headless. O stdout do Blender é descartado: o do servidor MCP é o protocolo. */
+export function runBlender(blenderBin: string, scriptPath: string): Promise<void> {
   return new Promise<void>((resolvePromise, reject) => {
     const child = spawn(blenderBin, ['--background', '--python', scriptPath], {
-      stdio: ['ignore', 'inherit', 'pipe'],
+      stdio: ['ignore', 'ignore', 'pipe'],
     })
     let stderr = ''
     child.stderr?.on('data', (chunk: Buffer) => {
