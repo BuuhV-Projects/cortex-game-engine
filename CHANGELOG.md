@@ -1,3 +1,10 @@
+# [1.13.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.12.0...v1.13.0) (2026-11-29)
+
+
+### Features
+
+* **engine:** analógico direito gira a câmera de 1ª pessoa e setLook público (SPEC-0779) ([5088818](https://github.com/BuuhV-Projects/cortex-game-engine/commit/5088818a662f4d8cf1496a1ad5ff8e7bf6e08140))
+
 # [1.12.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.11.0...v1.12.0) (2026-11-29)
 
 
