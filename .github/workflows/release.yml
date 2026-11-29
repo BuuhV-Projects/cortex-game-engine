@@ -111,6 +111,22 @@ jobs:
           # `[skip ci]` na mensagem pra não reentrar neste mesmo workflow.
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
+      # O instalador do Windows sai sem assinatura de código: as notas explicam
+      # como passar pelo SmartScreen (SPEC-0778). O marcador evita duplicar o
+      # aviso se o job rodar de novo.
+      - name: Aviso do SmartScreen nas notas
+        if: steps.semantic.outputs.new_release_published == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG: ${{ steps.semantic.outputs.new_release_git_tag }}
+        run: |
+          gh release view "$TAG" --json body --jq .body > notes.md
+          if ! grep -q '<!-- smartscreen -->' notes.md; then
+            printf '\n\n' >> notes.md
+            cat .github/release-notes-footer.md >> notes.md
+            gh release edit "$TAG" --notes-file notes.md
+          fi
+
   build:
     name: Build (${{ matrix.os }})
     needs: [test, release]
