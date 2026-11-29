@@ -740,6 +740,15 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   **Armadilhas:** o deslocamento vai ao espaço do pai pela inversa da matriz de mundo dele (cobre o `Armature` em
   0,01 do Mixamo e escala desigual); em GLB com a malha no nome do osso, o canal vai para a junta pelo índice; a
   fonte das poses não fica guardada; o Blender roda com o stdout descartado, porque o stdout do servidor é o protocolo.
+- **Auto-rig pelo MCP** (ADR-0767, SPEC-0768): `anim_rig` cria esqueleto e skin de um GLB que não tem, com as juntas
+  dadas pelo Claude (nome, pai, posição em metros). `mcp/anim/rigBones.ts` valida e completa as caudas;
+  `mcp/anim/rigScript.ts` é o script do Blender (bone heat, até 4 influências, GLB novo `<nome>-rigged.glb`). O
+  `anim_preview` sem clipe mostra a pose de descanso com a medida de cada vista, e `skeleton` desenha os ossos por
+  cima. Só para malha que deforma (NPC, animal, cauda, bandeira); peça rígida anima pelo nó. **Armadilhas:** no glTF
+  os vértices vêm duplicados por face e a malha fica em ilhas soltas, então o bone heat roda numa **cópia soldada** e
+  os pesos voltam por posição (sem isso: 0 vértices resolvidos); o importador do Blender cria uma `Icosphere` de 1 m
+  para exibir os ossos, que fica fora do enquadramento; GLB com textura externa precisa da URI absoluta na cópia
+  temporária da prévia; o rig reexporta o GLB pelo Blender, então riga-se o arquivo de origem, antes do cook.
 
 ## 7. Fluxo de ponta a ponta (um nó vira jogo)
 
