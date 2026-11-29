@@ -76,6 +76,10 @@ juntas; corrigir e rigar de novo com `overwrite`) → `anim_write_clip` → `ani
 - A validação e os padrões da cauda dos ossos ficam em `mcp/anim/rigBones.ts` (puro, testado); o script do Blender em
   `mcp/anim/rigScript.ts`.
 - Sem faixas de dobra, sem espelhamento automático de lado e sem peso pintado à mão (ADR-0767).
+- O `runBlender` passa `--python-exit-code 1`, e ele também serve às miniaturas do `inspect_assets`: uma exceção fora
+  do `try` de cada asset, que antes terminava em "não gerou manifest.json", agora volta com o traceback. O script das
+  miniaturas já isola cada asset num `try`, e o fluxo foi rodado no Blender 5.1 com a mudança, com todas as
+  miniaturas geradas.
 
 Testes: `tests/mcp/animRig.test.ts` (padrões da cauda, recusas dos ossos e da ferramenta, GLB sem animação para a
 prévia de descanso, a medida de cada vista).
