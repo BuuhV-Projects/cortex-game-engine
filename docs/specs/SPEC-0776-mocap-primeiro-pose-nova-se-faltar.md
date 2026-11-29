@@ -50,7 +50,7 @@ Se nenhum clipe casa todas as palavras do `baseSearch` (ou a biblioteca da engin
   os clipes mais próximos e diz sobre o que as poses foram aplicadas.
 - **sem `keys`:** erro, com os clipes mais próximos, pedindo outra busca ou as poses.
 
-Um `blend` explícito vale também na queda para o `idle`; sem `idle`, `blend` e `baseSpeed` são ignorados.
+Um `blend` explícito vale também na queda para o `idle`; sem `idle`, `blend` e `baseSpeed` são ignorados e a resposta avisa. Só a biblioteca padrão ausente deixa cair para as poses: catálogo malformado é erro com a causa (o clipe que falta `name` ou `duration`), e um `.json` ao lado do GLB sem a lista `clips` não é tratado como catálogo.
 
 ## Consequências
 

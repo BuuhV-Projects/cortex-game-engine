@@ -100,8 +100,18 @@ export function bestMatch(catalog: LibraryCatalog, query: string): CatalogClip |
 export async function readCatalog(glbFile: string): Promise<LibraryCatalog> {
   const beside = glbFile.replace(/\.glb$/i, '.json')
   if (existsSync(beside)) {
-    const parsed = JSON.parse(await readFile(beside, 'utf8')) as Partial<LibraryCatalog>
-    if (Array.isArray(parsed.clips)) return { clips: parsed.clips }
+    // um .json ao lado pode ser outra coisa (a config de skin de um personagem): só é catálogo se tem a lista `clips`
+    let parsed: Partial<LibraryCatalog> | null = null
+    try {
+      parsed = JSON.parse(await readFile(beside, 'utf8')) as Partial<LibraryCatalog>
+    } catch {
+      parsed = null
+    }
+    if (parsed && Array.isArray(parsed.clips)) {
+      const bad = parsed.clips.findIndex((c) => typeof c?.name !== 'string' || typeof c.duration !== 'number' || (c.type !== undefined && typeof c.type !== 'string'))
+      if (bad >= 0) throw new Error(`catálogo ${beside} inválido: o clipe ${bad + 1} precisa de name (texto), duration (número) e type (texto)`)
+      return { clips: parsed.clips.map((c) => ({ ...c, type: c.type ?? '' })) }
+    }
   }
   const bytes = await readFile(glbFile).catch(() => {
     throw new Error(`não consegui ler ${glbFile}`)

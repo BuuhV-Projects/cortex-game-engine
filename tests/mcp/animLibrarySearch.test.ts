@@ -128,6 +128,21 @@ describe('anim_library e baseSearch', () => {
     expect(off).toContain('A biblioteca engine:mixamo não está disponível: movimento criado pelas poses')
   })
 
+  it('catálogo malformado é erro com a causa, e um .json que não é catálogo é ignorado', async () => {
+    const beside = join(ctx.kitsDir!, 'anim-library', 'mixamo.json')
+    writeFileSync(beside, JSON.stringify({ clips: [{ name: 'Waving', duration: 1 }, { nome: 'sem name' }] }))
+    await expect(animLibraryTool.handler({ query: 'wave' }, ctx)).rejects.toThrow(/catálogo .*mixamo\.json inválido: o clipe 2 precisa de name/)
+    // no baseSearch a causa aparece: não vira "biblioteca indisponível" nem cai para as poses
+    await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', duration: 1, baseSearch: 'wave', keys: nod }, ctx)).rejects.toThrow(/inválido: o clipe 2/)
+    writeFileSync(beside, JSON.stringify({ joints: ['Hips'] }))
+    expect(text(await animLibraryTool.handler({ query: 'wave' }, ctx))).toContain('| Waving | — | 1.00 | — | — |')
+  })
+
+  it('baseSearch sem mocap, sem idle e com blend pedido: a resposta diz que blend foi ignorado', async () => {
+    const out = text(await animWriteClipTool.handler({ glb: GLB, name: 'nod', duration: 1, baseSearch: 'juggle', blend: 'replace', keys: nod }, ctx))
+    expect(out).toContain('O GLB não tem idle: blend e baseSpeed foram ignorados.')
+  })
+
   it('baseSearch sem mocap e sem poses: erro com os mais próximos; base junto de baseSearch é recusado', async () => {
     await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', baseSearch: 'sitting juggle' }, ctx)).rejects.toThrow(/nenhum mocap de engine:mixamo casa com "sitting juggle"\. Mais próximos: Sitting Idle\..*passe keys/)
     await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', base: 'idle', baseSearch: 'wave' }, ctx)).rejects.toThrow(/não os dois/)

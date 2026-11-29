@@ -138,23 +138,31 @@ async function pickBase(search: string, args: BaseArgs, ownClips: readonly strin
   const library = args.baseGlb ?? DEFAULT_LIBRARY
   let near: string[] = []
   let why = `nenhum mocap de ${library} casa com "${search}"`
+  let file: string | undefined
   try {
-    const catalog = await readCatalog(resolveSourceGlb(library, ctx))
+    file = resolveSourceGlb(library, ctx)
+  } catch (err) {
+    // só a biblioteca padrão AUSENTE (servidor fora do Studio) deixa cair para as poses; biblioteca pedida que não resolve é erro
+    if (args.baseGlb) throw err
+    why = `a biblioteca ${library} não está disponível`
+  }
+  if (file) {
+    // catálogo ilegível ou malformado é erro com a causa, não "biblioteca indisponível"
+    const catalog = await readCatalog(file)
     const hit = bestMatch(catalog, search)
     if (hit) return { args: { base: hit.name, baseGlb: library }, note: `Mocap "${hit.name}"${hit.type ? ` [${hit.type}]` : ''} de ${library} escolhido para "${search}".` }
     near = searchCatalog(catalog, search, { limit: MAX_NEAR_SHOWN }).map((m) => m.clip.name)
-  } catch (err) {
-    // sem a biblioteca da engine (servidor fora do Studio) a queda para as poses ainda vale; biblioteca pedida que falha é erro
-    if (args.baseGlb) throw err
-    why = `a biblioteca ${library} não está disponível`
   }
   const closest = near.length ? ` Mais próximos: ${near.join(', ')}.` : ''
   if (!args.keys?.length) throw new Error(`${why}.${closest} Tente outras palavras (anim_library lista os tipos) ou passe keys para criar o movimento por poses`)
   const idle = ownClips.find((n) => OWN_IDLE.test(n))
-  const over = idle ? `o "${idle}" do próprio GLB (add)` : 'a pose de descanso'
+  const blend = args.blend ?? 'add'
+  const over = idle ? `o "${idle}" do próprio GLB (${blend})` : 'a pose de descanso'
+  // sem idle não há base: o que foi pedido de blend e baseSpeed não tem onde valer, e a resposta diz
+  const dropped = !idle && (args.blend !== undefined || args.baseSpeed !== undefined) ? ' O GLB não tem idle: blend e baseSpeed foram ignorados.' : ''
   return {
-    args: { base: idle, blend: idle ? (args.blend ?? 'add') : undefined, baseSpeed: idle ? args.baseSpeed : undefined, baseGlb: undefined, baseInPlace: undefined },
-    note: `${why[0]!.toUpperCase()}${why.slice(1)}: movimento criado pelas poses sobre ${over}.${closest}`,
+    args: { base: idle, blend: idle ? blend : undefined, baseSpeed: idle ? args.baseSpeed : undefined, baseGlb: undefined, baseInPlace: undefined },
+    note: `${why[0]!.toUpperCase()}${why.slice(1)}: movimento criado pelas poses sobre ${over}.${dropped}${closest}`,
   }
 }
 
