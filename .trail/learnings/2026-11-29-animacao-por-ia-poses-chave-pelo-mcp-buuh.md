@@ -31,6 +31,8 @@ O pedido era "fazer o AnimGen da Unreal na Cortex". O AnimGen (plugin experiment
 - Kits de terceiros (ex.: quaternius) tem a MALHA com o mesmo nome do OSSO (`Body`, `Head`). O `replaceAnimations` recusa no homonimo quando o canal vem so pelo nome; por isso o `BakedChannel` ganhou `index`, que vence o nome, e o assar escolhe a junta.
 - No Blender, `to_track_quat('-Z', 'Z')` (trilha e "para cima" no mesmo eixo) nao da erro: devolve a camera rolada. Para camera e sempre `('-Z', 'Y')`.
 - O `runBlender` herdava o stdout: num servidor MCP por stdio o stdout e o protocolo. Agora o stdout do Blender e descartado.
+- Deslocamento (`pos`) do modelo para o espaco do pai: usar a inversa da matriz de mundo do pai, nao "girar e dividir pela escala media". A versao por escala media passava no Armature 0,01 do Mixamo e saia torta com escala desigual; o revisor segurou a nota em 4/5 por esse limite documentado ate ele ser resolvido.
+- Tool do MCP que grava arquivo em caminho dado pela IA: checar a extensao e nao sobrescrever fora de `.cortex/`. So `isInside(projectRoot)` deixava a folha PNG apagar um .glb do jogo.
 - Rig com pe em osso de IK solto da perna (o Character do quaternius): subir o `Hips` estica o corpo em vez de erguer o personagem.
 
 ## In the code:
