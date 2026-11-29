@@ -43,6 +43,10 @@ marca errada não chega na tela, porque o loader ignora o DFD e o slot do materi
 - O WASM fica como reserva abaixo do teto, quando o exe não existe ou não roda: ausente, sem iniciar, DLL faltando
   ou timeout (`ERR_NATIVE_ENCODER_MISSING` e `ERR_NATIVE_ENCODER_FAILED`). Nesses casos a textura passa pelo WASM, e o
   export sai com o mesmo KTX2.
+- O exe que falhou uma vez na instalação não é tentado de novo abaixo do teto no mesmo processo: as próximas texturas vão
+  direto ao WASM, e o cook avisa uma vez (`[ktx2] basisu nativo não rodou`). Sem isso, um exe travado (um antivírus que
+  segura o processo) pagaria o timeout de 5 min em cada textura, sem dizer por quê. Acima do teto, o nativo continua
+  sendo tentado, como antes.
 - A imagem que o nativo recusa (`ERR_ENCODE_FAILED`) não tenta o WASM: os dois usam o mesmo leitor do basis.
 - O `planEncode` continua dizendo o encoder que o **teto** exige (`wasm` até 12.582.912 texels, `native` acima). Essa
   é a parte que entra na chave do cache das imagens soltas.
@@ -52,8 +56,15 @@ marca errada não chega na tela, porque o loader ignora o DFD e o slot do materi
 O `basisuArgs` passa `-uastc_rdo_m` junto do RDO. A saída fica idêntica à do WASM e não depende da máquina, e por isso:
 
 - o cache de hoje (`cook-v5` e a chave das imagens soltas) continua valendo: a versão do cook não sobe;
-- dois exports, em máquinas diferentes ou com o encoder que estiver disponível, dão o mesmo pak (a textura cor sai
-  igual à do cache; a linear muda só no byte da marca do DFD).
+- dois exports, em máquinas diferentes ou com o encoder que estiver disponível, dão o mesmo pak.
+
+Duas exceções, sem efeito na tela, ficam no cache de antes até a fonte mudar:
+
+- a textura linear já cozida pelo WASM, marcada sRGB no DFD: a nova muda só nesse byte;
+- a textura acima do teto (a de 4096² e o atlas de 8192×4096), que já passava pelo nativo com RDO multithread e
+  dependia da máquina: a nova sai com o RDO numa thread.
+
+A versão do cook não sobe por elas: reencodar tudo custaria o export a frio inteiro para mudar bytes que não aparecem.
 
 O encode do UASTC antes do RDO continua em várias threads.
 
@@ -84,6 +95,24 @@ ao nativo. O KTX2 linear que já está no cache, marcado sRGB, continua valendo,
 
 Pelo WASM em série, as mesmas 16 levam ~180 s.
 
+### 4. Conferência no Port Hollow (2026-11-29)
+
+O cook a frio dos assets do jogo, com cache vazio e 12 tarefas, pelo mesmo caminho do `export-game.mjs` (a lista
+`cookTextures` e o filtro de pacotes):
+
+- 2095 arquivos em **12,5 min**: 351 GLB e 354 imagens soltas convertidos, o atlas de 8192×4096 incluído;
+- nenhum timeout; as 46 texturas mantidas são as fora dos blocos 4×4 (`ERR_NOT_BLOCK_ALIGNED`), como antes;
+- pelo WASM em série, só as imagens soltas levariam mais de 1 h (~174 imagens de 2048² a ~25 s cada).
+
+O cache novo, comparado item a item com o que o WASM tinha gerado para as mesmas fontes (a mesma chave):
+
+| resultado | itens |
+|---|---|
+| idêntico byte a byte | 356 |
+| só a marca do DFD (2 sRGB → 1 LINEAR), de 1 a 10 bytes por GLB | 42 |
+| textura acima do teto, que saía do RDO multithread | 8 |
+| outra diferença | 0 |
+
 ## Testes
 
 - `tests/native/encode-ktx2-jpg.test.ts`: o `basisuArgs` com RDO tem `-uastc_rdo_m`, e sem RDO não tem. O teste do
@@ -93,7 +122,8 @@ Pelo WASM em série, as mesmas 16 levam ~180 s.
   - com o exe, a textura abaixo do teto vai para o nativo;
   - sem o exe, ou com ele falhando na instalação, ela vai para o WASM;
   - a recusa da imagem pelo nativo não tenta o WASM;
-  - acima do teto, a falha do nativo não cai no WASM.
+  - acima do teto, a falha do nativo não cai no WASM;
+  - depois da 1ª falha de instalação, as próximas vão direto ao WASM, com um aviso só.
 - `tests/native/cook-concurrency.test.ts` (novo):
   - com encodes simulados que terminam fora de ordem e `concurrency` 4, o cozido, o cache, as contagens e o manifesto
     são os mesmos de `concurrency` 1, e nunca passam de 4 encodes ao mesmo tempo;

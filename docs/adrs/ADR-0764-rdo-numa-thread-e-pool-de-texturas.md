@@ -31,7 +31,12 @@ Alternativas:
 
 ## Consequências
 
-- O mesmo pak sai com o nativo ou com o WASM, em qualquer máquina, e o cache de hoje continua valendo.
+- O mesmo pak sai com o nativo ou com o WASM, em qualquer máquina, e o cache de hoje continua valendo. Ficam duas
+  exceções no cache antigo, sem efeito na tela (SPEC-0763 §2): a textura linear marcada sRGB pelo WASM e a de acima do
+  teto, que saía do RDO multithread.
+- O RDO numa thread deixa mais lenta a textura acima do teto, sozinha: 2,3× no caso de 2048² medido. Com várias tarefas
+  ao mesmo tempo, ela divide os núcleos com as outras. O timeout do nativo (5 min) cobre o atlas de 8192×4096, conferido
+  no cook a frio do Port Hollow.
 - O cook sem cache usa todos os núcleos, com um pico de memória maior (`CORTEX_COOK_JOBS=N` limita).
 - A ordem dos avisos do cook pode variar entre exports. O manifesto sai ordenado.
 - Mudar os parâmetros do RDO continua exigindo mudar os dois encoders juntos (ADR-0751). A paridade passa a ter

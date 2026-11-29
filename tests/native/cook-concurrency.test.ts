@@ -34,6 +34,9 @@ const LOOSE_DIM = 8;
 const RGB = 3;
 const JOBS = 4;
 const DELAY_STEP_MS = 4;
+/** Tons de cinza das fontes: cada arquivo com o seu, a partir destas bases. */
+const LOOSE_SHADE_BASE = 10;
+const GLB_SHADE_BASE = 100;
 const KTX2_MAGIC = [0xab, 0x4b, 0x54, 0x58];
 
 let root: string;
@@ -41,8 +44,6 @@ let warn: ReturnType<typeof vi.spyOn>;
 let inFlight = 0;
 let maxInFlight = 0;
 let calls = 0;
-/** Os bytes de fonte cujo encode falha como o basisu nativo ausente (o 1º GLB). */
-let missingFor: number | null = null;
 
 async function png(file: string, side: number, shade: number): Promise<Buffer> {
   mkdirSync(dirname(file), { recursive: true });
@@ -67,6 +68,18 @@ async function glb(file: string, side: number, shade: number): Promise<number> {
   return tex.length;
 }
 
+/** KTX2 falso que muda com a fonte (o tamanho dela nos 2 últimos bytes). */
+const fakeKtx2 = (bytes: Uint8Array) => new Uint8Array([...KTX2_MAGIC, bytes.length & 0xff, bytes.length >> 8]);
+
+/** Promessa com o `resolve` de fora (a trava dos encodes do teste do cache). */
+function deferred(): { promise: Promise<void>; resolve: () => void } {
+  let resolve = () => {};
+  const promise = new Promise<void>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
 /** Todos os arquivos de `dir` (caminho relativo → bytes). */
 function tree(dir: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -84,13 +97,12 @@ function tree(dir: string): Record<string, string> {
 beforeEach(async () => {
   root = mkdtempSync(join(tmpdir(), 'cortex-cook-jobs-'));
   const assets = join(root, 'assets');
-  for (let i = 0; i < LOOSE_COUNT; i++) await png(join(assets, 'paint', `p${i}.png`), LOOSE_DIM, 10 + i);
-  for (let i = 0; i < GLB_COUNT; i++) await glb(join(assets, 'models', `m${i}.glb`), TEX_DIM + i * TEX_SIDE_STEP, 100 + i);
+  for (let i = 0; i < LOOSE_COUNT; i++) await png(join(assets, 'paint', `p${i}.png`), LOOSE_DIM, LOOSE_SHADE_BASE + i);
+  for (let i = 0; i < GLB_COUNT; i++) await glb(join(assets, 'models', `m${i}.glb`), TEX_DIM + i * TEX_SIDE_STEP, GLB_SHADE_BASE + i);
   writeFileSync(join(assets, 'readme.txt'), 'texto');
   inFlight = 0;
   maxInFlight = 0;
   calls = 0;
-  missingFor = null;
   encodeKtx2.mockReset();
   // Cada encode espera mais que o seguinte: com várias tarefas, eles terminam fora da ordem em que começaram.
   encodeKtx2.mockImplementation(async (bytes: Uint8Array) => {
@@ -99,8 +111,7 @@ beforeEach(async () => {
     maxInFlight = Math.max(maxInFlight, inFlight);
     await new Promise((r) => setTimeout(r, (LOOSE_COUNT + GLB_COUNT - order) * DELAY_STEP_MS));
     inFlight--;
-    if (bytes.length === missingFor) throw Object.assign(new Error('basisu ausente'), { code: ERR_NATIVE_ENCODER_MISSING });
-    return new Uint8Array([...KTX2_MAGIC, bytes.length & 0xff, bytes.length >> 8]);
+    return fakeKtx2(bytes);
   });
   resetCookTexturesWarnings();
   resetKtx2GlbWarnings();
@@ -144,9 +155,27 @@ describe('cookAssets — várias texturas ao mesmo tempo (SPEC-0763)', () => {
   });
 
   it('o nativo faltando num GLB não tira do cache o GLB que cozinhou junto', async () => {
-    // A textura do 1º GLB falha como basisu ausente; as dos outros dois convertem ao mesmo tempo.
-    const doc = await new NodeIO().read(join(root, 'assets', 'models', 'm0.glb'));
-    missingFor = doc.getRoot().listTextures()[0].getImage()!.length;
+    // A textura do m0 falha como basisu ausente ENQUANTO as do m1 e do m2 ainda encodam: a trava só deixa o m0 falhar
+    // depois que os três começaram, e só solta os outros dois depois da falha. Com a contagem geral (o defeito que o
+    // `own` corrige), o m1 e o m2 veriam a falha do m0 e ficariam fora do cache.
+    const texLength = async (name: string) =>
+      (await new NodeIO().read(join(root, 'assets', 'models', name))).getRoot().listTextures()[0].getImage()!.length;
+    const failing = await texLength('m0.glb');
+    const glbTextures = new Set([failing, await texLength('m1.glb'), await texLength('m2.glb')]);
+    const allStarted = deferred();
+    const othersFree = deferred();
+    let started = 0;
+    encodeKtx2.mockImplementation(async (bytes: Uint8Array) => {
+      if (!glbTextures.has(bytes.length)) return fakeKtx2(bytes);
+      if (++started === GLB_COUNT) allStarted.resolve();
+      await allStarted.promise;
+      if (bytes.length === failing) {
+        setTimeout(othersFree.resolve, 0); // depois da falha (que o cook conta num microtask)
+        throw Object.assign(new Error('basisu ausente'), { code: ERR_NATIVE_ENCODER_MISSING });
+      }
+      await othersFree.promise;
+      return fakeKtx2(bytes);
+    });
 
     const stats = await cook('paralelo', JOBS);
 
