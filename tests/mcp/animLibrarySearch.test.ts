@@ -144,6 +144,9 @@ describe('anim_library e baseSearch', () => {
     await expect(animLibraryTool.handler({ query: 'wave' }, ctx)).rejects.toThrow(/catálogo .*mocap\.json inválido: o clipe 2 precisa de name/)
     // no baseSearch a causa aparece: não vira "biblioteca indisponível" nem cai para as poses
     await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', duration: 1, baseSearch: 'wave', keys: nod }, ctx)).rejects.toThrow(/inválido: o clipe 2/)
+    // as medidas, quando vêm, têm de ser números: texto no lugar estragaria a postura e o deslocamento em silêncio
+    writeFileSync(beside, JSON.stringify({ clips: [{ name: 'Waving', duration: 1, hipsMin: 'alto' }] }))
+    await expect(animLibraryTool.handler({ query: 'wave' }, ctx)).rejects.toThrow(/o clipe 1 precisa de name.*hipsMin e travel, se vierem, são números/)
     writeFileSync(beside, JSON.stringify({ joints: ['Hips'] }))
     expect(text(await animLibraryTool.handler({ query: 'wave' }, ctx))).toContain('| Waving | — | 1.00 | — | — |')
   })

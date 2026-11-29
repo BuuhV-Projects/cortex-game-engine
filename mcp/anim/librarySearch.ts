@@ -108,8 +108,11 @@ export async function readCatalog(glbFile: string): Promise<LibraryCatalog> {
       parsed = null
     }
     if (parsed && Array.isArray(parsed.clips)) {
-      const bad = parsed.clips.findIndex((c) => typeof c?.name !== 'string' || typeof c.duration !== 'number' || (c.type !== undefined && typeof c.type !== 'string'))
-      if (bad >= 0) throw new Error(`catálogo ${beside} inválido: o clipe ${bad + 1} precisa de name (texto), duration (número) e type (texto)`)
+      const optionalNumber = (v: unknown): boolean => v === undefined || (typeof v === 'number' && Number.isFinite(v))
+      const bad = parsed.clips.findIndex(
+        (c) => typeof c?.name !== 'string' || typeof c.duration !== 'number' || (c.type !== undefined && typeof c.type !== 'string') || !optionalNumber(c.hipsMin) || !optionalNumber(c.travel),
+      )
+      if (bad >= 0) throw new Error(`catálogo ${beside} inválido: o clipe ${bad + 1} precisa de name (texto), duration (número) e type (texto); hipsMin e travel, se vierem, são números`)
       return { clips: parsed.clips.map((c) => ({ ...c, type: c.type ?? '' })) }
     }
   }
