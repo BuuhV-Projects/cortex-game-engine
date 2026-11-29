@@ -1,3 +1,10 @@
+# [1.14.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.13.0...v1.14.0) (2026-11-29)
+
+
+### Features
+
+* **engine:** terreno e estrada com PBR, anti-ladrilho e perfil de acostamento, tudo opt-in (SPEC-0780) ([6584752](https://github.com/BuuhV-Projects/cortex-game-engine/commit/6584752e1aa6914da3b6c679296dd1553a56ec21))
+
 # [1.13.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.12.0...v1.13.0) (2026-11-29)
 
 
