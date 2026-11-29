@@ -1,4 +1,5 @@
 import type { BakedChannel, BakedClip } from '../../electron/renderer/glbAnimations.js'
+import { addOverBase, alignQuats, baseTimes, channelsEnd, sampleChannel, type Blend } from './baseClip.js'
 import type { RigNode } from './glbSkeleton.js'
 import { quatConj, quatDot, quatFromEulerDeg, quatMul, quatNormalize, solveLinear, type Quat, type Vec3 } from './quat.js'
 
@@ -33,6 +34,15 @@ export interface ClipSpec {
   loop?: boolean
   ease?: Ease
   fps?: number
+}
+
+/** Clipe que o GLB já tem e do qual o clipe novo parte (SPEC-0770). */
+export interface BaseLayer {
+  clip: BakedClip
+  /** Como as poses entram nos canais citados: no lugar do base (padrão) ou somadas a ele. */
+  blend?: Blend
+  /** Velocidade com que o base é lido. Padrão 1. */
+  speed?: number
 }
 
 export const DEFAULT_FPS = 30
@@ -171,8 +181,9 @@ function findNode(rig: readonly RigNode[], name: string): RigNode {
  * Assa as poses-chave num clipe do GLB: um canal por propriedade citada de cada nó, amostrado a `fps`.
  * @throws Error com poses fora de `[0, duration]`, nó que não existe ou nenhuma propriedade citada.
  * @example bakeClip({ name: 'wave', duration: 1, loop: true, keys: [{ t: 0, bones: { RightArm: { rot: [0, 0, -70] } } }] }, rig)
+ * Com `base`, o clipe leva todos os canais do clipe base e as poses mexem só nos citados (SPEC-0770).
  */
-export function bakeClip(spec: ClipSpec, rig: readonly RigNode[]): BakedClip {
+export function bakeClip(spec: ClipSpec, rig: readonly RigNode[], base?: BaseLayer): BakedClip {
   const fps = spec.fps ?? DEFAULT_FPS
   if (!(spec.duration > 0) || spec.duration > MAX_DURATION_S) throw new Error(`duration: use de 0 a ${MAX_DURATION_S} s`)
   if (!(fps >= MIN_FPS && fps <= MAX_FPS)) throw new Error(`fps: use de ${MIN_FPS} a ${MAX_FPS}`)
@@ -192,15 +203,28 @@ export function bakeClip(spec: ClipSpec, rig: readonly RigNode[]): BakedClip {
       }
     }
   }
-  if (tracks.size === 0) throw new Error('nenhuma pose cita rot, pos ou scale de um nó')
+  if (tracks.size === 0 && !base) throw new Error('nenhuma pose cita rot, pos ou scale de um nó')
 
   const times = sampleTimes(spec.duration, fps)
-  const channels: BakedChannel[] = []
+  // um canal por nó e propriedade: primeiro os do base, depois os das poses por cima
+  const channels = new Map<string, BakedChannel>()
+  const put = (node: RigNode, path: BakedChannel['path'], values: Float32Array): void => {
+    channels.set(`${node.index}\n${path}`, { node: node.name, index: node.index, path, interpolation: 'LINEAR', times: new Float32Array(times), values })
+  }
+  if (base) {
+    const at = baseTimes(times, base.speed ?? 1, channelsEnd(base.clip.channels), spec.loop ?? false)
+    for (const ch of base.clip.channels) {
+      const node = rig.find((n) => n.index === ch.index) ?? findNode(rig, ch.node)
+      const values = sampleChannel(ch, at)
+      put(node, ch.path, ch.path === 'rotation' ? alignQuats(values) : values)
+    }
+  }
   for (const [id, keys] of tracks) {
     const [bone, property] = id.split('\n') as [string, Property]
     const node = findNode(rig, bone)
     const samples = sampleTrack(keys, times, { duration: spec.duration, loop: spec.loop, ease: spec.ease })
-    channels.push({ node: node.name, index: node.index, path: PATH[property], interpolation: 'LINEAR', times: new Float32Array(times), values: toLocal(node, property, samples) })
+    const under = base?.blend === 'add' ? channels.get(`${node.index}\n${PATH[property]}`)?.values : undefined
+    put(node, PATH[property], under ? addOverBase(node, property, samples, under) : toLocal(node, property, samples))
   }
-  return { name: spec.name, channels }
+  return { name: spec.name, channels: [...channels.values()] }
 }

@@ -127,6 +127,7 @@ export function readAnimations(glb: Uint8Array): BakedClip[] {
     name: clip.name,
     channels: clip.channels.map((c) => ({
       node: sanitizeNodeName(json.nodes?.[c.node]?.name ?? ''),
+      index: c.node,
       path: c.path as BakedChannel['path'],
       interpolation: c.interpolation as BakedChannel['interpolation'],
       times: c.times,
