@@ -1,3 +1,11 @@
+# [1.12.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.11.0...v1.12.0) (2026-11-29)
+
+
+### Features
+
+* **mcp:** mocap primeiro, pose nova se faltar (anim_library, baseSearch) (SPEC-0776) ([#129](https://github.com/BuuhV-Projects/cortex-game-engine/issues/129)) ([f3f95ca](https://github.com/BuuhV-Projects/cortex-game-engine/commit/f3f95caf35a1a68305728b06590349d4ed7f1760))
+* **studio:** projeto novo nasce com o pacote de animações no cortex.json (SPEC-0777) ([#130](https://github.com/BuuhV-Projects/cortex-game-engine/issues/130)) ([7e4cd24](https://github.com/BuuhV-Projects/cortex-game-engine/commit/7e4cd2412a05b7bce0cd5a3b18a7bbcd252da244))
+
 # [1.11.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.10.1...v1.11.0) (2026-11-29)
 
 
