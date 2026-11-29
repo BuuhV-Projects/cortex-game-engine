@@ -755,13 +755,15 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   aplicado à coluna e ao pescoço ele inclina o corpo, porque ali a diferença é de onde a junta foi posta; a busca do
   Mixamo devolve clipe sentado para nomes como `Talking` e `Pointing`: conferir a prévia; os dois modelos precisam
   olhar para +Z.
-- **Biblioteca de mocap da engine** (ADR-0774, SPEC-0775): `kits/anim-library/mixamo.glb` (95 clipes do Mixamo em 16
-  tipos) vai empacotada com os kits e é referenciada por `engine:mixamo` onde o GLB é só lido (`anim_skeleton`,
-  `baseGlb`); `resolveSourceGlb` em `mcp/tools/anim.ts` resolve pela `kitsDir`. O `anim_import_fbx` grava ao lado um
-  catálogo JSON (`mcp/anim/libraryCatalog.ts`: tipo = subpasta, duração, menor altura do quadril, deslocamento) e
-  tira o canal parado no descanso. **Armadilhas:** sem `kit.json` a pasta não é kit de cena; catálogo e GLB são
-  gerados juntos e o teste `animLibrary.test.ts` reprova se saírem de sincronia; os clipes são da Adobe, não estão
-  sob a licença do código (ver o `NOTICE.md` da pasta).
+- **Pacote de animações** (ADR-0774, SPEC-0775): a biblioteca de mocap NÃO fica na engine. É um pacote em repositório
+  próprio (ADR-0640), com `kind: "animations"` no `cortex-package.json` (`src/io/packages/manifest.ts`), declarado no
+  `cortex.json` do jogo e instalado pelo Studio em `assets/packages/<id>/`. As ferramentas de animação o leem por
+  `package:<id>` ou `package:<id>/<biblioteca>` onde o GLB é só lido (`anim_skeleton`, `baseGlb`):
+  `mcp/anim/animPackages.ts` acha o GLB pelo manifesto. O `anim_import_fbx` grava ao lado do GLB um catálogo JSON
+  (`mcp/anim/libraryCatalog.ts`: tipo = subpasta, duração, menor altura do quadril, deslocamento) e tira o canal
+  parado no descanso. **Armadilhas:** o MCP não instala pacote (é o Studio, ao abrir o projeto); o export do jogo
+  não leva o pacote de animações, e não precisa: o clipe usado fica no GLB do personagem; catálogo e GLB são gerados
+  juntos e publicados juntos numa versão do pacote.
 - **Mocap primeiro, pose nova se faltar** (SPEC-0776): `anim_library` procura no catálogo por palavras
   (`mcp/anim/librarySearch.ts`: casa sem o sufixo `ing`/`e`/`s`, ordena por palavras casadas, postura e nome mais
   enxuto). O `anim_write_clip` aceita `baseSearch`: usa o clipe que casa **todas** as palavras; sem nenhum, as poses

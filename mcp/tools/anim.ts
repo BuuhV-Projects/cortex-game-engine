@@ -9,6 +9,7 @@ import { bestMatch, readCatalog, searchCatalog } from '../anim/librarySearch.js'
 import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip, type BaseLayer } from '../anim/keyposes.js'
 import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, type AxisSpan } from '../anim/renderClip.js'
 import type { Vec3 } from '../anim/quat.js'
+import { PACKAGE_PREFIX, listAnimLibraries, resolvePackageGlb } from '../anim/animPackages.js'
 import { retargetClip } from '../anim/retarget.js'
 import { isInside } from '../context.js'
 import { defineTool, textResult, type ToolContext } from '../toolDef.js'
@@ -34,17 +35,12 @@ const BASE_PATHS = new Set(['rotation', 'translation', 'scale'])
 /** Quantos ossos sem par a resposta do retarget lista. */
 const MAX_UNPAIRED_SHOWN = 12
 
-/** Referência a uma biblioteca de clipes da engine, e a pasta dela dentro dos kits. */
-export const ENGINE_PREFIX = 'engine:'
-const ENGINE_NAME = /^[\w-]+$/
-const ENGINE_LIBRARY_DIR = 'anim-library'
-
 /** Nome da folha da pose de descanso (sem clipe). */
 const REST_NAME = 'rest'
 
 /** Caminho absoluto do GLB, recusando o que sai do projeto. */
 export function resolveGlb(glb: string, ctx: ToolContext): string {
-  if (glb.startsWith(ENGINE_PREFIX)) throw new Error(`"${glb}": biblioteca da engine só serve para ler (anim_skeleton, baseGlb); aqui vai um .glb do projeto`)
+  if (glb.startsWith(PACKAGE_PREFIX)) throw new Error(`"${glb}": biblioteca de pacote só serve de leitura (anim_skeleton, baseGlb); aqui vai um .glb do projeto`)
   const file = isAbsolute(glb) ? glb : resolve(ctx.projectRoot, glb)
   if (!isInside(ctx.projectRoot, file)) throw new Error(`"${glb}" fica fora do projeto`)
   if (!file.toLowerCase().endsWith('.glb')) throw new Error(`"${glb}" não é um .glb`)
@@ -52,18 +48,11 @@ export function resolveGlb(glb: string, ctx: ToolContext): string {
 }
 
 /**
- * GLB que só vai ser lido: um caminho do projeto, ou `engine:<nome>` para uma biblioteca de clipes que vem com a
- * engine em `<kits>/anim-library/<nome>.glb` (ADR-0774, SPEC-0775).
+ * GLB que só vai ser lido: um caminho do projeto, ou `package:<id>` (ou `package:<id>/<biblioteca>`) para a biblioteca
+ * de clipes de um pacote de animações instalado em `assets/packages/` (ADR-0774, SPEC-0775 §2).
  */
-export function resolveSourceGlb(glb: string, ctx: ToolContext): string {
-  if (!glb.startsWith(ENGINE_PREFIX)) return resolveGlb(glb, ctx)
-  const name = glb.slice(ENGINE_PREFIX.length)
-  if (!ENGINE_NAME.test(name)) throw new Error(`"${glb}": depois de ${ENGINE_PREFIX} vem só o nome da biblioteca (letras, números, _ e -)`)
-  if (!ctx.kitsDir) throw new Error(`"${glb}": o servidor não achou a pasta de kits da engine (defina CORTEX_RESOURCES)`)
-  const file = join(ctx.kitsDir, ENGINE_LIBRARY_DIR, `${name}.glb`)
-  // sem o caminho absoluto: é detalhe da máquina de quem roda
-  if (!existsSync(file)) throw new Error(`"${glb}": a engine não tem a biblioteca "${name}" em kits/${ENGINE_LIBRARY_DIR}/`)
-  return file
+export async function resolveSourceGlb(glb: string, ctx: ToolContext): Promise<string> {
+  return glb.startsWith(PACKAGE_PREFIX) ? resolvePackageGlb(glb, ctx.projectRoot) : resolveGlb(glb, ctx)
 }
 
 export async function readGlb(file: string): Promise<Uint8Array> {
@@ -84,11 +73,11 @@ export const animSkeletonTool = defineTool({
     'apontam os eixos locais dele. Lista também os clipes que o GLB já tem. Use antes de anim_write_clip.',
   scope: 'project',
   schema: {
-    glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto, ou engine:<nome> para uma biblioteca de clipes da engine (engine:mixamo).'),
+    glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto, ou package:<id> para a biblioteca de clipes de um pacote de animações instalado (ex.: package:cortex-mixamo-animations).'),
     all: z.boolean().optional().describe('Lista todos os nós com nome, não só as juntas.'),
   },
   handler: async ({ glb, all }, ctx) => {
-    const file = resolveSourceGlb(glb, ctx)
+    const file = await resolveSourceGlb(glb, ctx)
     const bytes = await readGlb(file)
     const rig = readRig(parseGlb(bytes).json)
     const nodes = animatableNodes(rig, all)
@@ -105,7 +94,7 @@ export const animSkeletonTool = defineTool({
       return `- ${c.name}: ${end.toFixed(TIME_DECIMALS)} s, ${c.channels.length} canais`
     })
     return textResult(
-      `${nodes.length} nó(s) animável(is) em ${glb.startsWith(ENGINE_PREFIX) ? glb : relative(ctx.projectRoot, file).replace(/\\/g, '/')}.\n\n${lines.join('\n')}\n\n` +
+      `${nodes.length} nó(s) animável(is) em ${glb.startsWith(PACKAGE_PREFIX) ? glb : relative(ctx.projectRoot, file).replace(/\\/g, '/')}.\n\n${lines.join('\n')}\n\n` +
         `Clipes (${clips.length}):\n${clips.join('\n') || '- nenhum'}\n\n` +
         'O rot do anim_write_clip é nos eixos do MODELO (não nos locais do nó): giro positivo em X leva o que aponta ' +
         'para cima em direção à frente; em Y, a frente em direção à esquerda do modelo; em Z, o lado esquerdo em direção a cima (braço esquerdo sobe com Z positivo, o direito com Z negativo).',
@@ -113,8 +102,15 @@ export const animSkeletonTool = defineTool({
   },
 })
 
-/** Biblioteca de mocap que acompanha a engine (ADR-0774): padrão do anim_library e do baseSearch. */
-export const DEFAULT_LIBRARY = 'engine:mixamo'
+/**
+ * A biblioteca usada quando a chamada não cita uma (anim_library, baseSearch): a primeira de um pacote de animações
+ * instalado no projeto (ADR-0774), ou nenhuma.
+ */
+export async function defaultLibrary(ctx: ToolContext): Promise<string | undefined> {
+  return (await listAnimLibraries(ctx.projectRoot))[0]?.ref
+}
+/** O que dizer quando o projeto não tem nenhuma: a ferramenta segue só com as poses, ou orienta a instalar. */
+export const NO_LIBRARY = 'o projeto não tem pacote de animações instalado (declare um em "packages" no cortex.json e abra o projeto no Studio)'
 /** Clipe do personagem usado de base quando nenhum mocap casa com a busca. */
 const OWN_IDLE = /^idle$/i
 /** Quantos clipes próximos a resposta cita quando nenhum casa. */
@@ -129,18 +125,12 @@ type BaseArgs = { base?: string; blend?: Blend; baseSpeed?: number; baseGlb?: st
  * @throws Error quando nada casa e faltam as poses.
  */
 async function pickBase(search: string, args: BaseArgs, ownClips: readonly string[], ctx: ToolContext): Promise<{ args: BaseArgs; note: string }> {
-  const library = args.baseGlb ?? DEFAULT_LIBRARY
+  // biblioteca pedida e não resolvida: erro. Sem pedido, vale a primeira de um pacote de animações instalado
+  const library = args.baseGlb ?? (await defaultLibrary(ctx))
   let near: string[] = []
-  let why = `nenhum mocap de ${library} casa com "${search}"`
-  let file: string | undefined
-  try {
-    file = resolveSourceGlb(library, ctx)
-  } catch (err) {
-    // biblioteca padrão AUSENTE (servidor fora do Studio): segue só com as poses. Biblioteca pedida e não resolvida: erro
-    if (args.baseGlb) throw err
-    why = `a biblioteca ${library} não está disponível`
-  }
-  if (file) {
+  let why = library ? `nenhum mocap de ${library} casa com "${search}"` : NO_LIBRARY
+  if (library) {
+    const file = await resolveSourceGlb(library, ctx)
     // catálogo ilegível ou malformado é erro com a causa, não "biblioteca indisponível"
     const catalog = await readCatalog(file)
     const hit = bestMatch(catalog, search)
@@ -188,8 +178,8 @@ export const animWriteClipTool = defineTool({
     base: z.string().min(1).optional().describe('Nome de um clipe do mesmo GLB do qual o clipe novo parte: todos os canais dele são copiados.'),
     blend: z.enum(['replace', 'add']).optional().describe('Só com base. replace (padrão): a pose citada entra no lugar do base, relativa ao descanso. add: o giro/deslocamento soma ao movimento do base.'),
     baseSpeed: z.number().min(MIN_BASE_SPEED).max(MAX_BASE_SPEED).optional().describe('Só com base. Velocidade com que o base é lido (2 = o dobro). Padrão 1.'),
-    baseSearch: z.string().min(1).optional().describe('Palavras do movimento, em inglês (ex.: "wave", "rifle reload"), no lugar de base: a ferramenta procura na biblioteca (baseGlb, ou engine:mixamo) e usa o clipe que casa todas as palavras. Sem nenhum, as poses de keys vão sobre o idle do próprio GLB (blend add) ou sobre o descanso; sem keys, erro com os clipes mais próximos.'),
-    baseGlb: z.string().min(1).optional().describe('De onde vem o clipe base: engine:mixamo (a biblioteca de mocap da engine) ou outro .glb do projeto (uma biblioteca montada pelo anim_import_fbx, ou outro personagem). O clipe é adaptado ao esqueleto deste GLB (retarget, SPEC-0772).'),
+    baseSearch: z.string().min(1).optional().describe('Palavras do movimento, em inglês (ex.: "wave", "rifle reload"), no lugar de base: a ferramenta procura na biblioteca (baseGlb, ou o pacote de animações instalado no projeto) e usa o clipe que casa todas as palavras. Sem nenhum, as poses de keys vão sobre o idle do próprio GLB (blend add) ou sobre o descanso; sem keys, erro com os clipes mais próximos.'),
+    baseGlb: z.string().min(1).optional().describe('De onde vem o clipe base: package:<id> (a biblioteca de um pacote de animações instalado pelo cortex.json, ex.: package:cortex-mixamo-animations) ou outro .glb do projeto (uma biblioteca montada pelo anim_import_fbx, ou outro personagem). O clipe é adaptado ao esqueleto deste GLB (retarget, SPEC-0772).'),
     baseInPlace: z.boolean().optional().describe('Só com baseGlb. Tira o deslocamento horizontal do quadril (andar e correr que o jogo move).'),
     keys: z
       .array(z.object({ t: z.number().min(0).describe('Instante da pose, em segundos.'), bones: z.record(z.string(), bonePose) }))
@@ -217,7 +207,7 @@ export const animWriteClipTool = defineTool({
     let baseDuration = 0
     let retarget = ''
     if (base) {
-      const from = baseGlb ? await readGlb(resolveSourceGlb(baseGlb, ctx)) : bytes
+      const from = baseGlb ? await readGlb(await resolveSourceGlb(baseGlb, ctx)) : bytes
       const found = readAnimations(from).find((c) => c.name === base)
       if (!found) throw new Error(`${baseGlb ? `"${baseGlb}"` : 'o GLB'} não tem o clipe base "${base}" (há: ${animationNames(from).join(', ') || 'nenhum'})`)
       let clip = { name: found.name, channels: found.channels.filter((c) => BASE_PATHS.has(c.path)) }

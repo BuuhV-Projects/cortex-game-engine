@@ -2,11 +2,11 @@ import { z } from 'zod'
 import type { CatalogClip, LibraryCatalog } from '../anim/libraryCatalog.js'
 import { POSTURES, postureOf, readCatalog, searchCatalog, type Posture } from '../anim/librarySearch.js'
 import { defineTool, textResult } from '../toolDef.js'
-import { DEFAULT_LIBRARY, resolveSourceGlb } from './anim.js'
+import { NO_LIBRARY, defaultLibrary, resolveSourceGlb } from './anim.js'
 
 /**
- * `anim_library` (SPEC-0776): procura um movimento na biblioteca de clipes (a da engine, ou um GLB do projeto) pelo
- * catálogo que acompanha o GLB.
+ * `anim_library` (SPEC-0776): procura um movimento na biblioteca de clipes (a de um pacote de animações instalado, ou
+ * um GLB do projeto) pelo catálogo que acompanha o GLB.
  */
 
 export const DEFAULT_LIMIT = 12
@@ -38,8 +38,8 @@ export function typeCounts(catalog: LibraryCatalog): string {
 export const animLibraryTool = defineTool({
   name: 'anim_library',
   description:
-    'Procura um movimento na biblioteca de clipes de captura de movimento: a que vem com a engine (engine:mixamo: ' +
-    'conversa, gestos, sentado, emoção, briga, tiro, cobertura, morte, veículo) ou um .glb do projeto. USE ANTES de ' +
+    'Procura um movimento na biblioteca de clipes de captura de movimento do projeto: a de um pacote de animações ' +
+    'instalado pelo cortex.json (conversa, gestos, sentado, briga, tiro, morte, veículo…) ou um .glb do projeto. USE ANTES de ' +
     'animar por poses: movimento capturado sai natural, pose escrita do zero sai dura. Busque em INGLÊS (os nomes vêm ' +
     'do Mixamo): "wave", "rifle reload", "sit talk". Sem query, lista os tipos. A resposta traz nome, tipo, duração, ' +
     'postura (em pé, sentado/agachado, no chão) e se o clipe anda. Depois: anim_write_clip { base: "<nome>", baseGlb }, ' +
@@ -49,12 +49,14 @@ export const animLibraryTool = defineTool({
     query: z.string().optional().describe('Palavras do movimento, em inglês. Sem isso, lista os tipos e os clipes.'),
     type: z.string().optional().describe('Só um tipo do catálogo (ex.: Gestos, BrigaAtaque).'),
     posture: z.enum(POSTURES as [Posture, ...Posture[]]).optional().describe('standing (em pé), low (sentado ou agachado) ou ground (no chão).'),
-    library: z.string().optional().describe(`engine:<nome> ou um .glb do projeto. Padrão ${DEFAULT_LIBRARY}.`),
+    library: z.string().optional().describe('package:<id> (pacote de animações instalado) ou um .glb do projeto. Padrão: a primeira biblioteca de pacote de animações instalada.'),
     limit: z.number().int().min(1).max(MAX_LIMIT).optional().describe(`Quantos resultados. Padrão ${DEFAULT_LIMIT}.`),
   },
   handler: async ({ query, type, posture, library, limit }, ctx) => {
-    const ref = library ?? DEFAULT_LIBRARY
-    const catalog = await readCatalog(resolveSourceGlb(ref, ctx))
+    const ref = library ?? (await defaultLibrary(ctx))
+    // projeto sem pacote de animações: diz como instalar e o caminho que resta
+    if (!ref) return textResult(`${NO_LIBRARY[0]!.toUpperCase()}${NO_LIBRARY.slice(1)}. Com o pacote instalado, esta busca passa a listar os clipes dele.\n\n${NO_MOCAP_HINT}`)
+    const catalog = await readCatalog(await resolveSourceGlb(ref, ctx))
     const found = searchCatalog(catalog, query ?? '', { type, posture, limit: limit ?? DEFAULT_LIMIT })
     const types = `Tipos em ${ref}: ${typeCounts(catalog)}.`
     if (found.length === 0) {

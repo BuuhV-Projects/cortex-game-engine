@@ -26,8 +26,8 @@ O usuario pediu que o MCP crie a animacao em cima de mocap e, se o mocap nao bas
 ## Watch out
 - O nome do clipe do Mixamo engana: `Reload` e recarga CORRENDO (11,9 m em 3,7 s). O catalogo mostra pelo deslocamento; olhar a coluna antes de usar.
 - O movimento criado na queda para poses continua duro: no teste de "cocar a cabeca" a mao ficou ao lado da cabeca, sem encostar. A queda garante corpo com vida (idle), nao gesto bom.
-- Sem `kitsDir` (MCP fora do Studio) a biblioteca da engine nao existe: o `baseSearch` cai para as poses e avisa; com `baseGlb` explicito que falha, e erro.
+- Projeto sem pacote de animacoes instalado: o `baseSearch` segue so com as poses e avisa, com a instrucao de declarar o pacote no `cortex.json`; ja um `baseGlb` explicito que nao resolve e erro.
 
 ## In the code:
 - `searchCatalog`, `bestMatch`, `postureOf`, `readCatalog` em `mcp/anim/librarySearch.ts`; `pickBase` em `mcp/tools/anim.ts`.
-- Os testes da busca rodam contra o catalogo publicado em `kits/anim-library/mixamo.json`.
+- Os testes da busca rodam contra um catalogo de verdade guardado como dado de teste (`tests/mcp/animCatalog.fixture.json`: so nomes e medidas).

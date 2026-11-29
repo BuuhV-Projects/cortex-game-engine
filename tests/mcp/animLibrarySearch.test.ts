@@ -14,9 +14,8 @@ import { animLibraryTool } from '../../mcp/tools/animLibrary.js'
 import type { ToolContext } from '../../mcp/toolDef.js'
 import { rigGlb } from './animFixture.mjs'
 
-/** A biblioteca publicada com a engine: a busca é provada nos nomes de verdade. */
-const KITS = resolve(__dirname, '..', '..', 'kits')
-const shipped = (): LibraryCatalog => JSON.parse(readFileSync(join(KITS, 'anim-library', 'mixamo.json'), 'utf8')) as LibraryCatalog
+/** Catálogo de uma biblioteca de verdade (95 clipes do Mixamo, só os nomes e as medidas): a busca é provada neles. */
+const shipped = (): LibraryCatalog => JSON.parse(readFileSync(resolve(__dirname, 'animCatalog.fixture.json'), 'utf8')) as LibraryCatalog
 const names = (query: string, opts = {}): string[] => searchCatalog(shipped(), query, opts).map((m) => m.clip.name)
 
 describe('busca no catálogo', () => {
@@ -62,28 +61,37 @@ describe('busca no catálogo', () => {
 
 describe('anim_library e baseSearch', () => {
   let root: string
+  let pkg: string
   let ctx: ToolContext
+  /** Um projeto sem pacote de animações instalado. */
+  let bare: ToolContext
   const GLB = 'npc.glb'
+  const PKG = 'cortex-mocap-animations'
+  const REF = `package:${PKG}/mocap`
   const text = (r: { content: Array<{ type: string; text?: string }> }): string => r.content[0]!.text ?? ''
   type Args = Parameters<typeof animWriteClipTool.handler>[0]
   const nod: Args['keys'] = [{ t: 0, bones: { Spine: { rot: [0, 0, 0] } } }, { t: 1, bones: { Spine: { rot: [10, 0, 0] } } }]
   const clipsOnDisk = (): string[] => animationNames(new Uint8Array(readFileSync(join(root, GLB))))
 
   beforeAll(() => {
-    root = mkdtempSync(join(tmpdir(), 'cortex-anim-search-'))
-    mkdirSync(join(root, 'kits', 'anim-library'), { recursive: true })
-    mkdirSync(join(root, 'game'))
-    ctx = { projectRoot: join(root, 'game'), kitsDir: join(root, 'kits'), docsDir: undefined, blenderBin: 'blender' }
-    root = join(root, 'game')
+    const base = mkdtempSync(join(tmpdir(), 'cortex-anim-search-'))
+    root = join(base, 'game')
+    pkg = join(root, 'assets', 'packages', PKG)
+    mkdirSync(pkg, { recursive: true })
+    mkdirSync(join(base, 'sem-pacote'))
+    ctx = { projectRoot: root, kitsDir: undefined, docsDir: undefined, blenderBin: 'blender' }
+    bare = { ...ctx, projectRoot: join(base, 'sem-pacote') }
   })
   beforeEach(async () => {
     writeFileSync(join(root, GLB), rigGlb())
-    // a biblioteca da engine do teste: o mesmo esqueleto, com dois clipes e o catálogo ao lado
+    writeFileSync(join(bare.projectRoot, GLB), rigGlb())
+    // o pacote de animações instalado no projeto: o mesmo esqueleto, com dois clipes e o catálogo ao lado
     writeFileSync(join(root, 'lib.glb'), rigGlb())
     for (const name of ['Waving', 'Sitting Idle']) await animWriteClipTool.handler({ glb: 'lib.glb', name, duration: 1, keys: [{ t: 0, bones: { Right_Arm: { rot: [0, 0, 0] } } }, { t: 1, bones: { Right_Arm: { rot: [0, 0, 80] } } }] }, ctx)
-    writeFileSync(join(ctx.kitsDir!, 'anim-library', 'mixamo.glb'), readFileSync(join(root, 'lib.glb')))
+    writeFileSync(join(pkg, 'cortex-package.json'), JSON.stringify({ schema: 1, id: PKG, kind: 'animations', name: 'Mocap', version: '1.0.0', license: { spdx: 'CC0-1.0', redistributable: true }, animations: [{ id: 'mocap', name: 'Mocap', glb: 'mocap.glb' }] }))
+    writeFileSync(join(pkg, 'mocap.glb'), readFileSync(join(root, 'lib.glb')))
     const catalog: LibraryCatalog = { clips: [{ name: 'Waving', type: 'Gestos', duration: 1, hipsMin: 0.99, travel: 0.02 }, { name: 'Sitting Idle', type: 'Sentado', duration: 1, hipsMin: 0.55, travel: 1.4 }] }
-    writeFileSync(join(ctx.kitsDir!, 'anim-library', 'mixamo.json'), JSON.stringify(catalog))
+    writeFileSync(join(pkg, 'mocap.json'), JSON.stringify(catalog))
   })
   afterAll(() => rmSync(join(root, '..'), { recursive: true, force: true }))
 
@@ -91,12 +99,12 @@ describe('anim_library e baseSearch', () => {
     const out = text(await animLibraryTool.handler({}, ctx))
     expect(out).toContain('| Waving | Gestos | 1.00 | em pé | no lugar |')
     expect(out).toContain('| Sitting Idle | Sentado | 1.00 | sentado/agachado | anda 1.40 m |')
-    expect(out).toContain('Tipos em engine:mixamo: Gestos (1), Sentado (1).')
+    expect(out).toContain(`Tipos em ${REF}: Gestos (1), Sentado (1).`)
   })
 
   it('anim_library: sem resultado, diz os tipos e o caminho por poses', async () => {
     const out = text(await animLibraryTool.handler({ query: 'juggle' }, ctx))
-    expect(out).toContain('Nenhum clipe de engine:mixamo casa com "juggle"')
+    expect(out).toContain(`Nenhum clipe de ${REF} casa com "juggle"`)
     expect(out).toContain('crie o movimento por poses')
   })
 
@@ -107,31 +115,33 @@ describe('anim_library e baseSearch', () => {
 
   it('baseSearch: usa o mocap que casa e diz qual foi', async () => {
     const out = text(await animWriteClipTool.handler({ glb: GLB, name: 'hello', baseSearch: 'wave' }, ctx))
-    expect(out).toContain('Mocap "Waving" [Gestos] de engine:mixamo escolhido para "wave".')
-    expect(out).toContain('Retarget de "engine:mixamo"')
+    expect(out).toContain(`Mocap "Waving" [Gestos] de ${REF} escolhido para "wave".`)
+    expect(out).toContain(`Retarget de "${REF}"`)
     expect(clipsOnDisk()).toEqual(['hello'])
   })
 
   it('baseSearch sem mocap e com poses: cria pelas poses sobre o idle do próprio GLB, somando', async () => {
     await animWriteClipTool.handler({ glb: GLB, name: 'idle', duration: 1, keys: [{ t: 0, bones: { Right_Arm: { rot: [0, 0, -20] } } }] }, ctx)
     const out = text(await animWriteClipTool.handler({ glb: GLB, name: 'nod', baseSearch: 'juggle', keys: nod }, ctx))
-    expect(out).toContain('Nenhum mocap de engine:mixamo casa com "juggle": movimento criado pelas poses sobre o "idle" do próprio GLB (add).')
+    expect(out).toContain(`Nenhum mocap de ${REF} casa com "juggle": movimento criado pelas poses sobre o "idle" do próprio GLB (add).`)
     expect(out).toContain('Base "idle" (add)')
     const clip = readAnimations(new Uint8Array(readFileSync(join(root, GLB)))).find((c) => c.name === 'nod')!
     expect(clip.channels.map((c) => c.node).sort()).toEqual(['Right_Arm', 'Spine'])
   })
 
-  it('baseSearch sem mocap, sem idle: as poses vão sobre o descanso; sem a biblioteca da engine também', async () => {
+  it('baseSearch sem mocap, sem idle: as poses vão sobre o descanso; projeto sem pacote de animações também', async () => {
     const out = text(await animWriteClipTool.handler({ glb: GLB, name: 'nod', duration: 1, baseSearch: 'juggle', blend: 'add', keys: nod }, ctx))
     expect(out).toContain('movimento criado pelas poses sobre a pose de descanso.')
-    const off = text(await animWriteClipTool.handler({ glb: GLB, name: 'nod2', duration: 1, baseSearch: 'wave', keys: nod }, { ...ctx, kitsDir: undefined }))
-    expect(off).toContain('A biblioteca engine:mixamo não está disponível: movimento criado pelas poses')
+    const off = text(await animWriteClipTool.handler({ glb: GLB, name: 'nod2', duration: 1, baseSearch: 'wave', keys: nod }, bare))
+    expect(off).toContain('O projeto não tem pacote de animações instalado (declare um em "packages" no cortex.json e abra o projeto no Studio): movimento criado pelas poses')
+    expect(text(await animLibraryTool.handler({ query: 'wave' }, bare))).toContain('O projeto não tem pacote de animações instalado')
+    await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', baseSearch: 'wave' }, bare)).rejects.toThrow(/não tem pacote de animações instalado.*passe keys/)
   })
 
   it('catálogo malformado é erro com a causa, e um .json que não é catálogo é ignorado', async () => {
-    const beside = join(ctx.kitsDir!, 'anim-library', 'mixamo.json')
+    const beside = join(pkg, 'mocap.json')
     writeFileSync(beside, JSON.stringify({ clips: [{ name: 'Waving', duration: 1 }, { nome: 'sem name' }] }))
-    await expect(animLibraryTool.handler({ query: 'wave' }, ctx)).rejects.toThrow(/catálogo .*mixamo\.json inválido: o clipe 2 precisa de name/)
+    await expect(animLibraryTool.handler({ query: 'wave' }, ctx)).rejects.toThrow(/catálogo .*mocap\.json inválido: o clipe 2 precisa de name/)
     // no baseSearch a causa aparece: não vira "biblioteca indisponível" nem cai para as poses
     await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', duration: 1, baseSearch: 'wave', keys: nod }, ctx)).rejects.toThrow(/inválido: o clipe 2/)
     writeFileSync(beside, JSON.stringify({ joints: ['Hips'] }))
@@ -144,7 +154,7 @@ describe('anim_library e baseSearch', () => {
   })
 
   it('baseSearch sem mocap e sem poses: erro com os mais próximos; base junto de baseSearch é recusado', async () => {
-    await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', baseSearch: 'sitting juggle' }, ctx)).rejects.toThrow(/nenhum mocap de engine:mixamo casa com "sitting juggle"\. Mais próximos: Sitting Idle\..*passe keys/)
+    await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', baseSearch: 'sitting juggle' }, ctx)).rejects.toThrow(/nenhum mocap de package:cortex-mocap-animations\/mocap casa com "sitting juggle"\. Mais próximos: Sitting Idle\..*passe keys/)
     await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', base: 'idle', baseSearch: 'wave' }, ctx)).rejects.toThrow(/não os dois/)
     await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', baseSearch: 'wave', baseGlb: 'nada.glb' }, ctx)).rejects.toThrow(/não consegui ler/)
     expect(clipsOnDisk()).toEqual([])

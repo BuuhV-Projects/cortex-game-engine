@@ -6,7 +6,7 @@
 
 ## Contexto
 
-A engine tem uma biblioteca de mocap com catálogo (SPEC-0775), mas para usá-la o Claude precisava listar os 95 clipes
+A biblioteca de mocap é um pacote instalado no projeto, com catálogo (SPEC-0775), mas para usá-la o Claude precisava listar os 95 clipes
 pelo `anim_skeleton`, escolher pelo nome e passar `base` e `baseGlb`. E quando nenhum clipe servia, não havia caminho
 indicado: a animação voltava a ser escrita do zero. O pedido do usuário: criar a animação em cima de um mocap e, se o
 mocap não for suficiente, criar algo novo.
@@ -20,7 +20,7 @@ mocap não for suficiente, criar algo novo.
 | `query` | palavras do movimento, em inglês (os nomes vêm do Mixamo): `wave`, `rifle reload`, `sit talk` |
 | `type` | só um tipo do catálogo (`Gestos`, `BrigaAtaque`…) |
 | `posture` | `standing`, `low` (sentado ou agachado) ou `ground` (no chão) |
-| `library` | `engine:<nome>` ou um `.glb` do projeto. Padrão `engine:mixamo` |
+| `library` | `package:<id>` (pacote de animações instalado, SPEC-0775) ou um `.glb` do projeto. Padrão: a primeira biblioteca de pacote de animações instalada |
 | `limit` | quantos resultados. Padrão 12 |
 
 - Lê o catálogo `.json` ao lado do GLB. Sem catálogo, lista os clipes do GLB só com nome e duração.
@@ -36,14 +36,14 @@ mocap não for suficiente, criar algo novo.
 
 ### 2. `baseSearch` no `anim_write_clip`
 
-- `baseSearch`: palavras, como o `query`. A ferramenta procura na biblioteca (`baseGlb`, ou `engine:mixamo` se ele
+- `baseSearch`: palavras, como o `query`. A ferramenta procura na biblioteca (`baseGlb`, ou a do pacote de animações instalado no projeto se ele
   não vem) e usa como base o primeiro clipe que casa **todas** as palavras, com retarget (SPEC-0772). `base` e
   `baseSearch` juntos são recusados.
 - A resposta diz qual clipe foi escolhido, para o Claude conferir na prévia se era o movimento certo.
 
 ### 3. Quando nenhum mocap serve
 
-Se nenhum clipe casa todas as palavras do `baseSearch` (ou a biblioteca da engine não está disponível):
+Se nenhum clipe casa todas as palavras do `baseSearch` (ou o projeto não tem pacote de animações instalado):
 
 - **com `keys`:** o clipe é criado pelas poses, por cima do clipe `idle` do próprio GLB com `blend: add` (o corpo
   segue respirando, ADR-0769); sem `idle` no GLB, sobre a pose de descanso. A resposta diz que não achou mocap, lista
