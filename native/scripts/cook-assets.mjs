@@ -46,12 +46,19 @@ function mergeKept(stats, own) {
 }
 
 /**
- * Arquivos cozinhando ao mesmo tempo: `CORTEX_COOK_JOBS` (inteiro ≥ 1) ou os núcleos da máquina (SPEC-0763). Cada
- * tarefa no encode é um processo do basisu nativo, e o RDO dele roda numa thread (ADR-0764).
+ * Teto do padrão de tarefas: cada uma pode ter um GLB grande aberto e um processo do basisu, e acima de ~8 o ganho de
+ * tempo é pequeno (16 texturas: 26 s com 6, 19 s com 12, SPEC-0763). O `CORTEX_COOK_JOBS` passa dele.
  */
-export function defaultCookConcurrency(env = process.env) {
+export const DEFAULT_MAX_COOK_JOBS = 8;
+
+/**
+ * Arquivos cozinhando ao mesmo tempo: `CORTEX_COOK_JOBS` (inteiro ≥ 1) ou os núcleos da máquina até
+ * `DEFAULT_MAX_COOK_JOBS` (SPEC-0763). Cada tarefa no encode é um processo do basisu nativo, e o RDO dele roda numa
+ * thread (ADR-0764).
+ */
+export function defaultCookConcurrency(env = process.env, cores = os.availableParallelism()) {
   const jobs = Number.parseInt(env.CORTEX_COOK_JOBS ?? '', 10);
-  return Number.isInteger(jobs) && jobs >= 1 ? jobs : os.availableParallelism();
+  return Number.isInteger(jobs) && jobs >= 1 ? jobs : Math.min(cores, DEFAULT_MAX_COOK_JOBS);
 }
 
 function walk(dir, out = []) {

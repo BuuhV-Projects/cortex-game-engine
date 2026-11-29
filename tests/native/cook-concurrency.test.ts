@@ -19,7 +19,7 @@ vi.mock('../../native/scripts/encode-ktx2.mjs', async (importOriginal) => ({
 }));
 
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
-const { cookAssets, defaultCookConcurrency } = await import('../../native/scripts/cook-assets.mjs');
+const { cookAssets, defaultCookConcurrency, DEFAULT_MAX_COOK_JOBS } = await import('../../native/scripts/cook-assets.mjs');
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
 const { cookTexturesOf, resetCookTexturesWarnings } = await import('../../native/scripts/cook-textures.mjs');
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
@@ -186,11 +186,15 @@ describe('cookAssets — várias texturas ao mesmo tempo (SPEC-0763)', () => {
 });
 
 describe('defaultCookConcurrency', () => {
-  it('CORTEX_COOK_JOBS inteiro ≥ 1 manda; senão, os núcleos da máquina', () => {
-    expect(defaultCookConcurrency({ CORTEX_COOK_JOBS: '3' })).toBe(3);
-    const cores = defaultCookConcurrency({});
-    expect(cores).toBeGreaterThanOrEqual(1);
-    expect(defaultCookConcurrency({ CORTEX_COOK_JOBS: '0' })).toBe(cores);
-    expect(defaultCookConcurrency({ CORTEX_COOK_JOBS: 'muitos' })).toBe(cores);
+  it('CORTEX_COOK_JOBS inteiro ≥ 1 manda; senão, os núcleos da máquina até o teto do padrão', () => {
+    const FEW_CORES = 4;
+    const MANY_CORES = 32;
+    const ABOVE_CAP = 16;
+    expect(defaultCookConcurrency({ CORTEX_COOK_JOBS: '3' }, MANY_CORES)).toBe(3);
+    expect(defaultCookConcurrency({ CORTEX_COOK_JOBS: String(ABOVE_CAP) }, MANY_CORES)).toBe(ABOVE_CAP);
+    expect(defaultCookConcurrency({}, FEW_CORES)).toBe(FEW_CORES);
+    expect(defaultCookConcurrency({}, MANY_CORES)).toBe(DEFAULT_MAX_COOK_JOBS);
+    expect(defaultCookConcurrency({ CORTEX_COOK_JOBS: '0' }, FEW_CORES)).toBe(FEW_CORES);
+    expect(defaultCookConcurrency({ CORTEX_COOK_JOBS: 'muitos' }, FEW_CORES)).toBe(FEW_CORES);
   });
 });

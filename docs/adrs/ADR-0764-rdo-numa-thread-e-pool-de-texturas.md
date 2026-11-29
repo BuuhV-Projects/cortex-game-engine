@@ -37,7 +37,7 @@ Alternativas:
 - O RDO numa thread deixa mais lenta a textura acima do teto, sozinha: 2,3× no caso de 2048² medido. Com várias tarefas
   ao mesmo tempo, ela divide os núcleos com as outras. O timeout do nativo (5 min) cobre o atlas de 8192×4096, conferido
   no cook a frio do Port Hollow.
-- O cook sem cache usa todos os núcleos, com um pico de memória maior (`CORTEX_COOK_JOBS=N` limita).
+- O cook sem cache usa os núcleos até 8 tarefas, com um pico de memória maior (`CORTEX_COOK_JOBS=N` muda).
 - A ordem dos avisos do cook pode variar entre exports. O manifesto sai ordenado.
 - Mudar os parâmetros do RDO continua exigindo mudar os dois encoders juntos (ADR-0751). A paridade passa a ter
   teste com os encoders de verdade.
