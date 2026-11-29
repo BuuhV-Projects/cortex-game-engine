@@ -1,3 +1,10 @@
+## [1.10.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.10.0...v1.10.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **mcp:** anim_preview acompanha o clipe que anda (SPEC-0773) ([#127](https://github.com/BuuhV-Projects/cortex-game-engine/issues/127)) ([231a8a4](https://github.com/BuuhV-Projects/cortex-game-engine/commit/231a8a4211735db4380cf994d1715b4b6df2de94))
+
 # [1.10.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.9.0...v1.10.0) (2026-11-29)
 
 
