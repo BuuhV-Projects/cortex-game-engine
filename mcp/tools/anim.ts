@@ -6,7 +6,7 @@ import { animationNames, parseGlb, readAnimations, replaceAnimations } from '../
 import { animatableNodes, localAxes, readRig } from '../anim/glbSkeleton.js'
 import { MAX_BASE_SPEED, MIN_BASE_SPEED, channelsEnd, loopsCleanly } from '../anim/baseClip.js'
 import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip, type BaseLayer } from '../anim/keyposes.js'
-import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, type AxisSpan } from '../anim/renderClip.js'
+import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, travelText, type AxisSpan } from '../anim/renderClip.js'
 import type { Vec3 } from '../anim/quat.js'
 import { retargetClip } from '../anim/retarget.js'
 import { isInside } from '../context.js'
@@ -219,9 +219,14 @@ export const animPreviewTool = defineTool({
     const span = (s: AxisSpan): string => `${s.axis} de ${s.from.toFixed(TIME_DECIMALS)} a ${s.to.toFixed(TIME_DECIMALS)} m`
     const framing = sheet.views.map((v) => `- ${v}: da esquerda para a direita, ${span(sheet.extents[v].horizontal)}; de baixo para cima, ${span(sheet.extents[v].vertical)}`)
     const columns = clip ? `Colunas (s): ${times}. Duração ${sheet.duration.toFixed(TIME_DECIMALS)} s.` : 'Pose de descanso.'
+    // o clipe anda: a câmera acompanhou, e o quanto ele andou só aparece aqui (SPEC-0773)
+    const follow = sheet.travel.length
+      ? '\nO personagem anda: a câmera acompanha o deslocamento horizontal dele, e as medidas acima valem no primeiro quadro da folha. ' +
+        `Deslocamento em cada quadro, em metros: ${travelText(sheet.travel)}`
+      : ''
     return {
       content: [
-        { type: 'text', text: `${out}\nLinhas (de cima para baixo): ${sheet.views.join(', ')}. ${columns}\nCada quadro enquadra:\n${framing.join('\n')}` },
+        { type: 'text', text: `${out}\nLinhas (de cima para baixo): ${sheet.views.join(', ')}. ${columns}\nCada quadro enquadra:\n${framing.join('\n')}${follow}` },
         { type: 'image', data: sheet.png.toString('base64'), mimeType: 'image/png' },
       ],
     }
