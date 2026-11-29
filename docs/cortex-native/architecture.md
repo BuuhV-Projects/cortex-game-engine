@@ -223,6 +223,23 @@ Native (que roda milhares de libs sobre Hermes em produção):
   no upload, então a orientação tem que sair gravada no arquivo. Só o `loadTexture`
   público troca: o `AssetLoader.loadTexture` e o `TextureLoader` direto seguem
   com o PNG.
+- **Com o basisu nativo instalado, ele encoda TODA textura, e o cook roda várias
+  ao mesmo tempo** (SPEC-0763, ADR-0764). O WASM, numa thread e em série, levava
+  ~25 s numa JPG de 2048², e o export a frio do Port Hollow passava de 1 h só nas
+  imagens soltas. Agora:
+  - abaixo do teto, o WASM é só reserva, para o exe ausente ou que não roda. A
+    primeira textura abaixo do teto passa sozinha pelo nativo, como sonda: se ela
+    falha na instalação, as outras vão direto ao WASM, com um aviso só;
+  - o RDO do nativo roda numa thread (`-uastc_rdo_m`). O RDO multithread do CLI
+    divide a imagem por thread, e a saída muda com os núcleos. Numa thread, o
+    KTX2 sai igual ao do WASM byte a byte, e o cache não precisa ser refeito;
+  - o WASM marca a transfer function do DFD pelo `srgb`
+    (`setKTX2AndBasisSRGBTransferFunc`). Antes marcava sRGB também o dado
+    linear, o que não aparecia na tela porque o loader ignora a marca (SPEC-0294);
+  - o `cookAssets` cozinha os arquivos num pool de tarefas: os núcleos até 8, ou
+    o `CORTEX_COOK_JOBS=N`. O manifesto sai ordenado, e cada GLB conta as próprias
+    texturas mantidas para decidir o cache. Os dois caches gravam num temporário e
+    renomeiam, e um export morto no meio da cópia não deixa item truncado.
 
 - **`arraybuffers: … text=Nx/MB` do perf-log é TOTAL ALOCADO desde o boot,
   não memória viva** (SPEC-0321). Todos os contadores `pak/img/ktx2/io/files/

@@ -21,7 +21,7 @@ vi.mock('../../native/scripts/encode-ktx2.mjs', async (importOriginal) => ({
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
 const { cookAssets, defaultCookConcurrency, DEFAULT_MAX_COOK_JOBS } = await import('../../native/scripts/cook-assets.mjs');
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
-const { cookTexturesOf, resetCookTexturesWarnings } = await import('../../native/scripts/cook-textures.mjs');
+const { cookTexturesOf, resetCookTexturesWarnings, writeCacheFile } = await import('../../native/scripts/cook-textures.mjs');
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
 const { resetKtx2GlbWarnings } = await import('../../native/scripts/ktx2-glb.mjs');
 
@@ -182,6 +182,31 @@ describe('cookAssets — várias texturas ao mesmo tempo (SPEC-0763)', () => {
     expect(stats.texKeptReasons).toEqual({ [ERR_NATIVE_ENCODER_MISSING]: 1 });
     const cachedGlbs = readdirSync(join(root, 'paralelo', 'cache')).filter((f) => f.endsWith('.glb'));
     expect(cachedGlbs).toHaveLength(GLB_COUNT - 1);
+  });
+});
+
+describe('writeCacheFile — o cache por temporário e rename', () => {
+  it('grava o item inteiro e não deixa temporário', () => {
+    const src = join(root, 'fonte.bin');
+    writeFileSync(src, 'conteúdo do item');
+    const cached = join(root, 'item.ktx2');
+
+    writeCacheFile(src, cached);
+    writeCacheFile(src, cached); // por cima do que já existe
+
+    expect(readFileSync(cached, 'utf8')).toBe('conteúdo do item');
+    expect(readdirSync(root).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('o rename que falha avisa, tira o temporário e não lança', () => {
+    const src = join(root, 'fonte.bin');
+    writeFileSync(src, 'x');
+    const blocked = join(root, 'pasta-no-lugar');
+    mkdirSync(join(blocked, 'dentro'), { recursive: true }); // uma pasta com conteúdo onde iria o item
+
+    expect(() => writeCacheFile(src, blocked)).not.toThrow();
+    expect(readdirSync(root).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/cache: não gravou/));
   });
 });
 

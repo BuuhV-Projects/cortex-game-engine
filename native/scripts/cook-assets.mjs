@@ -14,7 +14,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { convertGlbTextures } from './ktx2-glb.mjs';
 import { ERR_NATIVE_ENCODER_FAILED, ERR_NATIVE_ENCODER_MISSING } from './encode-ktx2-native.mjs';
-import { assetUrl, COOKED_TEXTURE_EXT, cookLooseTexture, looseStats, planCookTextures, writeCookedManifest } from './cook-textures.mjs';
+import {
+  assetUrl,
+  COOKED_TEXTURE_EXT,
+  cookLooseTexture,
+  looseStats,
+  planCookTextures,
+  writeCacheFile,
+  writeCookedManifest,
+} from './cook-textures.mjs';
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
@@ -185,7 +193,7 @@ export async function cookAssets(
         // Cacheia o resultado (convertido ou não) — menos quando faltou o basisu
         // nativo: é problema de instalação, e o próximo export com o exe tem que
         // converter a textura grande em vez de reusar o GLB com o original.
-        if (nativeMissing(own) === 0) fs.copyFileSync(out, cached);
+        if (nativeMissing(own) === 0) writeCacheFile(out, cached);
       } catch (e) {
         console.warn(`[cook] ${rel}: falhou (${e.message}) — copiando original`);
         fs.copyFileSync(full, out);

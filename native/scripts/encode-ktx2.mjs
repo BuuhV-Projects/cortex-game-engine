@@ -194,15 +194,31 @@ export async function encodeKtx2(
   // Abaixo do teto, o nativo também, quando existe (SPEC-0763): a saída é a mesma do WASM e ele roda fora da thread do
   // Node, o que deixa o cook encodar várias texturas ao mesmo tempo. O WASM fica de reserva para o exe ausente ou que não
   // roda (problema de instalação); a imagem que o nativo recusa o WASM também recusa (o mesmo leitor do basis).
-  if (!nativeBroken.has(basisuPath) && hasNativeEncoder(basisuPath)) {
-    try {
-      return await encodeKtx2Native(imageBytes, plan.format, opts, { exePath: basisuPath });
-    } catch (err) {
-      if (!NATIVE_INSTALL_FAILURES.has(err?.code)) throw err;
-      // O exe que não roda uma vez (DLL, antivírus, timeout) não roda nas próximas: o processo para de tentar abaixo do
-      // teto, em vez de pagar a falha (até o timeout de 5 min) em cada textura, e avisa uma vez.
-      nativeBroken.add(basisuPath);
-      console.warn(`[ktx2] basisu nativo não rodou (${err?.message ?? err}) — as texturas abaixo do teto seguem pelo WASM`);
+  if (hasNativeEncoder(basisuPath)) {
+    const encodeNative = () => encodeKtx2Native(imageBytes, plan.format, opts, { exePath: basisuPath });
+    let probe = nativeProbe.get(basisuPath);
+    if (!probe) {
+      // A 1ª textura abaixo do teto passa SOZINHA pelo nativo, como sonda; as que chegam enquanto ela roda esperam a
+      // resposta. Um exe que trava custa um timeout só (até 5 min), não um por tarefa do cook em paralelo.
+      const first = encodeNative();
+      probe = first.then(
+        () => true,
+        (err) => !NATIVE_INSTALL_FAILURES.has(err?.code), // a imagem recusada não diz nada da instalação
+      );
+      nativeProbe.set(basisuPath, probe);
+      try {
+        return await first;
+      } catch (err) {
+        if (!NATIVE_INSTALL_FAILURES.has(err?.code)) throw err;
+        markNativeBroken(basisuPath, err);
+      }
+    } else if (await probe) {
+      try {
+        return await encodeNative();
+      } catch (err) {
+        if (!NATIVE_INSTALL_FAILURES.has(err?.code)) throw err;
+        markNativeBroken(basisuPath, err);
+      }
     }
   }
   return encodeWasm(imageBytes, plan, opts);
@@ -210,11 +226,26 @@ export async function encodeKtx2(
 
 /** Falhas do nativo que são da instalação, não da imagem: abaixo do teto, a textura segue pelo WASM. */
 const NATIVE_INSTALL_FAILURES = new Set([ERR_NATIVE_ENCODER_MISSING, ERR_NATIVE_ENCODER_FAILED]);
-/** Os exe nativos que já falharam na instalação neste processo (abaixo do teto vão direto ao WASM). */
-const nativeBroken = new Set();
-/** Volta a tentar o nativo abaixo do teto (só para teste). */
+/**
+ * Por exe nativo, neste processo: a promessa da sonda (`true` = o exe roda). Depois de uma falha de instalação vira
+ * `false`, e abaixo do teto as texturas vão direto ao WASM (SPEC-0763).
+ */
+const nativeProbe = new Map();
+/** O exe que já avisou que não roda (um aviso por exe e processo). */
+const nativeWarned = new Set();
+
+/** O exe que não roda uma vez (DLL, antivírus, timeout) não roda nas próximas: marca e avisa uma vez. */
+function markNativeBroken(basisuPath, err) {
+  nativeProbe.set(basisuPath, Promise.resolve(false));
+  if (nativeWarned.has(basisuPath)) return;
+  nativeWarned.add(basisuPath);
+  console.warn(`[ktx2] basisu nativo não rodou (${err?.message ?? err}) — as texturas abaixo do teto seguem pelo WASM`);
+}
+
+/** Volta a sondar o nativo abaixo do teto (só para teste). */
 export function resetNativeFallback() {
-  nativeBroken.clear();
+  nativeProbe.clear();
+  nativeWarned.clear();
 }
 
 // CLI (só quando executado direto, não quando importado)

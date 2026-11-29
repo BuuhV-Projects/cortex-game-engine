@@ -40,6 +40,9 @@ const PNG_IHDR = [0x49, 0x48, 0x44, 0x52];
 const PNG_IHDR_LENGTH = 13;
 /** Assinatura (8) + tamanho do chunk (4) + tipo (4) + largura (4) + altura (4), com folga até 32 bytes. */
 const PNG_HEADER_BYTES = 32;
+/** Encodes ao mesmo tempo, como as tarefas do cook, e o tempo da sonda que falha. */
+const PARALLEL_ENCODES = 4;
+const PROBE_DELAY_MS = 20;
 const PNG_CHUNK_LENGTH_OFFSET = 8;
 const PNG_CHUNK_TYPE_OFFSET = 12;
 const PNG_WIDTH_OFFSET = 16;
@@ -118,6 +121,31 @@ describe('encodeKtx2 — o nativo encoda toda textura quando existe (SPEC-0763)'
     expect(native.encode).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toMatch(/basisu nativo não rodou/);
+  });
+
+  it.skipIf(!hasWasm)('com várias ao mesmo tempo, o exe travado é sondado por uma só e avisa uma vez', async () => {
+    native.has.mockReturnValue(true);
+    native.encode.mockImplementation(
+      () => new Promise((_, reject) => setTimeout(() => reject(fail(ERR_NATIVE_ENCODER_FAILED)), PROBE_DELAY_MS)),
+    );
+    const png = await smallPng();
+
+    const outs = await Promise.all(Array.from({ length: PARALLEL_ENCODES }, () => encodeKtx2(png)));
+
+    expect(native.encode).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+    for (const out of outs) expect([...out.slice(0, KTX2_MAGIC.length)]).toEqual(KTX2_MAGIC);
+  });
+
+  it('a sonda que dá certo libera as outras para o nativo', async () => {
+    native.has.mockReturnValue(true);
+    native.encode.mockResolvedValue(NATIVE_OUTPUT);
+    const png = await smallPng();
+
+    const outs = await Promise.all(Array.from({ length: PARALLEL_ENCODES }, () => encodeKtx2(png)));
+
+    expect(native.encode).toHaveBeenCalledTimes(PARALLEL_ENCODES);
+    expect(outs.every((o) => o === NATIVE_OUTPUT)).toBe(true);
   });
 
   it('a imagem que o nativo recusa não tenta o WASM', async () => {

@@ -43,10 +43,11 @@ marca errada não chega na tela, porque o loader ignora o DFD e o slot do materi
 - O WASM fica como reserva abaixo do teto, quando o exe não existe ou não roda: ausente, sem iniciar, DLL faltando
   ou timeout (`ERR_NATIVE_ENCODER_MISSING` e `ERR_NATIVE_ENCODER_FAILED`). Nesses casos a textura passa pelo WASM, e o
   export sai com o mesmo KTX2.
-- O exe que falhou uma vez na instalação não é tentado de novo abaixo do teto no mesmo processo: as próximas texturas vão
-  direto ao WASM, e o cook avisa uma vez (`[ktx2] basisu nativo não rodou`). Sem isso, um exe travado (um antivírus que
-  segura o processo) pagaria o timeout de 5 min em cada textura, sem dizer por quê. Acima do teto, o nativo continua
-  sendo tentado, como antes.
+- A 1ª textura abaixo do teto passa **sozinha** pelo nativo, como sonda, e as que chegam enquanto ela roda esperam a
+  resposta. Se a sonda falha na instalação, as outras vão direto ao WASM, e o cook avisa uma vez
+  (`[ktx2] basisu nativo não rodou`). Uma falha de instalação mais tarde marca o exe do mesmo jeito. Sem isso, um exe
+  travado (um antivírus que segura o processo) pagaria o timeout de 5 min em cada tarefa do pool, com um aviso por
+  tarefa. Acima do teto, o nativo continua sendo tentado, como antes.
 - A imagem que o nativo recusa (`ERR_ENCODE_FAILED`) não tenta o WASM: os dois usam o mesmo leitor do basis.
 - O `planEncode` continua dizendo o encoder que o **teto** exige (`wasm` até 12.582.912 texels, `native` acima). Essa
   é a parte que entra na chave do cache das imagens soltas.
@@ -87,7 +88,11 @@ ao nativo. O KTX2 linear que já está no cache, marcado sRGB, continua valendo,
 - O manifesto `cooked-textures.json` sai com as chaves em ordem alfabética, para o pak não depender da ordem em que as
   tarefas terminam.
 - Duas fontes iguais que caem juntas no mesmo item do cache podem ser encodadas duas vezes. As duas gravam o mesmo
-  arquivo, então não há corrupção.
+  conteúdo.
+- Os dois caches (GLB e imagem solta) gravam por um temporário com nome único (`<item>.<pid>.<n>.tmp`) e `rename`
+  (`writeCacheFile`, `cook-textures.mjs`). No mesmo processo a cópia já não se cruzava, porque é síncrona. O rename
+  protege o cache de um export morto no meio da cópia e de dois exports do mesmo jogo ao mesmo tempo: quem lê nunca vê
+  um item pela metade. Se o rename falha, o temporário sai, o cook avisa e segue (o cache é só atalho).
 
 16 texturas reais do Port Hollow (10 de perto de 2048² e 6 pinturas), pelo nativo com RDO numa thread:
 
@@ -128,13 +133,16 @@ O cache novo, comparado item a item com o que o WASM tinha gerado para as mesmas
   - sem o exe, ou com ele falhando na instalação, ela vai para o WASM;
   - a recusa da imagem pelo nativo não tenta o WASM;
   - acima do teto, a falha do nativo não cai no WASM;
-  - depois da 1ª falha de instalação, as próximas vão direto ao WASM, com um aviso só.
+  - depois da 1ª falha de instalação, as próximas vão direto ao WASM, com um aviso só;
+  - com 4 encodes ao mesmo tempo e o exe travado, o nativo é chamado uma vez e avisa uma vez; com a sonda certa, todas
+    vão ao nativo.
 - `tests/native/cook-concurrency.test.ts` (novo):
   - com encodes simulados que terminam fora de ordem e `concurrency` 4, o cozido, o cache, as contagens e o manifesto
     são os mesmos de `concurrency` 1, e nunca passam de 4 encodes ao mesmo tempo;
   - o manifesto sai com as chaves em ordem;
   - o nativo faltando num GLB não tira do cache o GLB que cozinhou junto;
-  - `CORTEX_COOK_JOBS` manda quando é inteiro ≥ 1; sem ela, os núcleos até 8.
+  - `CORTEX_COOK_JOBS` manda quando é inteiro ≥ 1; sem ela, os núcleos até 8;
+  - o `writeCacheFile` grava o item inteiro sem deixar temporário, e o rename que falha avisa e não lança.
 - `tests/native/encode-ktx2-parity.test.ts` (novo), com os dois encoders de verdade: o nativo e o WASM dão o mesmo
   KTX2, byte a byte, para uma JPG em cor com RDO e um PNG linear sem RDO. Pula sem os dois.
 
