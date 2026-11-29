@@ -1,4 +1,5 @@
 import { applyMaterial, type MaterialConfig } from '../../scene/Materials.js';
+import { pbrTuningOf } from '../../scene/pbrTuning.js';
 import type { MaterialApi } from '../EditorInspector.js';
 import type { EditorAuthoringContext } from './AuthoringContext.js';
 
@@ -12,7 +13,8 @@ import type { EditorAuthoringContext } from './AuthoringContext.js';
  * objeto que o level.json/código declara unlit/toon. `standard` remove a
  * autoria (volta ao `.glb`) — MAS, se o nó declara material, persiste um
  * `{type:'standard'}` explícito (deletar deixaria o material do nó voltar no
- * reload; o buildScene resolve `overlay ?? nó`).
+ * reload; o buildScene resolve `overlay ?? nó`). `standard` COM ajuste PBR
+ * (SPEC-0781) é autoria e persiste.
  */
 export function createMaterialApi(ctx: EditorAuthoringContext): MaterialApi {
   const map = (): Record<string, MaterialConfig> => ctx.record<MaterialConfig>('material');
@@ -27,7 +29,8 @@ export function createMaterialApi(ctx: EditorAuthoringContext): MaterialApi {
     set: (obj, config) => {
       applyMaterial(obj, config);
       if (obj.name) {
-        if (config.type === 'standard' && !nodeMaterial(obj)) delete map()[obj.name];
+        const plain = config.type === 'standard' && !pbrTuningOf(config);
+        if (plain && !nodeMaterial(obj)) delete map()[obj.name];
         else map()[obj.name] = config;
       }
       ctx.persist();

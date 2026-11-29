@@ -130,6 +130,23 @@ senão o **editor do Studio** não resolve o tipo (runtime funciona, IntelliSens
   Ciclo de vida: preset e rampa nascem `userData.cortexCached` (o
   `Scene.disposeAll` preserva) e saem no `clearSceneAssetCaches`.
 
+- **Ajuste PBR opt-in (`pbrTuning.ts`, SPEC-0781):** `{ type: 'standard' }` aceita
+  `roughness`/`metalness`/`normalScale` (multiplicam o material ORIGINAL; os dois
+  primeiros limitados a [0, 1]) e `envMapIntensity`/`aoMapIntensity`/`anisotropy`
+  (valores). Sem campo = `clearMaterial`, exatamente como antes. Com campo, vira
+  preset do mesmo cache (origem × config), só em `MeshStandardMaterial`/Physical
+  (os outros materiais ficam intactos). A anisotropia usa uma cópia da textura por
+  (textura × valor), residente e despejada junto dos presets. O padrão da cena é
+  `materialDefaults` no `level.json`, resolvido por `withMaterialDefaults(defs)`
+  (`materialDefaults.ts`) ANTES do `buildScene`: preenche o `material` dos nós
+  `model` que não têm `material` próprio. O overlay vence o nó, que vence a cena.
+  ⚠️ Rodar depois do build não serve: no host nativo a fusão estática já agrupou
+  por material. Ainda não é chamado pelo `buildScene`: o jogo chama. Nativo:
+  roughness/metalness/normalScale são params do `standard` (WGSL igual) e a
+  anisotropia vem do sampler do three. `envMapIntensity` ajustado recusa
+  (`standard:envMapIntensity`), porque o host não desenha o reflexo do ambiente.
+  `aoMapIntensity` só age com `aoMap`, que o classificador já recusa.
+
 - **Shadow caster culling (`ShadowCasterCulling.ts`, SPEC-0197):** com CSM a
   cena é percorrida uma vez por cascata — cada malha custa `1 + N` draws/frame.
   O filtro tira do shadow pass quem tem tamanho angular (`raio ÷ distância da

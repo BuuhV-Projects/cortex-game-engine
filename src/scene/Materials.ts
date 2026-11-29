@@ -7,11 +7,6 @@
   Color,
   Mesh,
   SkinnedMesh,
-  DataTexture,
-  RedFormat,
-  UnsignedByteType,
-  NearestFilter,
-  LinearFilter,
   type Object3D,
   type Material,
   type Texture,
@@ -19,6 +14,8 @@
   type Side,
   MeshStandardMaterial,
 } from 'three';
+import { buildPbrTuned, clearPbrTuningCache, isPbrTunable, pbrTuningOf, type PbrTuning } from './pbrTuning.js';
+import { clearToonGradients, isSharedGradient, sharedGradient } from './toonGradients.js';
 import { forgetModelLook, isModelHotReloadEnabled, recordModelLook } from './modelHotRegistry.js';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import { modelWorldMatrix, normalLocal, positionLocal, vec4 } from 'three/tsl';
@@ -30,7 +27,8 @@ import { modelWorldMatrix, normalLocal, positionLocal, vec4 } from 'three/tsl';
  * `userData` no primeiro swap, então `'standard'`/{@link clearMaterial} restaura.
  *
  * Presets:
- * - `standard` — restaura o material original (PBR do `.glb`).
+ * - `standard` — restaura o material original (PBR do `.glb`); com campos de
+ *   {@link PbrTuning} (SPEC-0781), uma cópia ajustada do original.
  * - `unlit` — `MeshBasicMaterial` (textura × cor, **sem iluminação**), com os
  *   controles de render do shader Unity portados (cull→`side`, zwrite→`depthWrite`,
  *   ztest→`depthTest`, color, opacity). Reproduz o `Supyrb/Unlit/Texture`. Aceita
@@ -47,7 +45,7 @@ export type CullMode = 'back' | 'front' | 'none';
 
 /** Configuração de material por objeto (data-driven; vai no nó da cena/overlay). */
 export type MaterialConfig =
-  | { type: 'standard' }
+  | ({ type: 'standard' } & PbrTuning)
   | {
       type: 'unlit';
       /** Tint multiplicado na textura (`_Color`). Default branco. */
@@ -200,7 +198,7 @@ function buildToon(orig: Material, config: Extract<MaterialConfig, { type: 'toon
     aoMap: o.aoMap ?? null,
     aoMapIntensity: o.aoMapIntensity ?? 1,
     fog: o.fog ?? true,
-    gradientMap: sharedGradient(config),
+    gradientMap: sharedGradient(config.shading, config.gradientSteps),
   });
 }
 
@@ -241,7 +239,7 @@ const _livePresets = new Set<Material>();
  * `outline`/`outlineColor` ficam de fora de propósito — o contorno é uma malha
  * extra (inverted-hull), não uma propriedade do material.
  */
-function presetKey(config: Extract<MaterialConfig, { type: 'toon' | 'unlit' }>): string {
+function presetKey(config: MaterialConfig): string {
   const fields = { ...(config as unknown as Record<string, unknown>) };
   delete fields['outline'];
   delete fields['outlineColor'];
@@ -261,7 +259,7 @@ function markShared(resource: { userData: Record<string, unknown> }): void {
 }
 
 /** Constrói (ou reusa) o preset de `orig` pra `config`. */
-function presetFor(orig: Material, config: Extract<MaterialConfig, { type: 'toon' | 'unlit' }>): Material {
+function presetFor(orig: Material, config: MaterialConfig): Material {
   let byConfig = _presets.get(orig);
   if (!byConfig) {
     byConfig = new Map();
@@ -270,7 +268,9 @@ function presetFor(orig: Material, config: Extract<MaterialConfig, { type: 'toon
   const key = presetKey(config);
   let preset = byConfig.get(key);
   if (!preset) {
-    preset = config.type === 'unlit' ? buildUnlit(orig, config) : buildToon(orig, config);
+    preset = config.type === 'unlit' ? buildUnlit(orig, config)
+      : config.type === 'toon' ? buildToon(orig, config)
+      : buildPbrTuned(orig as MeshStandardMaterial, config);
     markShared(preset);
     byConfig.set(key, preset);
     _livePresets.add(preset);
@@ -289,8 +289,8 @@ export function clearMaterialPresetCache(): void {
   // O WeakMap não itera: troca o mapa inteiro, senão a próxima aplicação reusaria
   // um preset JÁ DISPOSTO (material sem recurso de GPU na cena nova).
   _presets = new WeakMap();
-  for (const tex of _gradients.values()) tex.dispose();
-  _gradients.clear();
+  clearToonGradients();
+  clearPbrTuningCache();
 }
 
 /**
@@ -298,7 +298,9 @@ export function clearMaterialPresetCache(): void {
  * o material original fica cacheado e volta com `{ type: 'standard' }`.
  */
 export function applyMaterial(object: Object3D, config: MaterialConfig): void {
-  if (config.type === 'standard') {
+  // `standard` sem ajuste PBR = material original (SPEC-0781: sem campos, nada muda).
+  const tuning = config.type === 'standard' ? pbrTuningOf(config) : null;
+  if (config.type === 'standard' && !tuning) {
     clearMaterial(object);
     return;
   }
@@ -306,7 +308,7 @@ export function applyMaterial(object: Object3D, config: MaterialConfig): void {
 
   clearOutline(object);
 
-  const cfg = config;
+  const cfg: MaterialConfig = tuning ? { type: 'standard', ...tuning } : config;
   eachMesh(object, (mesh) => {
     const previous = mesh.userData?.[CACHE] !== undefined ? mesh.material : undefined;
     cacheOriginal(mesh);
@@ -314,9 +316,10 @@ export function applyMaterial(object: Object3D, config: MaterialConfig): void {
     // textura, vertex colors e a cor de cada submaterial (multi-material/array).
     const source = (mesh.userData?.[CACHE] ?? mesh.material) as Material | Material[];
     // Preset COMPARTILHADO por (material de origem × config) — ver `presetFor`.
-    const build = (orig: Material): Material => presetFor(orig, cfg);
+    // O ajuste PBR só vale pra Standard/Physical: os outros materiais ficam intactos.
+    const build = (orig: Material): Material => (tuning && !isPbrTunable(orig) ? orig : presetFor(orig, cfg));
     mesh.material = Array.isArray(source) ? source.map(build) : build(source);
-    if (previous) disposePreset(previous);
+    if (previous) disposePreset(previous, source);
   });
 
   // Contorno (toon E unlit — o inverted-hull é independente do material base).
@@ -324,8 +327,8 @@ export function applyMaterial(object: Object3D, config: MaterialConfig): void {
     addOutline(object, config.outline, config.outlineColor ?? 0x000000);
   }
 
-  object.userData[FLAG] = config.type;
-  object.userData.cortexMaterialConfig = { ...config };
+  object.userData[FLAG] = cfg.type;
+  object.userData.cortexMaterialConfig = { ...cfg };
 }
 
 /** Restaura o material original cacheado (desfaz o swap). */
@@ -334,7 +337,7 @@ export function clearMaterial(object: Object3D): void {
   eachMesh(object, (mesh) => {
     const orig = mesh.userData?.[CACHE] as Material | Material[] | undefined;
     if (orig === undefined) return;
-    disposePreset(mesh.material);
+    disposePreset(mesh.material, orig);
     mesh.material = orig;
     delete mesh.userData[CACHE];
   });
@@ -416,65 +419,6 @@ function clearOutline(object: Object3D): void {
   }
 }
 
-// ── Cache de rampas de tom (SPEC-0196) ────────────────────────────────────────
-
-/** Nº de bandas do toon quando a config não especifica. */
-const DEFAULT_GRADIENT_STEPS = 3;
-
-/**
- * Rampas de tom por chave de config. Sem isto, cada material toon ganhava uma
- * `DataTexture` PRÓPRIA — numa cena inteira autorada em cel, centenas de
- * texturas idênticas, cada uma ocupando uma entrada de bind group.
- */
-const _gradients = new Map<string, Texture>();
-
-/** As rampas compartilhadas, pra o {@link disposePreset} não destruí-las. */
-const _sharedGradients = new Set<Texture>();
-
-/** Rampa compartilhada de um preset toon (`cel` ou `bands:N`). */
-function sharedGradient(config: Extract<MaterialConfig, { type: 'toon' }>): Texture {
-  const steps = config.gradientSteps ?? DEFAULT_GRADIENT_STEPS;
-  const key = config.shading === 'cel' ? 'cel' : `bands:${steps}`;
-  let tex = _gradients.get(key);
-  if (!tex) {
-    tex = config.shading === 'cel' ? makeCelGradient() : makeGradient(steps);
-    markShared(tex);
-    _gradients.set(key, tex);
-    _sharedGradients.add(tex);
-  }
-  return tex;
-}
-
-/** Rampa de tom (gradientMap) com `steps` bandas — o que dá o look cel/toon. */
-function makeGradient(steps: number): Texture {
-  const n = Math.max(2, Math.min(8, Math.floor(steps)));
-  const data = new Uint8Array(n);
-  for (let i = 0; i < n; i++) data[i] = Math.round((i / (n - 1)) * 255);
-  const tex = new DataTexture(data, n, 1, RedFormat, UnsignedByteType);
-  tex.magFilter = NearestFilter;
-  tex.minFilter = NearestFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/** Two broad tones; filtering softens only the terminator, not the whole surface. */
-function makeCelGradient(): Texture {
-  const size = 256;
-  const data = new Uint8Array(size);
-  for (let i = 0; i < size; i++) {
-    const t = Math.max(0, Math.min(1, (i / (size - 1) - 0.50) / 0.06));
-    const blend = t * t * (3 - 2 * t);
-    data[i] = Math.round((0.22 + 0.78 * blend) * 255);
-  }
-  const tex = new DataTexture(data, size, 1, RedFormat, UnsignedByteType);
-  tex.magFilter = LinearFilter;
-  tex.minFilter = LinearFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 function disposeMat(material: Material | Material[] | undefined): void {
   if (!material) return;
   for (const m of Array.isArray(material) ? material : [material]) m.dispose();
@@ -488,10 +432,12 @@ function disposeMat(material: Material | Material[] | undefined): void {
  * {@link clearMaterialPresetCache}; o que esta função ainda dispõe são presets
  * avulsos (já substituídos no cache, ou de versões anteriores da cena).
  */
-function disposePreset(material: Material | Material[]): void {
+function disposePreset(material: Material | Material[], original: Material | Material[]): void {
+  const keep = new Set(Array.isArray(original) ? original : [original]);
   for (const mat of Array.isArray(material) ? material : [material]) {
-    if (_livePresets.has(mat)) continue;
-    if (mat instanceof MeshToonMaterial && mat.gradientMap && !_sharedGradients.has(mat.gradientMap)) {
+    // `keep`: material original mantido no lugar (ajuste PBR não se aplica a ele).
+    if (_livePresets.has(mat) || keep.has(mat)) continue;
+    if (mat instanceof MeshToonMaterial && mat.gradientMap && !isSharedGradient(mat.gradientMap)) {
       mat.gradientMap.dispose();
     }
     mat.dispose();

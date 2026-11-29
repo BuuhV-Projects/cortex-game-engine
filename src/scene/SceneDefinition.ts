@@ -17,7 +17,7 @@ import { roadFieldsSchema } from '../road/roadFields.js';
 
 export type { Vec3 } from './sceneFieldSchemas.js';
 import {
-  vec3, scaleSchema, colorSchema, transformSchema, placeSchema, colliderSchema, animationSchema, characterSchema, vec3Obj, rapierBodySchema, playerSchema, materialSchema, vehicleSchema, attachSchema, baseFields,
+  vec3, scaleSchema, colorSchema, transformSchema, placeSchema, colliderSchema, animationSchema, characterSchema, vec3Obj, rapierBodySchema, playerSchema, materialSchema, materialDefaultsSchema, vehicleSchema, attachSchema, baseFields,
 } from './sceneFieldSchemas.js';
 
 const modelNode = z.object({ type: z.literal('model'), url: z.string().min(1), ...baseFields });
@@ -276,6 +276,8 @@ const sceneDefinitionSchema = z.object({
   background: colorSchema.optional(),
   /** Névoa (cor/near/far). */
   fog: z.object({ color: colorSchema, near: z.number(), far: z.number() }).optional(),
+  /** Ajuste PBR padrão dos nós `model` sem `material` próprio (SPEC-0781). Ausente = nada muda. */
+  materialDefaults: materialDefaultsSchema,
   /** Atalho pro preset de iluminação exterior (sol+sombras+tone mapping). */
   outdoorLighting: z
     .object({

@@ -15,6 +15,7 @@
  */
 import { ClampToEdgeWrapping, DataTexture, HalfFloatType, LinearFilter, RGFormat, type Material, type Object3D } from 'three';
 import type { NativeModelDef } from './NativeModel.js';
+import { PBR_TUNING_KEY, type PbrTuning } from '../../../scene/pbrTuning.js';
 import {
   LIT_PARAM_FLOATS, litAttributes, litOutputWgsl, litRefusalCounts, litSurfaceWgsl, litTextures, litVariant, litVertexWgsl, writeLitParams, writeUvTransform,
   type MapLike,
@@ -77,6 +78,10 @@ export function standardRefusal(object: Object3D, material: Material): string | 
   }
   if (m.flatShading) return 'flatShading';
   if (m.specularIntensityMap || m.specularColorMap) return 'specularMap';
+  // Ajuste PBR (SPEC-0781): roughness/metalness/normalScale já são params e a anisotropia vem do
+  // sampler do three; o host não desenha o reflexo do ambiente, então `envMapIntensity` ligado recusa.
+  // `aoMapIntensity` só age com `aoMap`, que o classificador já recusa.
+  if ((m.userData?.[PBR_TUNING_KEY] as PbrTuning | undefined)?.envMapIntensity !== undefined) return 'envMapIntensity';
   return null;
 }
 

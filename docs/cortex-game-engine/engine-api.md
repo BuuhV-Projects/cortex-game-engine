@@ -1625,6 +1625,27 @@ applyMaterial(obj, { type: 'unlit', color: 0xffffff })
 clearMaterial(obj) // volta ao material original
 ```
 
+**Ajuste PBR (opt-in, SPEC-0781):** `standard` com campos dosa o PBR do material original
+(`MeshStandardMaterial`/Physical; os outros ficam intactos). `roughness`, `metalness` e
+`normalScale` multiplicam o original (os dois primeiros limitados a [0, 1]).
+`envMapIntensity`, `aoMapIntensity` e `anisotropy` são valores. Sem campos, nada muda.
+No Inspector, ficam na seção Shader (vazio = original).
+
+```jsonc
+// por objeto: metal mais polido e relevo mais forte
+{ "type": "model", "id": "car", "url": "assets/car.glb",
+  "material": { "type": "standard", "roughness": 0.6, "normalScale": 1.5, "anisotropy": 8 } }
+// padrão da cena (topo do level.json): vale pros nós model sem material próprio
+{ "version": 1, "materialDefaults": { "normalScale": 1.4, "anisotropy": 4 }, "nodes": [ ... ] }
+```
+```ts
+import { withMaterialDefaults } from 'cortex-game-engine'
+// resolve o materialDefaults ANTES do build (o nó e o overlay vencem)
+scene = await buildScene(game.scene, withMaterialDefaults([level] as unknown as SceneDefinition[]), { overlay, ... })
+```
+No export nativo, `envMapIntensity` ajustado manda o objeto para o caminho do three (recusa
+`standard:envMapIntensity`). Os outros campos são desenhados pelo renderer nativo.
+
 `unlit` preserva o `map` (textura de cor) do material original e desliga a luz/tonemap
 (use `textured: false` pra descartar o `map` e usar `color` chapado).
 `castShadow` segue valendo (a sombra projetada não depende do material). Limites (S1):
