@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { animationNames, parseGlb, type BakedChannel, type BakedClip } from '../../electron/renderer/glbAnimations.js'
 import { readRig, type RigNode } from '../../mcp/anim/glbSkeleton.js'
 import { catalogClip, clipType, slimClip, type LibraryCatalog } from '../../mcp/anim/libraryCatalog.js'
+import { retargetClip } from '../../mcp/anim/retarget.js'
 import { animSkeletonTool, animWriteClipTool, resolveGlb, resolveSourceGlb } from '../../mcp/tools/anim.js'
 import type { ToolContext } from '../../mcp/toolDef.js'
 import { rigGlb } from './animFixture.mjs'
@@ -66,6 +67,17 @@ describe('canais parados', () => {
     const [kept] = slimClip(clipOf(channel(ARM, 'translation', [20, 50, 0, 20, 50, 0, 20, 50, 0])), full()).channels
     expect([...kept!.times]).toEqual([0, 1])
     expect([...kept!.values]).toEqual([20, 50, 0, 20, 50, 0])
+  })
+
+  it('o retarget do clipe enxuto é igual ao do clipe inteiro', () => {
+    // o que a SPEC-0775 afirma: tirar canal parado no descanso não muda o resultado no personagem
+    const turn = [0, 0, 0, 1, 0, 0.3826834, 0, 0.9238795, 0, 0.7071068, 0, 0.7071068]
+    const whole = clipOf(moving, channel(HIPS, 'rotation', turn), channel(ARM, 'rotation', [...restArm, ...restArm, ...restArm]), channel(ARM, 'scale', [1, 1, 1, 1, 1, 1, 1, 1, 1]), channel(ARM, 'translation', [20, 40, 0, 20, 40, 0, 20, 40, 0]))
+    const slim = slimClip(whole, full())
+    expect(slim.channels).toHaveLength(2)
+    const target = readRig({ nodes: [{ name: 'Hips', translation: [0, 0.5, 0], children: [1] }, { name: 'LeftArm', translation: [0.1, 0.2, 0], children: [2] }, { name: 'LeftForeArm', translation: [0.1, -0.1, 0] }] })
+    const flat = (clip: BakedClip): number[][] => retargetClip(clip, full(), target).clip.channels.map((c) => [...c.values].map((v) => Number(v.toFixed(5)) + 0))
+    expect(flat(slim)).toEqual(flat(whole))
   })
 
   it('clipe todo parado mantém um canal', () => {
