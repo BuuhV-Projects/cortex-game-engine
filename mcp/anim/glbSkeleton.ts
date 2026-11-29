@@ -3,7 +3,7 @@ import { mat4Identity, mat4Mul, nodeMatrix, type GltfNode, type Mat4 } from '../
 import { IDENTITY, matScale, quatFromMat, quatMul, rotateVec, type Quat, type Vec3 } from './quat.js'
 
 /**
- * Os nós de um GLB com a pose de descanso no espaço do modelo (SPEC-0764): o que o `anim_skeleton` mostra e o que
+ * Os nós de um GLB com a pose de descanso no espaço do modelo (SPEC-0766): o que o `anim_skeleton` mostra e o que
  * o assar das poses usa para levar um giro dos eixos do modelo para o local do nó.
  */
 

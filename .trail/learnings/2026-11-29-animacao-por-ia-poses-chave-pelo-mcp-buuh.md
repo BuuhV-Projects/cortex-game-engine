@@ -14,12 +14,12 @@ touches:
   - mcp/anim/glbSkeleton.ts
   - mcp/anim/renderClip.ts
   - electron/renderer/glbAnimations.ts
-  - docs/adrs/ADR-0763-animacao-por-ia-poses-chave-pelo-mcp.md
-  - docs/specs/SPEC-0764-ferramentas-de-animacao-por-poses-chave.md
+  - docs/adrs/ADR-0765-animacao-por-ia-poses-chave-pelo-mcp.md
+  - docs/specs/SPEC-0766-ferramentas-de-animacao-por-poses-chave.md
 ---
 
 ## Decided
-O pedido era "fazer o AnimGen da Unreal na Cortex". O AnimGen (plugin experimental da UE 5.8, nao 5.9) NAO cria clipe a partir de descricao: e um controlador de personagem aprendido, treinado com o mocap do proprio estudio (5-10 min por andar e estilo, 4-18 h de treino em GPU), que gera a pose em runtime no lugar do blend. O que o usuario queria de fato era autoria de clipes por IA para NPC/animal/prop. Ficou: tres tools do MCP `cortex` (`anim_skeleton`, `anim_write_clip`, `anim_preview`) em que o Claude descreve poses-chave e ve uma folha de quadros (ADR-0763, SPEC-0764). O giro vem nos eixos do MODELO na pose de descanso, nao no eixo local do osso, porque o local muda de rig para rig.
+O pedido era "fazer o AnimGen da Unreal na Cortex". O AnimGen (plugin experimental da UE 5.8, nao 5.9) NAO cria clipe a partir de descricao: e um controlador de personagem aprendido, treinado com o mocap do proprio estudio (5-10 min por andar e estilo, 4-18 h de treino em GPU), que gera a pose em runtime no lugar do blend. O que o usuario queria de fato era autoria de clipes por IA para NPC/animal/prop. Ficou: tres tools do MCP `cortex` (`anim_skeleton`, `anim_write_clip`, `anim_preview`) em que o Claude descreve poses-chave e ve uma folha de quadros (ADR-0765, SPEC-0766). O giro vem nos eixos do MODELO na pose de descanso, nao no eixo local do osso, porque o local muda de rig para rig.
 
 ## Tried and ruled out
 - Controlador neural tipo AnimGen: exige acervo de mocap e inferencia por personagem por quadro, inclusive no host nativo (Hermes sem JIT).

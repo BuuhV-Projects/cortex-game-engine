@@ -1,5 +1,5 @@
 /**
- * Ferramentas `anim_*` do MCP (SPEC-0764) num projeto temporário: ler o esqueleto, gravar e reler o clipe, as
+ * Ferramentas `anim_*` do MCP (SPEC-0766) num projeto temporário: ler o esqueleto, gravar e reler o clipe, as
  * recusas e a cópia de um clipe só que vai para o Blender. O render em si (Blender) fica fora do teste unitário.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'

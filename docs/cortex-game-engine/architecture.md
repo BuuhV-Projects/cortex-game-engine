@@ -731,7 +731,7 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   no gravar do GLB). Só responde com a aba Animações à mostra. **Armadilha:** a foto lê o canvas no mesmo quadro
   em que desenha (o WebGL não preserva o buffer); dois Studios abertos: o último a subir é o do arquivo, e o que
   sai só apaga o arquivo se o `pid` é o dele.
-- **Animação por IA** (ADR-0763, SPEC-0764): o Claude autora o clipe por **poses-chave**, sem modelo de ML e sem o
+- **Animação por IA** (ADR-0765, SPEC-0766): o Claude autora o clipe por **poses-chave**, sem modelo de ML e sem o
   Studio aberto. `anim_skeleton` lê os nós do GLB com a pose de descanso no espaço do modelo
   (`mcp/anim/glbSkeleton.ts`); `anim_write_clip` interpola as poses por spline, amostra a 30 fps e leva o giro dos
   **eixos do modelo** ao local do nó (`mcp/anim/keyposes.ts`: `descanso · W⁻¹ · D · W`), gravando pelo

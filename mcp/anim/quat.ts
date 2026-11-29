@@ -1,5 +1,5 @@
 /**
- * Conta mínima de quaternion e vetor para assar poses-chave (SPEC-0764). Quaternion `[x, y, z, w]`, como no glTF.
+ * Conta mínima de quaternion e vetor para assar poses-chave (SPEC-0766). Quaternion `[x, y, z, w]`, como no glTF.
  * Sem three: o servidor MCP roda em Node e só precisa disto.
  */
 

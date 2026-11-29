@@ -1,5 +1,5 @@
 /**
- * Poses-chave → clipe assado (SPEC-0764): a spline das faixas, o ciclo e a conta que leva giro e deslocamento dos
+ * Poses-chave → clipe assado (SPEC-0766): a spline das faixas, o ciclo e a conta que leva giro e deslocamento dos
  * eixos do modelo ao local do nó (com o `Armature` girado e em escala 0,01).
  */
 import { describe, expect, it } from 'vitest'

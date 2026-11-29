@@ -1,5 +1,5 @@
 /**
- * GLB sintético das ferramentas de animação (SPEC-0764): um `Armature` em escala 0,01 girado 90° em X (como o
+ * GLB sintético das ferramentas de animação (SPEC-0766): um `Armature` em escala 0,01 girado 90° em X (como o
  * Mixamo exportado pelo Blender), com `Hips` → `Spine` → `Arm`, um skin com as três juntas, um nó `Prop`
  * fora dele e um segundo nó `Hips` fora do
  * skin (a malha com o nome do osso, como nos kits de terceiros).

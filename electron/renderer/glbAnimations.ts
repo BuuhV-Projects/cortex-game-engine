@@ -10,7 +10,7 @@ import { animationAccessors, normalizeLayout } from './glbLayout.js'
 /** Uma faixa assada: tempos e valores de um canal de um nó (pelo nome). */
 export interface BakedChannel {
   node: string
-  /** Índice do nó no GLB. Quando vem, vence o nome: é como se escolhe entre dois nós homônimos (SPEC-0764). */
+  /** Índice do nó no GLB. Quando vem, vence o nome: é como se escolhe entre dois nós homônimos (SPEC-0766). */
   index?: number
   path: 'rotation' | 'translation' | 'scale'
   interpolation: 'LINEAR' | 'STEP'

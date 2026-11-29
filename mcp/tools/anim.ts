@@ -11,7 +11,7 @@ import { isInside } from '../context.js'
 import { defineTool, textResult, type ToolContext } from '../toolDef.js'
 
 /**
- * Animação por poses-chave (ADR-0763, SPEC-0764): ler o esqueleto de um GLB, gravar um clipe descrito por poses e
+ * Animação por poses-chave (ADR-0765, SPEC-0766): ler o esqueleto de um GLB, gravar um clipe descrito por poses e
  * ver a folha de quadros dele. Rodam em Node, sem o Studio aberto.
  */
 

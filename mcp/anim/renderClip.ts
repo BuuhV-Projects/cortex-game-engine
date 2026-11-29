@@ -6,7 +6,7 @@ import { buildGlb, parseGlb, readAnimations } from '../../electron/renderer/glbA
 import { runBlender } from '../assets/renderThumbnails.js'
 
 /**
- * Folha de quadros de um clipe (SPEC-0764): o Blender headless importa uma cópia do GLB só com o clipe pedido e
+ * Folha de quadros de um clipe (SPEC-0766): o Blender headless importa uma cópia do GLB só com o clipe pedido e
  * desenha uma linha por vista e uma coluna por instante. É o que o Claude olha para corrigir as poses.
  */
 

@@ -3,7 +3,7 @@ import type { RigNode } from './glbSkeleton.js'
 import { quatConj, quatDot, quatFromEulerDeg, quatMul, quatNormalize, solveLinear, type Quat, type Vec3 } from './quat.js'
 
 /**
- * Poses-chave → clipe assado (SPEC-0764, ADR-0763). O giro vem em graus nos eixos do modelo na pose de descanso; a
+ * Poses-chave → clipe assado (SPEC-0766, ADR-0765). O giro vem em graus nos eixos do modelo na pose de descanso; a
  * faixa é interpolada nos ângulos (spline de Catmull-Rom ou linear), amostrada a `fps` e levada ao local do nó.
  */
 

@@ -1,8 +1,8 @@
-# ADR 0763 - Animação por IA: o Claude autora poses-chave pelo MCP
+# ADR 0765 - Animação por IA: o Claude autora poses-chave pelo MCP
 
 **Data:** 2026-11-29
 **Status:** aceito
-**Relacionado:** SPEC-0764, ADR-0705, ADR-0736
+**Relacionado:** SPEC-0766, ADR-0705, ADR-0736
 
 ## Contexto
 
@@ -33,7 +33,7 @@ usa para dar imagem ao Claude. Não há biblioteca de ML no repositório.
 
 ## Decisão
 
-A alternativa 3, como três ferramentas do MCP `cortex` que rodam em Node, sem o Studio aberto (SPEC-0764):
+A alternativa 3, como três ferramentas do MCP `cortex` que rodam em Node, sem o Studio aberto (SPEC-0766):
 `anim_skeleton`, `anim_write_clip` e `anim_preview`.
 
 O giro é dado nos **eixos do modelo na pose de descanso** (X esquerda do modelo, Y cima, Z frente), e não no eixo local do osso:

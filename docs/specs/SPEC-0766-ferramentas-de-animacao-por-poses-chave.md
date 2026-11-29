@@ -1,12 +1,12 @@
-# SPEC 0764 - Ferramentas de animação por poses-chave no MCP `cortex`
+# SPEC 0766 - Ferramentas de animação por poses-chave no MCP `cortex`
 
 **Data:** 2026-11-29
 **Status:** implementado
-**Relacionado:** ADR-0763, ADR-0705, SPEC-0737
+**Relacionado:** ADR-0765, ADR-0705, SPEC-0737
 
 ## Contexto
 
-O ADR-0763 decide que a animação por IA é o Claude autorando poses-chave pelo MCP. Esta spec define as três
+O ADR-0765 decide que a animação por IA é o Claude autorando poses-chave pelo MCP. Esta spec define as três
 ferramentas, o formato das poses e como elas viram um clipe do GLB.
 
 ## Decisão
@@ -82,7 +82,7 @@ nó, mapa `animations` do player, `SceneAnimator.play`.
 
 - O MCP passa de 19 para 22 ferramentas.
 - `measureGlb.ts` exporta a conta de matriz do nó e `renderThumbnails.ts` exporta o `runBlender`, para reuso.
-- Sem IK, sem contato com o chão e sem guardar a fonte das poses (ADR-0763).
+- Sem IK, sem contato com o chão e sem guardar a fonte das poses (ADR-0765).
 
 Testes: `tests/mcp/animKeyposes.test.ts` (giro nos eixos do modelo, spline, ciclo, escala do pai) e
 `tests/mcp/animTools.test.ts` (ler o esqueleto, gravar e reler o clipe, recusas, a cópia de um clipe só).
