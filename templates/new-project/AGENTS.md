@@ -139,10 +139,12 @@ O Studio registra no Claude Code o MCP `cortex` (ADR-0736 do engine). Use as too
   mapa `animations` do player. Se o GLB já tem clipes (o `anim_skeleton` lista), PARTA DE UM: passe `base` (ex.:
   `idle`) e cite só os nós que mudam, com `blend: add` para somar ao movimento do base ou `replace` para pose
   absoluta. Pose escrita do zero sobre o descanso sai dura. Se o movimento que você quer não está no GLB, procure
-  na **biblioteca de mocap da engine**: `anim_skeleton { glb: "engine:mixamo" }` lista os 95 clipes (conversa, gestos,
-  sentado, emoção, briga, tiro, cobertura, morte, veículo) e `anim_write_clip { base: "<clipe>", baseGlb:
-  "engine:mixamo" }` leva um deles ao esqueleto do personagem pelo nome dos ossos. Um projeto pode ter a própria
-  biblioteca (um `.glb` montado pelo `anim_import_fbx`). Sempre confira com `anim_preview` de frente e de lado.
+  num **pacote de animações** do projeto (mocap instalado pelo `cortex.json` em `assets/packages/<id>/`):
+  `anim_skeleton { glb: "package:<id>" }` lista os clipes e `anim_write_clip { base: "<clipe>", baseGlb:
+  "package:<id>" }` adapta um deles ao esqueleto do personagem. Se o projeto não tem pacote de animações, diga ao
+  usuário a linha a acrescentar em `"packages"` no `cortex.json` (o Studio instala ao abrir o projeto). Um projeto
+  também pode ter a própria biblioteca (um `.glb` montado pelo `anim_import_fbx`). Sempre confira com `anim_preview`
+  de frente e de lado.
 - **Modelo sem esqueleto que precisa deformar** (NPC, animal, cauda, bandeira, corda): `anim_preview` sem `clip` (ver
   a malha e as medidas de cada vista) → `anim_rig` (um osso por junta: nome, pai e posição em metros; grava
   `<nome>-rigged.glb`) → `anim_preview { skeleton: true }` (conferir as juntas) → `anim_write_clip`. Peça rígida

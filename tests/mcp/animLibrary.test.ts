@@ -1,14 +1,15 @@
 /**
- * Biblioteca de clipes da engine (ADR-0774, SPEC-0775): a referência `engine:<nome>`, o catálogo, os canais parados
- * e a biblioteca que está em `kits/anim-library/`.
+ * Biblioteca de clipes como pacote (ADR-0774, SPEC-0775): o catálogo, os canais parados e a referência
+ * `package:<id>` à biblioteca de um pacote de animações instalado no projeto.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { animationNames, parseGlb, type BakedChannel, type BakedClip } from '../../electron/renderer/glbAnimations.js'
+import type { BakedChannel, BakedClip } from '../../electron/renderer/glbAnimations.js'
 import { readRig, type RigNode } from '../../mcp/anim/glbSkeleton.js'
-import { catalogClip, clipType, slimClip, type LibraryCatalog } from '../../mcp/anim/libraryCatalog.js'
+import { listAnimLibraries } from '../../mcp/anim/animPackages.js'
+import { catalogClip, clipType, slimClip } from '../../mcp/anim/libraryCatalog.js'
 import { retargetClip } from '../../mcp/anim/retarget.js'
 import { animSkeletonTool, animWriteClipTool, resolveGlb, resolveSourceGlb } from '../../mcp/tools/anim.js'
 import type { ToolContext } from '../../mcp/toolDef.js'
@@ -85,62 +86,74 @@ describe('canais parados', () => {
   })
 })
 
-describe('referência engine:', () => {
+describe('referência package:', () => {
   let root: string
   let ctx: ToolContext
+  const ID = 'cortex-mocap-animations'
   const text = (r: { content: Array<{ type: string; text?: string }> }): string => r.content[0]!.text ?? ''
+  const manifest = (extra: object = {}): object => ({
+    schema: 1, id: ID, kind: 'animations', name: 'Mocap de teste', version: '1.0.0',
+    license: { spdx: 'CC0-1.0', redistributable: true },
+    animations: [{ id: 'base', name: 'Base', glb: 'base.glb' }, { id: 'luta', name: 'Luta', glb: 'luta/luta.glb' }],
+    ...extra,
+  })
+  /** Instala um pacote na pasta do projeto, como o Studio faz ao abrir o projeto (SPEC-0641 §4). */
+  const install = (id: string, body: object, files: Record<string, Uint8Array> = {}): void => {
+    const dir = join(root, 'assets', 'packages', id)
+    mkdirSync(join(dir, 'luta'), { recursive: true })
+    writeFileSync(join(dir, 'cortex-package.json'), JSON.stringify(body))
+    for (const [name, bytes] of Object.entries(files)) writeFileSync(join(dir, name), bytes)
+  }
 
   beforeAll(async () => {
-    root = mkdtempSync(join(tmpdir(), 'cortex-anim-engine-'))
-    mkdirSync(join(root, 'kits', 'anim-library'), { recursive: true })
-    mkdirSync(join(root, 'game'))
-    ctx = { projectRoot: join(root, 'game'), kitsDir: join(root, 'kits'), docsDir: undefined, blenderBin: 'blender' }
-    writeFileSync(join(root, 'game', 'npc.glb'), rigGlb())
-    // a "biblioteca da engine" do teste: o mesmo esqueleto com um clipe gravado pela própria ferramenta
-    writeFileSync(join(root, 'game', 'lib.glb'), rigGlb())
+    root = mkdtempSync(join(tmpdir(), 'cortex-anim-package-'))
+    ctx = { projectRoot: root, kitsDir: undefined, docsDir: undefined, blenderBin: 'blender' }
+    writeFileSync(join(root, 'npc.glb'), rigGlb())
+    // a biblioteca do pacote: o mesmo esqueleto com um clipe gravado pela própria ferramenta
+    writeFileSync(join(root, 'lib.glb'), rigGlb())
     await animWriteClipTool.handler({ glb: 'lib.glb', name: 'Salute', duration: 1, keys: [{ t: 0, bones: { Right_Arm: { rot: [0, 0, 0] } } }, { t: 1, bones: { Right_Arm: { rot: [0, 0, 90] } } }] }, ctx)
-    writeFileSync(join(root, 'kits', 'anim-library', 'mocap.glb'), readFileSync(join(root, 'game', 'lib.glb')))
+    const library = new Uint8Array(readFileSync(join(root, 'lib.glb')))
+    install(ID, manifest(), { 'base.glb': library, 'luta/luta.glb': library })
+    install('cortex-ground-textures', { schema: 1, id: 'cortex-ground-textures', kind: 'textures', name: 'Chão', version: '1.0.0', license: { spdx: 'CC0-1.0', redistributable: true }, materials: [] })
+    install('cortex-sem-arquivo', manifest({ id: 'cortex-sem-arquivo', animations: [{ id: 'base', name: 'Base', glb: 'falta.glb' }] }))
   })
   afterAll(() => rmSync(root, { recursive: true, force: true }))
 
-  it('resolve para a pasta de kits e recusa nome com caminho, biblioteca que falta e servidor sem kits', () => {
-    expect(resolveSourceGlb('engine:mocap', ctx)).toBe(join(root, 'kits', 'anim-library', 'mocap.glb'))
-    expect(resolveSourceGlb('npc.glb', ctx)).toBe(join(root, 'game', 'npc.glb'))
-    expect(() => resolveSourceGlb('engine:../npc', ctx)).toThrow(/só o nome da biblioteca/)
-    expect(() => resolveSourceGlb('engine:outra', ctx)).toThrow(/a engine não tem a biblioteca/)
-    expect(() => resolveSourceGlb('engine:mocap', { ...ctx, kitsDir: undefined })).toThrow(/não achou a pasta de kits/)
+  it('package:<id> é a primeira biblioteca do pacote; package:<id>/<biblioteca> escolhe pelo id', async () => {
+    const dir = join(root, 'assets', 'packages', ID)
+    expect(await resolveSourceGlb(`package:${ID}`, ctx)).toBe(join(dir, 'base.glb'))
+    expect(await resolveSourceGlb(`package:${ID}/luta`, ctx)).toBe(join(dir, 'luta', 'luta.glb'))
+    expect(await resolveSourceGlb('npc.glb', ctx)).toBe(join(root, 'npc.glb'))
   })
 
-  it('onde o GLB é gravado, engine: é recusado', async () => {
-    expect(() => resolveGlb('engine:mocap', ctx)).toThrow(/só serve para ler/)
-    await expect(animWriteClipTool.handler({ glb: 'engine:mocap', name: 'x', duration: 1, keys: [] }, ctx)).rejects.toThrow(/só serve para ler/)
+  it('cada falha diz a causa: não instalado, outro tipo, biblioteca que falta, arquivo que falta, referência malformada', async () => {
+    await expect(resolveSourceGlb('package:cortex-outro', ctx)).rejects.toThrow(/o pacote "cortex-outro" não está instalado.*"packages" no cortex\.json.*abra o projeto no Studio/)
+    await expect(resolveSourceGlb('package:cortex-ground-textures', ctx)).rejects.toThrow(/é de textures, não de animações/)
+    await expect(resolveSourceGlb(`package:${ID}/tiro`, ctx)).rejects.toThrow(/não tem a biblioteca "tiro" \(há: base, luta\)/)
+    await expect(resolveSourceGlb('package:cortex-sem-arquivo', ctx)).rejects.toThrow(/cita falta\.glb, que não está na pasta/)
+    await expect(resolveSourceGlb('package:../npc', ctx)).rejects.toThrow(/use package:<id do pacote>/)
+    await expect(resolveSourceGlb(`package:${ID}/a/b`, ctx)).rejects.toThrow(/use package:<id do pacote>/)
   })
 
-  it('anim_skeleton lista os clipes da biblioteca da engine', async () => {
-    const out = text(await animSkeletonTool.handler({ glb: 'engine:mocap' }, ctx))
-    expect(out).toContain('em engine:mocap.')
+  it('lista as bibliotecas dos pacotes de animação instalados, só as que têm o arquivo', async () => {
+    expect((await listAnimLibraries(root)).map((l) => l.ref)).toEqual([`package:${ID}/base`, `package:${ID}/luta`])
+    expect(await listAnimLibraries(join(root, 'assets'))).toEqual([])
+  })
+
+  it('onde o GLB é gravado, package: é recusado', async () => {
+    expect(() => resolveGlb(`package:${ID}`, ctx)).toThrow(/só serve de leitura/)
+    await expect(animWriteClipTool.handler({ glb: `package:${ID}`, name: 'x', duration: 1, keys: [] }, ctx)).rejects.toThrow(/só serve de leitura/)
+  })
+
+  it('anim_skeleton lista os clipes da biblioteca do pacote', async () => {
+    const out = text(await animSkeletonTool.handler({ glb: `package:${ID}` }, ctx))
+    expect(out).toContain(`em package:${ID}.`)
     expect(out).toContain('- Salute: 1.00 s')
   })
 
-  it('anim_write_clip traz um clipe da biblioteca da engine para o personagem do projeto', async () => {
-    const out = text(await animWriteClipTool.handler({ glb: 'npc.glb', name: 'salute', base: 'Salute', baseGlb: 'engine:mocap' }, ctx))
+  it('anim_write_clip traz um clipe da biblioteca do pacote para o personagem do projeto', async () => {
+    const out = text(await animWriteClipTool.handler({ glb: 'npc.glb', name: 'salute', base: 'Salute', baseGlb: `package:${ID}` }, ctx))
     expect(out).toContain('Clipe "salute" criado em npc.glb')
-    expect(out).toContain('Retarget de "engine:mocap"')
-  })
-})
-
-describe('kits/anim-library', () => {
-  const dir = resolve(__dirname, '..', '..', 'kits', 'anim-library')
-
-  it('o catálogo publicado lista exatamente os clipes do GLB publicado, todos com tipo e medidas', () => {
-    const catalog = JSON.parse(readFileSync(join(dir, 'mixamo.json'), 'utf8')) as LibraryCatalog
-    const glb = new Uint8Array(readFileSync(join(dir, 'mixamo.glb')))
-    expect(catalog.clips.map((c) => c.name)).toEqual(animationNames(glb))
-    expect(catalog.clips.every((c) => c.type !== '' && c.duration > 0 && c.hipsMin !== undefined && c.travel !== undefined)).toBe(true)
-    expect(parseGlb(glb).json.meshes).toBeUndefined()
-  })
-
-  it('a pasta traz o aviso de origem e licença', () => {
-    expect(readFileSync(join(dir, 'NOTICE.md'), 'utf8')).toMatch(/Mixamo[\s\S]*Adobe[\s\S]*ADR-0774/)
+    expect(out).toContain(`Retarget de "package:${ID}"`)
   })
 })
