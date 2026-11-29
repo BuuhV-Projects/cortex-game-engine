@@ -1,0 +1,669 @@
+{
+ "clips": [
+  {
+   "name": "Standing Arguing",
+   "type": "Conversa",
+   "duration": 20.83,
+   "hipsMin": 0.96,
+   "travel": 0.26
+  },
+  {
+   "name": "Telling A Secret",
+   "type": "Conversa",
+   "duration": 10.93,
+   "hipsMin": 0.93,
+   "travel": 0.05
+  },
+  {
+   "name": "Yelling",
+   "type": "Conversa",
+   "duration": 7.87,
+   "hipsMin": 0.89,
+   "travel": 0.09
+  },
+  {
+   "name": "Head Nod Yes",
+   "type": "Gestos",
+   "duration": 2.63,
+   "hipsMin": 0.99,
+   "travel": 0.01
+  },
+  {
+   "name": "Salute",
+   "type": "Gestos",
+   "duration": 2.87,
+   "hipsMin": 0.99,
+   "travel": 0.01
+  },
+  {
+   "name": "Shaking Head No",
+   "type": "Gestos",
+   "duration": 1.83,
+   "hipsMin": 0.99,
+   "travel": 0.02
+  },
+  {
+   "name": "Shrugging",
+   "type": "Gestos",
+   "duration": 2.03,
+   "hipsMin": 1,
+   "travel": 0.01
+  },
+  {
+   "name": "Thinking",
+   "type": "Gestos",
+   "duration": 4.27,
+   "hipsMin": 0.96,
+   "travel": 0.14
+  },
+  {
+   "name": "Waving",
+   "type": "Gestos",
+   "duration": 0.57,
+   "hipsMin": 0.99,
+   "travel": 0.01
+  },
+  {
+   "name": "Bored",
+   "type": "ParadoComVida",
+   "duration": 10.7,
+   "hipsMin": 0.98,
+   "travel": 0.18
+  },
+  {
+   "name": "Leaning",
+   "type": "ParadoComVida",
+   "duration": 3.37,
+   "hipsMin": 0.91,
+   "travel": 0
+  },
+  {
+   "name": "Looking Around",
+   "type": "ParadoComVida",
+   "duration": 6.5,
+   "hipsMin": 0.89,
+   "travel": 0.79
+  },
+  {
+   "name": "Smoking",
+   "type": "ParadoComVida",
+   "duration": 17.93,
+   "hipsMin": 0.88,
+   "travel": 0.29
+  },
+  {
+   "name": "Talking On Phone",
+   "type": "ParadoComVida",
+   "duration": 38.87,
+   "hipsMin": 0.96,
+   "travel": 0.46
+  },
+  {
+   "name": "Texting While Standing",
+   "type": "ParadoComVida",
+   "duration": 23.6,
+   "hipsMin": 0.99,
+   "travel": 0.05
+  },
+  {
+   "name": "Sit To Stand",
+   "type": "Sentado",
+   "duration": 2.3,
+   "hipsMin": 0.53,
+   "travel": 0.48
+  },
+  {
+   "name": "Sitting Idle",
+   "type": "Sentado",
+   "duration": 4.33,
+   "hipsMin": 0.55,
+   "travel": 0
+  },
+  {
+   "name": "Sitting Pointing",
+   "type": "Sentado",
+   "duration": 3.47,
+   "hipsMin": 0.76,
+   "travel": 0
+  },
+  {
+   "name": "Sitting Talking 2",
+   "type": "Sentado",
+   "duration": 5.03,
+   "hipsMin": 0.61,
+   "travel": 0
+  },
+  {
+   "name": "Sitting Talking",
+   "type": "Sentado",
+   "duration": 45,
+   "hipsMin": 0.6,
+   "travel": 0.01
+  },
+  {
+   "name": "Stand To Sit",
+   "type": "Sentado",
+   "duration": 2.27,
+   "hipsMin": 0.55,
+   "travel": 0.49
+  },
+  {
+   "name": "Angry",
+   "type": "Emocao",
+   "duration": 19.2,
+   "hipsMin": 0.97,
+   "travel": 0.23
+  },
+  {
+   "name": "Cheering",
+   "type": "Emocao",
+   "duration": 2.93,
+   "hipsMin": 0.93,
+   "travel": 0.07
+  },
+  {
+   "name": "Crying",
+   "type": "Emocao",
+   "duration": 6.3,
+   "hipsMin": 0.97,
+   "travel": 0.09
+  },
+  {
+   "name": "Defeated",
+   "type": "Emocao",
+   "duration": 6.77,
+   "hipsMin": 0.91,
+   "travel": 0.13
+  },
+  {
+   "name": "Laughing",
+   "type": "Emocao",
+   "duration": 9.8,
+   "hipsMin": 0.94,
+   "travel": 0.13
+  },
+  {
+   "name": "Sad Idle",
+   "type": "Emocao",
+   "duration": 2.83,
+   "hipsMin": 0.97,
+   "travel": 0.14
+  },
+  {
+   "name": "Crouching Idle",
+   "type": "MedoRendicao",
+   "duration": 2.53,
+   "hipsMin": 0.47,
+   "travel": 0
+  },
+  {
+   "name": "Terrified",
+   "type": "MedoRendicao",
+   "duration": 20.03,
+   "hipsMin": 0.79,
+   "travel": 0.21
+  },
+  {
+   "name": "Dying",
+   "type": "FeridoMorte",
+   "duration": 4.43,
+   "hipsMin": 0.11,
+   "travel": 0.89
+  },
+  {
+   "name": "Falling Back Death",
+   "type": "FeridoMorte",
+   "duration": 2.63,
+   "hipsMin": 0.14,
+   "travel": 1.04
+  },
+  {
+   "name": "Injured Idle",
+   "type": "FeridoMorte",
+   "duration": 9.37,
+   "hipsMin": 0.91,
+   "travel": 0.09
+  },
+  {
+   "name": "Injured Walk",
+   "type": "FeridoMorte",
+   "duration": 1.67,
+   "hipsMin": 0.82,
+   "travel": 2.09
+  },
+  {
+   "name": "Carrying",
+   "type": "Interacao",
+   "duration": 10.03,
+   "hipsMin": 0.94,
+   "travel": 0.07
+  },
+  {
+   "name": "Drinking",
+   "type": "Interacao",
+   "duration": 8.9,
+   "hipsMin": 0.98,
+   "travel": 0.02
+  },
+  {
+   "name": "Opening Door Inwards",
+   "type": "Interacao",
+   "duration": 6.4,
+   "hipsMin": 0.9,
+   "travel": 1.77
+  },
+  {
+   "name": "Picking Up",
+   "type": "Interacao",
+   "duration": 9.6,
+   "hipsMin": 0.84,
+   "travel": 0.15
+  },
+  {
+   "name": "Typing",
+   "type": "Interacao",
+   "duration": 16.5,
+   "hipsMin": 0.55,
+   "travel": 0.01
+  },
+  {
+   "name": "Drunk Walk",
+   "type": "LocomocaoExtra",
+   "duration": 3.03,
+   "hipsMin": 0.91,
+   "travel": 2.6
+  },
+  {
+   "name": "Jogging Stumble",
+   "type": "LocomocaoExtra",
+   "duration": 1.2,
+   "hipsMin": 0.78,
+   "travel": 3.47
+  },
+  {
+   "name": "Jogging",
+   "type": "LocomocaoExtra",
+   "duration": 2.6,
+   "hipsMin": 0.88,
+   "travel": 0.08
+  },
+  {
+   "name": "Sneak Walk",
+   "type": "LocomocaoExtra",
+   "duration": 1.1,
+   "hipsMin": 0.69,
+   "travel": 2.1
+  },
+  {
+   "name": "Walk Backward",
+   "type": "LocomocaoExtra",
+   "duration": 1.27,
+   "hipsMin": 0.93,
+   "travel": 1.01
+  },
+  {
+   "name": "Crouch Walk",
+   "type": "ArmadoLocomocao",
+   "duration": 3.03,
+   "hipsMin": 0.47,
+   "travel": 1.62
+  },
+  {
+   "name": "Pistol Run",
+   "type": "ArmadoLocomocao",
+   "duration": 0.77,
+   "hipsMin": 0.8,
+   "travel": 0.02
+  },
+  {
+   "name": "Pistol Walk",
+   "type": "ArmadoLocomocao",
+   "duration": 0.83,
+   "hipsMin": 0.9,
+   "travel": 0.04
+  },
+  {
+   "name": "Rifle Crouch Walk",
+   "type": "ArmadoLocomocao",
+   "duration": 2,
+   "hipsMin": 0.84,
+   "travel": 0.04
+  },
+  {
+   "name": "Rifle Run",
+   "type": "ArmadoLocomocao",
+   "duration": 0.77,
+   "hipsMin": 0.8,
+   "travel": 0.02
+  },
+  {
+   "name": "Rifle Walk",
+   "type": "ArmadoLocomocao",
+   "duration": 1.33,
+   "hipsMin": 0.93,
+   "travel": 0.06
+  },
+  {
+   "name": "Strafe Left",
+   "type": "ArmadoLocomocao",
+   "duration": 1.07,
+   "hipsMin": 0.9,
+   "travel": 0.11
+  },
+  {
+   "name": "Strafe Right",
+   "type": "ArmadoLocomocao",
+   "duration": 1.57,
+   "hipsMin": 0.93,
+   "travel": 0.62
+  },
+  {
+   "name": "Death From Right",
+   "type": "BaleadoMorte",
+   "duration": 3.33,
+   "hipsMin": 0.14,
+   "travel": 0.97
+  },
+  {
+   "name": "Death From The Back",
+   "type": "BaleadoMorte",
+   "duration": 3,
+   "hipsMin": 0.17,
+   "travel": 1.25
+  },
+  {
+   "name": "Death From The Front",
+   "type": "BaleadoMorte",
+   "duration": 3.47,
+   "hipsMin": 0.18,
+   "travel": 1.1
+  },
+  {
+   "name": "Hit Reaction",
+   "type": "BaleadoMorte",
+   "duration": 1.87,
+   "hipsMin": 0.44,
+   "travel": 0.16
+  },
+  {
+   "name": "Rifle Death",
+   "type": "BaleadoMorte",
+   "duration": 3.83,
+   "hipsMin": 0.16,
+   "travel": 1.08
+  },
+  {
+   "name": "Writhing In Pain",
+   "type": "BaleadoMorte",
+   "duration": 5.7,
+   "hipsMin": 0.1,
+   "travel": 0.02
+  },
+  {
+   "name": "Cross Punch",
+   "type": "BrigaAtaque",
+   "duration": 2.03,
+   "hipsMin": 0.82,
+   "travel": 0.14
+  },
+  {
+   "name": "Elbow Uppercut Combo",
+   "type": "BrigaAtaque",
+   "duration": 2.47,
+   "hipsMin": 0.81,
+   "travel": 0.2
+  },
+  {
+   "name": "Fighting Idle",
+   "type": "BrigaAtaque",
+   "duration": 3.33,
+   "hipsMin": 0.92,
+   "travel": 0.1
+  },
+  {
+   "name": "Headbutt",
+   "type": "BrigaAtaque",
+   "duration": 2.13,
+   "hipsMin": 0.77,
+   "travel": 0.59
+  },
+  {
+   "name": "Hook Punch",
+   "type": "BrigaAtaque",
+   "duration": 2.2,
+   "hipsMin": 0.79,
+   "travel": 0.19
+  },
+  {
+   "name": "Kicking",
+   "type": "BrigaAtaque",
+   "duration": 2.2,
+   "hipsMin": 0.92,
+   "travel": 0.23
+  },
+  {
+   "name": "Lead Jab",
+   "type": "BrigaAtaque",
+   "duration": 1.83,
+   "hipsMin": 0.73,
+   "travel": 0.5
+  },
+  {
+   "name": "Mma Kick",
+   "type": "BrigaAtaque",
+   "duration": 1.63,
+   "hipsMin": 0.88,
+   "travel": 0.43
+  },
+  {
+   "name": "Punching",
+   "type": "BrigaAtaque",
+   "duration": 1.03,
+   "hipsMin": 0.87,
+   "travel": 0.07
+  },
+  {
+   "name": "Stabbing",
+   "type": "BrigaAtaque",
+   "duration": 2.67,
+   "hipsMin": 0.86,
+   "travel": 0.26
+  },
+  {
+   "name": "Body Block",
+   "type": "BrigaReacao",
+   "duration": 3.47,
+   "hipsMin": 0.8,
+   "travel": 0.15
+  },
+  {
+   "name": "Dodging",
+   "type": "BrigaReacao",
+   "duration": 1.67,
+   "hipsMin": 0.76,
+   "travel": 0.08
+  },
+  {
+   "name": "Getting Up",
+   "type": "BrigaReacao",
+   "duration": 8.37,
+   "hipsMin": 0.09,
+   "travel": 0.75
+  },
+  {
+   "name": "Head Hit",
+   "type": "BrigaReacao",
+   "duration": 1.47,
+   "hipsMin": 0.82,
+   "travel": 0.13
+  },
+  {
+   "name": "Knocked Down",
+   "type": "BrigaReacao",
+   "duration": 2.83,
+   "hipsMin": 0.13,
+   "travel": 1.86
+  },
+  {
+   "name": "Stomach Hit",
+   "type": "BrigaReacao",
+   "duration": 1.23,
+   "hipsMin": 0.85,
+   "travel": 0.11
+  },
+  {
+   "name": "Stunned",
+   "type": "BrigaReacao",
+   "duration": 2.17,
+   "hipsMin": 0.15,
+   "travel": 1.08
+  },
+  {
+   "name": "Taking Punch",
+   "type": "BrigaReacao",
+   "duration": 5.7,
+   "hipsMin": 0.84,
+   "travel": 0.07
+  },
+  {
+   "name": "Cover To Stand",
+   "type": "CoberturaTatico",
+   "duration": 1.43,
+   "hipsMin": 0.79,
+   "travel": 1
+  },
+  {
+   "name": "Crouch To Stand",
+   "type": "CoberturaTatico",
+   "duration": 3.37,
+   "hipsMin": 0.47,
+   "travel": 0.37
+  },
+  {
+   "name": "Prone Idle",
+   "type": "CoberturaTatico",
+   "duration": 4.97,
+   "hipsMin": 0.12,
+   "travel": 0
+  },
+  {
+   "name": "Rifle Kneel Idle",
+   "type": "CoberturaTatico",
+   "duration": 1.73,
+   "hipsMin": 0.37,
+   "travel": 0
+  },
+  {
+   "name": "Stand To Crouch",
+   "type": "CoberturaTatico",
+   "duration": 1.53,
+   "hipsMin": 0.44,
+   "travel": 0.11
+  },
+  {
+   "name": "Taking Cover",
+   "type": "CoberturaTatico",
+   "duration": 2.3,
+   "hipsMin": 0.85,
+   "travel": 1.4
+  },
+  {
+   "name": "Crouched Gunplay",
+   "type": "TiroParado",
+   "duration": 2.17,
+   "hipsMin": 0.58,
+   "travel": 0.15
+  },
+  {
+   "name": "Firing Rifle",
+   "type": "TiroParado",
+   "duration": 0.3,
+   "hipsMin": 0.96,
+   "travel": 0.01
+  },
+  {
+   "name": "Pistol Aim",
+   "type": "TiroParado",
+   "duration": 7.13,
+   "hipsMin": 0.89,
+   "travel": 0.28
+  },
+  {
+   "name": "Pistol Idle",
+   "type": "TiroParado",
+   "duration": 8.33,
+   "hipsMin": 0.83,
+   "travel": 0.18
+  },
+  {
+   "name": "Pistol Kneeling Idle",
+   "type": "TiroParado",
+   "duration": 3.83,
+   "hipsMin": 0.5,
+   "travel": 0.01
+  },
+  {
+   "name": "Reload",
+   "type": "TiroParado",
+   "duration": 3.7,
+   "hipsMin": 0.8,
+   "travel": 11.87
+  },
+  {
+   "name": "Reloading",
+   "type": "TiroParado",
+   "duration": 3.33,
+   "hipsMin": 0.95,
+   "travel": 0.05
+  },
+  {
+   "name": "Rifle Aiming Idle",
+   "type": "TiroParado",
+   "duration": 3.13,
+   "hipsMin": 0.96,
+   "travel": 0
+  },
+  {
+   "name": "Shooting Gun",
+   "type": "TiroParado",
+   "duration": 5.33,
+   "hipsMin": 0.94,
+   "travel": 0.05
+  },
+  {
+   "name": "Toss Grenade",
+   "type": "TiroParado",
+   "duration": 3.23,
+   "hipsMin": 0.81,
+   "travel": 0.42
+  },
+  {
+   "name": "Driving",
+   "type": "Veiculo",
+   "duration": 5.03,
+   "hipsMin": 0.61,
+   "travel": 0
+  },
+  {
+   "name": "Entering Car",
+   "type": "Veiculo",
+   "duration": 5.5,
+   "hipsMin": 0.84,
+   "travel": 1.94
+  },
+  {
+   "name": "Exiting Car",
+   "type": "Veiculo",
+   "duration": 5.83,
+   "hipsMin": 0.83,
+   "travel": 1.99
+  },
+  {
+   "name": "Pulled From Seat",
+   "type": "Veiculo",
+   "duration": 4.7,
+   "hipsMin": 0.04,
+   "travel": 2.17
+  }
+ ]
+}

@@ -146,6 +146,11 @@ O Studio registra no Claude Code o MCP `cortex` (ADR-0736 do engine). Use as too
   linha de `"packages"` e que o Studio instala ao abrir o projeto. Um projeto
   também pode ter a própria biblioteca (um `.glb` montado pelo `anim_import_fbx`). Sempre confira com `anim_preview`
   de frente e de lado.
+  **Ordem para qualquer animação nova:** (1) `anim_library { query }` em inglês (`wave`, `punch`, `sit talk`) e olhe
+  postura e deslocamento na tabela; (2) achou: `anim_write_clip { baseSearch: "<palavras>" }` (ou `base` + `baseGlb`
+  com o nome exato) e ajuste por cima com `keys` e `blend: "add"` se precisar; (3) não achou: o mesmo `baseSearch`
+  com `keys` cria o movimento pelas poses sobre o `idle` do personagem. Só escreva tudo do zero sobre o descanso
+  quando o GLB não tem `idle`.
 - **Modelo sem esqueleto que precisa deformar** (NPC, animal, cauda, bandeira, corda): `anim_preview` sem `clip` (ver
   a malha e as medidas de cada vista) → `anim_rig` (um osso por junta: nome, pai e posição em metros; grava
   `<nome>-rigged.glb`) → `anim_preview { skeleton: true }` (conferir as juntas) → `anim_write_clip`. Peça rígida
