@@ -1,3 +1,10 @@
+# [1.9.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.8.0...v1.9.0) (2026-11-29)
+
+
+### Features
+
+* **mcp:** anim_write_clip parte de um clipe pronto do GLB (SPEC-0770) ([#125](https://github.com/BuuhV-Projects/cortex-game-engine/issues/125)) ([7b7abb6](https://github.com/BuuhV-Projects/cortex-game-engine/commit/7b7abb6e26e45dbdd5c4b7d393c6d9367795afdf))
+
 # [1.8.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.7.0...v1.8.0) (2026-11-29)
 
 
