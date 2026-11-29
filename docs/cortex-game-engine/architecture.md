@@ -740,6 +740,9 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   **Armadilhas:** o deslocamento vai ao espaço do pai pela inversa da matriz de mundo dele (cobre o `Armature` em
   0,01 do Mixamo e escala desigual); em GLB com a malha no nome do osso, o canal vai para a junta pelo índice; a
   fonte das poses não fica guardada; o Blender roda com o stdout descartado, porque o stdout do servidor é o protocolo.
+  Em clipe que anda (SPEC-0773) a câmera da prévia acompanha o deslocamento horizontal do ponto médio das juntas,
+  medido contra a primeira coluna e só acima de 15% do quadro; o que sobe (pulo) aumenta o quadro. O quanto o
+  personagem andou vem só no texto da resposta.
 - **Clipe base** (ADR-0769, SPEC-0770): pose escrita sobre o descanso sai dura, então o `anim_write_clip` aceita
   `base` (um clipe que o GLB já tem, em geral mocap). O clipe novo copia todos os canais do base, reamostrados
   (`mcp/anim/baseClip.ts`), e as poses mexem só nos nós citados: `blend: replace` põe a pose relativa ao descanso no

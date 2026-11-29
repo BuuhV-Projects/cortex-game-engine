@@ -54,7 +54,7 @@ mudança: o problema é de quem encontrou o arquivo. O gate do PR (`pr-rules.mjs
 tocado acima do limite (SPEC-0668). Não contam: dados (`.json`), assets, código de terceiros
 (`third_party/`, `vendor/`) e docs gerados (`docs/cortex-game-engine/api/`).
 
-## REGRA ABSOLUTA: pacote fica em repositório à parte, instalado pelo `cortex.json`
+## REGRA ABSOLUTA: assets distribuídos à parte ficam em repositório próprio (`packages` do `cortex.json`)
 
 Biblioteca de animações, pack de texturas, de sons ou de modelos é um **pacote de assets** e **fica fora do
 repositório da engine**: vai para um repositório próprio, com o binário no zip do Release, e chega ao jogo pelas

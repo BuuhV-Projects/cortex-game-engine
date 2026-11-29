@@ -36,6 +36,8 @@ SIZE = ${o.size}
 ANIMATED = ${py(o.animated)}
 SKELETON = ${py(o.skeleton)}
 MARGIN = 1.1
+# a camera so acompanha o personagem se ele anda mais que esta fracao do lado do quadro
+FOLLOW_MIN = 0.15
 XRAY_ALPHA = 0.35
 # raio do osso desenhado, como fracao do tamanho do modelo, e onde fica a parte mais larga dele
 BONE_RADIUS = 0.012
@@ -112,8 +114,30 @@ mn = mathutils.Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for
 mx = mathutils.Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
 center = (mn + mx) / 2.0
 extent = max((mx - mn).length, 0.01)
+
+# clipe que anda (SPEC-0773): a ancora e o ponto medio das juntas; a camera acompanha o deslocamento horizontal dela
+# quando ele e relevante, e o que sobe acima do descanso (pulo) aumenta o quadro em vez de ser seguido
+armatures = [o for o in sc.objects if o.type == 'ARMATURE']
+frame_at = [start + (end - start) * i / max(FRAMES - 1, 1) for i in range(FRAMES)]
+travel = [mathutils.Vector((0.0, 0.0, 0.0)) for _ in frame_at]
+if ANIMATED and armatures and armatures[0].pose.bones:
+    arm = armatures[0]
+    count = len(arm.pose.bones)
+    rest = arm.matrix_world @ (sum((pb.bone.head_local for pb in arm.pose.bones), mathutils.Vector()) / count)
+    moved = []
+    for f in frame_at:
+        sc.frame_set(int(math.floor(f)), subframe=f - math.floor(f))
+        bpy.context.view_layer.update()
+        moved.append(arm.matrix_world @ (sum((pb.head for pb in arm.pose.bones), mathutils.Vector()) / count) - rest)
+    rise = max(0.0, max(m.z for m in moved))
+    center.z += rise / 2.0
+    extent += rise
+    # em relacao a primeira coluna: pose deslocada do descanso mas parada (guarda de luta) nao conta como andar
+    walked = [mathutils.Vector((m.x - moved[0].x, m.y - moved[0].y, 0.0)) for m in moved]
+    if max(w.length for w in walked) > extent * MARGIN * FOLLOW_MIN:
+        travel = walked
 with open(FRAMING, 'w') as f:
-    json.dump({'center': [center.x, center.y, center.z], 'scale': extent * MARGIN}, f)
+    json.dump({'center': [center.x, center.y, center.z], 'scale': extent * MARGIN, 'travel': [[t.x, t.y, t.z] for t in travel]}, f)
 
 cam_data = bpy.data.cameras.new('AC')
 cam_data.type = 'ORTHO'
@@ -126,7 +150,6 @@ sc.camera = cam
 sun = bpy.data.objects.new('AS', bpy.data.lights.new('AS', 'SUN'))
 sc.collection.objects.link(sun)
 
-armatures = [o for o in sc.objects if o.type == 'ARMATURE']
 bone_material = bpy.data.materials.new('AB')
 bone_material.diffuse_color = (1.0, 0.05, 0.05, 1.0)
 overlay = []
@@ -168,11 +191,11 @@ def load(path):
 rows = []
 for view in VIEWS:
     direction, turn = CAMERAS[view]
-    cam.location = center + mathutils.Vector(direction) * extent * 4.0
     cam.rotation_euler = turn
     cells = []
     for i in range(FRAMES):
-        f = start + (end - start) * i / max(FRAMES - 1, 1)
+        f = frame_at[i]
+        cam.location = center + travel[i] + mathutils.Vector(direction) * extent * 4.0
         sc.frame_set(int(math.floor(f)), subframe=f - math.floor(f))
         if SKELETON:
             draw_bones()
