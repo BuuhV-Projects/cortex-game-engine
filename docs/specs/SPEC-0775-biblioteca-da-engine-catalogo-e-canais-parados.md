@@ -35,8 +35,10 @@ O `anim_import_fbx` grava `<saída sem .glb>.json` ao lado do GLB:
   busca do Mixamo devolve os dois com o mesmo nome.
 - `travel`: o maior deslocamento horizontal do quadril em relação ao começo do clipe, em metros. Perto de 0 é no
   lugar.
-- O GLB e o catálogo são gravados em arquivos temporários e só depois trocados, o catálogo primeiro: uma falha de
-  escrita não deixa o GLB novo com o catálogo antigo.
+- O GLB e o catálogo são gravados em arquivos temporários e só depois trocados, o catálogo primeiro. Isso cobre a
+  falha de **escrita** (disco cheio, erro no meio do arquivo): nada é trocado. Não é uma troca atômica dos dois: se
+  a segunda troca de nome falhar, o catálogo novo fica ao lado do GLB antigo. É raro, e rodar a ferramenta de novo
+  conserta; na biblioteca da engine, o teste que compara catálogo e GLB acusa.
 - O quadril é o nó cujo nome, sem prefixo e pontuação, é `hips`. Sem ele, `hipsMin` e `travel` não entram.
 
 ### 3. Canais parados
