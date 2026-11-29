@@ -1,3 +1,10 @@
+# [1.11.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.10.1...v1.11.0) (2026-11-29)
+
+
+### Features
+
+* **mcp:** biblioteca de mocap como pacote do cortex.json (kind animations, package:<id>) (SPEC-0775) ([#128](https://github.com/BuuhV-Projects/cortex-game-engine/issues/128)) ([5e84e58](https://github.com/BuuhV-Projects/cortex-game-engine/commit/5e84e58e4bd1275b88e6ab30439dc8583b904b96))
+
 ## [1.10.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.10.0...v1.10.1) (2026-11-29)
 
 
