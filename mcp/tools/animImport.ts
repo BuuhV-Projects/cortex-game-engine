@@ -47,16 +47,18 @@ export function clipNames(files: readonly string[]): Map<string, string> {
 
 /** Junta os clipes num GLB: `first` dá o esqueleto e cada clipe entra casando os nós pelo nome. */
 export function mergeLibrary(first: Uint8Array, clips: ReadonlyArray<{ file: string; clip: BakedClip }>): Uint8Array {
-  let library = restGlb(first)
-  for (const { file, clip } of clips) {
-    try {
-      // sem o índice: o nó é o de mesmo nome no esqueleto da biblioteca
-      library = replaceAnimations(library, [{ name: clip.name, channels: clip.channels.map(({ index: _index, ...ch }) => ch) }])
-    } catch (err) {
-      throw new Error(`${file}: o esqueleto não casa com o da biblioteca (${(err as Error).message})`)
-    }
+  try {
+    // uma chamada só (cada uma reescreve o GLB inteiro). Sem o índice: o nó é o de mesmo nome no esqueleto da biblioteca
+    return replaceAnimations(
+      restGlb(first),
+      clips.map(({ clip }) => ({ name: clip.name, channels: clip.channels.map(({ index: _index, ...ch }) => ch) })),
+    )
+  } catch (err) {
+    // a cirurgia cita o clipe ("clipe <nome>: …"): devolve o arquivo dele
+    const message = (err as Error).message
+    const culprit = clips.find(({ clip }) => message.startsWith(`clipe ${clip.name}:`))
+    throw new Error(`${culprit ? culprit.file : 'biblioteca'}: o esqueleto não casa com o da biblioteca (${message})`)
   }
-  return library
 }
 
 export const animImportFbxTool = defineTool({
