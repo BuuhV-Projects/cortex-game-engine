@@ -22,8 +22,8 @@ export interface RigNode {
   /** Giro no espaço do modelo. */
   worldRotation: Quat
   parentWorldRotation: Quat
-  /** Escala de mundo do pai (a média dos eixos: a conta assume escala uniforme). */
-  parentWorldScale: number
+  /** Matriz de mundo do pai (4×4 column-major): leva um deslocamento do modelo ao espaço do pai. */
+  parentWorldMatrix: Mat4
 }
 
 interface RigJson {
@@ -31,7 +31,6 @@ interface RigJson {
   skins?: Array<{ joints?: number[] }>
 }
 
-const AXES = 3
 const TRANSLATION_COLUMN = 12
 
 /** TRS de descanso do nó (o `matrix`, quando é ele que vem, é decomposto). */
@@ -58,7 +57,7 @@ export function readRig(json: RigJson): RigNode[] {
   for (const s of json.skins ?? []) for (const j of s.joints ?? []) joints.add(j)
 
   const out = new Array<RigNode>(nodes.length)
-  const walk = (index: number, matrix: Mat4, rotation: Quat, scale: number, seen: Set<number>): void => {
+  const walk = (index: number, matrix: Mat4, rotation: Quat, seen: Set<number>): void => {
     const n = nodes[index]
     if (!n || seen.has(index)) return // filho citado duas vezes ou ciclo: o glTF proíbe, o arquivo pode trazer
     seen.add(index)
@@ -74,14 +73,13 @@ export function readRig(json: RigJson): RigNode[] {
       worldPosition: [world[TRANSLATION_COLUMN]!, world[TRANSLATION_COLUMN + 1]!, world[TRANSLATION_COLUMN + 2]!],
       worldRotation,
       parentWorldRotation: rotation,
-      parentWorldScale: scale,
+      parentWorldMatrix: matrix,
     }
-    const own = (Math.abs(rest.scale[0]) + Math.abs(rest.scale[1]) + Math.abs(rest.scale[2])) / AXES
-    for (const c of n.children ?? []) walk(c, world, worldRotation, scale * own, seen)
+    for (const c of n.children ?? []) walk(c, world, worldRotation, seen)
   }
   const seen = new Set<number>()
   parents.forEach((p, i) => {
-    if (p === null) walk(i, mat4Identity(), [...IDENTITY], 1, seen)
+    if (p === null) walk(i, mat4Identity(), [...IDENTITY], seen)
   })
   return out.filter((n): n is RigNode => n !== undefined)
 }

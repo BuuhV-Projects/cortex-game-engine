@@ -97,6 +97,14 @@ describe('bakeClip', () => {
     ;[0, 1, 2].forEach((axis) => expect(clip.channels[0]!.values[axis]).toBeCloseTo(expected[axis]!, 2))
   })
 
+  it('pos com escala desigual no pai: cada eixo é dividido pela escala dele', () => {
+    const stretched = readRig({ nodes: [{ name: 'Parent', scale: [1, 2, 4], children: [1] }, { name: 'Child', translation: [0, 1, 0] }] })
+    const clip = bakeClip({ name: 'slide', duration: 1, fps: FPS, keys: [{ t: 0, bones: { Child: { pos: [1, 1, 1] } } }] }, stretched)
+    expect([...clip.channels[0]!.values.slice(0, 3)]).toEqual([1, 1.5, 0.25])
+    const flat = readRig({ nodes: [{ name: 'Parent', scale: [1, 0, 1], children: [1] }, { name: 'Child' }] })
+    expect(() => bakeClip({ name: 'x', duration: 1, keys: [{ t: 0, bones: { Child: { pos: [0, 1, 0] } } }] }, flat)).toThrow(/escala zero/)
+  })
+
   it('scale multiplica a escala de descanso e cada propriedade vira um canal', () => {
     const clip = bakeClip({ name: 'grow', duration: 1, fps: FPS, keys: [{ t: 0, bones: { Armature: { scale: [2, 2, 2], rot: [0, 0, 0] } } }] }, rig())
     expect(clip.channels.map((c) => c.path).sort()).toEqual(['rotation', 'scale'])

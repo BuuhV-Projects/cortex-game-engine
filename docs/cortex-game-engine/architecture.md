@@ -737,7 +737,8 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   **eixos do modelo** ao local do nó (`mcp/anim/keyposes.ts`: `descanso · W⁻¹ · D · W`), gravando pelo
   `replaceAnimations` do ADR-0705; `anim_preview` renderiza a folha de quadros no Blender headless
   (`mcp/anim/renderClip.ts`) a partir de uma cópia do GLB só com aquele clipe. O resultado é um clipe comum do GLB.
-  **Armadilhas:** o deslocamento assume escala uniforme nos ancestrais (o `Armature` em 0,01 do Mixamo é tratado); a
+  **Armadilhas:** o deslocamento vai ao espaço do pai pela inversa da matriz de mundo dele (cobre o `Armature` em
+  0,01 do Mixamo e escala desigual); em GLB com a malha no nome do osso, o canal vai para a junta pelo índice; a
   fonte das poses não fica guardada; o Blender roda com o stdout descartado, porque o stdout do servidor é o protocolo.
 
 ## 7. Fluxo de ponta a ponta (um nó vira jogo)

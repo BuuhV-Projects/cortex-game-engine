@@ -55,6 +55,23 @@ export function rotateVec(q: Quat, v: Vec3): Vec3 {
   return [v[0] + qw * tx + (qy * tz - qz * ty), v[1] + qw * ty + (qz * tx - qx * tz), v[2] + qw * tz + (qx * ty - qy * tx)]
 }
 
+/**
+ * Resolve `M · x = v` para a parte 3×3 (giro e escala) de uma matriz 4×4 column-major: leva um vetor do espaço de
+ * mundo ao local de `M`, com escala desigual e tudo. `null` se a matriz não tem inversa (escala zero).
+ */
+export function solveLinear(m: readonly number[], v: Vec3): Vec3 | null {
+  const a = m[0]!, b = m[4]!, c = m[8]!
+  const d = m[1]!, e = m[5]!, f = m[9]!
+  const g = m[2]!, h = m[6]!, i = m[10]!
+  const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
+  if (Math.abs(det) < EPSILON) return null
+  return [
+    ((e * i - f * h) * v[0] + (c * h - b * i) * v[1] + (b * f - c * e) * v[2]) / det,
+    ((f * g - d * i) * v[0] + (a * i - c * g) * v[1] + (c * d - a * f) * v[2]) / det,
+    ((d * h - e * g) * v[0] + (b * g - a * h) * v[1] + (a * e - b * d) * v[2]) / det,
+  ]
+}
+
 /** Comprimento das três colunas de giro/escala de uma matriz 4×4 column-major. */
 export function matScale(m: readonly number[]): Vec3 {
   return [Math.hypot(m[0]!, m[1]!, m[2]!), Math.hypot(m[4]!, m[5]!, m[6]!), Math.hypot(m[8]!, m[9]!, m[10]!)]

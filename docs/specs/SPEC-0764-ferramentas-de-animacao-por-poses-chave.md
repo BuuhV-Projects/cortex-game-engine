@@ -48,8 +48,8 @@ Regras:
   Para segurar uma pose, repita a chave.
 - O clipe é amostrado a `fps` (padrão 30, de 1 a 60) e gravado com interpolação `LINEAR`.
 - Conta do giro: com `W` o giro de mundo do nó no descanso e `D` o giro pedido, o local gravado é
-  `descanso · W⁻¹ · D · W`. O deslocamento é levado ao espaço do pai e dividido pela escala de mundo do pai (o
-  `Armature` em 0,01 do Mixamo). **Limite:** a conta assume escala uniforme nos ancestrais.
+  `descanso · W⁻¹ · D · W`. O deslocamento é levado ao espaço do pai pela inversa da matriz de mundo dele: vale
+  com o `Armature` em 0,01 do Mixamo e com escala desigual nos ancestrais. Ancestral com escala zero: erro.
 - Nome de nó repetido no GLB (a malha com o nome do osso, comum em kits de terceiros): vale a junta, se for uma só;
   senão, erro. Para isso o canal assado (`BakedChannel`) leva o índice do nó, que vence o nome no `replaceAnimations`;
   quem grava só pelo nome continua recusando nó homônimo (ADR-0705).

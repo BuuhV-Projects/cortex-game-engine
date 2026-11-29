@@ -1,6 +1,6 @@
 import type { BakedChannel, BakedClip } from '../../electron/renderer/glbAnimations.js'
 import type { RigNode } from './glbSkeleton.js'
-import { quatConj, quatDot, quatFromEulerDeg, quatMul, quatNormalize, rotateVec, type Quat, type Vec3 } from './quat.js'
+import { quatConj, quatDot, quatFromEulerDeg, quatMul, quatNormalize, solveLinear, type Quat, type Vec3 } from './quat.js'
 
 /**
  * Poses-chave → clipe assado (SPEC-0764, ADR-0763). O giro vem em graus nos eixos do modelo na pose de descanso; a
@@ -142,16 +142,15 @@ function toLocal(node: RigNode, property: Property, samples: readonly Vec3[]): F
     return out
   }
   const out = new Float32Array(samples.length * AXES)
-  const toParent = quatConj(node.parentWorldRotation)
   samples.forEach((v, i) => {
     if (property === 'scale') {
       out.set([node.rest.scale[0] * v[0], node.rest.scale[1] * v[1], node.rest.scale[2] * v[2]], i * AXES)
       return
     }
-    // ponytail: escala uniforme nos ancestrais; com escala desigual o deslocamento sai torto (decompor a matriz do pai)
-    const d = rotateVec(toParent, v)
-    const s = node.parentWorldScale || 1
-    out.set([node.rest.translation[0] + d[0] / s, node.rest.translation[1] + d[1] / s, node.rest.translation[2] + d[2] / s], i * AXES)
+    // o deslocamento do modelo vai ao espaço do pai pela inversa da matriz de mundo dele (giro e escala, mesmo desigual)
+    const d = solveLinear(node.parentWorldMatrix, v)
+    if (!d) throw new Error(`nó "${node.name}": um ancestral tem escala zero, não dá para deslocar`)
+    out.set([node.rest.translation[0] + d[0], node.rest.translation[1] + d[1], node.rest.translation[2] + d[2]], i * AXES)
   })
   return out
 }
