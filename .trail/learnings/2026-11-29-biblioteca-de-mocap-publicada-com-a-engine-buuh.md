@@ -34,4 +34,4 @@ O usuario decidiu em 29/11/2026, depois de avisado duas vezes do risco de licenc
 ## In the code:
 - `resolveSourceGlb` (so leitura) e `resolveGlb` (recusa `engine:`) em `mcp/tools/anim.ts`.
 - `slimClip`, `catalogClip`, `clipType` em `mcp/anim/libraryCatalog.ts`.
-- FBX de origem e scripts fora do repo: `F:/dev-jogos/mixamo-anims/` e `F:/ai-scripts/mixamo/`.
+- Os FBX de origem e os scripts de download ficam fora do repositório, com o dono; para regerar, `anim_import_fbx` sobre a pasta deles com uma subpasta por tipo.

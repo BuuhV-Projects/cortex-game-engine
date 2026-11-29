@@ -61,7 +61,8 @@ export function resolveSourceGlb(glb: string, ctx: ToolContext): string {
   if (!ENGINE_NAME.test(name)) throw new Error(`"${glb}": depois de ${ENGINE_PREFIX} vem só o nome da biblioteca (letras, números, _ e -)`)
   if (!ctx.kitsDir) throw new Error(`"${glb}": o servidor não achou a pasta de kits da engine (defina CORTEX_RESOURCES)`)
   const file = join(ctx.kitsDir, ENGINE_LIBRARY_DIR, `${name}.glb`)
-  if (!existsSync(file)) throw new Error(`"${glb}": a engine não tem a biblioteca ${file}`)
+  // sem o caminho absoluto: é detalhe da máquina de quem roda
+  if (!existsSync(file)) throw new Error(`"${glb}": a engine não tem a biblioteca "${name}" em kits/${ENGINE_LIBRARY_DIR}/`)
   return file
 }
 
@@ -185,7 +186,7 @@ export const animWriteClipTool = defineTool({
     blend: z.enum(['replace', 'add']).optional().describe('Só com base. replace (padrão): a pose citada entra no lugar do base, relativa ao descanso. add: o giro/deslocamento soma ao movimento do base.'),
     baseSpeed: z.number().min(MIN_BASE_SPEED).max(MAX_BASE_SPEED).optional().describe('Só com base. Velocidade com que o base é lido (2 = o dobro). Padrão 1.'),
     baseSearch: z.string().min(1).optional().describe('Palavras do movimento, em inglês (ex.: "wave", "rifle reload"), no lugar de base: a ferramenta procura na biblioteca (baseGlb, ou engine:mixamo) e usa o clipe que casa todas as palavras. Sem nenhum, as poses de keys vão sobre o idle do próprio GLB (blend add) ou sobre o descanso; sem keys, erro com os clipes mais próximos.'),
-    baseGlb: z.string().min(1).optional().describe('De onde vem o clipe base: engine:mixamo (a biblioteca de mocap da engine) ou outro .glb do projeto (uma biblioteca montada pelo anim_import_fbx, ou outro personagem). O clipe é levado ao esqueleto deste GLB pelo nome dos ossos (retarget).'),
+    baseGlb: z.string().min(1).optional().describe('De onde vem o clipe base: engine:mixamo (a biblioteca de mocap da engine) ou outro .glb do projeto (uma biblioteca montada pelo anim_import_fbx, ou outro personagem). O clipe é adaptado ao esqueleto deste GLB (retarget, SPEC-0772).'),
     baseInPlace: z.boolean().optional().describe('Só com baseGlb. Tira o deslocamento horizontal do quadril (andar e correr que o jogo move).'),
     keys: z
       .array(z.object({ t: z.number().min(0).describe('Instante da pose, em segundos.'), bones: z.record(z.string(), bonePose) }))
