@@ -16,6 +16,12 @@ export interface FirstPersonCameraOptions {
   /** Sensibilidade do mouse (rad por pixel de movimento). Default `0.0022`. */
   sensitivity?: number;
   /**
+   * Velocidade do giro pelo **analógico direito** (rad/s com o stick no fundo),
+   * via ações `lookLeft/lookRight/lookUp/lookDown`. Só vale com `actions`.
+   * Default `2.6` (SPEC-0779).
+   */
+  lookSpeed?: number;
+  /**
    * Predicado de **pausa** (ex.: `() => game.editorActive`). Quando `true`, o
    * sistema não move/olha (e **mostra** o mesh do player pra editar). Diferente do
    * `System.pauseWhen` (que o World usa pra PULAR o update): aqui o update **sempre
@@ -32,6 +38,15 @@ export interface FirstPersonCameraOptions {
 
 /** Limite do pitch (olhar p/ cima/baixo) — ~85°, evita virar de cabeça pra baixo. */
 const PITCH_LIMIT = Math.PI / 2 - 0.08;
+/** Velocidade padrão do giro pelo stick direito (rad/s) — SPEC-0779. */
+const DEFAULT_LOOK_SPEED = 2.6;
+/** Milissegundos por segundo (o `deltaTime` do World vem em ms). */
+const MS_PER_SECOND = 1000;
+
+/** Prende o pitch ao {@link PITCH_LIMIT}. */
+function clampPitch(pitch: number): number {
+  return Math.min(PITCH_LIMIT, Math.max(-PITCH_LIMIT, pitch));
+}
 
 /**
  * Câmera + controle de **primeira pessoa** (FPS). Mira o único {@link Entity} com
@@ -39,6 +54,8 @@ const PITCH_LIMIT = Math.PI / 2 - 0.08;
  *
  * - **Mouse-look** (com *pointer lock*): mover o mouse gira a visão — yaw em torno
  *   do Y, pitch em torno do X (clampado). O cursor trava ao **clicar no canvas**.
+ * - **Analógico direito** (com `actions`): gira a visão a `lookSpeed` rad/s, no
+ *   mesmo sentido do mouse, sem precisar de pointer lock (SPEC-0779).
  * - **Andar** (WASD/setas): no plano XZ relativo a pra onde se olha (frente/trás +
  *   strafe); escreve a posição e a `rotationY` no transform. A física vertical
  *   (gravidade/pulo/aterrar no terreno) fica com o {@link CharacterBodyComponent} +
@@ -50,8 +67,8 @@ const PITCH_LIMIT = Math.PI / 2 - 0.08;
  *   no editor (pra dar pra selecionar/editar o nó).
  *
  * Roda em `priority = 20` (depois da física, priority 5) pra usar o Y já integrado.
- * Estado de yaw/pitch é interno (single-player). Pra outro esquema de input
- * (gamepad/touch), escreva direto no transform/`CharacterBody`.
+ * O giro é legível por {@link yaw}/{@link pitch} e gravável por {@link setLook}
+ * (ex.: mira travada no inimigo); o personagem vira junto.
  *
  * @example
  * // tipicamente via setupFirstPerson(game), mas dá pra montar à mão:
@@ -69,6 +86,7 @@ export class FirstPersonCameraSystem extends System {
   private readonly moveSpeed: number;
   private readonly eyeHeight: number;
   private readonly sensitivity: number;
+  private readonly lookSpeed: number;
   /** Pausa interna (NÃO é o `System.pauseWhen` — ver {@link FirstPersonCameraOptions.pauseWhen}). */
   private readonly shouldPause?: () => boolean;
   /** Mapa de ações remapeáveis; `undefined` = teclas fixas de sempre. */
@@ -77,10 +95,8 @@ export class FirstPersonCameraSystem extends System {
   /** Handler do `mousedown` no canvas — guardado pra remover no {@link dispose}. */
   private onCanvasMouseDown?: () => void;
 
-  /** Ângulo horizontal (rad). `0` = olhando pra −Z. */
-  private yaw = 0;
-  /** Ângulo vertical (rad). `0` = horizonte; positivo = pra cima. */
-  private pitch = 0;
+  private _yaw = 0;
+  private _pitch = 0;
   /** Nasce `true` (SPEC-0156): botão segurado do menu não pula no 1º tick. */
   private prevJump = true;
 
@@ -94,6 +110,7 @@ export class FirstPersonCameraSystem extends System {
     this.moveSpeed = options.moveSpeed ?? 6;
     this.eyeHeight = options.eyeHeight ?? 1.6;
     this.sensitivity = options.sensitivity ?? 0.0022;
+    this.lookSpeed = options.lookSpeed ?? DEFAULT_LOOK_SPEED;
     this.shouldPause = options.pauseWhen;
     this.actions = options.actions ?? undefined;
 
@@ -116,6 +133,28 @@ export class FirstPersonCameraSystem extends System {
   override dispose(): void {
     if (this.onCanvasMouseDown) this.canvas.removeEventListener('mousedown', this.onCanvasMouseDown);
     this.onCanvasMouseDown = undefined;
+  }
+
+  /** Ângulo horizontal (rad). `0` = olhando pra −Z; positivo gira pra esquerda. */
+  get yaw(): number {
+    return this._yaw;
+  }
+
+  /** Ângulo vertical (rad). `0` = horizonte; positivo = pra cima. */
+  get pitch(): number {
+    return this._pitch;
+  }
+
+  /**
+   * Define o giro da visão (rad) — ex.: mira travada no inimigo. O pitch é preso
+   * a ~±85°. O personagem vira junto (o movimento e `rotationY` usam o yaw).
+   *
+   * @example
+   * fps.setLook(Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)))
+   */
+  setLook(yaw: number, pitch: number): void {
+    this._yaw = yaw;
+    this._pitch = clampPitch(pitch);
   }
 
   override update(entities: Entity[], deltaTime: number): void {
@@ -141,16 +180,21 @@ export class FirstPersonCameraSystem extends System {
       return;
     }
 
-    const dt = deltaTime / 1000;
+    const dt = deltaTime / MS_PER_SECOND;
 
     // ── Mouse-look (só com pointer lock, senão consome o delta sem girar) ──────
     const md = this.input.getMouseDelta();
     if (typeof document !== 'undefined' && document.pointerLockElement === this.canvas) {
-      this.yaw -= md.x * this.sensitivity;
-      this.pitch -= md.y * this.sensitivity;
-      if (this.pitch > PITCH_LIMIT) this.pitch = PITCH_LIMIT;
-      if (this.pitch < -PITCH_LIMIT) this.pitch = -PITCH_LIMIT;
+      this._yaw -= md.x * this.sensitivity;
+      this._pitch -= md.y * this.sensitivity;
     }
+    // ── Analógico direito (sem pointer lock; mesmo sentido do mouse) ──────────
+    if (this.actions) {
+      const turn = this.lookSpeed * dt;
+      this._yaw -= this.actions.axis('lookLeft', 'lookRight') * turn;
+      this._pitch -= this.actions.axis('lookUp', 'lookDown') * turn;
+    }
+    this._pitch = clampPitch(this._pitch);
 
     // ── Posiciona a câmera ANTES de aplicar o movimento deste frame ───────────
     // A câmera usa a posição JÁ corrigida pela física (gravidade/chão/parede rodam
@@ -160,11 +204,11 @@ export class FirstPersonCameraSystem extends System {
     // de lag visual imperceptível. Ver CharacterPhysicsSystem (colisão de parede).
     this.camera.position.set(t.x, t.y + this.eyeHeight, t.z);
     this.camera.rotation.order = 'YXZ';
-    this.camera.rotation.set(this.pitch, this.yaw, 0);
+    this.camera.rotation.set(this._pitch, this._yaw, 0);
 
     // ── Caminhada no plano XZ, relativa ao yaw ────────────────────────────────
-    const sin = Math.sin(this.yaw);
-    const cos = Math.cos(this.yaw);
+    const sin = Math.sin(this._yaw);
+    const cos = Math.cos(this._yaw);
     // Frente (pra onde olha, projetada no chão) e direita (strafe).
     const fx = -sin, fz = -cos;
     const rx = cos, rz = -sin;
@@ -188,7 +232,7 @@ export class FirstPersonCameraSystem extends System {
       t.x += mx * step;
       t.z += mz * step;
     }
-    t.rotationY = this.yaw;
+    t.rotationY = this._yaw;
 
     // ── Pulo (borda de pressão) ───────────────────────────────────────────────
     if (this.actions) {
