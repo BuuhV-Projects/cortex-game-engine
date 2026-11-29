@@ -18,8 +18,11 @@ const SAME_POINT_M = 1e-3
 /** Produto escalar a partir do qual duas direções são opostas (o menor giro não é único). */
 const OPPOSITE_DOT = -0.999999
 const SOURCE_PREFIX = /^mixamorig/
-/** Ossos cuja direção de descanso é alinhada entre os dois esqueletos: os longos de braço e perna. */
-const LIMB = /arm|leg/
+/**
+ * Ossos cuja direção de descanso é alinhada entre os dois esqueletos: os longos de braço e perna (Arm, ForeArm,
+ * UpLeg, Leg). Ancorado no fim do nome para um nó como `Armature` ou `Legacy` não entrar.
+ */
+const LIMB = /(arm|leg)$/
 const HALF = 0.5
 
 export interface RetargetOptions {

@@ -43,7 +43,9 @@ Para cada instante da origem (30 amostras por segundo):
 1. **Pares de ossos**: pelo nome, sem diferenciar maiúsculas, sem o prefixo `mixamorig` e sem pontuação. Só juntas
    do skin de destino (ou todos os nós com nome, se não há skin).
 2. **Alinhamento** `A` de cada par: o menor giro que leva a direção do osso de destino no descanso à direção do osso
-   de origem no descanso, no espaço do modelo. A direção de um osso é a do primeiro filho que tem par; osso sem filho
+   de origem no descanso, no espaço do modelo. Só os ossos longos de braço e perna têm alinhamento próprio (nome que
+   termina em `arm` ou `leg`: Arm, ForeArm, UpLeg, Leg); os outros herdam o do pai, e a raiz não tem. Na coluna, no
+   pescoço e no pé a direção muda de um rig para outro por onde a junta foi posta, e alinhar ali inclina o corpo. A direção de um osso é a do primeiro filho que tem par; osso sem filho
    com par herda o alinhamento do pai.
 3. **Giro de mundo do destino**: `W_dst(t) = W_org(t) · W_org_descanso⁻¹ · A · W_dst_descanso`. No descanso da origem
    o osso de destino aponta como o de origem; daí em diante acompanha o giro dela.

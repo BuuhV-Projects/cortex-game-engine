@@ -102,6 +102,14 @@ describe('retarget: pares e alinhamento', () => {
     expect(angleDeg(quatOf(clip, DST.helper))).toBeCloseTo(30, 2)
   })
 
+  it('só nome que termina em arm ou leg é alinhado: um nó "Armature" com par não é', () => {
+    const rename = (json: typeof sourceJson, to: string): typeof sourceJson => ({ ...json, nodes: json.nodes.map((n) => (n.name.endsWith('LeftArm') ? { ...n, name: to } : n)) })
+    const src = readRig(rename(sourceJson, 'Armature'))
+    const dst = readRig({ ...targetJson, nodes: targetJson.nodes.map((n) => (n.name === 'LeftArm' ? { ...n, name: 'Armature' } : n)) })
+    const { clip } = retargetClip(clipOf(still([0, 0, 0, 1], SRC.arm)), src, dst)
+    expect(angleDeg(quatOf(clip, DST.arm))).toBeCloseTo(0, PRECISION)
+  })
+
   it('recusa quando nenhum osso casa', () => {
     const other = readRig({ nodes: [{ name: 'Tail' }] })
     expect(() => retargetClip(REST, source(), other)).toThrow(/nenhum osso do destino/)

@@ -108,7 +108,7 @@ export const animWriteClipTool = defineTool({
     'trocado com overwrite. Veja os nós com anim_skeleton e o resultado com anim_preview. PREFIRA partir de um clipe ' +
     'que o GLB já tem (base): o clipe novo copia o movimento capturado dele e as poses mexem só nos nós citados, ' +
     'trocando o movimento deles (blend replace, relativo ao descanso) ou somando o giro por cima do base (blend add). ' +
-    'Ex.: aceno = base idle + poses do braço; o resto do corpo segue respirando. O base também pode vir de OUTRO ' +
+    'Ex.: apontar para um lugar = base idle + poses do braço; o resto do corpo segue respirando. O base também pode vir de OUTRO ' +
     '.glb (baseGlb: uma biblioteca montada pelo anim_import_fbx, ou outro personagem): o clipe é levado a este ' +
     'esqueleto pelo nome dos ossos. Liste os clipes da biblioteca com anim_skeleton.',
   scope: 'project',
