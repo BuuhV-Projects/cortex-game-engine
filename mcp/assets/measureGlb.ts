@@ -43,7 +43,8 @@ interface GltfJson {
   accessors?: Array<{ min?: number[]; max?: number[] }>
 }
 
-interface GltfNode {
+export interface GltfNode {
+  name?: string
   mesh?: number
   skin?: number
   children?: number[]
@@ -53,17 +54,17 @@ interface GltfNode {
   scale?: number[]
 }
 
-type Mat4 = number[]
+export type Mat4 = number[]
 
 const GLB_MAGIC = 0x46546c67 // 'glTF'
 const CHUNK_JSON = 0x4e4f534a // 'JSON'
 
-function mat4Identity(): Mat4 {
+export function mat4Identity(): Mat4 {
   return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
 }
 
 /** Multiplica matrizes 4×4 column-major (convenção glTF): out = a·b. */
-function mat4Mul(a: Mat4, b: Mat4): Mat4 {
+export function mat4Mul(a: Mat4, b: Mat4): Mat4 {
   const out = new Array<number>(16).fill(0)
   for (let c = 0; c < 4; c++)
     for (let r = 0; r < 4; r++)
@@ -72,7 +73,7 @@ function mat4Mul(a: Mat4, b: Mat4): Mat4 {
 }
 
 /** Matriz local do nó: `matrix` explícita ou composta de TRS (ordem glTF T·R·S). */
-function nodeMatrix(n: GltfNode): Mat4 {
+export function nodeMatrix(n: GltfNode): Mat4 {
   if (n.matrix) return n.matrix
   const [tx, ty, tz] = n.translation ?? [0, 0, 0]
   const [qx, qy, qz, qw] = n.rotation ?? [0, 0, 0, 1]

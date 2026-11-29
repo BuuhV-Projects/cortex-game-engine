@@ -133,6 +133,10 @@ O Studio registra no Claude Code o MCP `cortex` (ADR-0736 do engine). Use as too
 - **Medidas:** `measure_glb` (rápido, sem Blender) para proporção em metros; `inspect_assets` para ver
   thumbnails de uma pasta (salvos em `.cortex/asset-thumbs/`).
 - **Cena:** `validate_scene` depois de editar `scenes/*.json` — 0 erros antes de qualquer validação visual.
+- **Animação nova num `.glb`** (NPC, animal, prop com peças em nós): `anim_skeleton` (nós, posição e eixos) →
+  `anim_write_clip` (poses-chave: giro em graus nos eixos do MODELO, relativo ao descanso) → `anim_preview` (folha de
+  quadros; olhe e corrija com `overwrite: true`). O clipe gravado é um clipe comum: use no `animation` do nó ou no
+  mapa `animations` do player. Não cria esqueleto: anima os nós que o GLB já tem.
 
 ## Estrutura de pastas
 

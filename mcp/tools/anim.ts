@@ -1,0 +1,173 @@
+import { z } from 'zod'
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { animationNames, parseGlb, readAnimations, replaceAnimations } from '../../electron/renderer/glbAnimations.js'
+import { animatableNodes, localAxes, readRig } from '../anim/glbSkeleton.js'
+import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip } from '../anim/keyposes.js'
+import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet } from '../anim/renderClip.js'
+import type { Vec3 } from '../anim/quat.js'
+import { isInside } from '../context.js'
+import { defineTool, textResult, type ToolContext } from '../toolDef.js'
+
+/**
+ * Animação por poses-chave (ADR-0765, SPEC-0766): ler o esqueleto de um GLB, gravar um clipe descrito por poses e
+ * ver a folha de quadros dele. Rodam em Node, sem o Studio aberto.
+ */
+
+const vec3 = z.tuple([z.number(), z.number(), z.number()])
+/** Casas decimais da posição (m) e dos eixos na tabela do esqueleto. */
+const POSITION_DECIMALS = 3
+const AXIS_DECIMALS = 2
+const TIME_DECIMALS = 2
+/** Pasta padrão das folhas de quadros, dentro do projeto. */
+const SHEET_DIR = join('.cortex', 'anim')
+/** Pasta de artefatos do projeto: só nela a folha pode sobrescrever um arquivo que já existe. */
+const SCRATCH_DIR = '.cortex'
+
+/** Caminho absoluto do GLB, recusando o que sai do projeto. */
+function resolveGlb(glb: string, ctx: ToolContext): string {
+  const file = isAbsolute(glb) ? glb : resolve(ctx.projectRoot, glb)
+  if (!isInside(ctx.projectRoot, file)) throw new Error(`"${glb}" fica fora do projeto`)
+  if (!file.toLowerCase().endsWith('.glb')) throw new Error(`"${glb}" não é um .glb`)
+  return file
+}
+
+async function readGlb(file: string): Promise<Uint8Array> {
+  try {
+    return new Uint8Array(await readFile(file))
+  } catch {
+    throw new Error(`não consegui ler ${file}`)
+  }
+}
+
+const fmt = (v: Vec3, decimals: number): string => v.map((n) => (Object.is(Number(n.toFixed(decimals)), -0) ? 0 : n).toFixed(decimals)).join(', ')
+
+export const animSkeletonTool = defineTool({
+  name: 'anim_skeleton',
+  description:
+    'Lê o esqueleto de um .glb para animar por poses-chave: cada nó animável (juntas do skin; num prop sem skin, os nós ' +
+    'com nome) com o pai, a posição na pose de descanso (m, espaço do modelo: X esquerda do modelo, Y cima, Z frente) e para onde ' +
+    'apontam os eixos locais dele. Lista também os clipes que o GLB já tem. Use antes de anim_write_clip.',
+  scope: 'project',
+  schema: {
+    glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto.'),
+    all: z.boolean().optional().describe('Lista todos os nós com nome, não só as juntas.'),
+  },
+  handler: async ({ glb, all }, ctx) => {
+    const file = resolveGlb(glb, ctx)
+    const bytes = await readGlb(file)
+    const rig = readRig(parseGlb(bytes).json)
+    const nodes = animatableNodes(rig, all)
+    const nameOf = new Map(rig.map((n) => [n.index, n.name]))
+    const lines = ['| Nó | Pai | Posição (x, y, z) m | Eixo X local → | Eixo Y local → | Eixo Z local → |', '| --- | --- | --- | --- | --- | --- |']
+    for (const n of nodes) {
+      const axes = localAxes(n)
+      const parent = n.parent === null ? '—' : nameOf.get(n.parent) || `#${n.parent}`
+      lines.push(`| ${n.name} | ${parent} | ${fmt(n.worldPosition, POSITION_DECIMALS)} | ${fmt(axes.x, AXIS_DECIMALS)} | ${fmt(axes.y, AXIS_DECIMALS)} | ${fmt(axes.z, AXIS_DECIMALS)} |`)
+    }
+    const clips = readAnimations(bytes).map((c) => {
+      let end = 0
+      for (const ch of c.channels) for (const t of ch.times) end = Math.max(end, t)
+      return `- ${c.name}: ${end.toFixed(TIME_DECIMALS)} s, ${c.channels.length} canais`
+    })
+    return textResult(
+      `${nodes.length} nó(s) animável(is) em ${relative(ctx.projectRoot, file).replace(/\\/g, '/')}.\n\n${lines.join('\n')}\n\n` +
+        `Clipes (${clips.length}):\n${clips.join('\n') || '- nenhum'}\n\n` +
+        'O rot do anim_write_clip é nos eixos do MODELO (não nos locais do nó): giro positivo em X leva o que aponta ' +
+        'para cima em direção à frente; em Y, a frente em direção à esquerda do modelo; em Z, o lado esquerdo em direção a cima (braço esquerdo sobe com Z positivo, o direito com Z negativo).',
+    )
+  },
+})
+
+const bonePose = z.object({
+  rot: vec3.optional().describe('Giro em graus [x, y, z] somado ao descanso, Euler XYZ nos eixos do modelo.'),
+  pos: vec3.optional().describe('Deslocamento em metros [x, y, z] somado ao descanso, nos eixos do modelo.'),
+  scale: vec3.optional().describe('Fator [x, y, z] sobre a escala de descanso, nos eixos locais.'),
+})
+
+export const animWriteClipTool = defineTool({
+  name: 'anim_write_clip',
+  description:
+    'Cria (ou troca) um clipe de animação num .glb a partir de poses-chave e grava o GLB; malha, skin e os outros ' +
+    'clipes ficam como estão. Cada pose é { t, bones: { <nó>: { rot?, pos?, scale? } } }, relativa à pose de descanso: ' +
+    'rot em graus (Euler XYZ) nos eixos do MODELO (X esquerda do modelo, Y cima, Z frente), pos em metros nos mesmos eixos, scale ' +
+    'como fator. Só cite o nó nas poses em que ele muda; nó não citado em nenhuma pose não é animado. A engine ' +
+    'interpola por spline (ease smooth) e amostra a fps. loop fecha o ciclo sem tranco. Um clipe com o mesmo nome só é ' +
+    'trocado com overwrite. Veja os nós com anim_skeleton e o resultado com anim_preview.',
+  scope: 'project',
+  schema: {
+    glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto.'),
+    name: z.string().min(1).describe('Nome do clipe.'),
+    duration: z.number().positive().max(MAX_DURATION_S).describe('Duração em segundos.'),
+    keys: z
+      .array(z.object({ t: z.number().min(0).describe('Instante da pose, em segundos.'), bones: z.record(z.string(), bonePose) }))
+      .min(1)
+      .max(MAX_KEYS),
+    loop: z.boolean().optional().describe('O clipe é um ciclo: o fim emenda no começo.'),
+    ease: z.enum(['smooth', 'linear']).optional().describe('smooth (padrão): spline que passa pelas chaves sem parar; linear.'),
+    fps: z.number().min(MIN_FPS).max(MAX_FPS).optional().describe(`Amostras por segundo. Padrão ${DEFAULT_FPS}.`),
+    overwrite: z.boolean().optional().describe('Troca o clipe que já existe com esse nome.'),
+  },
+  handler: async ({ glb, overwrite, ...spec }, ctx) => {
+    const file = resolveGlb(glb, ctx)
+    const bytes = await readGlb(file)
+    const exists = animationNames(bytes).includes(spec.name)
+    if (exists && !overwrite) throw new Error(`o GLB já tem o clipe "${spec.name}": passe overwrite: true para trocar, ou use outro nome`)
+    const clip = bakeClip(spec, readRig(parseGlb(bytes).json))
+    const out = replaceAnimations(bytes, [clip])
+    // grava ao lado e renomeia por cima: uma falha no meio não deixa o GLB do jogo pela metade
+    const tmp = `${file}.tmp-${process.pid}`
+    try {
+      await writeFile(tmp, out)
+      await rename(tmp, file)
+    } catch (err) {
+      await rm(tmp, { force: true }).catch(() => undefined) // não deixa o temporário ao lado do GLB
+      throw err
+    }
+    const samples = clip.channels[0]?.times.length ?? 0
+    return textResult(
+      `Clipe "${spec.name}" ${exists ? 'trocado' : 'criado'} em ${relative(ctx.projectRoot, file).replace(/\\/g, '/')}: ` +
+        `${spec.duration} s, ${clip.channels.length} canal(is), ${samples} amostras${spec.loop ? ', ciclo' : ''}. Veja com anim_preview.`,
+    )
+  },
+})
+
+export const animPreviewTool = defineTool({
+  name: 'anim_preview',
+  description:
+    'Folha de quadros (PNG) de um clipe de um .glb, renderizada no Blender: uma linha por vista (front, side, back, ' +
+    'top; padrão front e side) e uma coluna por instante, do início ao fim. Câmera ortográfica fixa. Na vista side o ' +
+    'modelo olha para a esquerda da imagem. Use depois de anim_write_clip para conferir e corrigir as poses. Grava em ' +
+    'file (padrão .cortex/anim/<clipe>-<carimbo>.png) e devolve o caminho, os instantes e a imagem. Requer Blender.',
+  scope: 'project',
+  schema: {
+    glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto.'),
+    clip: z.string().min(1).describe('Nome do clipe.'),
+    frames: z.number().int().min(MIN_FRAMES).max(MAX_FRAMES).optional().describe(`Quantos instantes. Padrão ${DEFAULT_FRAMES}.`),
+    views: z.array(z.enum(CLIP_VIEWS as [string, ...string[]])).min(1).optional(),
+    size: z.number().int().min(MIN_CELL_PX).max(MAX_CELL_PX).optional().describe(`Lado de cada quadro em px. Padrão ${DEFAULT_CELL_PX}.`),
+    file: z.string().optional().describe('Onde salvar o PNG (absoluto ou relativo ao projeto; precisa terminar em .png; fora de .cortex/ não sobrescreve um arquivo que já existe).'),
+  },
+  handler: async ({ glb, clip, frames, views, size, file }, ctx) => {
+    const source = resolveGlb(glb, ctx)
+    const out = file ? (isAbsolute(file) ? file : resolve(ctx.projectRoot, file)) : join(ctx.projectRoot, SHEET_DIR, `${clip.replace(/[^\w.-]/g, '_')}-${Date.now()}.png`)
+    if (!isInside(ctx.projectRoot, out)) throw new Error(`"${file}" fica fora do projeto`)
+    // o destino é sobrescrito: só um .png, para um erro de digitação não apagar um .glb ou uma cena do jogo
+    if (!out.toLowerCase().endsWith('.png')) throw new Error(`"${file}" precisa terminar em .png`)
+    // fora de .cortex/ um .png que já existe pode ser textura do jogo: não é trocado pela folha
+    if (existsSync(out) && !isInside(join(ctx.projectRoot, SCRATCH_DIR), out)) throw new Error(`"${file}" já existe: escolha outro nome ou grave em ${SCRATCH_DIR}/`)
+    const sheet = await renderClipSheet(await readGlb(source), clip, { frames, views: views as (typeof CLIP_VIEWS)[number][] | undefined, size, blenderBin: ctx.blenderBin })
+    await mkdir(dirname(out), { recursive: true })
+    await writeFile(out, sheet.png)
+    const times = sheet.times.map((t) => t.toFixed(TIME_DECIMALS)).join(', ')
+    return {
+      content: [
+        { type: 'text', text: `${out}\nLinhas (de cima para baixo): ${sheet.views.join(', ')}. Colunas (s): ${times}. Duração ${sheet.duration.toFixed(TIME_DECIMALS)} s.` },
+        { type: 'image', data: sheet.png.toString('base64'), mimeType: 'image/png' },
+      ],
+    }
+  },
+})
+
+export const animTools = [animSkeletonTool, animWriteClipTool, animPreviewTool]

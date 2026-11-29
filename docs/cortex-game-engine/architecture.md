@@ -731,6 +731,15 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   no gravar do GLB). Só responde com a aba Animações à mostra. **Armadilha:** a foto lê o canvas no mesmo quadro
   em que desenha (o WebGL não preserva o buffer); dois Studios abertos: o último a subir é o do arquivo, e o que
   sai só apaga o arquivo se o `pid` é o dele.
+- **Animação por IA** (ADR-0765, SPEC-0766): o Claude autora o clipe por **poses-chave**, sem modelo de ML e sem o
+  Studio aberto. `anim_skeleton` lê os nós do GLB com a pose de descanso no espaço do modelo
+  (`mcp/anim/glbSkeleton.ts`); `anim_write_clip` interpola as poses por spline, amostra a 30 fps e leva o giro dos
+  **eixos do modelo** ao local do nó (`mcp/anim/keyposes.ts`: `descanso · W⁻¹ · D · W`), gravando pelo
+  `replaceAnimations` do ADR-0705; `anim_preview` renderiza a folha de quadros no Blender headless
+  (`mcp/anim/renderClip.ts`) a partir de uma cópia do GLB só com aquele clipe. O resultado é um clipe comum do GLB.
+  **Armadilhas:** o deslocamento vai ao espaço do pai pela inversa da matriz de mundo dele (cobre o `Armature` em
+  0,01 do Mixamo e escala desigual); em GLB com a malha no nome do osso, o canal vai para a junta pelo índice; a
+  fonte das poses não fica guardada; o Blender roda com o stdout descartado, porque o stdout do servidor é o protocolo.
 
 ## 7. Fluxo de ponta a ponta (um nó vira jogo)
 

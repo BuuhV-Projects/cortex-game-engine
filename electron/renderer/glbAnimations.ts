@@ -5,11 +5,13 @@
  * animações no fim do BIN. Puro: só Uint8Array/DataView/TextEncoder/TextDecoder. O GLB com acessor fora de
  * animação depois das animações (o skin no fim, do Blender) é reordenado antes do corte (SPEC-0745).
  */
-import { animationAccessors, normalizeLayout } from './glbLayout'
+import { animationAccessors, normalizeLayout } from './glbLayout.js'
 
 /** Uma faixa assada: tempos e valores de um canal de um nó (pelo nome). */
 export interface BakedChannel {
   node: string
+  /** Índice do nó no GLB. Quando vem, vence o nome: é como se escolhe entre dois nós homônimos (SPEC-0766). */
+  index?: number
   path: 'rotation' | 'translation' | 'scale'
   interpolation: 'LINEAR' | 'STEP'
   times: Float32Array
@@ -267,7 +269,7 @@ function toRaw(clip: BakedClip, nodeIndex: Map<string, number>, rest: Json, name
     named,
     rest,
     channels: clip.channels.map((c) => {
-      const node = nodeIndex.get(c.node)
+      const node = c.index ?? nodeIndex.get(c.node)
       if (node === undefined) throw new Error(`clipe ${clip.name}: nó "${c.node}" não existe no GLB`)
       if (!BAKED_PATHS.has(c.path) || !BAKED_INTERPOLATIONS.has(c.interpolation)) throw new Error(`clipe ${clip.name}: canal ${c.path}/${c.interpolation} do nó ${c.node} não suportado`)
       return { node, path: c.path, interpolation: c.interpolation, times: c.times, values: c.values }
@@ -355,7 +357,12 @@ export function replaceAnimations(glb: Uint8Array, clips: readonly BakedClip[]):
     if (nodeIndex.has(key)) twice.add(key)
     else nodeIndex.set(key, i)
   })
-  for (const c of clips) for (const ch of c.channels) if (twice.has(ch.node)) throw new Error(`clipe ${c.name}: nó ${ch.node} aparece mais de uma vez no GLB`)
+  for (const c of clips) {
+    for (const ch of c.channels) {
+      if (ch.index === undefined && twice.has(ch.node)) throw new Error(`clipe ${c.name}: nó ${ch.node} aparece mais de uma vez no GLB`)
+      if (ch.index !== undefined && !json.nodes?.[ch.index]) throw new Error(`clipe ${c.name}: o GLB não tem o nó de índice ${ch.index}`)
+    }
+  }
   const byName = new Map<string, BakedClip>()
   for (const c of clips) {
     if (byName.has(c.name)) throw new Error(`clipe ${c.name} repetido`)
