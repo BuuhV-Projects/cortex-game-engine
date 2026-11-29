@@ -62,6 +62,8 @@ const SOURCE_EXTENSION = { png: '.png', jpeg: '.jpg' };
 const UASTC_LEVEL = 1;
 /** Mesmo dicionário do RDO do WASM (`setRDOUASTCDictSize(1024)`). */
 const UASTC_RDO_DICT_BYTES = 1024;
+/** RDO numa thread, como o WASM: a saída fica igual à dele e não depende da máquina (ADR-0764). */
+export const RDO_SINGLE_THREAD = '-uastc_rdo_m';
 /** Stdout/stderr guardados do exe (o motivo da falha sai do fim deles). */
 const EXEC_MAX_BUFFER_BYTES = 16 * 1024 * 1024;
 const ERROR_TAIL_CHARS = 400;
@@ -73,7 +75,10 @@ export function hasNativeEncoder(exePath = DEFAULT_BASISU_PATH) {
 
 /**
  * Argumentos do basisu equivalentes às opções do WASM: UASTC nível 1 com RDO só
- * quando `rdoScalar > 0` (dicionário 1024), sRGB ou linear (métrica, transfer
+ * quando `rdoScalar > 0` (dicionário 1024, numa thread: `-uastc_rdo_m`; o RDO
+ * multithread divide a imagem por thread e a saída muda com os núcleos da
+ * máquina, enquanto numa thread ela é a mesma do WASM byte a byte, SPEC-0763 e
+ * ADR-0764), sRGB ou linear (métrica, transfer
  * function e filtro dos mips), mips e KTX2 (o UASTC no KTX2 já sai com Zstd por
  * padrão). `uastc: false` é ETC1S com `-q quality`. `flipY` vira `-y_flip` (o
  * `setYFlip` do WASM: as linhas da fonte viradas antes do encode, SPEC-0755).
@@ -83,7 +88,7 @@ export function basisuArgs({ uastc, srgb, quality, rdoScalar, flipY = false }, i
   if (flipY) args.push('-y_flip');
   if (uastc) {
     args.push('-uastc', '-uastc_level', String(UASTC_LEVEL));
-    if (rdoScalar > 0) args.push('-uastc_rdo_l', String(rdoScalar), '-uastc_rdo_d', String(UASTC_RDO_DICT_BYTES));
+    if (rdoScalar > 0) args.push('-uastc_rdo_l', String(rdoScalar), '-uastc_rdo_d', String(UASTC_RDO_DICT_BYTES), RDO_SINGLE_THREAD);
   } else {
     args.push('-etc1s', '-q', String(quality));
   }

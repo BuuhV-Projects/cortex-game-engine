@@ -153,9 +153,12 @@ describe('encode-ktx2 — plano do encode (sem redução)', () => {
     expect(color).toEqual(expect.arrayContaining(['-ktx2', '-mipmap', '-srgb', '-uastc', '-uastc_rdo_l', '1', '-uastc_rdo_d', '1024']));
     expect(color.slice(color.indexOf('-uastc_level'), color.indexOf('-uastc_level') + 2)).toEqual(['-uastc_level', '1']);
     expect(color.slice(-4)).toEqual(['-file', 'in.png', '-output_file', 'out.ktx2']);
+    // RDO numa thread, como o WASM: a saída fica a mesma dele e não depende da máquina (SPEC-0763, ADR-0764).
+    expect(color).toContain('-uastc_rdo_m');
     const data = basisuArgs({ uastc: true, srgb: false, quality: 128, rdoScalar: 0 }, 'a', 'b');
     expect(data).toContain('-linear');
     expect(data).not.toContain('-uastc_rdo_l');
+    expect(data).not.toContain('-uastc_rdo_m');
     expect(basisuArgs({ uastc: false, srgb: true, quality: 200, rdoScalar: 1 }, 'a', 'b')).toEqual(
       expect.arrayContaining(['-etc1s', '-q', '200']),
     );
@@ -197,11 +200,22 @@ describe.runIf(hasNative)('encodeKtx2 pelo basisu nativo acima do teto (SPEC-075
   it(
     'PNG de 3600² vira KTX2 de 3600² (sem reduzir) e o temporário sai',
     async () => {
-      const tmpBefore = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('cortex-basisu-'));
-      const ktx2 = await encodeKtx2(await makePng(OVER_LIMIT_DIM, OVER_LIMIT_DIM), { srgb: false, rdoScalar: 0 });
-      expect(header(ktx2)).toEqual({ magic: true, width: OVER_LIMIT_DIM, height: OVER_LIMIT_DIM });
-      const tmpAfter = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('cortex-basisu-'));
-      expect(tmpAfter.sort()).toEqual(tmpBefore.sort());
+      // Um tmp só deste teste: os outros arquivos de teste também encodam pelo nativo ao mesmo tempo, e as pastas
+      // temporárias deles apareciam no tmp comum (o os.tmpdir() lê TEMP/TMP/TMPDIR a cada chamada).
+      const ownTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cortex-basisu-test-'));
+      const saved = { TEMP: process.env.TEMP, TMP: process.env.TMP, TMPDIR: process.env.TMPDIR };
+      Object.assign(process.env, { TEMP: ownTmp, TMP: ownTmp, TMPDIR: ownTmp });
+      try {
+        const ktx2 = await encodeKtx2(await makePng(OVER_LIMIT_DIM, OVER_LIMIT_DIM), { srgb: false, rdoScalar: 0 });
+        expect(header(ktx2)).toEqual({ magic: true, width: OVER_LIMIT_DIM, height: OVER_LIMIT_DIM });
+        expect(fs.readdirSync(ownTmp)).toEqual([]);
+      } finally {
+        for (const [key, value] of Object.entries(saved)) {
+          if (value === undefined) delete process.env[key];
+          else process.env[key] = value;
+        }
+        fs.rmSync(ownTmp, { recursive: true, force: true });
+      }
     },
     NATIVE_TIMEOUT_MS,
   );

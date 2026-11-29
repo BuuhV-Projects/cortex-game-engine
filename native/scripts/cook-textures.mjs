@@ -193,8 +193,13 @@ export async function cookLooseTexture(full, out, entry, { cacheDir, cookVersion
 /** URL do original (chave do manifesto) a partir do caminho relativo à pasta `assets/` (com `/`). */
 export const assetUrl = (posixRel) => ASSETS_PREFIX + posixRel;
 
-/** Grava o manifesto em `cookedDir` quando alguma imagem converteu. */
+/**
+ * Grava o manifesto em `cookedDir` quando alguma imagem converteu. As chaves saem em ordem: com o cook em paralelo
+ * (SPEC-0763), a ordem de chegada muda a cada export, e o pak não pode depender dela.
+ */
 export function writeCookedManifest(cookedDir, manifest) {
-  if (Object.keys(manifest).length === 0) return;
-  fs.writeFileSync(path.join(cookedDir, COOKED_TEXTURES_MANIFEST), JSON.stringify(manifest, null, 2) + '\n');
+  const urls = Object.keys(manifest).sort();
+  if (urls.length === 0) return;
+  const sorted = Object.fromEntries(urls.map((url) => [url, manifest[url]]));
+  fs.writeFileSync(path.join(cookedDir, COOKED_TEXTURES_MANIFEST), JSON.stringify(sorted, null, 2) + '\n');
 }

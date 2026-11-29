@@ -1,0 +1,116 @@
+/**
+ * Qual encoder converte cada textura (SPEC-0763): com o basisu nativo instalado, ele encoda também abaixo do teto do
+ * WASM; o WASM fica de reserva para o exe ausente ou que não roda. A recusa da imagem não tenta o WASM, e acima do
+ * teto não há reserva. O nativo é simulado; o WASM é o de verdade (pula sem ele, como os outros testes do encode).
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const native = vi.hoisted(() => ({ has: vi.fn(), encode: vi.fn() }));
+vi.mock('../../native/scripts/encode-ktx2-native.mjs', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  hasNativeEncoder: native.has,
+  encodeKtx2Native: native.encode,
+}));
+
+const {
+  encodeKtx2,
+  ERR_ENCODE_FAILED,
+  ERR_NATIVE_ENCODER_FAILED,
+  ERR_NATIVE_ENCODER_MISSING,
+  // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
+} = await import('../../native/scripts/encode-ktx2.mjs');
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const hasWasm = fs.existsSync(path.join(repoRoot, 'native', 'tools', 'basis-encoder', 'basis_encoder.js'));
+
+const KTX2_MAGIC = [0xab, 0x4b, 0x54, 0x58];
+const NATIVE_OUTPUT = new Uint8Array([1, 2, 3, 4]);
+const SIDE = 64;
+const RGB = 3;
+const GRAY = 128;
+/** Lado acima do teto do WASM (3600² = 12.960.000 texels) e múltiplo de 4. */
+const OVER_LIMIT_DIM = 3600;
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const PNG_IHDR = [0x49, 0x48, 0x44, 0x52];
+const PNG_IHDR_LENGTH = 13;
+
+async function smallPng(): Promise<Uint8Array> {
+  const raw = Buffer.alloc(SIDE * SIDE * RGB, GRAY);
+  return new Uint8Array(await sharp(raw, { raw: { width: SIDE, height: SIDE, channels: RGB } }).png().toBuffer());
+}
+
+/** Só o header de um PNG `w`×`h`: o plano lê as dimensões dele, sem decodificar. */
+function pngHeaderOnly(w: number, h: number): Uint8Array {
+  const bytes = new Uint8Array(32);
+  bytes.set(PNG_SIGNATURE);
+  const view = new DataView(bytes.buffer);
+  view.setUint32(8, PNG_IHDR_LENGTH);
+  bytes.set(PNG_IHDR, 12);
+  view.setUint32(16, w);
+  view.setUint32(20, h);
+  return bytes;
+}
+
+const fail = (code: string) => Object.assign(new Error(code), { code });
+
+beforeEach(() => {
+  native.has.mockReset();
+  native.encode.mockReset();
+});
+
+describe('encodeKtx2 — o nativo encoda toda textura quando existe (SPEC-0763)', () => {
+  it('abaixo do teto vai para o nativo, com o formato e as opções', async () => {
+    native.has.mockReturnValue(true);
+    native.encode.mockResolvedValue(NATIVE_OUTPUT);
+
+    const out = await encodeKtx2(await smallPng(), { srgb: false, rdoScalar: 0 });
+
+    expect(out).toBe(NATIVE_OUTPUT);
+    expect(native.encode).toHaveBeenCalledWith(
+      expect.any(Uint8Array),
+      'png',
+      expect.objectContaining({ uastc: true, srgb: false, rdoScalar: 0 }),
+      expect.any(Object),
+    );
+  });
+
+  it.skipIf(!hasWasm)('sem o exe, abaixo do teto, vai para o WASM', async () => {
+    native.has.mockReturnValue(false);
+
+    const out = await encodeKtx2(await smallPng());
+
+    expect(native.encode).not.toHaveBeenCalled();
+    expect([...out.slice(0, KTX2_MAGIC.length)]).toEqual(KTX2_MAGIC);
+  });
+
+  it.skipIf(!hasWasm)('o exe que não roda (instalação) cai no WASM abaixo do teto', async () => {
+    native.has.mockReturnValue(true);
+    native.encode.mockRejectedValue(fail(ERR_NATIVE_ENCODER_FAILED));
+
+    const out = await encodeKtx2(await smallPng());
+
+    expect(native.encode).toHaveBeenCalledTimes(1);
+    expect([...out.slice(0, KTX2_MAGIC.length)]).toEqual(KTX2_MAGIC);
+  });
+
+  it('a imagem que o nativo recusa não tenta o WASM', async () => {
+    native.has.mockReturnValue(true);
+    native.encode.mockRejectedValue(fail(ERR_ENCODE_FAILED));
+
+    await expect(encodeKtx2(await smallPng())).rejects.toMatchObject({ code: ERR_ENCODE_FAILED });
+  });
+
+  it('acima do teto, a falha do nativo vai para quem chama (sem reserva)', async () => {
+    native.has.mockReturnValue(true);
+    native.encode.mockRejectedValue(fail(ERR_NATIVE_ENCODER_MISSING));
+
+    await expect(encodeKtx2(pngHeaderOnly(OVER_LIMIT_DIM, OVER_LIMIT_DIM))).rejects.toMatchObject({
+      code: ERR_NATIVE_ENCODER_MISSING,
+    });
+    expect(native.encode).toHaveBeenCalledTimes(1);
+  });
+});
