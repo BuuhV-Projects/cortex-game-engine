@@ -1,3 +1,10 @@
+# [1.8.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.7.0...v1.8.0) (2026-11-29)
+
+
+### Features
+
+* **mcp:** anim_rig cria esqueleto e skin para malha que deforma (SPEC-0768) ([#124](https://github.com/BuuhV-Projects/cortex-game-engine/issues/124)) ([db9ddc1](https://github.com/BuuhV-Projects/cortex-game-engine/commit/db9ddc1d1e9fabf754a4578fa2e6b48f80a8ebf3))
+
 # [1.7.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.6.3...v1.7.0) (2026-11-29)
 
 
