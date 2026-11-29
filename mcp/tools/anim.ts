@@ -120,14 +120,8 @@ const OWN_IDLE = /^idle$/i
 /** Quantos clipes próximos a resposta cita quando nenhum casa. */
 const MAX_NEAR_SHOWN = 6
 
-interface BaseArgs {
-  base?: string
-  blend?: Blend
-  baseSpeed?: number
-  baseGlb?: string
-  baseInPlace?: boolean
-  keys?: unknown[]
-}
+/** Os campos de base do anim_write_clip: o que o baseSearch lê da chamada e o que devolve resolvido. */
+type BaseArgs = { base?: string; blend?: Blend; baseSpeed?: number; baseGlb?: string; baseInPlace?: boolean; keys?: unknown[] }
 
 /**
  * Resolve o `baseSearch` (SPEC-0776). Com um clipe da biblioteca casando todas as palavras, ele vira a base. Sem
