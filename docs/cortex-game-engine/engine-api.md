@@ -76,7 +76,7 @@ lado).
 |---|---|
 | `Object3DSyncSystem` | Copia `TransformComponent` → `Object3D` da cena a cada frame. Entidade congelada (`Object3DSyncSystem.freeze`/`unfreeze`/`isFrozen`, SPEC-0684) fica fora do laço. |
 | `ThirdPersonCameraSystem` | Câmera de perseguição da entity com `FollowCameraTargetComponent`. |
-| `FirstPersonCameraSystem` | Câmera/controle de **1ª pessoa** (FPS): mouse-look (pointer lock) + WASD + pulo sobre o player `CharacterBodyComponent`. Helper: `setupFirstPerson(game)`. |
+| `FirstPersonCameraSystem` | Câmera/controle de **1ª pessoa** (FPS): mouse-look (pointer lock) + analógico direito + WASD + pulo; `yaw`/`pitch`/`setLook()` sobre o player `CharacterBodyComponent`. Helper: `setupFirstPerson(game)`. |
 | `FollowCamera2DSystem` | Câmera 2.5D de plataforma (segue no plano XY; roll/pitch/yaw e preset isométrico opcionais). |
 | `TopDownCameraSystem` | Câmera **vista de cima** (jogos de fazenda/RPG 2D): segue o alvo no plano **XZ**, câmera acima olhando pra baixo; `angle` de reto top-down a 3/4. |
 | `TopDownMovementSystem` | Movimento top-down (plano XZ + vira na direção). Recebe um `readMove: () => {x,y}` que o **jogo** fornece (input é do jogo, ADR-0066). Helper: `setupTopDown(game)`. |
@@ -198,6 +198,11 @@ game.start()
 O sistema mira o **único** player (entity com `TransformComponent` +
 `CharacterBodyComponent`). Pausa no editor (F2) e no pause do play — não rouba o
 mouse nem move o player enquanto você edita.
+
+Com `actions` (ex.: `game.actions`), o **analógico direito** do controle também gira a
+visão (`lookSpeed`, rad/s, padrão `2.6`; sem pointer lock). O giro é público: getters
+`yaw`/`pitch` e `setLook(yaw, pitch)` (pitch preso a ~±85°) — ex.: mira travada no
+inimigo; o personagem vira junto (SPEC-0779).
 
 ### Câmera/controle de 3ª pessoa (StarterAssets-like) — SPEC-0074
 

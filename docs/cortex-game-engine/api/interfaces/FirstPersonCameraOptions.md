@@ -16,7 +16,7 @@ Opções do [FirstPersonCameraSystem](../classes/FirstPersonCameraSystem.md).
 
 > `optional` **actions?**: [`InputActions`](../classes/InputActions.md) \| `null`
 
-Defined in: [src/systems/FirstPersonCameraSystem.ts:30](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L30)
+Defined in: [src/systems/FirstPersonCameraSystem.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L36)
 
 **Ações de input remapeáveis** (ADR-0164) — passe `game.actions` pra que
 andar e pular sigam os bindings do jogador. Sem isso, valem WASD/setas e
@@ -34,6 +34,18 @@ Altura dos olhos acima dos **pés** do personagem. Default `1.6`.
 
 ***
 
+### lookSpeed?
+
+> `optional` **lookSpeed?**: `number`
+
+Defined in: [src/systems/FirstPersonCameraSystem.ts:23](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L23)
+
+Velocidade do giro pelo **analógico direito** (rad/s com o stick no fundo),
+via ações `lookLeft/lookRight/lookUp/lookDown`. Só vale com `actions`.
+Default `2.6` (SPEC-0779).
+
+***
+
 ### moveSpeed?
 
 > `optional` **moveSpeed?**: `number`
@@ -48,7 +60,7 @@ Velocidade de caminhada no plano (unidades/s). Default `6`.
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: [src/systems/FirstPersonCameraSystem.ts:24](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L24)
+Defined in: [src/systems/FirstPersonCameraSystem.ts:30](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L30)
 
 Predicado de **pausa** (ex.: `() => game.editorActive`). Quando `true`, o
 sistema não move/olha (e **mostra** o mesh do player pra editar). Diferente do
