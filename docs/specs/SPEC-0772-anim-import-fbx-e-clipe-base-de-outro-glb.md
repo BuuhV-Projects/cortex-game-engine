@@ -24,6 +24,8 @@ ferramenta que monta a biblioteca, o campo novo do `anim_write_clip` e a conta d
 - O Blender headless importa cada FBX e exporta um GLB temporário só com o esqueleto e a animação, amostrada quadro a
   quadro. O primeiro GLB é a base da biblioteca; os clipes dos outros entram pela cirurgia de animação
   (`replaceAnimations`), casando os nós pelo nome. Arquivo cujo esqueleto não casa é recusado com o nome dele.
+- FBX que o Blender não converte (arquivo quebrado, sem esqueleto ou sem animação) é pulado: a biblioteca sai com os
+  outros e a resposta lista os pulados com o motivo. Se nenhum arquivo virar clipe, a ferramenta falha.
 - A resposta lista os clipes com a duração. O limite é de 400 arquivos por chamada.
 - A saída é gravada ao lado e renomeada por cima, como nas outras ferramentas.
 

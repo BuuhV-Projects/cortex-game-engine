@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { animationNames, readAnimations, type BakedClip } from '../../electron/renderer/glbAnimations.js'
 import { buildImportScript } from '../../mcp/anim/importScript.js'
-import { animImportFbxTool, clipNames, listFbx, mergeLibrary } from '../../mcp/tools/animImport.js'
+import { animImportFbxTool, clipNames, listFbx, mergeLibrary, skippedLines } from '../../mcp/tools/animImport.js'
 import type { ToolContext } from '../../mcp/toolDef.js'
 import { rigGlb } from './animFixture.mjs'
 
@@ -43,9 +43,16 @@ describe('arquivos e nomes', () => {
   })
 
   it('o script do Blender leva a lista de trabalhos e exporta com a animação amostrada', () => {
-    const script = buildImportScript([{ fbx: 'C:/in/Talking.fbx', glb: 'C:/out/0.glb' }])
+    const script = buildImportScript([{ fbx: 'C:/in/Talking.fbx', glb: 'C:/out/0.glb' }], 'C:/out/report.json')
     expect(script).toContain('"fbx":"C:/in/Talking.fbx"')
     expect(script).toContain('export_force_sampling=True')
+  })
+
+  it('arquivo que falha no Blender vai para o relatório em vez de derrubar o lote', () => {
+    const script = buildImportScript([{ fbx: 'C:/in/a.fbx', glb: 'C:/out/0.glb' }], 'C:/out/report.json')
+    expect(script).toContain('REPORT = "C:/out/report.json"')
+    expect(script).toContain("failed.append({'fbx': job['fbx']")
+    expect(skippedLines(new Map([[join(root, 'fbx', 'gestos', 'Ruim.fbx'), 'sem esqueleto']]), join(root, 'fbx'))).toEqual(['- gestos/Ruim.fbx: sem esqueleto'])
   })
 })
 

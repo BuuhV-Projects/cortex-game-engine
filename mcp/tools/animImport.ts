@@ -1,11 +1,11 @@
 import { z } from 'zod'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
 import { readAnimations, replaceAnimations, type BakedClip } from '../../electron/renderer/glbAnimations.js'
 import { channelsEnd } from '../anim/baseClip.js'
-import { buildImportScript, type ImportJob } from '../anim/importScript.js'
+import { buildImportScript, type ImportJob, type ImportReport } from '../anim/importScript.js'
 import { restGlb } from '../anim/renderClip.js'
 import { runBlender } from '../assets/renderThumbnails.js'
 import { isInside } from '../context.js'
@@ -61,6 +61,11 @@ export function mergeLibrary(first: Uint8Array, clips: ReadonlyArray<{ file: str
   }
 }
 
+/** Uma linha por arquivo pulado: o caminho dentro da pasta de origem e o motivo. */
+export function skippedLines(skipped: ReadonlyMap<string, string>, dir: string): string[] {
+  return [...skipped].map(([file, reason]) => `- ${relative(dir, file).replace(/\\/g, '/')}: ${reason}`)
+}
+
 export const animImportFbxTool = defineTool({
   name: 'anim_import_fbx',
   description:
@@ -90,22 +95,35 @@ export const animImportFbxTool = defineTool({
     try {
       const jobs: Array<ImportJob & { name: string }> = [...names].map(([name, fbx], i) => ({ name, fbx, glb: join(work, `${i}${GLB_EXT}`) }))
       const script = join(work, 'import.py')
-      await writeFile(script, buildImportScript(jobs.map(({ fbx, glb }) => ({ fbx, glb }))))
+      const reportPath = join(work, 'report.json')
+      await writeFile(script, buildImportScript(jobs.map(({ fbx, glb }) => ({ fbx, glb })), reportPath))
       await runBlender(ctx.blenderBin, script)
 
+      // arquivo que o Blender não converteu é pulado e citado na resposta
+      const report = JSON.parse(await readFile(reportPath, 'utf8')) as ImportReport
+      const skipped = new Map(report.failed.map((f) => [f.fbx, f.reason]))
       const clips: Array<{ file: string; clip: BakedClip }> = []
+      let skeleton: Uint8Array | undefined
       for (const job of jobs) {
-        const [clip] = readAnimations(await readGlb(job.glb))
-        if (!clip) throw new Error(`${job.fbx}: o Blender não exportou animação`)
+        if (skipped.has(job.fbx)) continue
+        const bytes = await readGlb(job.glb)
+        const [clip] = readAnimations(bytes)
+        if (!clip) {
+          skipped.set(job.fbx, 'o Blender não exportou animação')
+          continue
+        }
+        skeleton ??= bytes
         clips.push({ file: job.fbx, clip: { name: job.name, channels: clip.channels } })
       }
-      const library = mergeLibrary(await readGlb(jobs[0]!.glb), clips)
+      if (!skeleton) throw new Error(`nenhum .fbx de "${dir}" virou clipe:\n${skippedLines(skipped, source).join('\n')}`)
+      const library = mergeLibrary(skeleton, clips)
       await mkdir(dirname(target), { recursive: true })
       await writeFile(tmp, library)
       await rename(tmp, target)
       const lines = clips.map(({ clip }) => `- ${clip.name}: ${channelsEnd(clip.channels).toFixed(TIME_DECIMALS)} s`)
       return textResult(
         `Biblioteca gravada em ${relative(ctx.projectRoot, target).replace(/\\/g, '/')}: ${clips.length} clipe(s).\n${lines.join('\n')}\n\n` +
+          (skipped.size ? `Pulados (${skipped.size}):\n${skippedLines(skipped, source).join('\n')}\n\n` : '') +
           'Use em um personagem com anim_write_clip { base: "<clipe>", baseGlb: "<esta biblioteca>" }.',
       )
     } finally {
