@@ -151,6 +151,14 @@ describe('anim_library e baseSearch', () => {
     expect(text(await animLibraryTool.handler({ query: 'wave' }, ctx))).toContain('| Waving | — | 1.00 | — | — |')
   })
 
+  it('baseSearch sem nenhuma palavra não escolhe clipe: cai nas poses, ou dá erro sem "mais próximos"', async () => {
+    for (const empty of ['!!!', '...', 'ção']) expect(bestMatch(shipped(), empty)).toBeNull()
+    const out = text(await animWriteClipTool.handler({ glb: GLB, name: 'nod', duration: 1, baseSearch: '!!!', keys: nod }, ctx))
+    expect(out).not.toContain('escolhido para')
+    expect(out).toContain('movimento criado pelas poses sobre a pose de descanso.')
+    await expect(animWriteClipTool.handler({ glb: GLB, name: 'x', baseSearch: '...' }, ctx)).rejects.toThrow(/casa com "\.\.\."\. Tente outras palavras/)
+  })
+
   it('baseSearch sem mocap, sem idle e com blend pedido: a resposta diz que blend foi ignorado', async () => {
     const out = text(await animWriteClipTool.handler({ glb: GLB, name: 'nod', duration: 1, baseSearch: 'juggle', blend: 'replace', keys: nod }, ctx))
     expect(out).toContain('O GLB não tem idle: blend e baseSpeed foram ignorados.')

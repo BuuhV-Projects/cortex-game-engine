@@ -5,7 +5,7 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { animationNames, parseGlb, readAnimations, replaceAnimations } from '../../electron/renderer/glbAnimations.js'
 import { animatableNodes, localAxes, readRig } from '../anim/glbSkeleton.js'
 import { MAX_BASE_SPEED, MIN_BASE_SPEED, channelsEnd, loopsCleanly, type Blend } from '../anim/baseClip.js'
-import { bestMatch, readCatalog, searchCatalog } from '../anim/librarySearch.js'
+import { bestMatch, readCatalog, searchCatalog, words } from '../anim/librarySearch.js'
 import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip, type BaseLayer } from '../anim/keyposes.js'
 import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, travelText, type AxisSpan } from '../anim/renderClip.js'
 import type { Vec3 } from '../anim/quat.js'
@@ -135,7 +135,8 @@ async function pickBase(search: string, args: BaseArgs, ownClips: readonly strin
     const catalog = await readCatalog(file)
     const hit = bestMatch(catalog, search)
     if (hit) return { args: { base: hit.name, baseGlb: library }, note: `Mocap "${hit.name}"${hit.type ? ` [${hit.type}]` : ''} de ${library} escolhido para "${search}".` }
-    near = searchCatalog(catalog, search, { limit: MAX_NEAR_SHOWN }).map((m) => m.clip.name)
+    // sem palavra na busca não há "mais próximos": a busca vazia listaria o catálogo inteiro
+    near = words(search).length ? searchCatalog(catalog, search, { limit: MAX_NEAR_SHOWN }).map((m) => m.clip.name) : []
   }
   const closest = near.length ? ` Mais próximos: ${near.join(', ')}.` : ''
   if (!args.keys?.length) throw new Error(`${why}.${closest} Tente outras palavras (anim_library lista os tipos) ou passe keys para criar o movimento por poses`)

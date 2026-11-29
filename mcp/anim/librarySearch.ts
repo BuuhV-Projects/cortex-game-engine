@@ -90,6 +90,8 @@ export function searchCatalog(catalog: LibraryCatalog, query: string, opts: Sear
 
 /** O melhor clipe que casa TODAS as palavras da busca, ou `null`. */
 export function bestMatch(catalog: LibraryCatalog, query: string): CatalogClip | null {
+  // busca sem nenhuma palavra ("!!!", "..."): `searchCatalog` devolveria o catálogo inteiro, e o primeiro clipe não foi pedido
+  if (words(query).length === 0) return null
   const [top] = searchCatalog(catalog, query, { limit: 1 })
   return top?.complete ? top.clip : null
 }
