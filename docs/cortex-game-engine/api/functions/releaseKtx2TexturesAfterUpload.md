@@ -8,7 +8,7 @@
 
 > **releaseKtx2TexturesAfterUpload**(`textures`): `void`
 
-Defined in: [src/core/loadKtx2.ts:129](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/loadKtx2.ts#L129)
+Defined in: src/core/loadKtx2.ts:129
 
 O mesmo que [releaseKtx2DataAfterUpload](releaseKtx2DataAfterUpload.md), para uma lista de texturas
 soltas (ex.: a imagem cozida que o `loadTexture` devolve no host, SPEC-0755).

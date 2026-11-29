@@ -1,21 +1,15 @@
 import {
   BufferAttribute,
   BufferGeometry,
-  DataTexture,
   Float32BufferAttribute,
-  LinearFilter,
   Mesh,
   MeshStandardMaterial,
   Color,
-  RGBAFormat,
-  UnsignedByteType,
   type ColorRepresentation,
-  type Texture,
 } from 'three';
-import { debug } from '../core/debug.js';
-import { terrainLayerTexture } from './terrainLayerTextures.js';
 import { gridBoundingSphere, gridIndex, gridNormals } from './terrainGrid.js';
-import { buildTerrainSplatMaterial, type TerrainLayerNode, type TerrainRepeatNode } from './terrainSplatMaterial.js';
+import { TerrainPaint } from './terrainPaint.js';
+import { TERRAIN_SPLAT_LAYERS } from './terrainSplatMaterial.js';
 
 /** Opções de {@link Terrain}. */
 export interface TerrainOptions {
@@ -38,6 +32,21 @@ export interface TerrainPaintLayer {
   url: string;
   /** Quantas vezes a textura repete ao longo do terreno inteiro (tiling). */
   repeat: number;
+  /**
+   * Normal map da camada (OpenGL, Y+, linear; SPEC-0780), no mesmo tiling da cor. Ausente = sem normal. O blend
+   * entre camadas é a média ponderada pelo splat, depois normalizada.
+   */
+  normal?: string;
+  /** ARM da camada (linear; SPEC-0780): G = rugosidade, B = metalicidade; R é ignorado (sem `aoMap`). */
+  arm?: string;
+  /**
+   * Normal + rugosidade numa textura só (linear; SPEC-0780): R,G = normal XY (OpenGL, [0,1]→[-1,1]), Z reconstruído
+   * no shader (`sqrt(max(0, 1 - x² - y²))`), B = rugosidade (× `roughness`). Cabe no orçamento de texturas do host
+   * nativo com 4 camadas. **Precedência:** a camada com `normalRough` ignora `normal` e `arm`.
+   */
+  normalRough?: string;
+  /** Rugosidade da camada (SPEC-0780): sem textura, a rugosidade; com `arm`/`normalRough`, multiplica o G/B. Padrão 1. */
+  roughness?: number;
 }
 
 /**
@@ -54,12 +63,17 @@ export interface TerrainPaintData {
   size: number;
   /** Pesos RGBA do splatmap (`size*size*4` bytes) em base64. */
   splat: string;
+  /** Anisotropia das texturas de camada deste terreno (SPEC-0780). Ausente = sem anisotropia. */
+  anisotropy?: number;
+  /**
+   * Anti-ladrilho (SPEC-0780): segunda amostra de cada camada em escala 0,23× com deslocamento, misturada por um
+   * ruído de baixa frequência (cor, normal e ARM). Ausente/`false` = desligado.
+   */
+  antiTile?: boolean;
 }
 
-/** Lado default do splatmap (256² texels — suficiente pra terrenos de ~128u). */
-const SPLAT_SIZE = 256;
 /** Máximo de camadas pintáveis (1 canal RGBA do splatmap por camada). */
-export const TERRAIN_MAX_LAYERS = 4;
+export const TERRAIN_MAX_LAYERS = TERRAIN_SPLAT_LAYERS;
 
 /**
  * **Terreno** estilo Unity: um plano horizontal (no chão, XZ) subdividido numa
@@ -95,17 +109,8 @@ export class Terrain {
   private roadDelta: Float32Array | null = null;
   private readonly geometry: BufferGeometry;
 
-  // ── Pintura de textura (splat) — criada sob demanda no primeiro paint/setPaint ──
-  private splatData: Uint8Array | null = null;
-  private splatTexture: DataTexture | null = null;
-  private splatSize = SPLAT_SIZE;
-  private readonly layers: TerrainPaintLayer[] = [];
-  // Nós TSL estáveis do blend (trocar `.value` propaga sem reconstruir o material).
-  // O engine renderiza com WebGPURenderer (node-based) — `onBeforeCompile` NÃO
-  // existe nesse pipeline; o blend de splat é um `colorNode` de NodeMaterial.
-  private splatTexNode: TerrainLayerNode | null = null;
-  private layerTexNodes: TerrainLayerNode[] = [];
-  private repeatNodes: TerrainRepeatNode[] = [];
+  /** Pintura de textura (splat), criada sob demanda no primeiro paint/setPaint (`terrainPaint.ts`). */
+  private readonly painter: TerrainPaint;
 
   constructor(options: TerrainOptions = {}) {
     const size = options.size ?? 50;
@@ -148,6 +153,7 @@ export class Terrain {
     this.mesh = new Mesh(geo, material);
     this.mesh.receiveShadow = true;
     (this.mesh.userData as Record<string, unknown>)['cortexTerrain'] = this;
+    this.painter = new TerrainPaint(this);
   }
 
   /** Altura X/Z (local) de um vértice da grade — usado internamente e em testes. */
@@ -279,7 +285,7 @@ export class Terrain {
 
   /** Camadas de textura em uso (cópia; índice = canal RGBA do splatmap). */
   getLayers(): TerrainPaintLayer[] {
-    return this.layers.map((l) => ({ ...l }));
+    return this.painter.getLayers();
   }
 
   /**
@@ -288,22 +294,12 @@ export class Terrain {
    * {@link TERRAIN_MAX_LAYERS} camadas já estão ocupadas por outras texturas.
    */
   layerFor(url: string, repeat?: number): number {
-    const existing = this.layers.findIndex((l) => l.url === url);
-    if (existing >= 0) return existing;
-    if (this.layers.length >= TERRAIN_MAX_LAYERS) return -1;
-    const index = this.layers.length;
-    this.layers.push({ url, repeat: repeat ?? Math.max(1, Math.round(Math.max(this.width, this.depth) / 4)) });
-    this.ensurePaint();
-    this.loadLayerTexture(index);
-    return index;
+    return this.painter.layerFor(url, repeat);
   }
 
   /** Ajusta o tiling (repetições ao longo do terreno) de uma camada. */
   setLayerRepeat(index: number, repeat: number): void {
-    const layer = this.layers[index];
-    if (!layer) return;
-    layer.repeat = Math.max(0.01, repeat);
-    this.syncRepeat();
+    this.painter.setLayerRepeat(index, repeat);
   }
 
   /**
@@ -314,148 +310,21 @@ export class Terrain {
    * pintado). Retorna `true` se algum texel mudou.
    */
   paint(localX: number, localZ: number, radius: number, amount: number, layer: number): boolean {
-    if (radius <= 0 || amount === 0 || layer < 0 || layer >= this.layers.length) return false;
-    this.ensurePaint();
-    const data = this.splatData!;
-    const size = this.splatSize;
-    const r2 = radius * radius;
-    // Faixa de texels que o círculo cobre (texel k ↔ local ((k/(size-1))-0.5)*width).
-    const toLocalX = (i: number): number => (i / (size - 1) - 0.5) * this.width;
-    const toLocalZ = (j: number): number => (j / (size - 1) - 0.5) * this.depth;
-    const i0 = Math.max(0, Math.floor(((localX - radius) / this.width + 0.5) * (size - 1)));
-    const i1 = Math.min(size - 1, Math.ceil(((localX + radius) / this.width + 0.5) * (size - 1)));
-    const j0 = Math.max(0, Math.floor(((localZ - radius) / this.depth + 0.5) * (size - 1)));
-    const j1 = Math.min(size - 1, Math.ceil(((localZ + radius) / this.depth + 0.5) * (size - 1)));
-    let changed = false;
-    for (let j = j0; j <= j1; j++) {
-      for (let i = i0; i <= i1; i++) {
-        const dx = toLocalX(i) - localX;
-        const dz = toLocalZ(j) - localZ;
-        const d2 = dx * dx + dz * dz;
-        if (d2 > r2) continue;
-        const tdist = 1 - Math.sqrt(d2) / radius;
-        const w = tdist * tdist * (3 - 2 * tdist); // smoothstep (igual ao sculpt)
-        const base = (j * size + i) * 4;
-        const cur = data[base + layer]!;
-        const next = Math.max(0, Math.min(255, Math.round(cur + amount * 255 * w)));
-        if (next === cur) continue;
-        data[base + layer] = next;
-        // Soma > 255 = camadas disputando o texel: reduz as OUTRAS proporcionalmente
-        // (pintar por cima substitui; onde nada foi pintado a cor base aparece).
-        let others = 0;
-        for (let c = 0; c < 4; c++) if (c !== layer) others += data[base + c]!;
-        if (next + others > 255 && others > 0) {
-          const scale = (255 - next) / others;
-          for (let c = 0; c < 4; c++) if (c !== layer) data[base + c] = Math.floor(data[base + c]! * scale);
-        }
-        changed = true;
-      }
-    }
-    if (changed && this.splatTexture) this.splatTexture.needsUpdate = true;
-    return changed;
+    return this.painter.paint(localX, localZ, radius, amount, layer);
   }
 
   /** Pintura atual (camadas + splatmap em base64) — serializável, ou `null` se nunca pintou. */
   getPaint(): TerrainPaintData | null {
-    if (!this.splatData || this.layers.length === 0) return null;
-    return {
-      layers: this.getLayers(),
-      size: this.splatSize,
-      splat: bytesToBase64(this.splatData),
-    };
+    return this.painter.getPaint();
   }
 
   /**
    * Restaura uma pintura salva ({@link Terrain.getPaint}): camadas + splatmap, em base64 ou nos bytes RGBA crus
-   * (copiados; o que passar de `size*size*4` é ignorado).
+   * (copiados; o que passar de `size*size*4` é ignorado). Os campos opcionais da SPEC-0780 (`normal`, `arm`,
+   * `roughness` na camada; `anisotropy`, `antiTile` na pintura) remontam o material só quando mudam.
    */
   setPaint(data: TerrainPaintInput): void {
-    if (!data.layers.length || data.splat.length === 0) return;
-    if (!this.splatTexture) {
-      this.splatSize = data.size;
-      this.ensurePaint();
-    } else if (this.splatSize !== data.size) {
-      // Recria o splatmap no tamanho salvo e troca no nó (sem reconstruir o material).
-      this.splatSize = data.size;
-      this.splatTexture.dispose();
-      this.splatTexture = this.createSplatTexture();
-      this.splatTexNode!.value = this.splatTexture;
-      (this.mesh.material as MeshStandardMaterial).needsUpdate = true; // o renderer nativo relê as texturas pela versão
-    }
-    this.layers.length = 0;
-    for (const l of data.layers.slice(0, TERRAIN_MAX_LAYERS)) {
-      this.layers.push({ url: l.url, repeat: l.repeat });
-    }
-    const bytes = typeof data.splat === 'string' ? base64ToBytes(data.splat) : data.splat;
-    this.splatData!.set(bytes.subarray(0, this.splatData!.length));
-    this.splatTexture!.needsUpdate = true;
-    for (let i = 0; i < this.layers.length; i++) this.loadLayerTexture(i);
-  }
-
-  /** Cria o `DataTexture` RGBA de pesos (`splatSize²`) apontando pro `splatData`. */
-  private createSplatTexture(): DataTexture {
-    const size = this.splatSize;
-    this.splatData = new Uint8Array(size * size * 4);
-    const tex = new DataTexture(this.splatData, size, size, RGBAFormat, UnsignedByteType);
-    tex.magFilter = LinearFilter;
-    tex.minFilter = LinearFilter;
-    tex.needsUpdate = true;
-    return tex;
-  }
-
-  /**
-   * Liga a infra de pintura uma única vez: cria o splatmap e troca o material por
-   * um `MeshStandardNodeMaterial` cujo `colorNode` faz o blend das camadas (TSL).
-   * ⚠️ O engine renderiza com **WebGPURenderer** (node-based) — `onBeforeCompile`
-   * é silenciosamente ignorado nesse pipeline; o blend TEM que ser via nós. A
-   * iluminação/sombra do material padrão continua valendo (só a cor é substituída).
-   */
-  private ensurePaint(): void {
-    if (this.splatTexture) return;
-    this.splatTexture = this.createSplatTexture();
-    const old = this.mesh.material as MeshStandardMaterial;
-    // o mesmo material no Studio (TSL) e no export (modelo nativo terrainSplat, SPEC-0662)
-    const { material, splat, layers, repeats } = buildTerrainSplatMaterial(this.splatTexture);
-    this.splatTexNode = splat;
-    this.layerTexNodes = layers;
-    this.repeatNodes = repeats;
-    material.color.copy(old.color);
-    material.roughness = old.roughness;
-    material.metalness = old.metalness;
-    this.mesh.material = material;
-    old.dispose();
-    this.syncRepeat();
-  }
-
-  /** Carrega a textura da camada `index` e a põe no nó (browser; no-op sem DOM). */
-  private loadLayerTexture(index: number): void {
-    const layer = this.layers[index];
-    const node = this.layerTexNodes[index];
-    if (!layer || !node) return;
-    this.syncRepeat();
-    if (typeof document === 'undefined') return; // testes/SSR: sem ImageLoader
-    const { url } = layer;
-    // compartilhada por URL (SPEC-0652)
-    void terrainLayerTexture(url)
-      .then((texture) => this.setLayerTexture(index, node, url, texture))
-      .catch((e: unknown) => debug('terrain', 'textura da camada falhou:', url, e));
-  }
-
-  /** Põe no nó da camada `index` a textura que chegou, se a camada ainda for a mesma. */
-  private setLayerTexture(index: number, node: TerrainLayerNode, url: string, texture: Texture): void {
-    // a camada trocou (ou o material foi refeito) antes da carga chegar: a textura velha não entra
-    if (this.layers[index]?.url !== url || this.layerTexNodes[index] !== node) return;
-    if (node.value === texture) return;
-    node.value = texture;
-    // o renderer nativo relê as texturas pela versão do material (SPEC-0662); só quando a camada muda
-    (this.mesh.material as MeshStandardMaterial).needsUpdate = true;
-  }
-
-  /** Espelha o `repeat` das camadas nos uniforms (tiling ao vivo, sem rebuild). */
-  private syncRepeat(): void {
-    for (let i = 0; i < this.repeatNodes.length; i++) {
-      this.repeatNodes[i]!.value = this.layers[i]?.repeat ?? 1;
-    }
+    this.painter.setPaint(data);
   }
 }
 
@@ -467,24 +336,4 @@ function copyHeights(dst: Float32Array, src: ArrayLike<number>): void {
   if (src.length <= dst.length) dst.set(src);
   else if (ArrayBuffer.isView(src)) dst.set((src as Float32Array | Float64Array).subarray(0, dst.length));
   else dst.set(Array.prototype.slice.call(src, 0, dst.length) as number[]);
-}
-
-/** Bytes → base64 (Node usa Buffer; browser, btoa em blocos pra não estourar a pilha). */
-function bytesToBase64(bytes: Uint8Array): string {
-  if (typeof Buffer !== 'undefined') return Buffer.from(bytes).toString('base64');
-  let bin = '';
-  const CHUNK = 0x8000;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin);
-}
-
-/** Base64 → bytes (inverso de {@link bytesToBase64}). */
-function base64ToBytes(b64: string): Uint8Array {
-  if (typeof Buffer !== 'undefined') return new Uint8Array(Buffer.from(b64, 'base64'));
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
 }

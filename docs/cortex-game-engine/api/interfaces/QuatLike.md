@@ -6,7 +6,7 @@
 
 # Interface: QuatLike
 
-Defined in: [src/physics/RapierPhysics.ts:46](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L46)
+Defined in: src/physics/RapierPhysics.ts:46
 
 Quaternion simples.
 
@@ -16,7 +16,7 @@ Quaternion simples.
 
 > **w**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:50](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L50)
+Defined in: src/physics/RapierPhysics.ts:50
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/physics/RapierPhysics.ts:50](https://github.com/BuuhV-Projects/
 
 > **x**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:47](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L47)
+Defined in: src/physics/RapierPhysics.ts:47
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [src/physics/RapierPhysics.ts:47](https://github.com/BuuhV-Projects/
 
 > **y**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:48](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L48)
+Defined in: src/physics/RapierPhysics.ts:48
 
 ***
 
@@ -40,4 +40,4 @@ Defined in: [src/physics/RapierPhysics.ts:48](https://github.com/BuuhV-Projects/
 
 > **z**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:49](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L49)
+Defined in: src/physics/RapierPhysics.ts:49

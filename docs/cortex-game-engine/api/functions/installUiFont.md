@@ -8,7 +8,7 @@
 
 > **installUiFont**(): `void`
 
-Defined in: [src/ui/runtime/uiFont.ts:25](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/uiFont.ts#L25)
+Defined in: src/ui/runtime/uiFont.ts:25
 
 Registra a
 

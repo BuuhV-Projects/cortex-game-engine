@@ -6,7 +6,7 @@
 
 # Interface: PostFXOptions
 
-Defined in: [src/core/PostFX.ts:57](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L57)
+Defined in: src/core/PostFX.ts:57
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [src/core/PostFX.ts:57](https://github.com/BuuhV-Projects/cortex-gam
 
 > `optional` **bloom?**: `boolean` \| [`BloomConfig`](BloomConfig.md)
 
-Defined in: [src/core/PostFX.ts:59](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L59)
+Defined in: src/core/PostFX.ts:59
 
 Liga o bloom. `true` usa defaults; objeto ajusta os parâmetros.
 
@@ -30,7 +30,7 @@ false
 
 > `optional` **exposure?**: `number`
 
-Defined in: [src/core/PostFX.ts:70](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L70)
+Defined in: src/core/PostFX.ts:70
 
 Exposição do tone mapping. Quando omitido, mantém a do renderer.
 
@@ -40,7 +40,7 @@ Exposição do tone mapping. Quando omitido, mantém a do renderer.
 
 > `optional` **fxaa?**: `boolean`
 
-Defined in: [src/core/PostFX.ts:63](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L63)
+Defined in: src/core/PostFX.ts:63
 
 Liga o FXAA (anti-aliasing de pós-processamento).
 
@@ -56,7 +56,7 @@ false
 
 > `optional` **toneMapping?**: `ToneMapping`
 
-Defined in: [src/core/PostFX.ts:68](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L68)
+Defined in: src/core/PostFX.ts:68
 
 Tone mapping aplicado na saída (ex.: `THREE.ACESFilmicToneMapping`,
 `THREE.AgXToneMapping`). Quando omitido, mantém o do renderer.
@@ -67,7 +67,7 @@ Tone mapping aplicado na saída (ex.: `THREE.ACESFilmicToneMapping`,
 
 > `optional` **underwater?**: `boolean`
 
-Defined in: [src/core/PostFX.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L80)
+Defined in: src/core/PostFX.ts:80
 
 Monta no grafo o efeito embaixo d'água de `renderer.setUnderwater` (SPEC-0726).
 Só vale no navegador: no host o efeito é sempre do composite do C++, com ou sem
@@ -89,7 +89,7 @@ true
 
 > `optional` **vignette?**: `boolean` \| [`VignetteConfig`](VignetteConfig.md)
 
-Defined in: [src/core/PostFX.ts:61](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L61)
+Defined in: src/core/PostFX.ts:61
 
 Liga a vinheta. `true` usa defaults; objeto ajusta os parâmetros.
 

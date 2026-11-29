@@ -7,6 +7,7 @@
  * ({@link Terrain.setRoadMolding}) — não destrutivo.
  */
 import type { RoadSample, RoadVec3 } from './RoadSpline.js';
+import type { RoadProfile } from './roadFields.js';
 
 /** Inclinação máxima default do greide (25%: sobe a serra fazendo ladeira). */
 export const ROAD_DEFAULT_MAX_SLOPE = 0.25;
@@ -30,6 +31,38 @@ export interface GradeOptions {
 function smoothstep(t: number): number {
   const x = t < 0 ? 0 : t > 1 ? 1 : t;
   return x * x * (3 - 2 * x);
+}
+
+/** Metade (a valeta é medida do centro até a boca). */
+const HALF = 0.5;
+
+/**
+ * Desnível (≤ 0 quando o perfil desce) do perfil transversal a `e` m além da borda da pista (SPEC-0780):
+ * acostamento caindo `slope` por metro até `width` e valeta cosseno com fundo `depth` no centro `offset`.
+ */
+export function profileOffset(e: number, profile: RoadProfile): number {
+  const sh = profile.shoulder;
+  let off = sh ? -sh.slope * Math.min(Math.max(e, 0), sh.width) : 0;
+  const dt = profile.ditch;
+  if (dt) {
+    const u = (e - dt.offset) / (dt.width * HALF);
+    if (Math.abs(u) < 1) off -= dt.depth * HALF * (1 + Math.cos(Math.PI * u));
+  }
+  return off;
+}
+
+/** O perfil só com as partes que existem (acostamento com largura, valeta com largura e fundo), ou `undefined`. */
+export function activeProfile(profile: RoadProfile | undefined): RoadProfile | undefined {
+  const out: RoadProfile = {};
+  if (profile?.shoulder && profile.shoulder.width > 0) out.shoulder = profile.shoulder;
+  if (profile?.ditch && profile.ditch.width > 0 && profile.ditch.depth > 0) out.ditch = profile.ditch;
+  return out.shoulder || out.ditch ? out : undefined;
+}
+
+/** Até onde (m além da borda) o perfil vai antes do talude; sem acostamento, o platô mínimo `minFlat` vale. */
+export function profileEnd(profile: RoadProfile, minFlat: number): number {
+  const dt = profile.ditch;
+  return Math.max(profile.shoulder ? profile.shoulder.width : minFlat, dt ? dt.offset + dt.width * HALF : 0);
 }
 
 function horiz(a: RoadVec3, b: RoadVec3): number {
@@ -128,6 +161,10 @@ export interface HeightfieldGrid {
  * Vértice cujo segmento mais próximo é de **ponte** (as duas pontas com `bridge`) só é
  * cortado (delta ≤ 0): o vale embaixo fica, a encosta acima da pista sai (SPEC-0631 §3c).
  *
+ * Com `profile` (SPEC-0780), além da borda o alvo segue o perfil ({@link profileOffset}:
+ * acostamento e valeta) e o talude parte do fim do perfil. Sem `profile` (ou vazio), o delta
+ * é o de antes.
+ *
  * Custo O(segmentos × células perto de cada segmento) + O(vértices): cada segmento só
  * visita a caixa dele ± alcance.
  *
@@ -141,6 +178,7 @@ export function moldHeightfield(
   centerline: readonly GradePoint[],
   halfWidth: number,
   taludeWidth: number,
+  profile?: RoadProfile,
 ): Float32Array {
   const res = grid.resolution;
   const n = res + 1;
@@ -148,7 +186,11 @@ export function moldHeightfield(
   if (centerline.length < 2) return delta;
   const cellX = grid.width / res;
   const cellZ = grid.depth / res;
-  const flat = Math.max(MIN_HALF_WIDTH, halfWidth) + Math.max(cellX, cellZ) * SHOULDER_CELLS;
+  const edge = Math.max(MIN_HALF_WIDTH, halfWidth);
+  const minFlat = Math.max(cellX, cellZ) * SHOULDER_CELLS;
+  const shaped = activeProfile(profile);
+  const flat = edge + (shaped ? profileEnd(shaped, minFlat) : minFlat);
+  const endOffset = shaped ? profileOffset(flat - edge, shaped) : 0;
   const talude = Math.max(0, taludeWidth);
   const reach = flat + talude;
   const reach2 = reach * reach;
@@ -195,7 +237,13 @@ export function moldHeightfield(
     const d = Math.sqrt(d2);
     const base = grid.base[idx]!;
     const y = bestY[idx]!;
-    const target = d <= flat || talude === 0 ? y : y + (base - y) * smoothstep((d - flat) / talude);
+    let target: number;
+    if (!shaped) target = d <= flat || talude === 0 ? y : y + (base - y) * smoothstep((d - flat) / talude);
+    else if (d <= flat) target = d <= edge ? y : y + profileOffset(d - edge, shaped);
+    else {
+      const yEnd = y + endOffset;
+      target = talude === 0 ? yEnd : yEnd + (base - yEnd) * smoothstep((d - flat) / talude);
+    }
     delta[idx] = bestCutOnly[idx] ? Math.min(0, target - base) : target - base;
   }
   return delta;

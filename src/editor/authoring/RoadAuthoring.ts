@@ -1,9 +1,15 @@
 import type { Mesh, Object3D } from 'three';
 import type { EditorAuthoringContext } from './AuthoringContext.js';
-import { applyRoad, moldTerrainToRoads, roadNodeOf } from '../../scene/RoadBuild.js';
+import { applyRoad, moldTerrainToRoads, roadNodeOf, ROAD_DEFAULT_ROUGHNESS } from '../../scene/RoadBuild.js';
 import { ROAD_DEFAULT_MAX_SLOPE, ROAD_DEFAULT_SMOOTH_METERS } from '../../road/RoadGrade.js';
 import { ROAD_DEFAULT_TILE_METERS } from '../../road/RoadMesh.js';
-import { ROAD_DEFAULT_CLEARANCE, ROAD_DEFAULT_TALUDE, ROAD_DEFAULT_WIDTH, type RoadOverlay } from '../../road/roadFields.js';
+import {
+  ROAD_DEFAULT_CLEARANCE,
+  ROAD_DEFAULT_TALUDE,
+  ROAD_DEFAULT_WIDTH,
+  type RoadOverlay,
+  type RoadProfile,
+} from '../../road/roadFields.js';
 import type { RoadVec3 } from '../../road/RoadSpline.js';
 
 /** Mínimo de pontos de uma estrada (a curva precisa de 2). */
@@ -26,6 +32,15 @@ export interface RoadEditState {
   points: number;
   /** Vãos de ponte `[i0, i1]` por índice de ponto (SPEC-0631 §3c). */
   bridge: [number, number][];
+  /** Normal map da pista (SPEC-0780), ou `null`. */
+  normalTexture: string | null;
+  normalScale: number;
+  /** ARM (G = rugosidade, B = metalicidade), ou `null`. */
+  armTexture: string | null;
+  roughness: number;
+  uvAcross: 'width' | 'meters';
+  /** Perfil da moldagem (acostamento/valeta); `{}` = sem perfil. */
+  profile: RoadProfile;
 }
 
 /**
@@ -88,6 +103,12 @@ export function createRoadApi(ctx: EditorAuthoringContext): { roadApi: RoadApi; 
         clearance: n.clearance ?? ROAD_DEFAULT_CLEARANCE,
         points: n.points.length,
         bridge: n.bridge ?? [],
+        normalTexture: n.normalTexture || null,
+        normalScale: n.normalScale ?? 1,
+        armTexture: n.armTexture || null,
+        roughness: n.roughness ?? ROAD_DEFAULT_ROUGHNESS,
+        uvAcross: n.uvAcross ?? 'width',
+        profile: n.profile ?? {},
       };
     },
     set(obj, patch) {

@@ -6,7 +6,7 @@
 
 # Interface: Vec3Like
 
-Defined in: [src/physics/RapierPhysics.ts:40](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L40)
+Defined in: src/physics/RapierPhysics.ts:40
 
 Vetor 3 simples (sem depender de three nem do Rapier).
 
@@ -16,7 +16,7 @@ Vetor 3 simples (sem depender de three nem do Rapier).
 
 > **x**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:41](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L41)
+Defined in: src/physics/RapierPhysics.ts:41
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [src/physics/RapierPhysics.ts:41](https://github.com/BuuhV-Projects/
 
 > **y**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:42](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L42)
+Defined in: src/physics/RapierPhysics.ts:42
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [src/physics/RapierPhysics.ts:42](https://github.com/BuuhV-Projects/
 
 > **z**: `number`
 
-Defined in: [src/physics/RapierPhysics.ts:43](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L43)
+Defined in: src/physics/RapierPhysics.ts:43

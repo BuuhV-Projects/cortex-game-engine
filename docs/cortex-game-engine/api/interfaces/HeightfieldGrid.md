@@ -6,7 +6,7 @@
 
 # Interface: HeightfieldGrid
 
-Defined in: [src/road/RoadGrade.ts:112](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadGrade.ts#L112)
+Defined in: src/road/RoadGrade.ts:145
 
 Descritor da grade do terreno (espelha [Terrain](../classes/Terrain.md): plano XZ centrado na origem local).
 
@@ -16,7 +16,7 @@ Descritor da grade do terreno (espelha [Terrain](../classes/Terrain.md): plano X
 
 > **base**: `ArrayLike`\<`number`\>
 
-Defined in: [src/road/RoadGrade.ts:120](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadGrade.ts#L120)
+Defined in: src/road/RoadGrade.ts:153
 
 Heightmap **base** (row-major, `(res+1)²`).
 
@@ -26,7 +26,7 @@ Heightmap **base** (row-major, `(res+1)²`).
 
 > **depth**: `number`
 
-Defined in: [src/road/RoadGrade.ts:116](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadGrade.ts#L116)
+Defined in: src/road/RoadGrade.ts:149
 
 Profundidade (Z) em metros.
 
@@ -36,7 +36,7 @@ Profundidade (Z) em metros.
 
 > **resolution**: `number`
 
-Defined in: [src/road/RoadGrade.ts:118](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadGrade.ts#L118)
+Defined in: src/road/RoadGrade.ts:151
 
 Segmentos por lado (grade `(resolution+1)²`).
 
@@ -46,6 +46,6 @@ Segmentos por lado (grade `(resolution+1)²`).
 
 > **width**: `number`
 
-Defined in: [src/road/RoadGrade.ts:114](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadGrade.ts#L114)
+Defined in: src/road/RoadGrade.ts:147
 
 Largura (X) em metros.

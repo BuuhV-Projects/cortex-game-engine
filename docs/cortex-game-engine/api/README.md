@@ -347,6 +347,8 @@
 - [RoadFields](type-aliases/RoadFields.md)
 - [RoadNode](type-aliases/RoadNode.md)
 - [RoadOverlay](type-aliases/RoadOverlay.md)
+- [RoadProfile](type-aliases/RoadProfile.md)
+- [RoadUvAcross](type-aliases/RoadUvAcross.md)
 - [RoadVec3](type-aliases/RoadVec3.md)
 - [SceneDefinition](type-aliases/SceneDefinition.md)
 - [SceneNode](type-aliases/SceneNode.md)
@@ -421,6 +423,7 @@
 - [ROAD\_DEFAULT\_CLEARANCE](variables/ROAD_DEFAULT_CLEARANCE.md)
 - [ROAD\_DEFAULT\_CURVE\_DENSITY](variables/ROAD_DEFAULT_CURVE_DENSITY.md)
 - [ROAD\_DEFAULT\_MAX\_SLOPE](variables/ROAD_DEFAULT_MAX_SLOPE.md)
+- [ROAD\_DEFAULT\_ROUGHNESS](variables/ROAD_DEFAULT_ROUGHNESS.md)
 - [ROAD\_DEFAULT\_SMOOTH\_METERS](variables/ROAD_DEFAULT_SMOOTH_METERS.md)
 - [ROAD\_DEFAULT\_TALUDE](variables/ROAD_DEFAULT_TALUDE.md)
 - [ROAD\_DEFAULT\_TILE\_METERS](variables/ROAD_DEFAULT_TILE_METERS.md)
@@ -443,6 +446,7 @@
 
 ## Functions
 
+- [activeProfile](functions/activeProfile.md)
 - [addSceneNode](functions/addSceneNode.md)
 - [anchorFraction](functions/anchorFraction.md)
 - [applyMaterial](functions/applyMaterial.md)
@@ -602,6 +606,8 @@
 - [pickRenderCamera](functions/pickRenderCamera.md)
 - [pixelate](functions/pixelate.md)
 - [placeOnGround](functions/placeOnGround.md)
+- [profileEnd](functions/profileEnd.md)
+- [profileOffset](functions/profileOffset.md)
 - [projectOnRoute](functions/projectOnRoute.md)
 - [readHeapStats](functions/readHeapStats.md)
 - [recordNativePipelineBirth](functions/recordNativePipelineBirth.md)

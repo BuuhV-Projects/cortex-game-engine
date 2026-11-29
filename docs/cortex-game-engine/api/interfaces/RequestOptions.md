@@ -6,7 +6,7 @@
 
 # Interface: RequestOptions
 
-Defined in: [src/core/AssetResidency.ts:119](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L119)
+Defined in: src/core/AssetResidency.ts:119
 
 Opções de [AssetResidency.request](../classes/AssetResidency.md#request).
 
@@ -16,6 +16,6 @@ Opções de [AssetResidency.request](../classes/AssetResidency.md#request).
 
 > `optional` **acquire?**: `boolean`
 
-Defined in: [src/core/AssetResidency.ts:121](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L121)
+Defined in: src/core/AssetResidency.ts:121
 
 Conta um usuário vivo desde o pedido (o `acquire` atômico; desfeito se a carga falhar).

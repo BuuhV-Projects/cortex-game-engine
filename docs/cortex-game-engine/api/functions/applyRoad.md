@@ -8,7 +8,7 @@
 
 > **applyRoad**(`mesh`, `node`, `three`, `terrains?`): `Promise`\<`void`\>
 
-Defined in: [src/scene/RoadBuild.ts:181](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RoadBuild.ts#L181)
+Defined in: src/scene/RoadBuild.ts:210
 
 (Re)gera a pista de `mesh` a partir do nó: spline → greide (base do terreno ou Y dos
 pontos, alisado e limitado) → fita + material. Guarda o eixo pro corte e liga/desliga
@@ -57,6 +57,12 @@ Animação do modelo `.glb` (clipe a tocar, loop, velocidade). Ver [SceneAnimato
 nó é `player`, o [PlatformerAnimationSystem](../classes/PlatformerAnimationSystem.md) toca a animação certa por
 estado. Ausentes são auto-mapeados pelos nomes dos clipes. Ver
 [PlayerAnimatorComponent](../classes/PlayerAnimatorComponent.md).
+
+#### armTexture?
+
+`string` = `...`
+
+Textura ARM linear: G = rugosidade, B = metalicidade (R ignorado, sem `aoMap`). Ausente = sem ARM.
 
 #### attach?
 
@@ -269,6 +275,18 @@ Materiais foscos (mata o brilho PBR → look cartoon). Ver [setMatte](setMatte.m
 
 Inclinação máxima do greide (Δy/Δhorizontal; 0.25 = 25%). Default 0.25.
 
+#### normalScale?
+
+`number` = `...`
+
+Força do normal map. Default 1.
+
+#### normalTexture?
+
+`string` = `...`
+
+Normal map da pista (OpenGL, linear; mesmo UV da cor). Ausente = sem normal (SPEC-0780).
+
 #### place?
 
 \{ `rotY?`: `number`; `scale?`: `number`; `x?`: `number`; `y?`: `number`; `z?`: `number`; \} = `placeSchema`
@@ -305,6 +323,44 @@ Marca como player (controller + corpo + alvo da câmera).
 
 Pontos da curva (≥2), `[x, y, z]` em metros, coordenadas de mundo.
 
+#### profile?
+
+\{ `ditch?`: \{ `depth`: `number`; `offset`: `number`; `width`: `number`; \}; `shoulder?`: \{ `slope`: `number`; `width`: `number`; \}; \} = `...`
+
+Perfil transversal da moldagem (acostamento/valeta). Ausente = platô mínimo + talude (SPEC-0780).
+
+#### profile.ditch?
+
+\{ `depth`: `number`; `offset`: `number`; `width`: `number`; \} = `...`
+
+Valeta de seção cosseno centrada a `offset` m da borda, com `width` m de boca e `depth` m de fundo.
+
+#### profile.ditch.depth
+
+`number` = `...`
+
+#### profile.ditch.offset
+
+`number` = `...`
+
+#### profile.ditch.width
+
+`number` = `...`
+
+#### profile.shoulder?
+
+\{ `slope`: `number`; `width`: `number`; \} = `...`
+
+Acostamento: faixa de `width` m que cai `slope` por metro (substitui o platô mínimo da moldagem).
+
+#### profile.shoulder.slope
+
+`number` = `...`
+
+#### profile.shoulder.width
+
+`number` = `...`
+
 #### rapierBody?
 
 \{ `bodyType?`: `"dynamic"` \| `"fixed"` \| `"kinematic"`; `friction?`: `number`; `isSensor?`: `boolean`; `restitution?`: `number`; `shape?`: \{ `kind`: `"auto"`; \} \| \{ `halfExtents`: \{ `x`: `number`; `y`: `number`; `z`: `number`; \}; `kind`: `"box"`; \} \| \{ `kind`: `"ball"`; `radius`: `number`; \} \| \{ `halfHeight`: `number`; `kind`: `"capsule"`; `radius`: `number`; \}; \} = `rapierBodySchema`
@@ -334,6 +390,12 @@ Marca como **corpo rígido do Rapier** (física dinâmica 3D — cai/empilha/emp
 #### receiveShadow?
 
 `boolean` = `...`
+
+#### roughness?
+
+`number` = `...`
+
+Rugosidade da pista (multiplica o G do ARM quando houver). Default 0.95.
 
 #### scripts?
 
@@ -392,6 +454,12 @@ Metros de pista por repetição da textura. Default 8.
 #### type
 
 `"road"` = `...`
+
+#### uvAcross?
+
+`"width"` \| `"meters"` = `...`
+
+U na largura: `'width'` (default, 0..1) ou `'meters'` (deslocamento lateral em m / `tile`).
 
 #### vehicle?
 

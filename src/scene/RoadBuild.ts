@@ -13,6 +13,7 @@ import {
   MeshStandardMaterial,
   Vector3,
   type Object3D,
+  type Texture,
 } from 'three';
 import { debug } from '../core/debug.js';
 import { sampleSpline, ROAD_DEFAULT_CURVE_DENSITY, type RoadSample, type RoadVec3 } from '../road/RoadSpline.js';
@@ -21,6 +22,7 @@ import {
   smoothGrade,
   moldHeightfield,
   mergeDeltas,
+  profileEnd,
   ROAD_DEFAULT_MAX_SLOPE,
   ROAD_DEFAULT_SMOOTH_METERS,
   type GradePoint,
@@ -29,7 +31,7 @@ import { roadOverlaySchema, ROAD_DEFAULT_CLEARANCE, ROAD_DEFAULT_TALUDE, ROAD_DE
 import { RoadCorridor } from '../road/RoadCorridor.js';
 import { buildBridgeParts } from './RoadBridgeParts.js';
 import { FLOATS_PER_INSTANCE, type Vegetation } from './Vegetation.js';
-import { roadTexture } from './roadTextures.js';
+import { roadDataTexture, roadTexture } from './roadTextures.js';
 import type { SceneFileV1 } from './SceneFile.js';
 import type { RoadNode } from './SceneDefinition.js';
 import type { Terrain } from './Terrain.js';
@@ -39,7 +41,8 @@ export const ROAD_LIFT = 0.05;
 /** Cor da pista sem textura (asfalto). */
 const ROAD_DEFAULT_COLOR = 0x4a4a4a;
 const ROAD_TEXTURED_COLOR = 0xffffff;
-const ROAD_ROUGHNESS = 0.95;
+/** Rugosidade da pista sem o campo `roughness` (SPEC-0780). */
+export const ROAD_DEFAULT_ROUGHNESS = 0.95;
 /** Folga (em células da grade) no teste de caixa estrada × terreno — cobre o acostamento. */
 const SHOULDER_CELLS_REACH = 2;
 
@@ -147,13 +150,39 @@ function flattenBridges(samples: readonly RoadSample[], refY: number[], onBridge
   }
 }
 
+/** Carrega uma textura de dado (normal/ARM, linear) e entrega ao material quando chegar. */
+function applyDataTexture(material: MeshStandardMaterial, url: string, apply: (tex: Texture) => void): void {
+  void roadDataTexture(url)
+    .then((tex) => {
+      apply(tex);
+      material.needsUpdate = true;
+    })
+    .catch((e: unknown) => debug('road', 'textura de dado falhou:', url, e));
+}
+
 function applySurface(mesh: Mesh, node: RoadNode): void {
   const textured = !!node.texture;
   const material = new MeshStandardMaterial({
     color: node.color ?? (textured ? ROAD_TEXTURED_COLOR : ROAD_DEFAULT_COLOR),
-    roughness: ROAD_ROUGHNESS,
+    roughness: node.roughness ?? ROAD_DEFAULT_ROUGHNESS,
     metalness: 0,
   });
+  // SPEC-0780 (opt-in): normal e ARM no mesmo UV da cor; sem os campos, o material é o de antes
+  if (node.normalTexture) {
+    const scale = node.normalScale ?? 1;
+    applyDataTexture(material, node.normalTexture, (tex) => {
+      material.normalMap = tex;
+      material.normalScale.set(scale, scale);
+    });
+  }
+  if (node.armTexture) {
+    applyDataTexture(material, node.armTexture, (tex) => {
+      // a mesma textura nos dois: o three lê G na rugosidade e B na metalicidade (R/AO fica de fora)
+      material.roughnessMap = tex;
+      material.metalnessMap = tex;
+      material.metalness = 1; // o B do ARM manda: metalness × B
+    });
+  }
   if (node.texture) {
     const url = node.texture;
     // uma textura por URL, dividida por todas as estradas e sem clone: a BC7 cozida subiria vazia no clone (ADR-0758)
@@ -198,7 +227,8 @@ export function applyRoad(mesh: Mesh, node: RoadNode, three: Object3D, terrains 
   const width = node.width ?? ROAD_DEFAULT_WIDTH;
 
   mesh.geometry?.dispose();
-  mesh.geometry = ribbonToGeometry(roadRibbon(samples, width, node.tile ?? ROAD_DEFAULT_TILE_METERS, grade, ROAD_LIFT));
+  const ribbon = roadRibbon(samples, width, node.tile ?? ROAD_DEFAULT_TILE_METERS, grade, ROAD_LIFT, node.uvAcross);
+  mesh.geometry = ribbonToGeometry(ribbon);
   applySurface(mesh, node);
   if (onBridge.includes(true)) (mesh.material as MeshStandardMaterial).side = DoubleSide; // vista de baixo
 
@@ -269,7 +299,9 @@ export function moldTerrainToRoads(three: Object3D, terrains = collectTerrains(t
     if (!node || !centerline || centerline.length < 2) return;
     const box = new Box3();
     for (const p of centerline) box.expandByPoint(tmp.set(p.x, 0, p.z));
-    roads.push({ node, centerline, box, reach: (node.width ?? ROAD_DEFAULT_WIDTH) / 2 + (node.talude ?? ROAD_DEFAULT_TALUDE) });
+    const profileReach = node.profile ? profileEnd(node.profile, 0) : 0;
+    const reach = (node.width ?? ROAD_DEFAULT_WIDTH) / 2 + profileReach + (node.talude ?? ROAD_DEFAULT_TALUDE);
+    roads.push({ node, centerline, box, reach });
   });
 
   const v = new Vector3();
@@ -286,7 +318,8 @@ export function moldTerrainToRoads(three: Object3D, terrains = collectTerrains(t
         t.obj.worldToLocal(v.set(p.x, p.y, p.z));
         return { x: v.x, z: v.z, y: v.y, bridge: p.bridge };
       });
-      deltas.push(moldHeightfield(grid, local, (r.node.width ?? ROAD_DEFAULT_WIDTH) / 2, r.node.talude ?? ROAD_DEFAULT_TALUDE));
+      const halfWidth = (r.node.width ?? ROAD_DEFAULT_WIDTH) / 2;
+      deltas.push(moldHeightfield(grid, local, halfWidth, r.node.talude ?? ROAD_DEFAULT_TALUDE, r.node.profile));
     }
     t.terrain.setRoadMolding(mergeDeltas(deltas));
   }

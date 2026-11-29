@@ -6,9 +6,9 @@
 
 # Function: roadRibbon()
 
-> **roadRibbon**(`samples`, `width`, `tileMeters?`, `gradeY?`, `lift?`): [`RoadRibbon`](../interfaces/RoadRibbon.md)
+> **roadRibbon**(`samples`, `width`, `tileMeters?`, `gradeY?`, `lift?`, `uvAcross?`): [`RoadRibbon`](../interfaces/RoadRibbon.md)
 
-Defined in: [src/road/RoadMesh.ts:45](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadMesh.ts#L45)
+Defined in: src/road/RoadMesh.ts:50
 
 Gera a fita. `gradeY[i]` (opcional) é o Y da linha `i`; sem ele, usa o Y da amostra.
 `lift` soma ao Y (a pista fica um tico acima do platô do terreno).
@@ -40,6 +40,12 @@ readonly `number`[]
 ### lift?
 
 `number` = `0`
+
+### uvAcross?
+
+[`RoadUvAcross`](../type-aliases/RoadUvAcross.md) = `'width'`
+
+U de 0 a 1 na largura (default) ou em metros / `tileMeters`
 
 ## Returns
 

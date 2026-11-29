@@ -1300,7 +1300,13 @@ pontos, Delete remove). Edições vão para `overlay.data.road[id]` e vencem o n
   "grade": "terrain",                                       // "terrain" (base do terreno) | "points" (Y dos pontos)
   "texture": "assets/textures/asfalto.png", "tile": 8,      // "" = sem textura explícito
   "drivable": true, "clearance": 2,                          // m além da borda sem árvores
-  "bridge": [[1, 2]] }                                       // vãos de ponte por índice de ponto
+  "bridge": [[1, 2]],                                        // vãos de ponte por índice de ponto
+  // SPEC-0780 (opt-in; sem eles nada muda): PBR, U em metros e perfil da moldagem
+  "normalTexture": "assets/textures/asfalto_n.png", "normalScale": 1,  // normal OpenGL, linear
+  "armTexture": "assets/textures/asfalto_arm.png", "roughness": 0.95,  // G → rugosidade, B → metal (sem AO)
+  "uvAcross": "meters",                                     // U = lateral (m) / tile (reajuste o tile)
+  "profile": { "shoulder": { "width": 1.5, "slope": 0.04 }, // m além da borda, queda por metro
+               "ditch": { "offset": 2.5, "width": 1.5, "depth": 0.5 } } } // valeta cosseno, fundo em m
 ```
 ```ts
 import { sampleSpline, smoothGrade, roadRibbon, moldHeightfield, buildRoads } from 'cortex-game-engine'

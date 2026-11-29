@@ -6,7 +6,7 @@
 
 # Class: Vehicle
 
-Defined in: [src/physics/RapierPhysics.ts:287](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L287)
+Defined in: src/physics/RapierPhysics.ts:287
 
 **Veículo raycast** (ADR-0081) — wrapper do `DynamicRayCastVehicleController` do
 Rapier. Aplica motor/freio/esterço, avança a simulação do veículo e expõe o
@@ -20,7 +20,7 @@ raycastam o mundo Rapier (terreno = collider) no WASM. Crie via
 
 > **new Vehicle**(`ctrl`, `body`, `wheels`, `halfExtents?`, `suspension?`): `Vehicle`
 
-Defined in: [src/physics/RapierPhysics.ts:302](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L302)
+Defined in: src/physics/RapierPhysics.ts:302
 
 #### Parameters
 
@@ -67,7 +67,7 @@ Meia-extensão do chassi (pra recalcular a inércia ao mudar massa/CM).
 
 > `readonly` **body**: `RigidBody`
 
-Defined in: [src/physics/RapierPhysics.ts:308](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L308)
+Defined in: src/physics/RapierPhysics.ts:308
 
 Corpo rígido do chassi. Público para quem precisa agir sobre ele direto —
 impulso, aderência ao chão ([GroundAdhesion](GroundAdhesion.md)).
@@ -78,7 +78,7 @@ impulso, aderência ao chão ([GroundAdhesion](GroundAdhesion.md)).
 
 > **wheelFilterGroups**: `number` \| `undefined` = `undefined`
 
-Defined in: [src/physics/RapierPhysics.ts:296](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L296)
+Defined in: src/physics/RapierPhysics.ts:296
 
 Grupos de interação (`InteractionGroups` do Rapier) do raycast das rodas.
 `undefined` = as rodas enxergam tudo.
@@ -93,7 +93,7 @@ nenhum. Uso típico: carro em respawn vira fantasma (SPEC-0259).
 
 > `readonly` **wheels**: [`VehicleWheelSpec`](../interfaces/VehicleWheelSpec.md)[]
 
-Defined in: [src/physics/RapierPhysics.ts:310](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L310)
+Defined in: src/physics/RapierPhysics.ts:310
 
 As rodas, na ordem em que foram adicionadas.
 
@@ -105,7 +105,7 @@ As rodas, na ordem em que foram adicionadas.
 
 > **get** **engineForce**(): `number`
 
-Defined in: [src/physics/RapierPhysics.ts:351](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L351)
+Defined in: src/physics/RapierPhysics.ts:351
 
 A última força do motor pedida (N).
 
@@ -121,7 +121,7 @@ A última força do motor pedida (N).
 
 > **get** **suspensionRestLength**(): `number`
 
-Defined in: [src/physics/RapierPhysics.ts:324](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L324)
+Defined in: src/physics/RapierPhysics.ts:324
 
 Comprimento de repouso da suspensão (m), igual em todas as rodas.
 Guardado aqui, e não lido do controller, porque o shim do host nativo não
@@ -139,7 +139,7 @@ implementa esse getter.
 
 > **get** **suspensionStiffness**(): `number`
 
-Defined in: [src/physics/RapierPhysics.ts:329](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L329)
+Defined in: src/physics/RapierPhysics.ts:329
 
 Rigidez da suspensão, igual em todas as rodas. Ver [suspensionRestLength](#suspensionrestlength).
 
@@ -155,7 +155,7 @@ Rigidez da suspensão, igual em todas as rodas. Ver [suspensionRestLength](#susp
 
 > **get** **wheelCount**(): `number`
 
-Defined in: [src/physics/RapierPhysics.ts:407](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L407)
+Defined in: src/physics/RapierPhysics.ts:407
 
 Número de rodas.
 
@@ -169,7 +169,7 @@ Número de rodas.
 
 > **angvelSquared**(): `number`
 
-Defined in: [src/physics/RapierPhysics.ts:371](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L371)
+Defined in: src/physics/RapierPhysics.ts:371
 
 Velocidade angular² do chassi (rad²/s²).
 
@@ -183,7 +183,7 @@ Velocidade angular² do chassi (rad²/s²).
 
 > **applyTuning**(`t`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:442](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L442)
+Defined in: src/physics/RapierPhysics.ts:442
 
 Aplica AO VIVO parâmetros de suspensão/grip em TODAS as rodas (ex.: editar no
 Inspector sem reiniciar). Só mexe nos campos informados. (Massa e centro de massa
@@ -227,7 +227,7 @@ NÃO mudam aqui — precisam recriar o veículo.)
 
 > **chassisRotation**(): [`QuatLike`](../interfaces/QuatLike.md)
 
-Defined in: [src/physics/RapierPhysics.ts:415](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L415)
+Defined in: src/physics/RapierPhysics.ts:415
 
 #### Returns
 
@@ -239,7 +239,7 @@ Defined in: [src/physics/RapierPhysics.ts:415](https://github.com/BuuhV-Projects
 
 > **chassisTranslation**(): [`Vec3Like`](../interfaces/Vec3Like.md)
 
-Defined in: [src/physics/RapierPhysics.ts:411](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L411)
+Defined in: src/physics/RapierPhysics.ts:411
 
 #### Returns
 
@@ -251,7 +251,7 @@ Defined in: [src/physics/RapierPhysics.ts:411](https://github.com/BuuhV-Projects
 
 > **forwardSpeed**(): `number`
 
-Defined in: [src/physics/RapierPhysics.ts:384](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L384)
+Defined in: src/physics/RapierPhysics.ts:384
 
 Velocidade ao longo do forward (+Z local) do chassi, m/s (sinal = frente/ré).
 
@@ -265,7 +265,7 @@ Velocidade ao longo do forward (+Z local) do chassi, m/s (sinal = frente/ré).
 
 > **keepUpright**(`strength`, `damping`, `dt`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:462](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L462)
+Defined in: src/physics/RapierPhysics.ts:462
 
 **Anti-capotamento** (estabilizador de rolagem): corrige a INCLINAÇÃO lateral do
 carro (rotação no eixo de avanço) de volta pra cima, sem mexer no esterço (yaw). Use
@@ -297,7 +297,7 @@ curva/relevo. Mexe na velocidade angular (independe da inércia → fácil de tu
 
 > **lateralSpeed**(): `number`
 
-Defined in: [src/physics/RapierPhysics.ts:389](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L389)
+Defined in: src/physics/RapierPhysics.ts:389
 
 Velocidade LATERAL (eixo +X local) do chassi, m/s — alto = derrapando/drift.
 
@@ -311,7 +311,7 @@ Velocidade LATERAL (eixo +X local) do chassi, m/s — alto = derrapando/drift.
 
 > **linvelSquared**(): `number`
 
-Defined in: [src/physics/RapierPhysics.ts:366](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L366)
+Defined in: src/physics/RapierPhysics.ts:366
 
 Velocidade linear² do chassi (m²/s²) — a regra de repouso da SPEC-0655.
 
@@ -325,7 +325,7 @@ Velocidade linear² do chassi (m²/s²) — a regra de repouso da SPEC-0655.
 
 > **reset**(`position?`, `rotation?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:467](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L467)
+Defined in: src/physics/RapierPhysics.ts:467
 
 Reseta o chassi (respawn): zera velocidades + (opcional) posiciona/orienta.
 
@@ -349,7 +349,7 @@ Reseta o chassi (respawn): zera velocidades + (opcional) posiciona/orienta.
 
 > **setBrake**(`force`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:355](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L355)
+Defined in: src/physics/RapierPhysics.ts:355
 
 Freio em todas as rodas.
 
@@ -369,7 +369,7 @@ Freio em todas as rodas.
 
 > **setEngineForce**(`force`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:343](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L343)
+Defined in: src/physics/RapierPhysics.ts:343
 
 Força do motor nas rodas com tração (N). 0 = desliga. Força ≠ 0 acorda o chassi (SPEC-0655).
 
@@ -389,7 +389,7 @@ Força do motor nas rodas com tração (N). 0 = desliga. Força ≠ 0 acorda o c
 
 > **setMassProperties**(`mass`, `centerOfMass`, `yawInertiaScale?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:338](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L338)
+Defined in: src/physics/RapierPhysics.ts:338
 
 Define massa + centro de massa AO VIVO (sem recriar o veículo) — ex.: editar no
 Inspector. A inércia é recalculada como caixa (`m/3·(a²+b²)`). Requer o veículo criado
@@ -419,7 +419,7 @@ com `centerOfMass` (collider sem massa).
 
 > **setSteering**(`angle`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:359](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L359)
+Defined in: src/physics/RapierPhysics.ts:359
 
 Ângulo de esterço (rad) nas rodas que esterçam. Ângulo ≠ 0 acorda o chassi (SPEC-0655).
 
@@ -439,7 +439,7 @@ Defined in: [src/physics/RapierPhysics.ts:359](https://github.com/BuuhV-Projects
 
 > **update**(`dt`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:379](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L379)
+Defined in: src/physics/RapierPhysics.ts:379
 
 Avança a física do veículo. Chame DEPOIS de `physics.step()`.
 
@@ -459,7 +459,7 @@ Avança a física do veículo. Chame DEPOIS de `physics.step()`.
 
 > **wheelContactPoint**(`i`, `out`): `boolean`
 
-Defined in: [src/physics/RapierPhysics.ts:399](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L399)
+Defined in: src/physics/RapierPhysics.ts:399
 
 Escreve em `out` o ponto de contato MUNDIAL da roda `i`; `false` se não há contato.
 
@@ -483,7 +483,7 @@ Escreve em `out` o ponto de contato MUNDIAL da roda `i`; `false` se não há con
 
 > **wheelIsInContact**(`i`): `boolean`
 
-Defined in: [src/physics/RapierPhysics.ts:394](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L394)
+Defined in: src/physics/RapierPhysics.ts:394
 
 A roda `i` está tocando o chão?
 
@@ -503,7 +503,7 @@ A roda `i` está tocando o chão?
 
 > **wheelLocalTransform**(`i`, `outPos`, `outQuat`, `spinAngle?`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:433](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L433)
+Defined in: src/physics/RapierPhysics.ts:433
 
 Transform LOCAL da roda `i` (relativo ao chassi) — pra sincronizar a malha da roda
 quando ela é **filha** do carro (que já segue o chassi). Inclui suspensão (sobe/desce),
@@ -540,7 +540,7 @@ confiável pra visual, então o sistema acumula o giro pela velocidade do carro.
 
 > **wheelTransform**(`i`, `outPos`, `outQuat`): `void`
 
-Defined in: [src/physics/RapierPhysics.ts:421](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L421)
+Defined in: src/physics/RapierPhysics.ts:421
 
 Escreve em `outPos`/`outQuat` o transform MUNDIAL da roda `i` (pra a malha).
 

@@ -8,7 +8,7 @@
 
 > **loadUiFont**(`family`, `url`): `Promise`\<`void`\>
 
-Defined in: [src/ui/runtime/uiFont.ts:77](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/uiFont.ts#L77)
+Defined in: src/ui/runtime/uiFont.ts:77
 
 Registra uma **fonte de arquivo** (TTF/OTF/woff2 em `assets/`) com o nome de
 família que os widgets usam em `fontFamily`, o CSS em `font-family` e o

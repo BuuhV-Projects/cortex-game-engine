@@ -8,7 +8,7 @@
 
 > **estimateGltfBytes**(`gltf`): `number`
 
-Defined in: [src/core/AssetResidency.ts:49](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L49)
+Defined in: src/core/AssetResidency.ts:49
 
 Estimativa dos bytes de GPU/CPU de um GLTF (SPEC-0753): por textura distinta dos materiais (duas texturas
 clonadas com a mesma imagem contam uma vez), largura × altura × 4 bytes (1 se comprimida), × 4/3 se tem mips;

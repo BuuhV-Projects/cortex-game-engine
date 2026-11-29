@@ -105,6 +105,10 @@ export interface StandardExtras {
   params?: string;
   textures?: readonly string[];
   diffuse?: string;
+  /** WGSL after the metal/rough sample that may change `roughnessFactor`/`metalness` (SPEC-0780). */
+  surface?: string;
+  /** vec4 WGSL expression of a tangent-space normal sample in [0, 1]: turns the normal map on (SPEC-0780). */
+  normalSample?: string;
 }
 
 const DFG_SIZE = 16;
@@ -231,10 +235,10 @@ export function standardWgsl(variant: readonly string[], extras: StandardExtras 
 ${BRDF_WGSL}
 @fragment
 fn fs(in : VOut, @builtin(front_facing) isFront : bool) -> @location(0) vec4<f32> {
-${litSurfaceWgsl(variant, extras.diffuse)}
+${litSurfaceWgsl(variant, extras.diffuse, extras.normalSample)}
   var metalness = params.metalness;
   var roughnessFactor = params.roughness;
-  ${metalRough}
+  ${metalRough}${extras.surface ?? ''}
   let normalDelta = max(abs(dpdx(normalGeometry)), abs(-dpdy(normalGeometry)));
   let roughness = min(max(roughnessFactor, MIN_ROUGHNESS) + max(max(normalDelta.x, normalDelta.y), normalDelta.z), 1.0);
   let specularColor = mix(params.specularF0, diffuse.xyz, metalness);

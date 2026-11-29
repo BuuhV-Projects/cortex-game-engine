@@ -6,7 +6,7 @@
 
 # Interface: VehicleWheelSpec
 
-Defined in: [src/physics/vehicleSpec.ts:5](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L5)
+Defined in: src/physics/vehicleSpec.ts:5
 
 Uma roda do `Vehicle` (posição relativa ao chassi + flags).
 
@@ -16,7 +16,7 @@ Uma roda do `Vehicle` (posição relativa ao chassi + flags).
 
 > `optional` **gripScale?**: `number`
 
-Defined in: [src/physics/vehicleSpec.ts:15](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L15)
+Defined in: src/physics/vehicleSpec.ts:15
 
 Multiplica o grip desta roda (ex.: traseira 0.7 = escapa mais → sobreesterço). Default 1.
 
@@ -26,7 +26,7 @@ Multiplica o grip desta roda (ex.: traseira 0.7 = escapa mais → sobreesterço)
 
 > **position**: [`Vec3Like`](Vec3Like.md)
 
-Defined in: [src/physics/vehicleSpec.ts:7](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L7)
+Defined in: src/physics/vehicleSpec.ts:7
 
 Posição da roda relativa ao centro do chassi.
 
@@ -36,7 +36,7 @@ Posição da roda relativa ao centro do chassi.
 
 > `optional` **powered?**: `boolean`
 
-Defined in: [src/physics/vehicleSpec.ts:13](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L13)
+Defined in: src/physics/vehicleSpec.ts:13
 
 Tem tração (motor)?
 
@@ -46,7 +46,7 @@ Tem tração (motor)?
 
 > **radius**: `number`
 
-Defined in: [src/physics/vehicleSpec.ts:9](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L9)
+Defined in: src/physics/vehicleSpec.ts:9
 
 Raio da roda (m).
 
@@ -56,6 +56,6 @@ Raio da roda (m).
 
 > `optional` **steering?**: `boolean`
 
-Defined in: [src/physics/vehicleSpec.ts:11](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L11)
+Defined in: src/physics/vehicleSpec.ts:11
 
 Esterça? (dianteiras = `true`).

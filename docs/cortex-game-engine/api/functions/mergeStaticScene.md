@@ -8,7 +8,7 @@
 
 > **mergeStaticScene**(`root`, `world?`, `extraDynamicRoots?`): [`StaticMergeStats`](../interfaces/StaticMergeStats.md)
 
-Defined in: [src/scene/StaticMerge.ts:197](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/StaticMerge.ts#L197)
+Defined in: src/scene/StaticMerge.ts:197
 
 Funde a geometria estática sob `root` (ver doc do módulo) e, com `world`, congela
 no `Object3DSyncSystem` as entidades tratadas como cenário (SPEC-0684: saem do

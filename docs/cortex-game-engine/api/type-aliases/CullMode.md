@@ -8,6 +8,6 @@
 
 > **CullMode** = `"back"` \| `"front"` \| `"none"`
 
-Defined in: [src/scene/Materials.ts:46](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Materials.ts#L46)
+Defined in: src/scene/Materials.ts:46
 
 Cull mode (Unity) → `side` do three.

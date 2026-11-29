@@ -8,6 +8,6 @@
 
 > `const` **UI\_FONT\_FAMILY**: `"Cortex UI"` = `'Cortex UI'`
 
-Defined in: [src/ui/runtime/uiFont.ts:13](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/uiFont.ts#L13)
+Defined in: src/ui/runtime/uiFont.ts:13
 
 Nome da família registrada — use em `font-family`.
