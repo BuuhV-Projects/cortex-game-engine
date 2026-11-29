@@ -68,13 +68,13 @@ export interface Framing {
   travel?: Vec3[]
 }
 
-/** Deslocamento da câmera numa coluna, no espaço do modelo (m). */
+/** Quanto a câmera andou num quadro da folha, em metros, nos eixos X e Z do glTF. */
 export interface ColumnTravel {
   x: number
   z: number
 }
 
-/** Casas decimais do deslocamento (m) no texto. */
+/** Casas decimais do deslocamento (m) na resposta da ferramenta. */
 const TRAVEL_DECIMALS = 2
 
 /** O deslocamento de cada quadro por extenso: `quadro 1: x=0.00, z=0.00; quadro 2: …`. */
