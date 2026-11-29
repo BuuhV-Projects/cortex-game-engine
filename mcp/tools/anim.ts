@@ -130,9 +130,9 @@ interface BaseArgs {
 }
 
 /**
- * Resolve o `baseSearch` (SPEC-0776): o clipe da biblioteca que casa todas as palavras; sem nenhum, a base passa a
- * ser o `idle` do próprio GLB com `blend: add`, ou nada (pose de descanso), e o que foi pedido de base é ignorado.
- * @throws Error se nada casa e não há poses para criar o movimento.
+ * Resolve o `baseSearch` (SPEC-0776). Com um clipe da biblioteca casando todas as palavras, ele vira a base. Sem
+ * nenhum, a base vira o `idle` do personagem em `blend: add`, ou fica vazia (pose de descanso).
+ * @throws Error quando nada casa e faltam as poses.
  */
 async function pickBase(search: string, args: BaseArgs, ownClips: readonly string[], ctx: ToolContext): Promise<{ args: BaseArgs; note: string }> {
   const library = args.baseGlb ?? DEFAULT_LIBRARY
@@ -142,7 +142,7 @@ async function pickBase(search: string, args: BaseArgs, ownClips: readonly strin
   try {
     file = resolveSourceGlb(library, ctx)
   } catch (err) {
-    // só a biblioteca padrão AUSENTE (servidor fora do Studio) deixa cair para as poses; biblioteca pedida que não resolve é erro
+    // biblioteca padrão AUSENTE (servidor fora do Studio): segue só com as poses. Biblioteca pedida e não resolvida: erro
     if (args.baseGlb) throw err
     why = `a biblioteca ${library} não está disponível`
   }
@@ -158,7 +158,7 @@ async function pickBase(search: string, args: BaseArgs, ownClips: readonly strin
   const idle = ownClips.find((n) => OWN_IDLE.test(n))
   const blend = args.blend ?? 'add'
   const over = idle ? `o "${idle}" do próprio GLB (${blend})` : 'a pose de descanso'
-  // sem idle não há base: o que foi pedido de blend e baseSpeed não tem onde valer, e a resposta diz
+  // sem idle não há base: blend e baseSpeed pedidos ficam sem efeito, e a resposta avisa
   const dropped = !idle && (args.blend !== undefined || args.baseSpeed !== undefined) ? ' O GLB não tem idle: blend e baseSpeed foram ignorados.' : ''
   return {
     args: { base: idle, blend: idle ? blend : undefined, baseSpeed: idle ? args.baseSpeed : undefined, baseGlb: undefined, baseInPlace: undefined },
