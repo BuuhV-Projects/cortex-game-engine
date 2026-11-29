@@ -4,7 +4,8 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { animationNames, parseGlb, readAnimations, replaceAnimations } from '../../electron/renderer/glbAnimations.js'
 import { animatableNodes, localAxes, readRig } from '../anim/glbSkeleton.js'
-import { MAX_BASE_SPEED, MIN_BASE_SPEED, channelsEnd, loopsCleanly } from '../anim/baseClip.js'
+import { MAX_BASE_SPEED, MIN_BASE_SPEED, channelsEnd, loopsCleanly, type Blend } from '../anim/baseClip.js'
+import { bestMatch, readCatalog, searchCatalog } from '../anim/librarySearch.js'
 import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip, type BaseLayer } from '../anim/keyposes.js'
 import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, type AxisSpan } from '../anim/renderClip.js'
 import type { Vec3 } from '../anim/quat.js'
@@ -111,6 +112,50 @@ export const animSkeletonTool = defineTool({
   },
 })
 
+/** A biblioteca onde o baseSearch procura quando baseGlb não vem, e o clipe do próprio GLB que serve de base na queda. */
+const SEARCH_LIBRARY = 'engine:mixamo'
+const OWN_IDLE = /^idle$/i
+/** Quantos clipes próximos a resposta cita quando nenhum casa. */
+const MAX_NEAR_SHOWN = 6
+
+interface BaseArgs {
+  base?: string
+  blend?: Blend
+  baseSpeed?: number
+  baseGlb?: string
+  baseInPlace?: boolean
+  keys?: unknown[]
+}
+
+/**
+ * Resolve o `baseSearch` (SPEC-0776): o clipe da biblioteca que casa todas as palavras; sem nenhum, a base passa a
+ * ser o `idle` do próprio GLB com `blend: add`, ou nada (pose de descanso), e o que foi pedido de base é ignorado.
+ * @throws Error se nada casa e não há poses para criar o movimento.
+ */
+async function pickBase(search: string, args: BaseArgs, ownClips: readonly string[], ctx: ToolContext): Promise<{ args: BaseArgs; note: string }> {
+  const library = args.baseGlb ?? SEARCH_LIBRARY
+  let near: string[] = []
+  let why = `nenhum mocap de ${library} casa com "${search}"`
+  try {
+    const catalog = await readCatalog(resolveSourceGlb(library, ctx))
+    const hit = bestMatch(catalog, search)
+    if (hit) return { args: { base: hit.name, baseGlb: library }, note: `Mocap "${hit.name}"${hit.type ? ` [${hit.type}]` : ''} de ${library} escolhido para "${search}".` }
+    near = searchCatalog(catalog, search, { limit: MAX_NEAR_SHOWN }).map((m) => m.clip.name)
+  } catch (err) {
+    // sem a biblioteca da engine (servidor fora do Studio) a queda para as poses ainda vale; biblioteca pedida que falha é erro
+    if (args.baseGlb) throw err
+    why = `a biblioteca ${library} não está disponível`
+  }
+  const closest = near.length ? ` Mais próximos: ${near.join(', ')}.` : ''
+  if (!args.keys?.length) throw new Error(`${why}.${closest} Tente outras palavras (anim_library lista os tipos) ou passe keys para criar o movimento por poses`)
+  const idle = ownClips.find((n) => OWN_IDLE.test(n))
+  const over = idle ? `o "${idle}" do próprio GLB (add)` : 'a pose de descanso'
+  return {
+    args: { base: idle, blend: idle ? (args.blend ?? 'add') : undefined, baseSpeed: idle ? args.baseSpeed : undefined, baseGlb: undefined, baseInPlace: undefined },
+    note: `${why[0]!.toUpperCase()}${why.slice(1)}: movimento criado pelas poses sobre ${over}.${closest}`,
+  }
+}
+
 const bonePose = z.object({
   rot: vec3.optional().describe('Giro em graus [x, y, z] somado ao descanso, Euler XYZ nos eixos do modelo.'),
   pos: vec3.optional().describe('Deslocamento em metros [x, y, z] somado ao descanso, nos eixos do modelo.'),
@@ -139,6 +184,7 @@ export const animWriteClipTool = defineTool({
     base: z.string().min(1).optional().describe('Nome de um clipe do mesmo GLB do qual o clipe novo parte: todos os canais dele são copiados.'),
     blend: z.enum(['replace', 'add']).optional().describe('Só com base. replace (padrão): a pose citada entra no lugar do base, relativa ao descanso. add: o giro/deslocamento soma ao movimento do base.'),
     baseSpeed: z.number().min(MIN_BASE_SPEED).max(MAX_BASE_SPEED).optional().describe('Só com base. Velocidade com que o base é lido (2 = o dobro). Padrão 1.'),
+    baseSearch: z.string().min(1).optional().describe('Palavras do movimento, em inglês (ex.: "wave", "rifle reload"), no lugar de base: a ferramenta procura na biblioteca (baseGlb, ou engine:mixamo) e usa o clipe que casa todas as palavras. Sem nenhum, as poses de keys vão sobre o idle do próprio GLB (blend add) ou sobre o descanso; sem keys, erro com os clipes mais próximos.'),
     baseGlb: z.string().min(1).optional().describe('De onde vem o clipe base: engine:mixamo (a biblioteca de mocap da engine) ou outro .glb do projeto (uma biblioteca montada pelo anim_import_fbx, ou outro personagem). O clipe é levado ao esqueleto deste GLB pelo nome dos ossos (retarget).'),
     baseInPlace: z.boolean().optional().describe('Só com baseGlb. Tira o deslocamento horizontal do quadril (andar e correr que o jogo move).'),
     keys: z
@@ -151,9 +197,13 @@ export const animWriteClipTool = defineTool({
     fps: z.number().min(MIN_FPS).max(MAX_FPS).optional().describe(`Amostras por segundo. Padrão ${DEFAULT_FPS}.`),
     overwrite: z.boolean().optional().describe('Troca o clipe que já existe com esse nome.'),
   },
-  handler: async ({ glb, overwrite, base, blend, baseSpeed, baseGlb, baseInPlace, duration, keys, ...rest }, ctx) => {
+  handler: async ({ glb, overwrite, baseSearch, duration, keys, ...args }, ctx) => {
     const file = resolveGlb(glb, ctx)
     const bytes = await readGlb(file)
+    if (baseSearch !== undefined && args.base !== undefined) throw new Error('use base (o nome exato do clipe) ou baseSearch (palavras), não os dois')
+    // baseSearch: o mocap que casa com as palavras; sem nenhum, as poses vão sobre o idle do próprio GLB (SPEC-0776)
+    const picked = baseSearch === undefined ? undefined : await pickBase(baseSearch, { ...args, keys }, animationNames(bytes), ctx)
+    const { base, blend, baseSpeed, baseGlb, baseInPlace, ...rest } = { ...args, ...picked?.args }
     const exists = animationNames(bytes).includes(rest.name)
     if (exists && !overwrite) throw new Error(`o GLB já tem o clipe "${rest.name}": passe overwrite: true para trocar, ou use outro nome`)
     if (!base && (blend !== undefined || baseSpeed !== undefined || baseGlb !== undefined)) throw new Error('blend, baseSpeed e baseGlb só valem com base')
@@ -195,6 +245,7 @@ export const animWriteClipTool = defineTool({
     return textResult(
       `Clipe "${spec.name}" ${exists ? 'trocado' : 'criado'} em ${relative(ctx.projectRoot, file).replace(/\\/g, '/')}: ` +
         `${Number(spec.duration.toFixed(TIME_DECIMALS))} s, ${clip.channels.length} canal(is), ${samples} amostras${spec.loop ? ', ciclo' : ''}.` +
+        (picked ? ` ${picked.note}` : '') +
         (layer ? ` Base "${base}" (${blend ?? 'replace'}): ${layer.clip.channels.length} canal(is) copiados.` : '') +
         retarget +
         (layer && spec.loop && !loopsCleanly(spec.duration, baseSpeed ?? 1, baseDuration)
