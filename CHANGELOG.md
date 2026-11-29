@@ -1,3 +1,10 @@
+# [1.10.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.9.0...v1.10.0) (2026-11-29)
+
+
+### Features
+
+* **mcp:** biblioteca de clipes (anim_import_fbx) e retarget de clipe de outro GLB (SPEC-0772) ([#126](https://github.com/BuuhV-Projects/cortex-game-engine/issues/126)) ([4deb355](https://github.com/BuuhV-Projects/cortex-game-engine/commit/4deb3552391964fa4eb0d80300e57f648bd7b128))
+
 # [1.9.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.8.0...v1.9.0) (2026-11-29)
 
 
