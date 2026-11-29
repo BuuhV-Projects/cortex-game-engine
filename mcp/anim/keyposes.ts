@@ -206,7 +206,7 @@ export function bakeClip(spec: ClipSpec, rig: readonly RigNode[], base?: BaseLay
   if (tracks.size === 0 && !base) throw new Error('nenhuma pose cita rot, pos ou scale de um nó')
 
   const times = sampleTimes(spec.duration, fps)
-  // um canal por nó e propriedade: primeiro os do base, depois os das poses por cima
+  // um canal por nó e propriedade: entram os do base e, por cima deles, os citados nas chaves
   const channels = new Map<string, BakedChannel>()
   const put = (node: RigNode, path: BakedChannel['path'], values: Float32Array): void => {
     channels.set(`${node.index}\n${path}`, { node: node.name, index: node.index, path, interpolation: 'LINEAR', times: new Float32Array(times), values })

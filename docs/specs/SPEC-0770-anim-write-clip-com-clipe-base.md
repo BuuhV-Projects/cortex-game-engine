@@ -57,4 +57,6 @@ A resposta diz o clipe base, o `blend`, quantos canais vieram do base e quantos 
   usa-se `add`.
 - Não há peso por osso nem transição gradual entre base e pose: quem quer entrar e sair de um gesto escreve as
   poses de entrada e saída. Fica para quando houver um caso.
+- A duração do base é o instante do último quadro dele. Base que não começa em 0 leva o trecho inicial vazio na
+  conta (o primeiro quadro fica segurado até lá); não é um caso tratado.
 - O base vem do mesmo GLB. Trazer clipe de outro GLB (retarget) não está aqui (ADR-0769).
