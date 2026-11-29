@@ -767,6 +767,12 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   parado no descanso. **Armadilhas:** o MCP não instala pacote (é o Studio, ao abrir o projeto); o export do jogo
   não leva o pacote de animações, e não precisa: o clipe usado fica no GLB do personagem; catálogo e GLB são gerados
   juntos e publicados juntos numa versão do pacote.
+- **Mocap primeiro, pose nova se faltar** (SPEC-0776): `anim_library` procura no catálogo por palavras
+  (`mcp/anim/librarySearch.ts`: casa sem o sufixo `ing`/`e`/`s`, ordena por palavras casadas, postura e nome mais
+  enxuto). O `anim_write_clip` aceita `baseSearch`: usa o clipe que casa **todas** as palavras; sem nenhum, as poses
+  vão sobre o `idle` do próprio GLB com `blend: add`, ou sobre o descanso, e sem poses é erro com os mais próximos.
+  **Armadilhas:** a busca é por palavra em inglês, não por sentido; casar o nome não garante o movimento (o `Reload`
+  do Mixamo é recarga correndo, com 11,9 m de deslocamento): a resposta nomeia o clipe e a conferência é a prévia.
 - **Auto-rig pelo MCP** (ADR-0767, SPEC-0768): `anim_rig` cria esqueleto e skin de um GLB que não tem, com as juntas
   dadas pelo Claude (nome, pai, posição em metros). `mcp/anim/rigBones.ts` valida e completa as caudas;
   `mcp/anim/rigScript.ts` é o script do Blender (bone heat, até 4 influências, GLB novo `<nome>-rigged.glb`). O
