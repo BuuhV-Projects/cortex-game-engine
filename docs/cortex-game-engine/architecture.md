@@ -764,7 +764,8 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   `package:<id>` ou `package:<id>/<biblioteca>` onde o GLB é só lido (`anim_skeleton`, `baseGlb`):
   `mcp/anim/animPackages.ts` acha o GLB pelo manifesto. O `anim_import_fbx` grava ao lado do GLB um catálogo JSON
   (`mcp/anim/libraryCatalog.ts`: tipo = subpasta, duração, menor altura do quadril, deslocamento) e tira o canal
-  parado no descanso. **Armadilhas:** o MCP não instala pacote (é o Studio, ao abrir o projeto); o export do jogo
+  parado no descanso. Projeto criado pelo Studio já declara `cortex-mixamo-animations` (SPEC-0777:
+  `DEFAULT_PROJECT_PACKAGES` em `electron/main/engineVendor.ts`); projeto antigo acrescenta a linha. **Armadilhas:** o MCP não instala pacote (é o Studio, ao abrir o projeto); o export do jogo
   não leva o pacote de animações, e não precisa: o clipe usado fica no GLB do personagem; catálogo e GLB são gerados
   juntos e publicados juntos numa versão do pacote.
 - **Auto-rig pelo MCP** (ADR-0767, SPEC-0768): `anim_rig` cria esqueleto e skin de um GLB que não tem, com as juntas

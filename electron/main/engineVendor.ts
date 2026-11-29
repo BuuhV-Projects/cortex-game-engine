@@ -150,6 +150,12 @@ async function readDtsRecursive(
   return results
 }
 
+/**
+ * Pacotes com que todo projeto novo nasce (SPEC-0777): a biblioteca de mocap de que as ferramentas de animação do MCP
+ * partem. Versão exata; o Studio instala ao abrir o projeto.
+ */
+export const DEFAULT_PROJECT_PACKAGES: Readonly<Record<string, string>> = { 'cortex-mixamo-animations': '1.0.0' }
+
 export function registerEngineIpc(): void {
   // Copia templates/new-project/ para join(targetDir, name), substitui {{PROJECT_NAME}}
   // em cada arquivo copiado, vendoriza o engine em vendor/cortex-game-engine/ e
@@ -179,7 +185,7 @@ export function registerEngineIpc(): void {
     // câmera/render, decididas no código do jogo (ADR-0062).
     await writeFile(
       join(projectPath, 'cortex.json'),
-      JSON.stringify({ engine: 'cortex-game-engine', id: projectName, name: projectName }, null, 2) + '\n',
+      JSON.stringify({ engine: 'cortex-game-engine', id: projectName, name: projectName, packages: DEFAULT_PROJECT_PACKAGES }, null, 2) + '\n',
       'utf-8',
     )
     // Substitui o placeholder {{PROJECT_NAME}} em cada arquivo do template copiado
