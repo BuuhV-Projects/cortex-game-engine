@@ -219,9 +219,14 @@ export const animPreviewTool = defineTool({
     const span = (s: AxisSpan): string => `${s.axis} de ${s.from.toFixed(TIME_DECIMALS)} a ${s.to.toFixed(TIME_DECIMALS)} m`
     const framing = sheet.views.map((v) => `- ${v}: da esquerda para a direita, ${span(sheet.extents[v].horizontal)}; de baixo para cima, ${span(sheet.extents[v].vertical)}`)
     const columns = clip ? `Colunas (s): ${times}. Duração ${sheet.duration.toFixed(TIME_DECIMALS)} s.` : 'Pose de descanso.'
+    // o clipe anda: a câmera acompanhou, e o quanto ele andou só aparece aqui (SPEC-0773)
+    const follow = sheet.travel.length
+      ? '\nO personagem anda: a câmera acompanha o deslocamento horizontal dele, e as medidas acima valem para a primeira coluna. ' +
+        `Deslocamento por coluna (m, X; Z): ${sheet.travel.map((t) => `${t.x.toFixed(TIME_DECIMALS)}; ${t.z.toFixed(TIME_DECIMALS)}`).join(' | ')}`
+      : ''
     return {
       content: [
-        { type: 'text', text: `${out}\nLinhas (de cima para baixo): ${sheet.views.join(', ')}. ${columns}\nCada quadro enquadra:\n${framing.join('\n')}` },
+        { type: 'text', text: `${out}\nLinhas (de cima para baixo): ${sheet.views.join(', ')}. ${columns}\nCada quadro enquadra:\n${framing.join('\n')}${follow}` },
         { type: 'image', data: sheet.png.toString('base64'), mimeType: 'image/png' },
       ],
     }

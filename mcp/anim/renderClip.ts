@@ -54,14 +54,34 @@ export interface ClipSheet {
   times: number[]
   views: ClipView[]
   duration: number
-  /** O que cada vista enquadra, no espaço do modelo. */
+  /** O que cada vista enquadra, no espaço do modelo (na primeira coluna, se a câmera acompanha). */
   extents: Record<ClipView, ViewExtent>
+  /** Deslocamento da câmera por coluna quando ela acompanha o personagem; vazio se ficou parada. */
+  travel: ColumnTravel[]
 }
 
 /** O que o script grava sobre o enquadramento: centro no espaço do Blender e o lado da vista ortográfica (m). */
 export interface Framing {
   center: Vec3
   scale: number
+  /** Quanto a câmera de cada coluna foi deslocada para acompanhar o personagem, no espaço do Blender (SPEC-0773). */
+  travel?: Vec3[]
+}
+
+/** Deslocamento da câmera numa coluna, no espaço do modelo (m). */
+export interface ColumnTravel {
+  x: number
+  z: number
+}
+
+/**
+ * O deslocamento da câmera de cada coluna no espaço do modelo, ou vazio se a câmera ficou parada.
+ * Blender (x, y) → glTF (x, −y).
+ */
+export function columnTravel(framing: Framing): ColumnTravel[] {
+  const travel = framing.travel ?? []
+  if (!travel.some((t) => t[0] !== 0 || t[1] !== 0)) return []
+  return travel.map((t) => ({ x: t[0], z: t[1] === 0 ? 0 : -t[1] }))
 }
 
 const animationName = (a: { name?: string }, i: number): string => a.name ?? `animation_${i}`
@@ -150,7 +170,7 @@ export async function renderClipSheet(glb: Uint8Array, clip: string | null, opts
     const framing = JSON.parse(await readFile(framingPath, 'utf-8')) as Framing
     const times = Array.from({ length: frames }, (_, i) => (frames > 1 ? (duration * i) / (frames - 1) : 0))
     const extents = Object.fromEntries(views.map((v) => [v, viewExtent(v, framing)])) as Record<ClipView, ViewExtent>
-    return { png: await readFile(outPng), times, views, duration, extents }
+    return { png: await readFile(outPng), times, views, duration, extents, travel: columnTravel(framing) }
   } finally {
     await rm(work, { recursive: true, force: true }).catch(() => undefined)
   }
