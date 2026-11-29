@@ -94,6 +94,7 @@ export const animImportFbxTool = defineTool({
 
     const work = await mkdtemp(join(tmpdir(), 'cortex-anim-import-'))
     const tmp = `${target}.tmp-${process.pid}`
+    const tmpCatalog = `${target}.catalog.tmp-${process.pid}`
     try {
       const jobs: Array<ImportJob & { name: string }> = [...names].map(([name, fbx], i) => ({ name, fbx, glb: join(work, `${i}${GLB_EXT}`) }))
       const script = join(work, 'import.py')
@@ -125,11 +126,12 @@ export const animImportFbxTool = defineTool({
       if (!skeleton) throw new Error(`nenhum .fbx de "${dir}" virou clipe:\n${skippedLines(skipped, source).join('\n')}`)
       const library = mergeLibrary(skeleton, clips)
       await mkdir(dirname(target), { recursive: true })
-      await writeFile(tmp, library)
-      await rename(tmp, target)
       const catalogPath = `${target.slice(0, -GLB_EXT.length)}.json`
-      await writeFile(tmp, `${JSON.stringify(catalog, null, 1)}\n`)
-      await rename(tmp, catalogPath)
+      // os dois gravados em temporários antes de qualquer troca: uma falha de escrita não deixa GLB novo com catálogo velho
+      await writeFile(tmp, library)
+      await writeFile(tmpCatalog, `${JSON.stringify(catalog, null, 1)}\n`)
+      await rename(tmpCatalog, catalogPath)
+      await rename(tmp, target)
       const lines = catalog.clips.map((c) => `- ${c.name}${c.type ? ` [${c.type}]` : ''}: ${c.duration.toFixed(TIME_DECIMALS)} s`)
       return textResult(
         `Biblioteca gravada em ${relative(ctx.projectRoot, target).replace(/\\/g, '/')}: ${clips.length} clipe(s), com o catálogo em ${relative(ctx.projectRoot, catalogPath).replace(/\\/g, '/')}.\n${lines.join('\n')}\n\n` +
@@ -138,6 +140,7 @@ export const animImportFbxTool = defineTool({
       )
     } finally {
       await rm(tmp, { force: true }).catch(() => undefined)
+      await rm(tmpCatalog, { force: true }).catch(() => undefined)
       await rm(work, { recursive: true, force: true }).catch(() => undefined)
     }
   },
