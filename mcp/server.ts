@@ -9,6 +9,7 @@ import { assetTools } from './tools/assets.js'
 import { engineApiTools } from './tools/engineApi.js'
 import { kitTools } from './tools/kits.js'
 import { animTools } from './tools/anim.js'
+import { animRigTool } from './tools/animRig.js'
 import { rigTools } from './tools/rig.js'
 import { validateSceneTool } from './tools/validate.js'
 import type { ToolDef } from './toolDef.js'
@@ -22,7 +23,7 @@ import type { ToolDef } from './toolDef.js'
 export const SERVER_NAME = 'cortex'
 const SERVER_VERSION = '1.0.0'
 
-export const ALL_TOOLS: ToolDef[] = [...kitTools, ...assetTools, validateSceneTool, ...engineApiTools, ...rigTools, ...animTools] as ToolDef[]
+export const ALL_TOOLS: ToolDef[] = [...kitTools, ...assetTools, validateSceneTool, ...engineApiTools, ...rigTools, ...animTools, animRigTool] as ToolDef[]
 
 const PROJECT_DIR_ARG = {
   projectDir: z

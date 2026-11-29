@@ -5,7 +5,7 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { animationNames, parseGlb, readAnimations, replaceAnimations } from '../../electron/renderer/glbAnimations.js'
 import { animatableNodes, localAxes, readRig } from '../anim/glbSkeleton.js'
 import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip } from '../anim/keyposes.js'
-import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet } from '../anim/renderClip.js'
+import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, type AxisSpan } from '../anim/renderClip.js'
 import type { Vec3 } from '../anim/quat.js'
 import { isInside } from '../context.js'
 import { defineTool, textResult, type ToolContext } from '../toolDef.js'
@@ -25,15 +25,18 @@ const SHEET_DIR = join('.cortex', 'anim')
 /** Pasta de artefatos do projeto: só nela a folha pode sobrescrever um arquivo que já existe. */
 const SCRATCH_DIR = '.cortex'
 
+/** Nome da folha da pose de descanso (sem clipe). */
+const REST_NAME = 'rest'
+
 /** Caminho absoluto do GLB, recusando o que sai do projeto. */
-function resolveGlb(glb: string, ctx: ToolContext): string {
+export function resolveGlb(glb: string, ctx: ToolContext): string {
   const file = isAbsolute(glb) ? glb : resolve(ctx.projectRoot, glb)
   if (!isInside(ctx.projectRoot, file)) throw new Error(`"${glb}" fica fora do projeto`)
   if (!file.toLowerCase().endsWith('.glb')) throw new Error(`"${glb}" não é um .glb`)
   return file
 }
 
-async function readGlb(file: string): Promise<Uint8Array> {
+export async function readGlb(file: string): Promise<Uint8Array> {
   try {
     return new Uint8Array(await readFile(file))
   } catch {
@@ -136,34 +139,40 @@ export const animWriteClipTool = defineTool({
 export const animPreviewTool = defineTool({
   name: 'anim_preview',
   description:
-    'Folha de quadros (PNG) de um clipe de um .glb, renderizada no Blender: uma linha por vista (front, side, back, ' +
-    'top; padrão front e side) e uma coluna por instante, do início ao fim. Câmera ortográfica fixa. Na vista side o ' +
-    'modelo olha para a esquerda da imagem. Use depois de anim_write_clip para conferir e corrigir as poses. Grava em ' +
-    'file (padrão .cortex/anim/<clipe>-<carimbo>.png) e devolve o caminho, os instantes e a imagem. Requer Blender.',
+    'Folha de quadros (PNG) de um .glb, renderizada no Blender: uma linha por vista (front, side, back, top; padrão ' +
+    'front e side) e uma coluna por instante do clipe, do início ao fim. Sem clip, mostra a pose de descanso (use para ' +
+    'ver a malha antes de anim_rig). Câmera ortográfica fixa; a resposta diz, em metros no espaço do modelo, o que ' +
+    'cada vista enquadra, para ler coordenadas na imagem. Na vista side o modelo olha para a esquerda. skeleton ' +
+    'desenha os ossos em vermelho por cima da malha translúcida (para conferir um rig). Grava em file (padrão ' +
+    '.cortex/anim/<clipe>-<carimbo>.png) e devolve o caminho, os instantes e a imagem. Requer Blender.',
   scope: 'project',
   schema: {
     glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto.'),
-    clip: z.string().min(1).describe('Nome do clipe.'),
+    clip: z.string().min(1).optional().describe('Nome do clipe. Sem ele, a pose de descanso.'),
+    skeleton: z.boolean().optional().describe('Desenha os ossos por cima da malha translúcida.'),
     frames: z.number().int().min(MIN_FRAMES).max(MAX_FRAMES).optional().describe(`Quantos instantes. Padrão ${DEFAULT_FRAMES}.`),
     views: z.array(z.enum(CLIP_VIEWS as [string, ...string[]])).min(1).optional(),
     size: z.number().int().min(MIN_CELL_PX).max(MAX_CELL_PX).optional().describe(`Lado de cada quadro em px. Padrão ${DEFAULT_CELL_PX}.`),
     file: z.string().optional().describe('Onde salvar o PNG (absoluto ou relativo ao projeto; precisa terminar em .png; fora de .cortex/ não sobrescreve um arquivo que já existe).'),
   },
-  handler: async ({ glb, clip, frames, views, size, file }, ctx) => {
+  handler: async ({ glb, clip, skeleton, frames, views, size, file }, ctx) => {
     const source = resolveGlb(glb, ctx)
-    const out = file ? (isAbsolute(file) ? file : resolve(ctx.projectRoot, file)) : join(ctx.projectRoot, SHEET_DIR, `${clip.replace(/[^\w.-]/g, '_')}-${Date.now()}.png`)
+    const out = file ? (isAbsolute(file) ? file : resolve(ctx.projectRoot, file)) : join(ctx.projectRoot, SHEET_DIR, `${(clip ?? REST_NAME).replace(/[^\w.-]/g, '_')}-${Date.now()}.png`)
     if (!isInside(ctx.projectRoot, out)) throw new Error(`"${file}" fica fora do projeto`)
     // o destino é sobrescrito: só um .png, para um erro de digitação não apagar um .glb ou uma cena do jogo
     if (!out.toLowerCase().endsWith('.png')) throw new Error(`"${file}" precisa terminar em .png`)
     // fora de .cortex/ um .png que já existe pode ser textura do jogo: não é trocado pela folha
     if (existsSync(out) && !isInside(join(ctx.projectRoot, SCRATCH_DIR), out)) throw new Error(`"${file}" já existe: escolha outro nome ou grave em ${SCRATCH_DIR}/`)
-    const sheet = await renderClipSheet(await readGlb(source), clip, { frames, views: views as (typeof CLIP_VIEWS)[number][] | undefined, size, blenderBin: ctx.blenderBin })
+    const sheet = await renderClipSheet(await readGlb(source), clip ?? null, { frames, skeleton, baseDir: dirname(source), views: views as (typeof CLIP_VIEWS)[number][] | undefined, size, blenderBin: ctx.blenderBin })
     await mkdir(dirname(out), { recursive: true })
     await writeFile(out, sheet.png)
     const times = sheet.times.map((t) => t.toFixed(TIME_DECIMALS)).join(', ')
+    const span = (s: AxisSpan): string => `${s.axis} de ${s.from.toFixed(TIME_DECIMALS)} a ${s.to.toFixed(TIME_DECIMALS)} m`
+    const framing = sheet.views.map((v) => `- ${v}: da esquerda para a direita, ${span(sheet.extents[v].horizontal)}; de baixo para cima, ${span(sheet.extents[v].vertical)}`)
+    const columns = clip ? `Colunas (s): ${times}. Duração ${sheet.duration.toFixed(TIME_DECIMALS)} s.` : 'Pose de descanso.'
     return {
       content: [
-        { type: 'text', text: `${out}\nLinhas (de cima para baixo): ${sheet.views.join(', ')}. Colunas (s): ${times}. Duração ${sheet.duration.toFixed(TIME_DECIMALS)} s.` },
+        { type: 'text', text: `${out}\nLinhas (de cima para baixo): ${sheet.views.join(', ')}. ${columns}\nCada quadro enquadra:\n${framing.join('\n')}` },
         { type: 'image', data: sheet.png.toString('base64'), mimeType: 'image/png' },
       ],
     }

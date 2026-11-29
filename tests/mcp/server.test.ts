@@ -26,10 +26,10 @@ afterAll(async () => {
 })
 
 describe('servidor MCP cortex', () => {
-  it('anuncia as 10 tools da v1, as 9 do auto-rig (SPEC-0746) e as 3 de animação (SPEC-0766)', async () => {
+  it('anuncia as 10 tools da v1, as 9 do auto-rig (SPEC-0746) e as 4 de animação (SPEC-0766, SPEC-0768)', async () => {
     const { tools } = await client.listTools()
     expect(tools.map((t) => t.name).sort()).toEqual(ALL_TOOLS.map((t) => t.name).sort())
-    expect(tools).toHaveLength(22)
+    expect(tools).toHaveLength(23)
   })
 
   it('tool de projeto ganha projectDir opcional; tool global não', async () => {

@@ -16,6 +16,11 @@ touches:
   - electron/renderer/glbAnimations.ts
   - docs/adrs/ADR-0765-animacao-por-ia-poses-chave-pelo-mcp.md
   - docs/specs/SPEC-0766-ferramentas-de-animacao-por-poses-chave.md
+  - mcp/tools/animRig.ts
+  - mcp/anim/rigScript.ts
+  - mcp/anim/previewScript.ts
+  - docs/adrs/ADR-0767-auto-rig-pelo-mcp-com-juntas-dadas-pelo-claude.md
+  - docs/specs/SPEC-0768-anim-rig-e-previa-do-esqueleto.md
 ---
 
 ## Decided
@@ -33,6 +38,11 @@ O pedido era "fazer o AnimGen da Unreal na Cortex". O AnimGen (plugin experiment
 - O `runBlender` herdava o stdout: num servidor MCP por stdio o stdout e o protocolo. Agora o stdout do Blender e descartado.
 - Deslocamento (`pos`) do modelo para o espaco do pai: usar a inversa da matriz de mundo do pai, nao "girar e dividir pela escala media". A versao por escala media passava no Armature 0,01 do Mixamo e saia torta com escala desigual; o revisor segurou a nota em 4/5 por esse limite documentado ate ele ser resolvido.
 - Tool do MCP que grava arquivo em caminho dado pela IA: checar a extensao e nao sobrescrever fora de `.cortex/`. So `isInside(projectRoot)` deixava a folha PNG apagar um .glb do jogo.
+- Auto-rig (`anim_rig`, ADR-0767): bone heat do Blender devolve ZERO peso em malha vinda de glTF, porque os vertices vem duplicados por face (normal chapada, costura de UV) e a malha fica em centenas de ilhas (peixe do kit survival: 593 vertices, 180 ilhas, 0 resolvidos; soldando, 118 de 118). Nao soldar a malha que vai para o jogo: pesar numa COPIA soldada e trazer os pesos por posicao (kdtree).
+- O importador glTF do Blender cria uma malha `Icosphere` de 1 m (forma de exibicao dos ossos) em todo GLB com skin: entra no bbox se voce somar todas as malhas. Filtrar por `pose.bones[].custom_shape` e `hide_render`.
+- Roxo/magenta num render do Blender e textura AUSENTE, nao a cor do modelo. Kits do Kenney tem a textura em arquivo externo (`Textures/colormap.png`, URI relativa): copiar so o .glb para outra pasta perde a textura.
+- Camera de cima no Blender: nao derivar o giro com `to_track_quat` (trilha paralela ao "para cima" cai num caso degenerado e a vista sai espelhada). Declarar o Euler de cada vista.
+- Numeracao de ADR/SPEC e compartilhada: um PR que entra na main enquanto o seu esta aberto pode tomar os seus numeros (aconteceu com 0763/0764). Conferir de novo depois de atualizar a branch com a main.
 - Rig com pe em osso de IK solto da perna (o Character do quaternius): subir o `Hips` estica o corpo em vez de erguer o personagem.
 
 ## In the code:

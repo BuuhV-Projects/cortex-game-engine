@@ -203,10 +203,13 @@ print('THUMB_DONE', len(results))
 `
 }
 
-/** Roda um script Python no Blender headless. O stdout do Blender é descartado: o do servidor MCP é o protocolo. */
+/**
+ * Roda um script Python no Blender headless. O stdout do Blender é descartado (o do servidor MCP é o protocolo), e
+ * uma exceção do script vira código de saída 1, com o traceback no erro.
+ */
 export function runBlender(blenderBin: string, scriptPath: string): Promise<void> {
   return new Promise<void>((resolvePromise, reject) => {
-    const child = spawn(blenderBin, ['--background', '--python', scriptPath], {
+    const child = spawn(blenderBin, ['--background', '--python-exit-code', '1', '--python', scriptPath], {
       stdio: ['ignore', 'ignore', 'pipe'],
     })
     let stderr = ''
