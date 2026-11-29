@@ -740,6 +740,12 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   **Armadilhas:** o deslocamento vai ao espaço do pai pela inversa da matriz de mundo dele (cobre o `Armature` em
   0,01 do Mixamo e escala desigual); em GLB com a malha no nome do osso, o canal vai para a junta pelo índice; a
   fonte das poses não fica guardada; o Blender roda com o stdout descartado, porque o stdout do servidor é o protocolo.
+- **Clipe base** (ADR-0769, SPEC-0770): pose escrita sobre o descanso sai dura, então o `anim_write_clip` aceita
+  `base` (um clipe que o GLB já tem, em geral mocap). O clipe novo copia todos os canais do base, reamostrados
+  (`mcp/anim/baseClip.ts`), e as poses mexem só nos nós citados: `blend: replace` põe a pose relativa ao descanso no
+  lugar do canal, `blend: add` soma o giro por cima do base (`(Wp⁻¹ · D · Wp) · base`). **Armadilhas:** com `loop`,
+  o ciclo só fecha se a duração cobrir um número inteiro de voltas do base (a resposta avisa); canal de morph não é
+  copiado; o base vem do mesmo GLB (não há retarget).
 - **Auto-rig pelo MCP** (ADR-0767, SPEC-0768): `anim_rig` cria esqueleto e skin de um GLB que não tem, com as juntas
   dadas pelo Claude (nome, pai, posição em metros). `mcp/anim/rigBones.ts` valida e completa as caudas;
   `mcp/anim/rigScript.ts` é o script do Blender (bone heat, até 4 influências, GLB novo `<nome>-rigged.glb`). O

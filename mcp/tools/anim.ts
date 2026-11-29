@@ -4,7 +4,8 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { animationNames, parseGlb, readAnimations, replaceAnimations } from '../../electron/renderer/glbAnimations.js'
 import { animatableNodes, localAxes, readRig } from '../anim/glbSkeleton.js'
-import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip } from '../anim/keyposes.js'
+import { MAX_BASE_SPEED, MIN_BASE_SPEED, channelsEnd, loopsCleanly } from '../anim/baseClip.js'
+import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip, type BaseLayer } from '../anim/keyposes.js'
 import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, type AxisSpan } from '../anim/renderClip.js'
 import type { Vec3 } from '../anim/quat.js'
 import { isInside } from '../context.js'
@@ -24,6 +25,9 @@ const TIME_DECIMALS = 2
 const SHEET_DIR = join('.cortex', 'anim')
 /** Pasta de artefatos do projeto: só nela a folha pode sobrescrever um arquivo que já existe. */
 const SCRATCH_DIR = '.cortex'
+
+/** Canais do clipe base que o clipe novo copia (weights, de morph, fica de fora: SPEC-0770). */
+const BASE_PATHS = new Set(['rotation', 'translation', 'scale'])
 
 /** Nome da folha da pose de descanso (sem clipe). */
 const REST_NAME = 'rest'
@@ -97,12 +101,18 @@ export const animWriteClipTool = defineTool({
     'rot em graus (Euler XYZ) nos eixos do MODELO (X esquerda do modelo, Y cima, Z frente), pos em metros nos mesmos eixos, scale ' +
     'como fator. Só cite o nó nas poses em que ele muda; nó não citado em nenhuma pose não é animado. A engine ' +
     'interpola por spline (ease smooth) e amostra a fps. loop fecha o ciclo sem tranco. Um clipe com o mesmo nome só é ' +
-    'trocado com overwrite. Veja os nós com anim_skeleton e o resultado com anim_preview.',
+    'trocado com overwrite. Veja os nós com anim_skeleton e o resultado com anim_preview. PREFIRA partir de um clipe ' +
+    'que o GLB já tem (base): o clipe novo copia o movimento capturado dele e as poses mexem só nos nós citados, ' +
+    'trocando o movimento deles (blend replace, relativo ao descanso) ou somando o giro por cima do base (blend add). ' +
+    'Ex.: aceno = base idle + poses do braço; o resto do corpo segue respirando.',
   scope: 'project',
   schema: {
     glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto.'),
     name: z.string().min(1).describe('Nome do clipe.'),
-    duration: z.number().positive().max(MAX_DURATION_S).describe('Duração em segundos.'),
+    duration: z.number().positive().max(MAX_DURATION_S).optional().describe('Duração em segundos. Obrigatória sem base; com base, o padrão é a duração dele dividida por baseSpeed.'),
+    base: z.string().min(1).optional().describe('Nome de um clipe do mesmo GLB do qual o clipe novo parte: todos os canais dele são copiados.'),
+    blend: z.enum(['replace', 'add']).optional().describe('Só com base. replace (padrão): a pose citada entra no lugar do base, relativa ao descanso. add: o giro/deslocamento soma ao movimento do base.'),
+    baseSpeed: z.number().min(MIN_BASE_SPEED).max(MAX_BASE_SPEED).optional().describe('Só com base. Velocidade com que o base é lido (2 = o dobro). Padrão 1.'),
     keys: z
       .array(z.object({ t: z.number().min(0).describe('Instante da pose, em segundos.'), bones: z.record(z.string(), bonePose) }))
       .min(1)
@@ -112,12 +122,25 @@ export const animWriteClipTool = defineTool({
     fps: z.number().min(MIN_FPS).max(MAX_FPS).optional().describe(`Amostras por segundo. Padrão ${DEFAULT_FPS}.`),
     overwrite: z.boolean().optional().describe('Troca o clipe que já existe com esse nome.'),
   },
-  handler: async ({ glb, overwrite, ...spec }, ctx) => {
+  handler: async ({ glb, overwrite, base, blend, baseSpeed, duration, ...rest }, ctx) => {
     const file = resolveGlb(glb, ctx)
     const bytes = await readGlb(file)
-    const exists = animationNames(bytes).includes(spec.name)
-    if (exists && !overwrite) throw new Error(`o GLB já tem o clipe "${spec.name}": passe overwrite: true para trocar, ou use outro nome`)
-    const clip = bakeClip(spec, readRig(parseGlb(bytes).json))
+    const exists = animationNames(bytes).includes(rest.name)
+    if (exists && !overwrite) throw new Error(`o GLB já tem o clipe "${rest.name}": passe overwrite: true para trocar, ou use outro nome`)
+    if (!base && (blend !== undefined || baseSpeed !== undefined)) throw new Error('blend e baseSpeed só valem com base')
+    let layer: BaseLayer | undefined
+    let baseDuration = 0
+    if (base) {
+      const found = readAnimations(bytes).find((c) => c.name === base)
+      if (!found) throw new Error(`o GLB não tem o clipe base "${base}" (há: ${animationNames(bytes).join(', ') || 'nenhum'})`)
+      layer = { clip: { name: found.name, channels: found.channels.filter((c) => BASE_PATHS.has(c.path)) }, blend, speed: baseSpeed }
+      baseDuration = channelsEnd(layer.clip.channels)
+    }
+    const length = duration ?? (baseDuration > 0 ? baseDuration / (baseSpeed ?? 1) : undefined)
+    if (length === undefined) throw new Error(base ? `duration: o clipe base "${base}" não tem duração, informe uma` : 'duration: obrigatória sem base')
+    if (length > MAX_DURATION_S) throw new Error(`duration: ${length.toFixed(TIME_DECIMALS)} s passa de ${MAX_DURATION_S} s`)
+    const spec = { ...rest, duration: length }
+    const clip = bakeClip(spec, readRig(parseGlb(bytes).json), layer)
     const out = replaceAnimations(bytes, [clip])
     // grava ao lado e renomeia por cima: uma falha no meio não deixa o GLB do jogo pela metade
     const tmp = `${file}.tmp-${process.pid}`
@@ -131,7 +154,12 @@ export const animWriteClipTool = defineTool({
     const samples = clip.channels[0]?.times.length ?? 0
     return textResult(
       `Clipe "${spec.name}" ${exists ? 'trocado' : 'criado'} em ${relative(ctx.projectRoot, file).replace(/\\/g, '/')}: ` +
-        `${spec.duration} s, ${clip.channels.length} canal(is), ${samples} amostras${spec.loop ? ', ciclo' : ''}. Veja com anim_preview.`,
+        `${Number(spec.duration.toFixed(TIME_DECIMALS))} s, ${clip.channels.length} canal(is), ${samples} amostras${spec.loop ? ', ciclo' : ''}.` +
+        (layer ? ` Base "${base}" (${blend ?? 'replace'}): ${layer.clip.channels.length} canal(is) copiados.` : '') +
+        (layer && spec.loop && !loopsCleanly(spec.duration, baseSpeed ?? 1, baseDuration)
+          ? ` ATENÇÃO: o ciclo não fecha, a duração não cobre um número inteiro de voltas do base (${baseDuration.toFixed(TIME_DECIMALS)} s).`
+          : '') +
+        ' Veja com anim_preview.',
     )
   },
 })
