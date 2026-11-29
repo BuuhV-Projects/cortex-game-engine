@@ -649,6 +649,16 @@ Native (que roda milhares de libs sobre Hermes em produção):
   do DDD 61 buscava ossos por `'Thigh.R'`, mas o `GLTFLoader` sanitiza o nome
   (`PropertyBinding.sanitizeNodeName` tira o `.`) → `ThighR`. Skinning com
   `AnimationMixer` roda no export (120 pessoas, 32 tipos, 20 ossos).
+- **Personagem skinado com translação/giro em dobro só no export — RESOLVIDO na engine
+  (SPEC-0782).** Com o espelho, o `matrixWorld` vem do C++ e o `SkinnedMesh.updateMatrixWorld`
+  do `three` não roda, então o `bindMatrixInverse` (`bindMode` `attached`) ficava com a matriz
+  do carregamento (boneco flutuando à frente, de costas, longe da câmera). Hoje o próprio
+  espelho (`src/core/sceneMirror/skinBinds.ts`, chamado em `NativeSceneMirror.update` logo
+  depois do `api.update`) refaz `bindMatrixInverse = inverse(matrixWorld)` nos skinados
+  visíveis — registro O(1) por slot, sem traverse nem alocação por quadro; vale para o render
+  nativo e para o `three` em JS no host. Jogo novo **não** precisa mais do remendo
+  `scene.onBeforeRender = () => skinRoot.updateMatrixWorld(true)`; quem ainda o tem continua
+  igual (idempotente).
 
 ## Superfície WebGPU coberta (2026-07-06)
 

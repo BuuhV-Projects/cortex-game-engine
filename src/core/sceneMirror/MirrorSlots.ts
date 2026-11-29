@@ -12,6 +12,7 @@ import { hostSceneMirrorBridge, mainPassBridge, type SceneMirrorBridge } from '.
 import { engancharNo, type MirrorSink, type ObjetoEnganchado, type VetorEnganchado } from './mirrorHooks.js';
 import { engancharCamadas, type LayersSink } from './mirrorLayers.js';
 import { ObjectSphereSync } from './objectSpheres.js';
+import { SkinBindSync } from './skinBinds.js';
 import {
   ESTATICO_GRUPO,
   ESTATICO_SEM_QUADRO,
@@ -78,6 +79,8 @@ export abstract class MirrorSlots implements MirrorSink, LayersSink {
   protected readonly _recorteAlfa = new Set<Object3D>();
   /** Quem quer saber que um nó com recorte saiu do espelho: o host apagou o slot dele (ADR-0692). */
   protected readonly _ouvintesDoRecorte = new Set<(objeto: Object3D) => void>();
+  /** `SkinnedMesh` espelhados: o bind segue o `matrixWorld` do host (SPEC-0782). */
+  protected readonly _skins = new SkinBindSync();
   // ── Só o que mudou (SPEC-0322) — tudo dimensionado pela CAPACIDADE ──────
   /** 1 = slot já está em {@link _listaSujos} neste quadro. */
   protected _sujoMarca = new Uint8Array(0);
@@ -226,6 +229,7 @@ export abstract class MirrorSlots implements MirrorSink, LayersSink {
     const paiSlot = pai ? this._indicePorObjeto.get(pai) : undefined;
     this._ocultoAcima[slot] = paiSlot === undefined ? 0 : this._ocultoAcima[paiSlot]! + (pai!.visible ? 0 : 1);
     engancharNo(objeto, this, slot);
+    this._skins.track(objeto, slot);
     this._esferas.adopt(objeto, slot, this._tipoPorSlot[slot]!);
     if (this._camadasNoHost) this._camadasMudaram(slot, engancharCamadas(objeto, this, slot));
     // Depois do gancho: as flags leem o `visible` do armazenamento dele.
