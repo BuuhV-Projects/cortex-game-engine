@@ -221,8 +221,8 @@ export const animPreviewTool = defineTool({
     const columns = clip ? `Colunas (s): ${times}. Duração ${sheet.duration.toFixed(TIME_DECIMALS)} s.` : 'Pose de descanso.'
     // o clipe anda: a câmera acompanhou, e o quanto ele andou só aparece aqui (SPEC-0773)
     const follow = sheet.travel.length
-      ? '\nO personagem anda: a câmera acompanha o deslocamento horizontal dele, e as medidas acima valem para a primeira coluna. ' +
-        `Deslocamento por coluna (m, X; Z): ${sheet.travel.map((t) => `${t.x.toFixed(TIME_DECIMALS)}; ${t.z.toFixed(TIME_DECIMALS)}`).join(' | ')}`
+      ? '\nO personagem anda: a câmera acompanha o deslocamento horizontal dele, e as medidas acima valem no primeiro quadro da folha. ' +
+        `Deslocamento em cada quadro (m, X; Z):${sheet.travel.map((t) => `${t.x.toFixed(TIME_DECIMALS)}; ${t.z.toFixed(TIME_DECIMALS)}`).join(' | ')}`
       : ''
     return {
       content: [
