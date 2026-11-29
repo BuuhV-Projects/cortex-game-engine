@@ -30,7 +30,8 @@ pode ser o próprio clipe que está sendo trocado (`overwrite`): ele é lido ant
 - O instante `t` do clipe novo lê o base em `t · baseSpeed`. Com `loop`, esse instante dá a volta na duração do
   base; sem `loop`, para no último quadro dele.
 - Entre dois quadros do base, giro é interpolado e normalizado, posição e escala por interpolação linear; canal STEP
-  segura o quadro anterior.
+  segura o quadro anterior. Canal CUBICSPLINE (três vetores por quadro) entra pelo valor de cada quadro, com
+  interpolação linear entre eles: as tangentes são ignoradas.
 - Com `loop`, o ciclo só fecha sem tranco se `duration · baseSpeed` for um múltiplo inteiro da duração do base. Fora
   disso a ferramenta grava e avisa na resposta.
 

@@ -13,6 +13,8 @@ export const MAX_BASE_SPEED = 10
 
 const QUAT_FLOATS = 4
 const VEC_FLOATS = 3
+/** Vetores por quadro num canal CUBICSPLINE do glTF. */
+const CUBIC_VECTORS = 3
 /** Folga (em fração de ciclo) para considerar que o clipe novo cobre um número inteiro de voltas do base. */
 const LOOP_TOLERANCE = 1e-3
 
@@ -45,7 +47,13 @@ export function loopsCleanly(duration: number, speed: number, baseDuration: numb
 /** Valor do canal em cada instante (qualquer ordem). Fora dos quadros segura a ponta; STEP segura o quadro anterior. */
 export function sampleChannel(channel: BakedChannel, times: readonly number[]): Float32Array {
   const size = channel.path === 'rotation' ? QUAT_FLOATS : VEC_FLOATS
+  // CUBICSPLINE guarda 3 vetores por quadro (tangente de entrada, valor, tangente de saída) e a leitura do GLB os
+  // devolve crus: lê só o valor e interpola linear entre eles (o tipo do canal assado não cita essa interpolação)
+  const cubic = (channel.interpolation as string) === 'CUBICSPLINE'
+  const stride = cubic ? size * CUBIC_VECTORS : size
+  const offset = cubic ? size : 0
   const keys = channel.times
+  if (channel.values.length < keys.length * stride) throw new Error(`canal ${channel.node}.${channel.path} do clipe base tem menos valores que quadros`)
   const out = new Float32Array(times.length * size)
   if (keys.length === 0) throw new Error(`canal ${channel.node}.${channel.path} do clipe base não tem quadro`)
   times.forEach((time, i) => {
@@ -60,8 +68,8 @@ export function sampleChannel(channel: BakedChannel, times: readonly number[]): 
     const next = Math.min(lo + 1, keys.length - 1)
     const span = keys[next]! - keys[lo]!
     const u = channel.interpolation === 'STEP' || span <= 0 || time <= keys[lo]! ? 0 : Math.min(1, (time - keys[lo]!) / span)
-    const a = channel.values.subarray(lo * size, lo * size + size)
-    const b = channel.values.subarray(next * size, next * size + size)
+    const a = channel.values.subarray(lo * stride + offset, lo * stride + offset + size)
+    const b = channel.values.subarray(next * stride + offset, next * stride + offset + size)
     // giro: pelo caminho curto (mesmo hemisfério) e normalizado
     const sign = size === QUAT_FLOATS && quatDot(a as unknown as Quat, b as unknown as Quat) < 0 ? -1 : 1
     const v = Array.from({ length: size }, (_, c) => a[c]! + (sign * b[c]! - a[c]!) * u)

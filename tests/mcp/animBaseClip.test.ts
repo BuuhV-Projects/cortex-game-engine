@@ -62,6 +62,14 @@ describe('leitura do clipe base', () => {
     expect([...sampleChannel(ch, [0.9, 1])]).toEqual([1, 1, 1, 2, 2, 2])
   })
 
+  it('CUBICSPLINE: lê só o valor de cada quadro (ignora as tangentes) e recusa canal com valores de menos', () => {
+    const tangent = [99, 99, 99]
+    const values = new Float32Array([...tangent, 0, 0, 0, ...tangent, ...tangent, 10, 4, -2, ...tangent])
+    const ch = channel({ path: 'translation', interpolation: 'CUBICSPLINE' as BakedChannel['interpolation'], times: new Float32Array([0, 1]), values })
+    expect([...sampleChannel(ch, [0, 0.5, 1])]).toEqual([0, 0, 0, 5, 2, -1, 10, 4, -2])
+    expect(() => sampleChannel({ ...ch, values: values.subarray(0, 9) }, [0])).toThrow(/menos valores que quadros/)
+  })
+
   it('giro: meio do caminho pelo lado curto, mesmo com o sinal do quaternion trocado', () => {
     const end = SPINE_END.map((v) => -v)
     const ch = channel({ path: 'rotation', times: new Float32Array([0, 1]), values: new Float32Array([0, 0, 0, 1, ...end]) })
