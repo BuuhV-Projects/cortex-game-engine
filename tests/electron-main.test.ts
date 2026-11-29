@@ -134,6 +134,25 @@ describe('fs:createProject', () => {
     expect(result).toBe(projectPath)
   })
 
+  it('grava o cortex.json já com o pacote de animações (SPEC-0777)', async () => {
+    const projectPath = path.resolve(os.tmpdir(), 'meu-jogo')
+    vi.mocked(fsp.cp).mockResolvedValue(undefined)
+    vi.mocked(fsp.mkdir).mockResolvedValue(undefined)
+    vi.mocked(fsp.readdir).mockResolvedValueOnce([] as never)
+    vi.mocked(fsp.writeFile).mockClear()
+    vi.mocked(fsp.writeFile).mockResolvedValue(undefined)
+
+    await getIpcHandler('fs:createProject')(null, os.tmpdir(), 'meu-jogo')
+
+    const written = vi.mocked(fsp.writeFile).mock.calls.find(([file]) => file === path.join(projectPath, 'cortex.json'))
+    expect(JSON.parse(written![1] as string)).toEqual({
+      engine: 'cortex-game-engine',
+      id: 'meu-jogo',
+      name: 'meu-jogo',
+      packages: { 'cortex-mixamo-animations': '1.0.0' },
+    })
+  })
+
   it('vendoriza o engine em <projeto>/vendor/cortex-game-engine/', async () => {
     const targetDir = os.tmpdir()
     const projectName = 'meu-jogo'

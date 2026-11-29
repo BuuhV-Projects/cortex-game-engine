@@ -141,8 +141,9 @@ O Studio registra no Claude Code o MCP `cortex` (ADR-0736 do engine). Use as too
   absoluta. Pose escrita do zero sobre o descanso sai dura. Se o movimento que você quer não está no GLB, procure
   num **pacote de animações** do projeto (mocap instalado pelo `cortex.json` em `assets/packages/<id>/`):
   `anim_skeleton { glb: "package:<id>" }` lista os clipes e `anim_write_clip { base: "<clipe>", baseGlb:
-  "package:<id>" }` adapta um deles ao esqueleto do personagem. Se o projeto não tem pacote de animações, diga ao
-  usuário a linha a acrescentar em `"packages"` no `cortex.json` (o Studio instala ao abrir o projeto). Um projeto
+  "package:<id>" }` adapta um deles ao esqueleto do personagem. Projeto novo já declara
+  `cortex-mixamo-animations` no `cortex.json`; se o pacote não está instalado ou a linha foi tirada, diga ao usuário a
+  linha de `"packages"` e que o Studio instala ao abrir o projeto. Um projeto
   também pode ter a própria biblioteca (um `.glb` montado pelo `anim_import_fbx`). Sempre confira com `anim_preview`
   de frente e de lado.
   **Ordem para qualquer animação nova:** (1) `anim_library { query }` em inglês (`wave`, `punch`, `sit talk`) e olhe
