@@ -1,6 +1,8 @@
-// Encoder PNG/JPG → KTX2 (Basis) via basis_encoder WASM (ADR-0108, pipeline M2).
-// O WASM lê PNG e JPG; a fonte acima do teto dele vai pro basisu NATIVO
-// (encode-ktx2-native.mjs, SPEC-0750/ADR-0751) nas dimensões originais — o cook
+// Encoder PNG/JPG → KTX2 (Basis) (ADR-0108, pipeline M2). Com o basisu NATIVO
+// (encode-ktx2-native.mjs) instalado, toda textura passa por ele (SPEC-0763): a
+// saída é a mesma do basis_encoder WASM, byte a byte, e ele roda fora da thread
+// do Node. O WASM fica de reserva abaixo do teto dele; a fonte acima do teto só
+// passa pelo nativo (SPEC-0750/ADR-0751), nas dimensões originais — o cook
 // nunca reduz textura. Roda no Node: o .wasm fica em native/tools/basis-encoder/
 // (fetch-deps) e o exe em native/tools/basisu/ (build-basisu.ps1). É ferramenta
 // de BUILD (converter assets), não vai pro runtime.
@@ -13,7 +15,14 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { readImageHeader } from './image-header.mjs';
-import { DEFAULT_BASISU_PATH, encodeKtx2Native, ERR_ENCODE_FAILED } from './encode-ktx2-native.mjs';
+import {
+  DEFAULT_BASISU_PATH,
+  encodeKtx2Native,
+  ERR_ENCODE_FAILED,
+  ERR_NATIVE_ENCODER_FAILED,
+  ERR_NATIVE_ENCODER_MISSING,
+  hasNativeEncoder,
+} from './encode-ktx2-native.mjs';
 // O ERR_ENCODE_FAILED (a textura falhou, WASM ou nativo) mora no módulo nativo, que não importa este.
 export { ERR_ENCODE_FAILED, ERR_NATIVE_ENCODER_FAILED, ERR_NATIVE_ENCODER_MISSING } from './encode-ktx2-native.mjs';
 
@@ -58,7 +67,8 @@ export function outputBufferBytes(width, height) {
 }
 
 /**
- * Formato, dimensões e qual encoder (`'wasm'` dentro do teto, `'native'` acima).
+ * Formato, dimensões e o encoder que o TETO exige (`'wasm'` dentro do teto, `'native'` acima). Com o nativo
+ * instalado ele encoda as duas faixas (SPEC-0763); o campo entra na chave do cache das imagens soltas.
  * Formato desconhecido e dimensão fora dos blocos 4×4 lançam com o motivo.
  */
 export function planEncode(bytes) {
@@ -126,6 +136,10 @@ async function encodeWasm(bytes, plan, { uastc, srgb, quality, rdoScalar, flipY 
     enc.setYFlip(flipY);
     enc.setPerceptual(srgb); // sRGB p/ cor
     enc.setMipSRGB(srgb);
+    // A transfer function do DFD: sem isto o WASM marcava sRGB também o dado linear (o nativo marca certo pelo
+    // `-linear`). O loader ignora a marca e o slot do material decide (SPEC-0294), mas os dois encoders têm que dar o
+    // mesmo arquivo (SPEC-0763).
+    enc.setKTX2AndBasisSRGBTransferFunc(srgb);
     enc.setMipGen(true); // mipmaps
     enc.setUASTC(uastc);
     if (uastc) {
@@ -151,9 +165,9 @@ async function encodeWasm(bytes, plan, { uastc, srgb, quality, rdoScalar, flipY 
 
 /**
  * Encoda os bytes de uma imagem (PNG/JPG) num KTX2 (Uint8Array), nas dimensões
- * da fonte: dentro do teto pelo WASM, acima dele pelo basisu nativo com os
- * mesmos parâmetros. Sem o exe nativo lança ERR_NATIVE_ENCODER_MISSING (o cook
- * mantém o original); nunca reduz.
+ * da fonte: pelo basisu nativo quando ele existe e, abaixo do teto, pelo WASM de
+ * reserva, com a mesma saída. Acima do teto sem o exe nativo lança
+ * ERR_NATIVE_ENCODER_MISSING (o cook mantém o original); nunca reduz.
  *
  * Modos (ADR-0119):
  * - `uastc: true` (DEFAULT pra COR) — UASTC + RDO + supercompressão Zstd.
@@ -173,10 +187,65 @@ export async function encodeKtx2(
 ) {
   const plan = planEncode(imageBytes);
   const opts = { uastc, srgb, quality, rdoScalar, flipY };
+  // Acima do teto só o nativo serve: a falha dele vai para quem chama (mantém o original).
   if (plan.encoder === 'native') {
     return encodeKtx2Native(imageBytes, plan.format, opts, { exePath: basisuPath });
   }
+  // Abaixo do teto, o nativo também, quando existe (SPEC-0763): a saída é a mesma do WASM e ele roda fora da thread do
+  // Node, o que deixa o cook encodar várias texturas ao mesmo tempo. O WASM fica de reserva para o exe ausente ou que não
+  // roda (problema de instalação); a imagem que o nativo recusa o WASM também recusa (o mesmo leitor do basis).
+  if (hasNativeEncoder(basisuPath)) {
+    const encodeNative = () => encodeKtx2Native(imageBytes, plan.format, opts, { exePath: basisuPath });
+    let probe = nativeProbe.get(basisuPath);
+    if (!probe) {
+      // A 1ª textura abaixo do teto passa SOZINHA pelo nativo, como sonda; as que chegam enquanto ela roda esperam a
+      // resposta. Um exe que trava custa um timeout só (até 5 min), não um por tarefa do cook em paralelo.
+      const first = encodeNative();
+      probe = first.then(
+        () => true,
+        (err) => !NATIVE_INSTALL_FAILURES.has(err?.code), // a imagem recusada não diz nada da instalação
+      );
+      nativeProbe.set(basisuPath, probe);
+      try {
+        return await first;
+      } catch (err) {
+        if (!NATIVE_INSTALL_FAILURES.has(err?.code)) throw err;
+        markNativeBroken(basisuPath, err);
+      }
+    } else if (await probe) {
+      try {
+        return await encodeNative();
+      } catch (err) {
+        if (!NATIVE_INSTALL_FAILURES.has(err?.code)) throw err;
+        markNativeBroken(basisuPath, err);
+      }
+    }
+  }
   return encodeWasm(imageBytes, plan, opts);
+}
+
+/** Falhas do nativo que são da instalação, não da imagem: abaixo do teto, a textura segue pelo WASM. */
+const NATIVE_INSTALL_FAILURES = new Set([ERR_NATIVE_ENCODER_MISSING, ERR_NATIVE_ENCODER_FAILED]);
+/**
+ * Por exe nativo, neste processo: a promessa da sonda (`true` = o exe roda). Depois de uma falha de instalação vira
+ * `false`, e abaixo do teto as texturas vão direto ao WASM (SPEC-0763).
+ */
+const nativeProbe = new Map();
+/** O exe que já avisou que não roda (um aviso por exe e processo). */
+const nativeWarned = new Set();
+
+/** O exe que não roda uma vez (DLL, antivírus, timeout) não roda nas próximas: marca e avisa uma vez. */
+function markNativeBroken(basisuPath, err) {
+  nativeProbe.set(basisuPath, Promise.resolve(false));
+  if (nativeWarned.has(basisuPath)) return;
+  nativeWarned.add(basisuPath);
+  console.warn(`[ktx2] basisu nativo não rodou (${err?.message ?? err}) — as texturas abaixo do teto seguem pelo WASM`);
+}
+
+/** Volta a sondar o nativo abaixo do teto (só para teste). */
+export function resetNativeFallback() {
+  nativeProbe.clear();
+  nativeWarned.clear();
 }
 
 // CLI (só quando executado direto, não quando importado)
