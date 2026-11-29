@@ -74,6 +74,14 @@ export interface ColumnTravel {
   z: number
 }
 
+/** Casas decimais do deslocamento (m) no texto. */
+const TRAVEL_DECIMALS = 2
+
+/** O deslocamento de cada quadro por extenso: `quadro 1: x=0.00, z=0.00; quadro 2: …`. */
+export function travelText(travel: readonly ColumnTravel[]): string {
+  return travel.map((t, i) => `quadro ${i + 1}: x=${t.x.toFixed(TRAVEL_DECIMALS)}, z=${t.z.toFixed(TRAVEL_DECIMALS)}`).join('; ')
+}
+
 /**
  * O deslocamento da câmera de cada coluna no espaço do modelo, ou vazio se a câmera ficou parada.
  * Blender (x, y) → glTF (x, −y).

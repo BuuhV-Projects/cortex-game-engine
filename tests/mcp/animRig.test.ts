@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { animationNames, buildGlb, parseGlb } from '../../electron/renderer/glbAnimations.js'
 import { resolveBones, MAX_BONES, type RigBoneInput } from '../../mcp/anim/rigBones.js'
 import { buildPreviewScript } from '../../mcp/anim/previewScript.js'
-import { absoluteImages, columnTravel, restGlb, viewExtent } from '../../mcp/anim/renderClip.js'
+import { absoluteImages, columnTravel, restGlb, travelText, viewExtent } from '../../mcp/anim/renderClip.js'
 import { buildRigScript } from '../../mcp/anim/rigScript.js'
 import { animRigTool } from '../../mcp/tools/animRig.js'
 import type { ToolContext } from '../../mcp/toolDef.js'
@@ -83,6 +83,10 @@ describe('prévia: medida das vistas e pose de descanso', () => {
     expect(columnTravel({ ...framing, travel: [[0, 0, 0], [0, 0, 0]] })).toEqual([])
     // Blender (x, y) → modelo (x, −y): andar para −Y no Blender é andar para a frente (+Z)
     expect(columnTravel({ ...framing, travel: [[0, 0, 0], [0.5, -2, 0]] })).toEqual([{ x: 0, z: 0 }, { x: 0.5, z: 2 }])
+  })
+
+  it('o deslocamento vai por extenso, um quadro numerado de cada vez', () => {
+    expect(travelText([{ x: 0, z: 0 }, { x: -0.234, z: 1.2 }])).toBe('quadro 1: x=0.00, z=0.00; quadro 2: x=-0.23, z=1.20')
   })
 
   it('o script acompanha pela média das juntas, só acima do limiar, e soma o pulo ao quadro', () => {

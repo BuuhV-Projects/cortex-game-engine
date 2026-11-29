@@ -6,7 +6,7 @@ import { animationNames, parseGlb, readAnimations, replaceAnimations } from '../
 import { animatableNodes, localAxes, readRig } from '../anim/glbSkeleton.js'
 import { MAX_BASE_SPEED, MIN_BASE_SPEED, channelsEnd, loopsCleanly } from '../anim/baseClip.js'
 import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip, type BaseLayer } from '../anim/keyposes.js'
-import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, type AxisSpan } from '../anim/renderClip.js'
+import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, travelText, type AxisSpan } from '../anim/renderClip.js'
 import type { Vec3 } from '../anim/quat.js'
 import { retargetClip } from '../anim/retarget.js'
 import { isInside } from '../context.js'
@@ -222,7 +222,7 @@ export const animPreviewTool = defineTool({
     // o clipe anda: a câmera acompanhou, e o quanto ele andou só aparece aqui (SPEC-0773)
     const follow = sheet.travel.length
       ? '\nO personagem anda: a câmera acompanha o deslocamento horizontal dele, e as medidas acima valem no primeiro quadro da folha. ' +
-        `Deslocamento em cada quadro (m, X; Z):${sheet.travel.map((t) => `${t.x.toFixed(TIME_DECIMALS)}; ${t.z.toFixed(TIME_DECIMALS)}`).join(' | ')}`
+        `Deslocamento em cada quadro, em metros: ${travelText(sheet.travel)}`
       : ''
     return {
       content: [
