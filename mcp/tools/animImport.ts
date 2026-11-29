@@ -127,7 +127,8 @@ export const animImportFbxTool = defineTool({
       const library = mergeLibrary(skeleton, clips)
       await mkdir(dirname(target), { recursive: true })
       const catalogPath = `${target.slice(0, -GLB_EXT.length)}.json`
-      // os dois gravados em temporários antes de qualquer troca: uma falha de escrita não deixa GLB novo com catálogo velho
+      // os dois gravados em temporários antes de qualquer troca: falha de ESCRITA não troca nada. As duas trocas de
+      // nome não são atômicas entre si: se a segunda falhar, rodar de novo conserta (SPEC-0775 §2)
       await writeFile(tmp, library)
       await writeFile(tmpCatalog, `${JSON.stringify(catalog, null, 1)}\n`)
       await rename(tmpCatalog, catalogPath)
