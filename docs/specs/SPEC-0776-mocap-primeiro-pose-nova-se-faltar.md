@@ -27,7 +27,7 @@ mocap não for suficiente, criar algo novo.
 - A postura sai do `hipsMin`: a partir de 0,72 é `standing` (correr abaixa o quadril para uns 0,8; sentado fica por volta de 0,6); de 0,4 a 0,72 é `low`; abaixo é `ground`.
 - **Casamento:** a busca e os nomes são quebrados em palavras, sem caixa. Duas palavras casam quando têm a mesma
   raiz: tira-se `ing`, `ed`, `es`, `e` ou `s` do fim e a consoante dobrada que sobra (`wave` casa `Waving`, `hit` casa
-  `Hitting`, `punch` casa `Punches`); raiz com menos de três letras não vale, e a palavra fica inteira. Só o começo
+  `Hitting`, `punch` casa `Punches`); raiz com menos de três letras não vale: tenta-se o sufixo menor seguinte (`dies` perde só o `s` e casa `die`) e, sem nenhum que sirva, a palavra fica inteira. Só o começo
   igual não casa: `run` não acha `runway`, nem `head` acha `Headbutt`. O tipo do clipe também conta como palavra.
 - **Ordem:** primeiro os que casam todas as palavras; depois mais palavras casadas; depois a postura pedida (ou em pé,
   se a busca não fala de postura); depois o nome com menos palavras sobrando.

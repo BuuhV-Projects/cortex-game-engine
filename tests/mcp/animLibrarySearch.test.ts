@@ -28,6 +28,8 @@ describe('busca no catálogo', () => {
     expect(sameWord('hit', 'hitting')).toBe(true)
     expect(sameWord('jog', 'jogging')).toBe(true)
     expect(sameWord('punches', 'punch')).toBe(true)
+    // raiz curta: o sufixo maior deixaria `di`, então sai só o `s`
+    expect(sameWord('dies', 'die')).toBe(true)
     expect(sameWord('run', 'runway')).toBe(false)
     expect(sameWord('head', 'headbutt')).toBe(false)
     expect(bestMatch(shipped(), 'wave')?.name).toBe('Waving')

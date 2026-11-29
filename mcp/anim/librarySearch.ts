@@ -17,7 +17,8 @@ const STANDING_MIN = 0.72
 const LOW_MIN = 0.4
 /** Menor raiz aceita: abaixo disso a palavra fica inteira (`die` não vira `di`). */
 const MIN_STEM = 3
-const SUFFIX = /(ing|ed|es|e|s)$/
+/** Do maior para o menor: vale o primeiro que deixa uma raiz aceita (`dies` perde só o `s`). */
+const SUFFIXES = ['ing', 'ed', 'es', 'e', 's']
 /** Consoante dobrada no fim da raiz (`hitt`, `runn`, `jogg`). */
 const DOUBLED_END = /([b-df-hj-np-tv-z])\1$/
 /** Palavras da busca que dizem a postura: com uma delas, em pé deixa de ser a preferência. */
@@ -54,8 +55,12 @@ export function words(text: string): string[] {
 
 /** Raiz da palavra: sem o sufixo e sem a consoante dobrada que ele deixa (`hitting` → `hit`, `waving` → `wav`). */
 const stem = (word: string): string => {
-  const cut = word.replace(SUFFIX, '').replace(DOUBLED_END, '$1')
-  return cut.length >= MIN_STEM ? cut : word
+  for (const suffix of SUFFIXES) {
+    if (!word.endsWith(suffix)) continue
+    const cut = word.slice(0, -suffix.length).replace(DOUBLED_END, '$1')
+    if (cut.length >= MIN_STEM) return cut
+  }
+  return word
 }
 
 /**
