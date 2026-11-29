@@ -144,4 +144,13 @@ describe('anim_preview — a cópia que vai para o Blender', () => {
     await expect(animPreviewTool.handler({ glb: GLB, clip: 'wave', file: 'level.json' }, ctx)).rejects.toThrow(/precisa terminar em \.png/)
     expect(onDisk()).toEqual(before)
   })
+
+  it('fora de .cortex/ não sobrescreve um .png que já existe (pode ser textura do jogo)', async () => {
+    await animWriteClipTool.handler(wave(), ctx)
+    const texture = join(root, 'skin.png')
+    writeFileSync(texture, 'textura')
+    await expect(animPreviewTool.handler({ glb: GLB, clip: 'wave', file: 'skin.png' }, ctx)).rejects.toThrow(/já existe/)
+    expect(readFileSync(texture, 'utf-8')).toBe('textura')
+    rmSync(texture)
+  })
 })

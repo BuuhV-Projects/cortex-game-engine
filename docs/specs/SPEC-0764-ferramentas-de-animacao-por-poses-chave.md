@@ -56,7 +56,7 @@ Regras:
 - Já existe um clipe com esse nome e `overwrite` não é `true`: erro, sem gravar. Nó que não existe: erro com os nomes
   que existem.
 - Limites: `duration` até 60 s, até 240 poses.
-- A gravação é num arquivo temporário ao lado, renomeado por cima do GLB.
+- A gravação é num arquivo temporário ao lado, renomeado por cima do GLB; se falhar, o temporário é apagado.
 
 ### 3. `anim_preview { glb, clip, frames?, views?, size?, file? }`
 
@@ -67,7 +67,8 @@ início ao fim). Câmera ortográfica fixa, enquadrada na caixa do modelo com fo
 - O Blender recebe uma cópia temporária do GLB só com o clipe pedido (o JSON com uma animação; o BIN é o mesmo), para
   não depender de como o importador nomeia as ações.
 - Grava em `file` (padrão `.cortex/anim/<clipe>-<carimbo>.png`; o destino é sobrescrito, então precisa terminar em
-  `.png` e ficar dentro do projeto, e a recusa vem antes de chamar o Blender) e devolve o caminho, os instantes de cada coluna e a
+  `.png` e ficar dentro do projeto; fora de `.cortex/` um arquivo que já existe não é trocado, porque pode ser textura
+  do jogo; as recusas vêm antes de chamar o Blender) e devolve o caminho, os instantes de cada coluna e a
   imagem.
 - Requer Blender (o mesmo localizador do `inspect_assets`).
 

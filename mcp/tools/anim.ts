@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { animationNames, parseGlb, readAnimations, replaceAnimations } from '../../electron/renderer/glbAnimations.js'
 import { animatableNodes, localAxes, readRig } from '../anim/glbSkeleton.js'
@@ -21,6 +22,8 @@ const AXIS_DECIMALS = 2
 const TIME_DECIMALS = 2
 /** Pasta padrão das folhas de quadros, dentro do projeto. */
 const SHEET_DIR = join('.cortex', 'anim')
+/** Pasta de artefatos do projeto: só nela a folha pode sobrescrever um arquivo que já existe. */
+const SCRATCH_DIR = '.cortex'
 
 /** Caminho absoluto do GLB, recusando o que sai do projeto. */
 function resolveGlb(glb: string, ctx: ToolContext): string {
@@ -115,8 +118,13 @@ export const animWriteClipTool = defineTool({
     const out = replaceAnimations(bytes, [clip])
     // grava ao lado e renomeia por cima: uma falha no meio não deixa o GLB do jogo pela metade
     const tmp = `${file}.tmp-${process.pid}`
-    await writeFile(tmp, out)
-    await rename(tmp, file)
+    try {
+      await writeFile(tmp, out)
+      await rename(tmp, file)
+    } catch (err) {
+      await rm(tmp, { force: true }).catch(() => undefined) // não deixa o temporário ao lado do GLB
+      throw err
+    }
     const samples = clip.channels[0]?.times.length ?? 0
     return textResult(
       `Clipe "${spec.name}" ${exists ? 'trocado' : 'criado'} em ${relative(ctx.projectRoot, file).replace(/\\/g, '/')}: ` +
@@ -139,7 +147,7 @@ export const animPreviewTool = defineTool({
     frames: z.number().int().min(MIN_FRAMES).max(MAX_FRAMES).optional().describe(`Quantos instantes. Padrão ${DEFAULT_FRAMES}.`),
     views: z.array(z.enum(CLIP_VIEWS as [string, ...string[]])).min(1).optional(),
     size: z.number().int().min(MIN_CELL_PX).max(MAX_CELL_PX).optional().describe(`Lado de cada quadro em px. Padrão ${DEFAULT_CELL_PX}.`),
-    file: z.string().optional().describe('Onde salvar o PNG (absoluto ou relativo ao projeto; precisa terminar em .png).'),
+    file: z.string().optional().describe('Onde salvar o PNG (absoluto ou relativo ao projeto; precisa terminar em .png; fora de .cortex/ não sobrescreve um arquivo que já existe).'),
   },
   handler: async ({ glb, clip, frames, views, size, file }, ctx) => {
     const source = resolveGlb(glb, ctx)
@@ -147,6 +155,8 @@ export const animPreviewTool = defineTool({
     if (!isInside(ctx.projectRoot, out)) throw new Error(`"${file}" fica fora do projeto`)
     // o destino é sobrescrito: só um .png, para um erro de digitação não apagar um .glb ou uma cena do jogo
     if (!out.toLowerCase().endsWith('.png')) throw new Error(`"${file}" precisa terminar em .png`)
+    // fora de .cortex/ um .png que já existe pode ser textura do jogo: não é trocado pela folha
+    if (existsSync(out) && !isInside(join(ctx.projectRoot, SCRATCH_DIR), out)) throw new Error(`"${file}" já existe: escolha outro nome ou grave em ${SCRATCH_DIR}/`)
     const sheet = await renderClipSheet(await readGlb(source), clip, { frames, views: views as (typeof CLIP_VIEWS)[number][] | undefined, size, blenderBin: ctx.blenderBin })
     await mkdir(dirname(out), { recursive: true })
     await writeFile(out, sheet.png)
