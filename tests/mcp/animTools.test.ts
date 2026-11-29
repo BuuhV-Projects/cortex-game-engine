@@ -136,4 +136,12 @@ describe('anim_preview — a cópia que vai para o Blender', () => {
     await animWriteClipTool.handler(wave(), ctx)
     await expect(animPreviewTool.handler({ glb: GLB, clip: 'wave', file: '../folha.png' }, ctx)).rejects.toThrow(/fora do projeto/)
   })
+
+  it('recusa destino que não é .png: a folha não sobrescreve um arquivo do jogo', async () => {
+    await animWriteClipTool.handler(wave(), ctx)
+    const before = onDisk()
+    await expect(animPreviewTool.handler({ glb: GLB, clip: 'wave', file: GLB }, ctx)).rejects.toThrow(/precisa terminar em \.png/)
+    await expect(animPreviewTool.handler({ glb: GLB, clip: 'wave', file: 'level.json' }, ctx)).rejects.toThrow(/precisa terminar em \.png/)
+    expect(onDisk()).toEqual(before)
+  })
 })

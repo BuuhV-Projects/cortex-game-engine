@@ -139,12 +139,14 @@ export const animPreviewTool = defineTool({
     frames: z.number().int().min(MIN_FRAMES).max(MAX_FRAMES).optional().describe(`Quantos instantes. Padrão ${DEFAULT_FRAMES}.`),
     views: z.array(z.enum(CLIP_VIEWS as [string, ...string[]])).min(1).optional(),
     size: z.number().int().min(MIN_CELL_PX).max(MAX_CELL_PX).optional().describe(`Lado de cada quadro em px. Padrão ${DEFAULT_CELL_PX}.`),
-    file: z.string().optional().describe('Onde salvar o PNG (absoluto ou relativo ao projeto).'),
+    file: z.string().optional().describe('Onde salvar o PNG (absoluto ou relativo ao projeto; precisa terminar em .png).'),
   },
   handler: async ({ glb, clip, frames, views, size, file }, ctx) => {
     const source = resolveGlb(glb, ctx)
     const out = file ? (isAbsolute(file) ? file : resolve(ctx.projectRoot, file)) : join(ctx.projectRoot, SHEET_DIR, `${clip.replace(/[^\w.-]/g, '_')}-${Date.now()}.png`)
     if (!isInside(ctx.projectRoot, out)) throw new Error(`"${file}" fica fora do projeto`)
+    // o destino é sobrescrito: só um .png, para um erro de digitação não apagar um .glb ou uma cena do jogo
+    if (!out.toLowerCase().endsWith('.png')) throw new Error(`"${file}" precisa terminar em .png`)
     const sheet = await renderClipSheet(await readGlb(source), clip, { frames, views: views as (typeof CLIP_VIEWS)[number][] | undefined, size, blenderBin: ctx.blenderBin })
     await mkdir(dirname(out), { recursive: true })
     await writeFile(out, sheet.png)

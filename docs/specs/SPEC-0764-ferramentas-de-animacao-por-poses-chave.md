@@ -66,7 +66,8 @@ início ao fim). Câmera ortográfica fixa, enquadrada na caixa do modelo com fo
 
 - O Blender recebe uma cópia temporária do GLB só com o clipe pedido (o JSON com uma animação; o BIN é o mesmo), para
   não depender de como o importador nomeia as ações.
-- Grava em `file` (padrão `.cortex/anim/<clipe>-<carimbo>.png`) e devolve o caminho, os instantes de cada coluna e a
+- Grava em `file` (padrão `.cortex/anim/<clipe>-<carimbo>.png`; o destino é sobrescrito, então precisa terminar em
+  `.png` e ficar dentro do projeto, e a recusa vem antes de chamar o Blender) e devolve o caminho, os instantes de cada coluna e a
   imagem.
 - Requer Blender (o mesmo localizador do `inspect_assets`).
 
