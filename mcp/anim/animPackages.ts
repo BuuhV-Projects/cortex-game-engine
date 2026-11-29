@@ -51,7 +51,9 @@ export async function listAnimLibraries(projectRoot: string): Promise<AnimLibrar
   for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!entry.isDirectory() || !PACKAGE_ID_RE.test(entry.name)) continue
     const m = await readManifest(projectRoot, entry.name).catch(() => null)
-    if (m?.kind === ANIMATIONS_KIND) out.push(...libraries(projectRoot, m).filter((lib) => existsSync(lib.file)))
+    // o caminho vem do manifesto: só entra o que fica dentro da pasta do pacote e existe
+    const home = join(dir, entry.name)
+    if (m?.kind === ANIMATIONS_KIND) out.push(...libraries(projectRoot, m).filter((lib) => isInside(home, lib.file) && existsSync(lib.file)))
   }
   return out
 }

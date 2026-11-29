@@ -91,7 +91,7 @@ o catálogo e o aviso de origem e licença.
 - O catálogo é gerado junto do GLB: editar um sem o outro os deixa fora de sincronia. Regerar é rodar o
   `anim_import_fbx` de novo e publicar versão nova do pacote.
 - `hipsMin` e `travel` são medidas, não rótulos: quem lê decide o corte.
-- O modal de pacotes do Studio mostra o pacote de animações com "0 materiais": o rótulo é do tipo textura e não foi
-  mexido aqui.
+- No modal de pacotes do Studio, o pacote de animações aparece com o número de bibliotecas no lugar do de materiais.
+  Fora isso o modal não muda: não lista os clipes.
 - O MCP não instala pacote: quem instala é o Studio ao abrir o projeto. Fora do Studio, a pasta precisa já estar em
   `assets/packages/`.
