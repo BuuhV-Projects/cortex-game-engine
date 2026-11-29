@@ -84,7 +84,7 @@ export class PackagesModal {
     const el = document.createElement('div')
     el.className = 'gs-field__label'
     const state = p.installedVersion === p.version
-      ? `${t('packages.installed')} · ${t('packages.materials', { n: p.materials })}`
+      ? `${t('packages.installed')} · ${p.animations > 0 ? t('packages.animations', { n: p.animations }) : t('packages.materials', { n: p.materials })}`
       : t('packages.missing')
     const lic = p.redistributable === false ? ` · ${t('packages.private')}` : ''
     el.textContent = `${p.name} @ ${p.version} — ${state}${lic} `

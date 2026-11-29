@@ -42,6 +42,7 @@
     "installed": "instalado",
     "missing": "não instalado",
     "materials": "{n} materiais",
+    "animations": "{n} bibliotecas de animação",
     "private": "licença não permite repo público",
     "stage_download": "baixando…",
     "stage_extract": "extraindo…",

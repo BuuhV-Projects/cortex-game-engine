@@ -19,6 +19,8 @@ export interface PackageListItem {
   installedVersion: string | null
   name: string
   materials: number
+  /** Bibliotecas de clipes de um pacote de animações (SPEC-0775); 0 num pacote de textura. */
+  animations: number
   redistributable: boolean | null
 }
 

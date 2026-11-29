@@ -56,13 +56,13 @@ tocado acima do limite (SPEC-0668). Não contam: dados (`.json`), assets, códig
 
 ## REGRA ABSOLUTA: assets distribuídos à parte ficam em repositório próprio (`packages` do `cortex.json`)
 
-Biblioteca de animações, pack de texturas, de sons ou de modelos é um **pacote de assets** e **fica fora do
+Biblioteca de animações, pack de texturas, de sons ou de modelos é um **package de assets** e **fica fora do
 repositório da engine**: vai para um repositório próprio, com o binário no zip do Release, e chega ao jogo pelas
 dependências do `cortex.json` (`"packages": { "<id>": "X.Y.Z" }`), instalado em `assets/packages/<id>/` (ADR-0640,
 SPEC-0641; animações: ADR-0774, SPEC-0775).
 
-Na engine ficam só as ferramentas e o código que consomem o pacote. Antes de adicionar aqui um binário ou uma pasta
-de assets, pergunte se aquilo é um pacote de assets: se for, abra o repositório dele. Os kits de `kits/` são
+Na engine ficam só as ferramentas e o código que consomem o package. Antes de adicionar aqui um binário ou uma pasta
+de assets, pergunte se aquilo é um package de assets: se for, abra o repositório dele. Os kits de `kits/` são
 anteriores à regra e ficam como estão.
 
 ## REGRA ABSOLUTA: registro ANTES do código (spec/ADR primeiro)
