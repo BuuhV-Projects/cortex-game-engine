@@ -3,9 +3,10 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
-import { readAnimations, replaceAnimations, type BakedClip } from '../../electron/renderer/glbAnimations.js'
-import { channelsEnd } from '../anim/baseClip.js'
+import { parseGlb, readAnimations, replaceAnimations, type BakedClip } from '../../electron/renderer/glbAnimations.js'
+import { readRig } from '../anim/glbSkeleton.js'
 import { buildImportScript, type ImportJob, type ImportReport } from '../anim/importScript.js'
+import { catalogClip, clipType, slimClip, type LibraryCatalog } from '../anim/libraryCatalog.js'
 import { restGlb } from '../anim/renderClip.js'
 import { runBlender } from '../assets/renderThumbnails.js'
 import { isInside } from '../context.js'
@@ -71,6 +72,7 @@ export const animImportFbxTool = defineTool({
   description:
     'Monta uma biblioteca de clipes de animação: lê os .fbx de uma pasta (e subpastas), como os do Mixamo baixados sem ' +
     'skin, e grava UM .glb com o esqueleto e um clipe por arquivo (o nome do clipe é o do arquivo). Precisa do Blender. ' +
+    'Grava também um catálogo .json ao lado (tipo = subpasta, duração, altura mínima do quadril e deslocamento) e deixa de fora o canal que não se mexe. ' +
     'Depois liste os clipes com anim_skeleton e use um deles em qualquer personagem com anim_write_clip { base, baseGlb }.',
   scope: 'project',
   schema: {
@@ -103,26 +105,34 @@ export const animImportFbxTool = defineTool({
       const report = JSON.parse(await readFile(reportPath, 'utf8')) as ImportReport
       const skipped = new Map(report.failed.map((f) => [f.fbx, f.reason]))
       const clips: Array<{ file: string; clip: BakedClip }> = []
+      const catalog: LibraryCatalog = { clips: [] }
       let skeleton: Uint8Array | undefined
       for (const job of jobs) {
         if (skipped.has(job.fbx)) continue
         const bytes = await readGlb(job.glb)
-        const [clip] = readAnimations(bytes)
-        if (!clip) {
+        const [read] = readAnimations(bytes)
+        if (!read) {
           skipped.set(job.fbx, 'o Blender não exportou animação')
           continue
         }
         skeleton ??= bytes
-        clips.push({ file: job.fbx, clip: { name: job.name, channels: clip.channels } })
+        const rig = readRig(parseGlb(bytes).json)
+        const clip = { name: job.name, channels: read.channels }
+        // o catálogo mede o clipe inteiro; o GLB leva só os canais que se mexem (SPEC-0775)
+        catalog.clips.push(catalogClip(clip, clipType(job.fbx, source), rig))
+        clips.push({ file: job.fbx, clip: slimClip(clip, rig) })
       }
       if (!skeleton) throw new Error(`nenhum .fbx de "${dir}" virou clipe:\n${skippedLines(skipped, source).join('\n')}`)
       const library = mergeLibrary(skeleton, clips)
       await mkdir(dirname(target), { recursive: true })
       await writeFile(tmp, library)
       await rename(tmp, target)
-      const lines = clips.map(({ clip }) => `- ${clip.name}: ${channelsEnd(clip.channels).toFixed(TIME_DECIMALS)} s`)
+      const catalogPath = `${target.slice(0, -GLB_EXT.length)}.json`
+      await writeFile(tmp, `${JSON.stringify(catalog, null, 1)}\n`)
+      await rename(tmp, catalogPath)
+      const lines = catalog.clips.map((c) => `- ${c.name}${c.type ? ` [${c.type}]` : ''}: ${c.duration.toFixed(TIME_DECIMALS)} s`)
       return textResult(
-        `Biblioteca gravada em ${relative(ctx.projectRoot, target).replace(/\\/g, '/')}: ${clips.length} clipe(s).\n${lines.join('\n')}\n\n` +
+        `Biblioteca gravada em ${relative(ctx.projectRoot, target).replace(/\\/g, '/')}: ${clips.length} clipe(s), com o catálogo em ${relative(ctx.projectRoot, catalogPath).replace(/\\/g, '/')}.\n${lines.join('\n')}\n\n` +
           (skipped.size ? `Pulados (${skipped.size}):\n${skippedLines(skipped, source).join('\n')}\n\n` : '') +
           'Use em um personagem com anim_write_clip { base: "<clipe>", baseGlb: "<esta biblioteca>" }.',
       )

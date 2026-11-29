@@ -33,14 +33,34 @@ const BASE_PATHS = new Set(['rotation', 'translation', 'scale'])
 /** Quantos ossos sem par a resposta do retarget lista. */
 const MAX_UNPAIRED_SHOWN = 12
 
+/** Referência a uma biblioteca de clipes da engine, e a pasta dela dentro dos kits. */
+export const ENGINE_PREFIX = 'engine:'
+const ENGINE_NAME = /^[\w-]+$/
+const ENGINE_LIBRARY_DIR = 'anim-library'
+
 /** Nome da folha da pose de descanso (sem clipe). */
 const REST_NAME = 'rest'
 
 /** Caminho absoluto do GLB, recusando o que sai do projeto. */
 export function resolveGlb(glb: string, ctx: ToolContext): string {
+  if (glb.startsWith(ENGINE_PREFIX)) throw new Error(`"${glb}": biblioteca da engine só serve para ler (anim_skeleton, baseGlb); aqui vai um .glb do projeto`)
   const file = isAbsolute(glb) ? glb : resolve(ctx.projectRoot, glb)
   if (!isInside(ctx.projectRoot, file)) throw new Error(`"${glb}" fica fora do projeto`)
   if (!file.toLowerCase().endsWith('.glb')) throw new Error(`"${glb}" não é um .glb`)
+  return file
+}
+
+/**
+ * GLB que só vai ser lido: um caminho do projeto, ou `engine:<nome>` para uma biblioteca de clipes que vem com a
+ * engine em `<kits>/anim-library/<nome>.glb` (ADR-0774, SPEC-0775).
+ */
+export function resolveSourceGlb(glb: string, ctx: ToolContext): string {
+  if (!glb.startsWith(ENGINE_PREFIX)) return resolveGlb(glb, ctx)
+  const name = glb.slice(ENGINE_PREFIX.length)
+  if (!ENGINE_NAME.test(name)) throw new Error(`"${glb}": depois de ${ENGINE_PREFIX} vem só o nome da biblioteca (letras, números, _ e -)`)
+  if (!ctx.kitsDir) throw new Error(`"${glb}": o servidor não achou a pasta de kits da engine (defina CORTEX_RESOURCES)`)
+  const file = join(ctx.kitsDir, ENGINE_LIBRARY_DIR, `${name}.glb`)
+  if (!existsSync(file)) throw new Error(`"${glb}": a engine não tem a biblioteca ${file}`)
   return file
 }
 
@@ -62,11 +82,11 @@ export const animSkeletonTool = defineTool({
     'apontam os eixos locais dele. Lista também os clipes que o GLB já tem. Use antes de anim_write_clip.',
   scope: 'project',
   schema: {
-    glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto.'),
+    glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto, ou engine:<nome> para uma biblioteca de clipes da engine (engine:mixamo).'),
     all: z.boolean().optional().describe('Lista todos os nós com nome, não só as juntas.'),
   },
   handler: async ({ glb, all }, ctx) => {
-    const file = resolveGlb(glb, ctx)
+    const file = resolveSourceGlb(glb, ctx)
     const bytes = await readGlb(file)
     const rig = readRig(parseGlb(bytes).json)
     const nodes = animatableNodes(rig, all)
@@ -83,7 +103,7 @@ export const animSkeletonTool = defineTool({
       return `- ${c.name}: ${end.toFixed(TIME_DECIMALS)} s, ${c.channels.length} canais`
     })
     return textResult(
-      `${nodes.length} nó(s) animável(is) em ${relative(ctx.projectRoot, file).replace(/\\/g, '/')}.\n\n${lines.join('\n')}\n\n` +
+      `${nodes.length} nó(s) animável(is) em ${glb.startsWith(ENGINE_PREFIX) ? glb : relative(ctx.projectRoot, file).replace(/\\/g, '/')}.\n\n${lines.join('\n')}\n\n` +
         `Clipes (${clips.length}):\n${clips.join('\n') || '- nenhum'}\n\n` +
         'O rot do anim_write_clip é nos eixos do MODELO (não nos locais do nó): giro positivo em X leva o que aponta ' +
         'para cima em direção à frente; em Y, a frente em direção à esquerda do modelo; em Z, o lado esquerdo em direção a cima (braço esquerdo sobe com Z positivo, o direito com Z negativo).',
@@ -119,7 +139,7 @@ export const animWriteClipTool = defineTool({
     base: z.string().min(1).optional().describe('Nome de um clipe do mesmo GLB do qual o clipe novo parte: todos os canais dele são copiados.'),
     blend: z.enum(['replace', 'add']).optional().describe('Só com base. replace (padrão): a pose citada entra no lugar do base, relativa ao descanso. add: o giro/deslocamento soma ao movimento do base.'),
     baseSpeed: z.number().min(MIN_BASE_SPEED).max(MAX_BASE_SPEED).optional().describe('Só com base. Velocidade com que o base é lido (2 = o dobro). Padrão 1.'),
-    baseGlb: z.string().min(1).optional().describe('Outro .glb do projeto (uma biblioteca de clipes, ou outro personagem) de onde vem o clipe base: ele é levado ao esqueleto deste GLB pelo nome dos ossos (retarget).'),
+    baseGlb: z.string().min(1).optional().describe('De onde vem o clipe base: engine:mixamo (a biblioteca de mocap da engine) ou outro .glb do projeto (uma biblioteca montada pelo anim_import_fbx, ou outro personagem). O clipe é levado ao esqueleto deste GLB pelo nome dos ossos (retarget).'),
     baseInPlace: z.boolean().optional().describe('Só com baseGlb. Tira o deslocamento horizontal do quadril (andar e correr que o jogo move).'),
     keys: z
       .array(z.object({ t: z.number().min(0).describe('Instante da pose, em segundos.'), bones: z.record(z.string(), bonePose) }))
@@ -143,7 +163,7 @@ export const animWriteClipTool = defineTool({
     let baseDuration = 0
     let retarget = ''
     if (base) {
-      const from = baseGlb ? await readGlb(resolveGlb(baseGlb, ctx)) : bytes
+      const from = baseGlb ? await readGlb(resolveSourceGlb(baseGlb, ctx)) : bytes
       const found = readAnimations(from).find((c) => c.name === base)
       if (!found) throw new Error(`${baseGlb ? `"${baseGlb}"` : 'o GLB'} não tem o clipe base "${base}" (há: ${animationNames(from).join(', ') || 'nenhum'})`)
       let clip = { name: found.name, channels: found.channels.filter((c) => BASE_PATHS.has(c.path)) }
