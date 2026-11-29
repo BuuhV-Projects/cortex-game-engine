@@ -1,3 +1,10 @@
+## [1.6.3](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.6.2...v1.6.3) (2026-11-29)
+
+
+### Performance Improvements
+
+* **cook:** o basisu nativo encoda toda textura, com várias ao mesmo tempo (SPEC-0763) ([#122](https://github.com/BuuhV-Projects/cortex-game-engine/issues/122)) ([cd9f5ef](https://github.com/BuuhV-Projects/cortex-game-engine/commit/cd9f5eff57b9184ac33672c37381da026abda087))
+
 ## [1.6.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.6.1...v1.6.2) (2026-11-28)
 
 
