@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { animationNames, buildGlb, parseGlb } from '../../electron/renderer/glbAnimations.js'
 import { resolveBones, MAX_BONES, type RigBoneInput } from '../../mcp/anim/rigBones.js'
-import { absoluteImages, restGlb, viewExtent } from '../../mcp/anim/renderClip.js'
+import { buildPreviewScript } from '../../mcp/anim/previewScript.js'
+import { absoluteImages, columnTravel, restGlb, travelText, viewExtent } from '../../mcp/anim/renderClip.js'
 import { buildRigScript } from '../../mcp/anim/rigScript.js'
 import { animRigTool } from '../../mcp/tools/animRig.js'
 import type { ToolContext } from '../../mcp/toolDef.js'
@@ -74,6 +75,26 @@ describe('prévia: medida das vistas e pose de descanso', () => {
     expect(viewExtent('back', framing).horizontal).toEqual({ axis: 'X', from: 2, to: 0 })
     expect(viewExtent('side', framing)).toEqual({ horizontal: { axis: 'Z', from: -1, to: -3 }, vertical: { axis: 'Y', from: 2, to: 4 } })
     expect(viewExtent('top', framing)).toEqual({ horizontal: { axis: 'X', from: 0, to: 2 }, vertical: { axis: 'Z', from: -1, to: -3 } })
+  })
+
+  it('clipe que anda: o deslocamento da câmera por coluna vem nos eixos do modelo; câmera parada não lista nada', () => {
+    const framing = { center: [0, 0, 1] as [number, number, number], scale: 2 }
+    expect(columnTravel(framing)).toEqual([])
+    expect(columnTravel({ ...framing, travel: [[0, 0, 0], [0, 0, 0]] })).toEqual([])
+    // Blender (x, y) → modelo (x, −y): andar para −Y no Blender é andar para a frente (+Z)
+    expect(columnTravel({ ...framing, travel: [[0, 0, 0], [0.5, -2, 0]] })).toEqual([{ x: 0, z: 0 }, { x: 0.5, z: 2 }])
+  })
+
+  it('o deslocamento vai por extenso, um quadro numerado de cada vez', () => {
+    expect(travelText([{ x: 0, z: 0 }, { x: -0.234, z: 1.2 }])).toBe('quadro 1: x=0.00, z=0.00; quadro 2: x=-0.23, z=1.20')
+  })
+
+  it('o script acompanha pela média das juntas, só acima do limiar, e soma o pulo ao quadro', () => {
+    const script = buildPreviewScript({ glbPath: 'a.glb', outPng: 'a.png', framingPath: 'f.json', workDir: 'w', frames: 6, views: ['front'], size: 256, animated: true, skeleton: false })
+    expect(script).toContain('FOLLOW_MIN = 0.15')
+    expect(script).toContain('extent += rise')
+    expect(script).toContain("'travel': [[t.x, t.y, t.z] for t in travel]")
+    expect(script).toContain('cam.location = center + travel[i]')
   })
 
   it('restGlb tira as animações e deixa os nós', () => {
