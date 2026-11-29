@@ -10,10 +10,19 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { convertGlbTextures } from './ktx2-glb.mjs';
 import { ERR_NATIVE_ENCODER_FAILED, ERR_NATIVE_ENCODER_MISSING } from './encode-ktx2-native.mjs';
-import { assetUrl, COOKED_TEXTURE_EXT, cookLooseTexture, looseStats, planCookTextures, writeCookedManifest } from './cook-textures.mjs';
+import {
+  assetUrl,
+  COOKED_TEXTURE_EXT,
+  cookLooseTexture,
+  looseStats,
+  planCookTextures,
+  writeCacheFile,
+  writeCookedManifest,
+} from './cook-textures.mjs';
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
@@ -35,6 +44,30 @@ const COOK_VERSION = 'cook-v5';
  */
 const nativeMissing = (stats) =>
   (stats.texKeptReasons[ERR_NATIVE_ENCODER_MISSING] ?? 0) + (stats.texKeptReasons[ERR_NATIVE_ENCODER_FAILED] ?? 0);
+
+/** Soma as texturas mantidas de um GLB (`own`) nas do export. */
+function mergeKept(stats, own) {
+  stats.texKept += own.texKept;
+  for (const [reason, count] of Object.entries(own.texKeptReasons)) {
+    stats.texKeptReasons[reason] = (stats.texKeptReasons[reason] ?? 0) + count;
+  }
+}
+
+/**
+ * Teto do padrão de tarefas: cada uma pode ter um GLB grande aberto e um processo do basisu, e acima de ~8 o ganho de
+ * tempo é pequeno (16 texturas: 26 s com 6, 19 s com 12, SPEC-0763). O `CORTEX_COOK_JOBS` passa dele.
+ */
+export const DEFAULT_MAX_COOK_JOBS = 8;
+
+/**
+ * Arquivos cozinhando ao mesmo tempo: `CORTEX_COOK_JOBS` (inteiro ≥ 1) ou os núcleos da máquina até
+ * `DEFAULT_MAX_COOK_JOBS` (SPEC-0763). Cada tarefa no encode é um processo do basisu nativo, e o RDO dele roda numa
+ * thread (ADR-0764).
+ */
+export function defaultCookConcurrency(env = process.env, cores = os.availableParallelism()) {
+  const jobs = Number.parseInt(env.CORTEX_COOK_JOBS ?? '', 10);
+  return Number.isInteger(jobs) && jobs >= 1 ? jobs : Math.min(cores, DEFAULT_MAX_COOK_JOBS);
+}
 
 function walk(dir, out = []) {
   for (const name of fs.readdirSync(dir)) {
@@ -58,8 +91,17 @@ function walk(dir, out = []) {
  * soltas que a lista casa viram `<arquivo>.ktx2` e entram no manifesto; o
  * original sai do pak quando a entrada tem `replace` (padrão). Uma entrada que
  * não casa nada avisa. Os contadores `loose*` vão no `stats`.
+ * `options.concurrency` (padrão: `defaultCookConcurrency()`): quantos arquivos
+ * cozinham ao mesmo tempo (SPEC-0763). O resultado não depende dele.
  */
-export async function cookAssets(assetsDir, cookedDir, cacheDir, onProgress, include, { cookTextures = [] } = {}) {
+export async function cookAssets(
+  assetsDir,
+  cookedDir,
+  cacheDir,
+  onProgress,
+  include,
+  { cookTextures = [], concurrency = defaultCookConcurrency() } = {},
+) {
   fs.mkdirSync(cacheDir, { recursive: true });
   // texKept/texKeptReasons: texturas dos GLB convertidos NESTE export que
   // ficaram com o original, por motivo (SPEC-0750; o cook nunca reduz textura).
@@ -91,7 +133,9 @@ export async function cookAssets(assetsDir, cookedDir, cacheDir, onProgress, inc
     onProgress({ done, total, file, tex });
     await new Promise((r) => setImmediate(r));
   };
-  for (const full of all) {
+  // Um arquivo por tarefa, `concurrency` tarefas ao mesmo tempo (SPEC-0763): o basisu nativo roda fora da thread do
+  // Node. Entre os `await` tudo aqui é síncrono (contagens, manifesto, cópias), então as tarefas não se atropelam.
+  const cookOne = async (full) => {
     const rel = path.relative(assetsDir, full);
     const out = path.join(cookedDir, rel);
     fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -112,14 +156,14 @@ export async function cookAssets(assetsDir, cookedDir, cacheDir, onProgress, inc
         stats.after += fs.statSync(out).size;
       }
       done++;
-      continue;
+      return;
     }
     if (!full.toLowerCase().endsWith('.glb')) {
       fs.copyFileSync(full, out);
       stats.copied++;
       stats.after += fs.statSync(out).size;
       done++;
-      continue;
+      return;
     }
     await report(rel);
 
@@ -134,10 +178,11 @@ export async function cookAssets(assetsDir, cookedDir, cacheDir, onProgress, inc
       fs.copyFileSync(cached, out);
       stats.glbCached++;
     } else {
+      // As texturas mantidas DESTE GLB contam à parte: com várias tarefas, a contagem geral muda no meio do encode.
+      const own = { texKept: 0, texKeptReasons: {} };
       try {
         const doc = await io.read(full); // por caminho (readBinary rejeita alguns GLB)
-        const missingBefore = nativeMissing(stats);
-        const n = await convertGlbTextures(doc, (i, count) => report(rel, [i, count]), { label: rel, stats });
+        const n = await convertGlbTextures(doc, (i, count) => report(rel, [i, count]), { label: rel, stats: own });
         if (n > 0) {
           await io.write(out, doc);
           stats.glbConverted++;
@@ -148,15 +193,21 @@ export async function cookAssets(assetsDir, cookedDir, cacheDir, onProgress, inc
         // Cacheia o resultado (convertido ou não) — menos quando faltou o basisu
         // nativo: é problema de instalação, e o próximo export com o exe tem que
         // converter a textura grande em vez de reusar o GLB com o original.
-        if (nativeMissing(stats) === missingBefore) fs.copyFileSync(out, cached);
+        if (nativeMissing(own) === 0) writeCacheFile(out, cached);
       } catch (e) {
         console.warn(`[cook] ${rel}: falhou (${e.message}) — copiando original`);
         fs.copyFileSync(full, out);
       }
+      mergeKept(stats, own);
     }
     stats.after += fs.statSync(out).size;
     done++;
-  }
+  };
+  let next = 0;
+  const worker = async () => {
+    while (next < all.length) await cookOne(all[next++]);
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, all.length)) }, worker));
   writeCookedManifest(cookedDir, manifest);
   await report();
   return stats;

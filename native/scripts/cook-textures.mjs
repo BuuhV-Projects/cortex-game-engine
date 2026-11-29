@@ -175,7 +175,7 @@ export async function cookLooseTexture(full, out, entry, { cacheDir, cookVersion
       flipY: entry.flipY,
     });
     fs.writeFileSync(target, ktx2);
-    fs.copyFileSync(target, cached);
+    writeCacheFile(target, cached);
     stats.looseConverted++;
     stats.looseAfter += ktx2.length;
     return true;
@@ -190,11 +190,35 @@ export async function cookLooseTexture(full, out, entry, { cacheDir, cookVersion
   }
 }
 
+/** Contador dos temporários do cache neste processo (o nome junta o pid: dois exports não colidem). */
+let cacheTmpSeq = 0;
+
+/**
+ * Grava `src` no cache em `cached` por um temporário e `rename`: quem lê o cache nunca vê um item pela metade, nem
+ * depois de um export morto no meio da cópia ou de dois exports ao mesmo tempo (SPEC-0763). O cache é só atalho: se o
+ * rename falha (o item preso por outro processo), o temporário sai e o export segue.
+ */
+export function writeCacheFile(src, cached) {
+  const tmp = `${cached}.${process.pid}.${cacheTmpSeq++}.tmp`;
+  try {
+    fs.copyFileSync(src, tmp);
+    fs.renameSync(tmp, cached);
+  } catch (err) {
+    fs.rmSync(tmp, { force: true });
+    console.warn(`[cook] cache: não gravou ${path.basename(cached)} (${err?.message ?? err})`);
+  }
+}
+
 /** URL do original (chave do manifesto) a partir do caminho relativo à pasta `assets/` (com `/`). */
 export const assetUrl = (posixRel) => ASSETS_PREFIX + posixRel;
 
-/** Grava o manifesto em `cookedDir` quando alguma imagem converteu. */
+/**
+ * Grava o manifesto em `cookedDir` quando alguma imagem converteu. As chaves saem em ordem: com o cook em paralelo
+ * (SPEC-0763), a ordem de chegada muda a cada export, e o pak não pode depender dela.
+ */
 export function writeCookedManifest(cookedDir, manifest) {
-  if (Object.keys(manifest).length === 0) return;
-  fs.writeFileSync(path.join(cookedDir, COOKED_TEXTURES_MANIFEST), JSON.stringify(manifest, null, 2) + '\n');
+  const urls = Object.keys(manifest).sort();
+  if (urls.length === 0) return;
+  const sorted = Object.fromEntries(urls.map((url) => [url, manifest[url]]));
+  fs.writeFileSync(path.join(cookedDir, COOKED_TEXTURES_MANIFEST), JSON.stringify(sorted, null, 2) + '\n');
 }
