@@ -138,7 +138,10 @@ O Studio registra no Claude Code o MCP `cortex` (ADR-0736 do engine). Use as too
   quadros; olhe e corrija com `overwrite: true`). O clipe gravado é um clipe comum: use no `animation` do nó ou no
   mapa `animations` do player. Se o GLB já tem clipes (o `anim_skeleton` lista), PARTA DE UM: passe `base` (ex.:
   `idle`) e cite só os nós que mudam, com `blend: add` para somar ao movimento do base ou `replace` para pose
-  absoluta. Pose escrita do zero sobre o descanso sai dura.
+  absoluta. Pose escrita do zero sobre o descanso sai dura. Se o movimento que você quer não está no GLB, procure
+  numa **biblioteca de clipes** do projeto (um `.glb` montado pelo `anim_import_fbx` a partir de FBX do Mixamo; o
+  `anim_skeleton` dela lista os clipes) e traga com `anim_write_clip { base, baseGlb }`: o clipe é levado ao esqueleto
+  do personagem pelo nome dos ossos. Sempre confira com `anim_preview` de frente e de lado.
 - **Modelo sem esqueleto que precisa deformar** (NPC, animal, cauda, bandeira, corda): `anim_preview` sem `clip` (ver
   a malha e as medidas de cada vista) → `anim_rig` (um osso por junta: nome, pai e posição em metros; grava
   `<nome>-rigged.glb`) → `anim_preview { skeleton: true }` (conferir as juntas) → `anim_write_clip`. Peça rígida

@@ -745,7 +745,16 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   (`mcp/anim/baseClip.ts`), e as poses mexem só nos nós citados: `blend: replace` põe a pose relativa ao descanso no
   lugar do canal, `blend: add` soma o giro por cima do base (`(Wp⁻¹ · D · Wp) · base`). **Armadilhas:** com `loop`,
   o ciclo só fecha se a duração cobrir um número inteiro de voltas do base (a resposta avisa); canal de morph não é
-  copiado; o base vem do mesmo GLB (não há retarget).
+  copiado.
+- **Biblioteca de clipes e retarget** (ADR-0771, SPEC-0772): `anim_import_fbx` converte uma pasta de FBX (Mixamo sem
+  skin) num GLB só com esqueleto e um clipe por arquivo (Blender headless por arquivo, `mcp/anim/importScript.ts`; a
+  junção é o `replaceAnimations`). O `anim_write_clip` aceita `baseGlb`: o clipe base vem desse outro GLB e é levado
+  ao esqueleto de destino em Node (`mcp/anim/retarget.ts`), casando os ossos pelo nome sem o prefixo `mixamorig`:
+  `W_dst(t) = W_org(t) · W_org_descanso⁻¹ · A · W_dst_descanso`, quadril na proporção das alturas, osso auxiliar com
+  metade do giro do irmão. **Armadilhas:** o alinhamento `A` (pose T contra pose A) vale só para braço e perna;
+  aplicado à coluna e ao pescoço ele inclina o corpo, porque ali a diferença é de onde a junta foi posta; a busca do
+  Mixamo devolve clipe sentado para nomes como `Talking` e `Pointing`: conferir a prévia; os dois modelos precisam
+  olhar para +Z.
 - **Auto-rig pelo MCP** (ADR-0767, SPEC-0768): `anim_rig` cria esqueleto e skin de um GLB que não tem, com as juntas
   dadas pelo Claude (nome, pai, posição em metros). `mcp/anim/rigBones.ts` valida e completa as caudas;
   `mcp/anim/rigScript.ts` é o script do Blender (bone heat, até 4 influências, GLB novo `<nome>-rigged.glb`). O

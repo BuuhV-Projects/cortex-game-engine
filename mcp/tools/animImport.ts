@@ -1,0 +1,114 @@
+import { z } from 'zod'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
+import { readAnimations, replaceAnimations, type BakedClip } from '../../electron/renderer/glbAnimations.js'
+import { channelsEnd } from '../anim/baseClip.js'
+import { buildImportScript, type ImportJob } from '../anim/importScript.js'
+import { restGlb } from '../anim/renderClip.js'
+import { runBlender } from '../assets/renderThumbnails.js'
+import { isInside } from '../context.js'
+import { defineTool, textResult } from '../toolDef.js'
+import { readGlb } from './anim.js'
+
+/**
+ * `anim_import_fbx` (ADR-0771, SPEC-0772 §1): monta uma biblioteca de clipes (um GLB com esqueleto e um clipe por
+ * animação) a partir de uma pasta de FBX, como os do Mixamo baixados sem skin.
+ */
+
+export const MAX_FBX_FILES = 400
+const FBX_EXT = '.fbx'
+const GLB_EXT = '.glb'
+const TIME_DECIMALS = 2
+
+/** Os `.fbx` da pasta e das subpastas, em ordem de nome. */
+export async function listFbx(dir: string): Promise<string[]> {
+  const out: string[] = []
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...(await listFbx(path)))
+    else if (extname(entry.name).toLowerCase() === FBX_EXT) out.push(path)
+  }
+  return out.sort()
+}
+
+/** Nome do clipe de cada arquivo (o nome sem a extensão). Dois arquivos com o mesmo nome: erro com os dois caminhos. */
+export function clipNames(files: readonly string[]): Map<string, string> {
+  const byName = new Map<string, string>()
+  for (const file of files) {
+    const name = basename(file, extname(file))
+    const other = byName.get(name)
+    if (other) throw new Error(`dois arquivos viram o clipe "${name}": ${other} e ${file}`)
+    byName.set(name, file)
+  }
+  return byName
+}
+
+/** Junta os clipes num GLB: `first` dá o esqueleto e cada clipe entra casando os nós pelo nome. */
+export function mergeLibrary(first: Uint8Array, clips: ReadonlyArray<{ file: string; clip: BakedClip }>): Uint8Array {
+  let library = restGlb(first)
+  for (const { file, clip } of clips) {
+    try {
+      // sem o índice: o nó é o de mesmo nome no esqueleto da biblioteca
+      library = replaceAnimations(library, [{ name: clip.name, channels: clip.channels.map(({ index: _index, ...ch }) => ch) }])
+    } catch (err) {
+      throw new Error(`${file}: o esqueleto não casa com o da biblioteca (${(err as Error).message})`)
+    }
+  }
+  return library
+}
+
+export const animImportFbxTool = defineTool({
+  name: 'anim_import_fbx',
+  description:
+    'Monta uma biblioteca de clipes de animação: lê os .fbx de uma pasta (e subpastas), como os do Mixamo baixados sem ' +
+    'skin, e grava UM .glb com o esqueleto e um clipe por arquivo (o nome do clipe é o do arquivo). Precisa do Blender. ' +
+    'Depois liste os clipes com anim_skeleton e use um deles em qualquer personagem com anim_write_clip { base, baseGlb }.',
+  scope: 'project',
+  schema: {
+    dir: z.string().min(1).describe('Pasta com os .fbx, relativa à raiz do projeto.'),
+    out: z.string().min(1).describe('Caminho do .glb de saída, relativo à raiz do projeto.'),
+    overwrite: z.boolean().optional().describe('Troca a saída que já existe.'),
+  },
+  handler: async ({ dir, out, overwrite }, ctx) => {
+    const source = isAbsolute(dir) ? dir : resolve(ctx.projectRoot, dir)
+    const target = isAbsolute(out) ? out : resolve(ctx.projectRoot, out)
+    if (!isInside(ctx.projectRoot, source)) throw new Error(`"${dir}" fica fora do projeto`)
+    if (!isInside(ctx.projectRoot, target)) throw new Error(`"${out}" fica fora do projeto`)
+    if (extname(target).toLowerCase() !== GLB_EXT) throw new Error(`"${out}" não é um .glb`)
+    if (existsSync(target) && !overwrite) throw new Error(`"${out}" já existe: passe overwrite: true para trocar`)
+    if (!existsSync(source)) throw new Error(`a pasta "${dir}" não existe`)
+    const names = clipNames(await listFbx(source))
+    if (names.size === 0) throw new Error(`nenhum .fbx em "${dir}"`)
+    if (names.size > MAX_FBX_FILES) throw new Error(`arquivos demais: ${names.size} (o limite é ${MAX_FBX_FILES})`)
+
+    const work = await mkdtemp(join(tmpdir(), 'cortex-anim-import-'))
+    const tmp = `${target}.tmp-${process.pid}`
+    try {
+      const jobs: Array<ImportJob & { name: string }> = [...names].map(([name, fbx], i) => ({ name, fbx, glb: join(work, `${i}${GLB_EXT}`) }))
+      const script = join(work, 'import.py')
+      await writeFile(script, buildImportScript(jobs.map(({ fbx, glb }) => ({ fbx, glb }))))
+      await runBlender(ctx.blenderBin, script)
+
+      const clips: Array<{ file: string; clip: BakedClip }> = []
+      for (const job of jobs) {
+        const [clip] = readAnimations(await readGlb(job.glb))
+        if (!clip) throw new Error(`${job.fbx}: o Blender não exportou animação`)
+        clips.push({ file: job.fbx, clip: { name: job.name, channels: clip.channels } })
+      }
+      const library = mergeLibrary(await readGlb(jobs[0]!.glb), clips)
+      await mkdir(dirname(target), { recursive: true })
+      await writeFile(tmp, library)
+      await rename(tmp, target)
+      const lines = clips.map(({ clip }) => `- ${clip.name}: ${channelsEnd(clip.channels).toFixed(TIME_DECIMALS)} s`)
+      return textResult(
+        `Biblioteca gravada em ${relative(ctx.projectRoot, target).replace(/\\/g, '/')}: ${clips.length} clipe(s).\n${lines.join('\n')}\n\n` +
+          'Use em um personagem com anim_write_clip { base: "<clipe>", baseGlb: "<esta biblioteca>" }.',
+      )
+    } finally {
+      await rm(tmp, { force: true }).catch(() => undefined)
+      await rm(work, { recursive: true, force: true }).catch(() => undefined)
+    }
+  },
+})

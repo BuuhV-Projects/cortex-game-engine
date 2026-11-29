@@ -8,6 +8,7 @@ import { MAX_BASE_SPEED, MIN_BASE_SPEED, channelsEnd, loopsCleanly } from '../an
 import { DEFAULT_FPS, MAX_DURATION_S, MAX_FPS, MAX_KEYS, MIN_FPS, bakeClip, type BaseLayer } from '../anim/keyposes.js'
 import { CLIP_VIEWS, DEFAULT_CELL_PX, DEFAULT_FRAMES, MAX_CELL_PX, MAX_FRAMES, MIN_CELL_PX, MIN_FRAMES, renderClipSheet, type AxisSpan } from '../anim/renderClip.js'
 import type { Vec3 } from '../anim/quat.js'
+import { retargetClip } from '../anim/retarget.js'
 import { isInside } from '../context.js'
 import { defineTool, textResult, type ToolContext } from '../toolDef.js'
 
@@ -28,6 +29,9 @@ const SCRATCH_DIR = '.cortex'
 
 /** Canais do clipe base que o clipe novo copia (weights, de morph, fica de fora: SPEC-0770). */
 const BASE_PATHS = new Set(['rotation', 'translation', 'scale'])
+
+/** Quantos ossos sem par a resposta do retarget lista. */
+const MAX_UNPAIRED_SHOWN = 12
 
 /** Nome da folha da pose de descanso (sem clipe). */
 const REST_NAME = 'rest'
@@ -104,7 +108,9 @@ export const animWriteClipTool = defineTool({
     'trocado com overwrite. Veja os nós com anim_skeleton e o resultado com anim_preview. PREFIRA partir de um clipe ' +
     'que o GLB já tem (base): o clipe novo copia o movimento capturado dele e as poses mexem só nos nós citados, ' +
     'trocando o movimento deles (blend replace, relativo ao descanso) ou somando o giro por cima do base (blend add). ' +
-    'Ex.: aceno = base idle + poses do braço; o resto do corpo segue respirando.',
+    'Ex.: aceno = base idle + poses do braço; o resto do corpo segue respirando. O base também pode vir de OUTRO ' +
+    '.glb (baseGlb: uma biblioteca montada pelo anim_import_fbx, ou outro personagem): o clipe é levado a este ' +
+    'esqueleto pelo nome dos ossos. Liste os clipes da biblioteca com anim_skeleton.',
   scope: 'project',
   schema: {
     glb: z.string().min(1).describe('Caminho do .glb, relativo à raiz do projeto.'),
@@ -113,34 +119,48 @@ export const animWriteClipTool = defineTool({
     base: z.string().min(1).optional().describe('Nome de um clipe do mesmo GLB do qual o clipe novo parte: todos os canais dele são copiados.'),
     blend: z.enum(['replace', 'add']).optional().describe('Só com base. replace (padrão): a pose citada entra no lugar do base, relativa ao descanso. add: o giro/deslocamento soma ao movimento do base.'),
     baseSpeed: z.number().min(MIN_BASE_SPEED).max(MAX_BASE_SPEED).optional().describe('Só com base. Velocidade com que o base é lido (2 = o dobro). Padrão 1.'),
+    baseGlb: z.string().min(1).optional().describe('Outro .glb do projeto (uma biblioteca de clipes, ou outro personagem) de onde vem o clipe base: ele é levado ao esqueleto deste GLB pelo nome dos ossos (retarget).'),
+    baseInPlace: z.boolean().optional().describe('Só com baseGlb. Tira o deslocamento horizontal do quadril (andar e correr que o jogo move).'),
     keys: z
       .array(z.object({ t: z.number().min(0).describe('Instante da pose, em segundos.'), bones: z.record(z.string(), bonePose) }))
-      .min(1)
-      .max(MAX_KEYS),
+      .max(MAX_KEYS)
+      .optional()
+      .describe('Poses-chave. Pode faltar quando há base: o clipe novo é o base, sem ajuste.'),
     loop: z.boolean().optional().describe('O clipe é um ciclo: o fim emenda no começo.'),
     ease: z.enum(['smooth', 'linear']).optional().describe('smooth (padrão): spline que passa pelas chaves sem parar; linear.'),
     fps: z.number().min(MIN_FPS).max(MAX_FPS).optional().describe(`Amostras por segundo. Padrão ${DEFAULT_FPS}.`),
     overwrite: z.boolean().optional().describe('Troca o clipe que já existe com esse nome.'),
   },
-  handler: async ({ glb, overwrite, base, blend, baseSpeed, duration, ...rest }, ctx) => {
+  handler: async ({ glb, overwrite, base, blend, baseSpeed, baseGlb, baseInPlace, duration, keys, ...rest }, ctx) => {
     const file = resolveGlb(glb, ctx)
     const bytes = await readGlb(file)
     const exists = animationNames(bytes).includes(rest.name)
     if (exists && !overwrite) throw new Error(`o GLB já tem o clipe "${rest.name}": passe overwrite: true para trocar, ou use outro nome`)
-    if (!base && (blend !== undefined || baseSpeed !== undefined)) throw new Error('blend e baseSpeed só valem com base')
+    if (!base && (blend !== undefined || baseSpeed !== undefined || baseGlb !== undefined)) throw new Error('blend, baseSpeed e baseGlb só valem com base')
+    if (!baseGlb && baseInPlace !== undefined) throw new Error('baseInPlace só vale com baseGlb')
+    const rig = readRig(parseGlb(bytes).json)
     let layer: BaseLayer | undefined
     let baseDuration = 0
+    let retarget = ''
     if (base) {
-      const found = readAnimations(bytes).find((c) => c.name === base)
-      if (!found) throw new Error(`o GLB não tem o clipe base "${base}" (há: ${animationNames(bytes).join(', ') || 'nenhum'})`)
-      layer = { clip: { name: found.name, channels: found.channels.filter((c) => BASE_PATHS.has(c.path)) }, blend, speed: baseSpeed }
+      const from = baseGlb ? await readGlb(resolveGlb(baseGlb, ctx)) : bytes
+      const found = readAnimations(from).find((c) => c.name === base)
+      if (!found) throw new Error(`${baseGlb ? `"${baseGlb}"` : 'o GLB'} não tem o clipe base "${base}" (há: ${animationNames(from).join(', ') || 'nenhum'})`)
+      let clip = { name: found.name, channels: found.channels.filter((c) => BASE_PATHS.has(c.path)) }
+      if (baseGlb) {
+        const moved = retargetClip(clip, readRig(parseGlb(from).json), rig, { inPlace: baseInPlace })
+        clip = moved.clip
+        const shown = moved.unpaired.slice(0, MAX_UNPAIRED_SHOWN).join(', ')
+        retarget = ` Retarget de "${baseGlb}": ${moved.paired} osso(s) casados` + (moved.unpaired.length ? `; sem par: ${shown}${moved.unpaired.length > MAX_UNPAIRED_SHOWN ? ', …' : ''}.` : '.')
+      }
+      layer = { clip, blend, speed: baseSpeed }
       baseDuration = channelsEnd(layer.clip.channels)
     }
     const length = duration ?? (baseDuration > 0 ? baseDuration / (baseSpeed ?? 1) : undefined)
     if (length === undefined) throw new Error(base ? `duration: o clipe base "${base}" não tem duração, informe uma` : 'duration: obrigatória sem base')
     if (length > MAX_DURATION_S) throw new Error(`duration: ${length.toFixed(TIME_DECIMALS)} s passa de ${MAX_DURATION_S} s`)
-    const spec = { ...rest, duration: length }
-    const clip = bakeClip(spec, readRig(parseGlb(bytes).json), layer)
+    const spec = { ...rest, keys: keys ?? [], duration: length }
+    const clip = bakeClip(spec, rig, layer)
     const out = replaceAnimations(bytes, [clip])
     // grava ao lado e renomeia por cima: uma falha no meio não deixa o GLB do jogo pela metade
     const tmp = `${file}.tmp-${process.pid}`
@@ -156,6 +176,7 @@ export const animWriteClipTool = defineTool({
       `Clipe "${spec.name}" ${exists ? 'trocado' : 'criado'} em ${relative(ctx.projectRoot, file).replace(/\\/g, '/')}: ` +
         `${Number(spec.duration.toFixed(TIME_DECIMALS))} s, ${clip.channels.length} canal(is), ${samples} amostras${spec.loop ? ', ciclo' : ''}.` +
         (layer ? ` Base "${base}" (${blend ?? 'replace'}): ${layer.clip.channels.length} canal(is) copiados.` : '') +
+        retarget +
         (layer && spec.loop && !loopsCleanly(spec.duration, baseSpeed ?? 1, baseDuration)
           ? ` ATENÇÃO: o ciclo não fecha, a duração não cobre um número inteiro de voltas do base (${baseDuration.toFixed(TIME_DECIMALS)} s).`
           : '') +
