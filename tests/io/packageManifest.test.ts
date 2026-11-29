@@ -48,6 +48,24 @@ describe('parsePackageManifest', () => {
     expect(() => parsePackageManifest({ ...base(), kind: 'models' })).toThrow(/kind/);
   });
 
+  it('aceita pacote de animações com as bibliotecas e sem materiais (SPEC-0775)', () => {
+    const { materials: _materials, ...rest } = base();
+    const m = parsePackageManifest({ ...rest, id: 'cortex-mixamo-animations', kind: 'animations', animations: [{ id: 'mixamo', name: 'Mixamo', glb: 'mixamo.glb' }] });
+    expect(m.animations).toEqual([{ id: 'mixamo', name: 'Mixamo', glb: 'mixamo.glb' }]);
+    expect(m.materials).toEqual([]);
+    expect(parsePackageManifest(base()).animations).toEqual([]);
+  });
+
+  it('pacote de animações: recusa sem biblioteca, com material, e biblioteca que não é .glb ou sai da pasta', () => {
+    const { materials, ...rest } = base();
+    const anim = (animations: unknown[], extra: object = {}): unknown => ({ ...rest, kind: 'animations', animations, ...extra });
+    expect(() => parsePackageManifest(anim([]))).toThrow(/animations: pacote de animações precisa de pelo menos uma biblioteca/);
+    expect(() => parsePackageManifest(anim([{ id: 'a', name: 'A', glb: 'a.glb' }], { materials }))).toThrow(/não traz materiais/);
+    expect(() => parsePackageManifest(anim([{ id: 'a', name: 'A', glb: 'a.fbx' }]))).toThrow(/a biblioteca é um \.glb/);
+    expect(() => parsePackageManifest(anim([{ id: 'a', name: 'A', glb: '../a.glb' }]))).toThrow(/relativo/);
+    expect(() => parsePackageManifest({ ...base(), animations: [{ id: 'a', name: 'A', glb: 'a.glb' }] })).toThrow(/pacote de textura não traz bibliotecas/);
+  });
+
   it('valida o sha256 do archive', () => {
     expect(() =>
       parsePackageManifest({ ...base(), archive: { file: 'x.zip', sha256: 'abc', bytes: 1 } }),
