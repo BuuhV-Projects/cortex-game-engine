@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.6.3...v1.7.0) (2026-11-29)
+
+
+### Features
+
+* **mcp:** animação por IA por poses-chave (anim_skeleton, anim_write_clip, anim_preview) ([#123](https://github.com/BuuhV-Projects/cortex-game-engine/issues/123)) ([7ac01f6](https://github.com/BuuhV-Projects/cortex-game-engine/commit/7ac01f6d8056febc2712217d46b89f55cca35b0b))
+
 ## [1.6.3](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.6.2...v1.6.3) (2026-11-29)
 
 
