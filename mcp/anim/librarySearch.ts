@@ -15,9 +15,11 @@ export const POSTURES: readonly Posture[] = ['standing', 'low', 'ground']
 /** A partir desta fração da altura de descanso o quadril está em pé; abaixo de `LOW_MIN`, no chão. */
 const STANDING_MIN = 0.72
 const LOW_MIN = 0.4
-/** Menor palavra (já sem o sufixo) que casa por começo. */
+/** Menor raiz aceita: abaixo disso a palavra fica inteira (`die` não vira `di`). */
 const MIN_STEM = 3
-const SUFFIX = /(ing|e|s)$/
+const SUFFIX = /(ing|ed|es|e|s)$/
+/** Consoante dobrada no fim da raiz (`hitt`, `runn`, `jogg`). */
+const DOUBLED_END = /([b-df-hj-np-tv-z])\1$/
 /** Palavras da busca que dizem a postura: com uma delas, em pé deixa de ser a preferência. */
 const POSTURE_WORDS: Record<string, Posture> = {
   sit: 'low', sitting: 'low', seated: 'low', crouch: 'low', crouched: 'low', crouching: 'low', kneel: 'low', kneeling: 'low',
@@ -50,16 +52,18 @@ export function words(text: string): string[] {
   return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
 }
 
+/** Raiz da palavra: sem o sufixo e sem a consoante dobrada que ele deixa (`hitting` → `hit`, `waving` → `wav`). */
 const stem = (word: string): string => {
-  const cut = word.replace(SUFFIX, '')
+  const cut = word.replace(SUFFIX, '').replace(DOUBLED_END, '$1')
   return cut.length >= MIN_STEM ? cut : word
 }
 
-/** Duas palavras casam: iguais, ou uma é o começo da outra depois de tirar `ing`, `e` e `s` do fim. */
+/**
+ * Duas palavras casam quando têm a mesma raiz: `wave` e `Waving`, `hit` e `Hitting`, `punch` e `Punches`. Começo
+ * igual não basta: `run` não casa `runway`, nem `head` casa `Headbutt`.
+ */
 export function sameWord(a: string, b: string): boolean {
-  if (a === b) return true
-  const [x, y] = [stem(a), stem(b)]
-  return x.length >= MIN_STEM && y.length >= MIN_STEM && (x.startsWith(y) || y.startsWith(x))
+  return a === b || stem(a) === stem(b)
 }
 
 /**

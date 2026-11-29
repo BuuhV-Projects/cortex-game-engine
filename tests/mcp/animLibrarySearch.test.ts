@@ -25,6 +25,12 @@ describe('busca no catálogo', () => {
     expect(sameWord('punch', 'punching')).toBe(true)
     expect(sameWord('sit', 'sitting')).toBe(true)
     expect(sameWord('run', 'rifle')).toBe(false)
+    // consoante dobrada e plural casam; só o começo igual, não
+    expect(sameWord('hit', 'hitting')).toBe(true)
+    expect(sameWord('jog', 'jogging')).toBe(true)
+    expect(sameWord('punches', 'punch')).toBe(true)
+    expect(sameWord('run', 'runway')).toBe(false)
+    expect(sameWord('head', 'headbutt')).toBe(false)
     expect(bestMatch(shipped(), 'wave')?.name).toBe('Waving')
     expect(bestMatch(shipped(), 'punch')?.name).toBe('Punching')
   })

@@ -25,9 +25,10 @@ mocap não for suficiente, criar algo novo.
 
 - Lê o catálogo `.json` ao lado do GLB. Sem catálogo, lista os clipes do GLB só com nome e duração.
 - A postura sai do `hipsMin`: a partir de 0,72 é `standing` (correr abaixa o quadril para uns 0,8; sentado fica por volta de 0,6); de 0,4 a 0,72 é `low`; abaixo é `ground`.
-- **Casamento:** a busca e os nomes são quebrados em palavras, sem caixa. Uma palavra casa se é igual, ou se uma é o
-  começo da outra depois de tirar `ing`, `e` e `s` do fim (`wave` casa `Waving`, `punch` casa `Punching`), com pelo
-  menos três letras. O tipo do clipe também conta como palavra.
+- **Casamento:** a busca e os nomes são quebrados em palavras, sem caixa. Duas palavras casam quando têm a mesma
+  raiz: tira-se `ing`, `ed`, `es`, `e` ou `s` do fim e a consoante dobrada que sobra (`wave` casa `Waving`, `hit` casa
+  `Hitting`, `punch` casa `Punches`); raiz com menos de três letras não vale, e a palavra fica inteira. Só o começo
+  igual não casa: `run` não acha `runway`, nem `head` acha `Headbutt`. O tipo do clipe também conta como palavra.
 - **Ordem:** primeiro os que casam todas as palavras; depois mais palavras casadas; depois a postura pedida (ou em pé,
   se a busca não fala de postura); depois o nome com menos palavras sobrando.
 - A resposta é uma tabela com nome, tipo, duração, postura e se o clipe anda (e quanto). Sem busca, traz os tipos com

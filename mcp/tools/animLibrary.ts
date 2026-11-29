@@ -2,15 +2,13 @@ import { z } from 'zod'
 import type { CatalogClip, LibraryCatalog } from '../anim/libraryCatalog.js'
 import { POSTURES, postureOf, readCatalog, searchCatalog, type Posture } from '../anim/librarySearch.js'
 import { defineTool, textResult } from '../toolDef.js'
-import { resolveSourceGlb } from './anim.js'
+import { DEFAULT_LIBRARY, resolveSourceGlb } from './anim.js'
 
 /**
  * `anim_library` (SPEC-0776): procura um movimento na biblioteca de clipes (a da engine, ou um GLB do projeto) pelo
  * catálogo que acompanha o GLB.
  */
 
-/** A biblioteca de mocap que vem com a engine (ADR-0774). */
-export const DEFAULT_LIBRARY = 'engine:mixamo'
 export const DEFAULT_LIMIT = 12
 export const MAX_LIMIT = 100
 /** Abaixo disto (m) o clipe é "no lugar". */

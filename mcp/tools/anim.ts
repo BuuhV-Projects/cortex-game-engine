@@ -113,8 +113,9 @@ export const animSkeletonTool = defineTool({
   },
 })
 
-/** A biblioteca onde o baseSearch procura quando baseGlb não vem, e o clipe do próprio GLB que serve de base na queda. */
-const SEARCH_LIBRARY = 'engine:mixamo'
+/** Biblioteca de mocap que acompanha a engine (ADR-0774): padrão do anim_library e do baseSearch. */
+export const DEFAULT_LIBRARY = 'engine:mixamo'
+/** Clipe do personagem usado de base quando nenhum mocap casa com a busca. */
 const OWN_IDLE = /^idle$/i
 /** Quantos clipes próximos a resposta cita quando nenhum casa. */
 const MAX_NEAR_SHOWN = 6
@@ -134,7 +135,7 @@ interface BaseArgs {
  * @throws Error se nada casa e não há poses para criar o movimento.
  */
 async function pickBase(search: string, args: BaseArgs, ownClips: readonly string[], ctx: ToolContext): Promise<{ args: BaseArgs; note: string }> {
-  const library = args.baseGlb ?? SEARCH_LIBRARY
+  const library = args.baseGlb ?? DEFAULT_LIBRARY
   let near: string[] = []
   let why = `nenhum mocap de ${library} casa com "${search}"`
   try {
