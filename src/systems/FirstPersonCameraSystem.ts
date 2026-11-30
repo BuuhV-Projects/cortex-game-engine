@@ -201,6 +201,9 @@ export class FirstPersonCameraSystem extends System {
       // frame livre (pulo fantasma ao despausar) — SPEC-0156.
       this.prevJump = true;
       this.actions?.consume('jump');
+      // pausado não corre: quem lê `sprinting` (animação, balanço da arma) não mostra corrida no menu (SPEC-0788)
+      this._sprinting = false;
+      this.sprintLatched = false;
       return;
     }
 

@@ -29,9 +29,9 @@ function fakeActions(state: { forward: number; sprintPressed: boolean; sprintDow
 }
 
 function setup(sprintSpeed?: number) {
-  const state = { forward: 1, sprintPressed: false, sprintDown: false };
+  const state = { forward: 1, sprintPressed: false, sprintDown: false, paused: false };
   const sys = new FirstPersonCameraSystem(new THREE.PerspectiveCamera(), noKeys as never, canvas as unknown as HTMLElement,
-    { moveSpeed: WALK, sprintSpeed, actions: fakeActions(state) as never });
+    { moveSpeed: WALK, sprintSpeed, actions: fakeActions(state) as never, pauseWhen: () => state.paused });
   const player = new Entity();
   const t = new TransformComponent();
   player.addComponent(t);
@@ -79,5 +79,28 @@ describe('FirstPersonCameraSystem — corrida (SPEC-0788)', () => {
     const { state, step } = setup(SPRINT);
     state.sprintDown = true;
     expect(step()).toBeCloseTo(SPRINT * DT_S);
+  });
+
+  it('toque no mesmo quadro sem movimento não arma a corrida', () => {
+    const { sys, state, step } = setup(SPRINT);
+    state.forward = 0;
+    state.sprintPressed = true;
+    step();
+    expect(sys.sprinting).toBe(false);
+    state.forward = 1;
+    state.sprintPressed = false;
+    expect(step()).toBeCloseTo(WALK * DT_S);
+  });
+
+  it('pausado não corre e a corrida não volta sozinha ao despausar', () => {
+    const { sys, state, step } = setup(SPRINT);
+    state.sprintPressed = true;
+    step();
+    state.sprintPressed = false;
+    state.paused = true;
+    step();
+    expect(sys.sprinting).toBe(false);
+    state.paused = false;
+    expect(step()).toBeCloseTo(WALK * DT_S);
   });
 });
