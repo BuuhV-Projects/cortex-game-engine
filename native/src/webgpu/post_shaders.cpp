@@ -112,6 +112,8 @@ const char* const kAoWgsl = R"WGSL(
 
 const SKY_DEPTH : f32 = 1.0;
 const AO_BIAS : f32 = 0.025;      // fração do raio: evita a auto-oclusão do plano
+// fração da distância: o erro da profundidade cresce com ela, e o chão longe se ocluía em faixas (SPEC-0791)
+const AO_DEPTH_BIAS : f32 = 0.002;
 const AO_EPS : f32 = 1e-4;
 const TWO_PI : f32 = 6.2831853;
 const BLUR_RADIUS : i32 = 2;      // 5×5 texels de meia resolução
@@ -151,7 +153,15 @@ fn fsAo(in : VOut) -> @location(0) vec4f {
   if (d >= SKY_DEPTH) { return vec4f(1.0); }
   let p = viewFromDepth(in.uv, d);
   let texel = 1.0 / vec2f(textureDimensions(depthTex));
-  let nc = cross(viewAt(in.uv + vec2f(texel.x, 0.0)) - p, viewAt(in.uv + vec2f(0.0, texel.y)) - p);
+  // normal pelo vizinho de MENOR diferença em cada eixo: a diferença de um lado só entortava a normal em ângulo
+  // rasante e em borda (faixas no chão plano, SPEC-0791)
+  let px = viewAt(in.uv + vec2f(texel.x, 0.0));
+  let mx = viewAt(in.uv - vec2f(texel.x, 0.0));
+  let py = viewAt(in.uv + vec2f(0.0, texel.y));
+  let my = viewAt(in.uv - vec2f(0.0, texel.y));
+  let ddx = select(p - mx, px - p, abs(px.z - p.z) < abs(p.z - mx.z));
+  let ddy = select(p - my, py - p, abs(py.z - p.z) < abs(p.z - my.z));
+  let nc = cross(ddx, ddy);
   var n = vec3f(0.0, 0.0, 1.0);
   if (dot(nc, nc) > AO_EPS * AO_EPS) { n = normalize(nc); }
   if (dot(n, p) > 0.0) { n = -n; }
@@ -163,13 +173,14 @@ fn fsAo(in : VOut) -> @location(0) vec4f {
   let b = cross(n, t);
   let radius = pfx.ao.y;
   let count = i32(pfx.ao.z);
+  let bias = AO_BIAS * radius + AO_DEPTH_BIAS * abs(p.z);
   var occ = 0.0;
   for (var i = 0; i < count; i++) {
     let k = kernel[i].xyz;
     let s = p + (t * k.x + b * k.y + n * k.z) * radius;
     let sz = viewAt(projectToUv(s)).z;
     let range = smoothstep(0.0, 1.0, radius / max(abs(p.z - sz), AO_EPS));
-    occ += select(0.0, 1.0, sz >= s.z + AO_BIAS * radius) * range;
+    occ += select(0.0, 1.0, sz >= s.z + bias) * range;
   }
   return vec4f(vec3f(1.0 - occ / f32(max(count, 1))), 1.0);
 }
