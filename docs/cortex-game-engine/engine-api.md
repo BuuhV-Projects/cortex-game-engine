@@ -909,6 +909,10 @@ delas não chega mais ao `Object3D`. Para mover uma: `Object3DSyncSystem.unfreez
 > scene.add(car);
 > await buildScene(game.scene, [level], { world: game.world });
 > ```
+>
+> Para **nó do `level.json`** que o jogo procura pelo nome (`getObjectByName`), mexe ou usa como parede de raycast,
+> use o campo `"dynamic": true` no nó (SPEC-0799): ele fica fora da fusão e mantém o nome. Dá para marcar nas
+> definições antes do build: `nodes.map((n) => ids.has(n.id) ? { ...n, dynamic: true } : n)`.
 
 > ⚠️ **Enfeite que não deve colidir = SEM `collider`** (Física: Nenhum), nunca
 > `solid: false`. `solid: false` é gatilho: o nó sai da fusão e vira draw próprio
