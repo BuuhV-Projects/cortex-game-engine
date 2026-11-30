@@ -214,7 +214,8 @@ fn fsBlur(in : VOut) -> @location(0) vec4f {
 // Raios de sol/lua (SPEC-0793), em meia resolução: `fsMask` (céu × disco do
 // astro + luminância HDR acima do limiar) e `fsRadial` (desfoque radial em
 // direção ao astro, GPU Gems 3, na conta do `radialBlur` do three). Constantes =
-// as de post_math.h (kSunDisc*, kShaftLumThreshold, kShaftExposure).
+// as de post_math.h (kSunDisc*, kShaftLumThreshold, kShaftHalo*, kShaftExposure); o céu
+// claro só conta no halo em volta do astro (SPEC-0801).
 const char* const kGodraysWgsl = R"WGSL(
 @group(0) @binding(0) var depthTex : texture_depth_2d;
 @group(0) @binding(1) var<uniform> pfx : Post;
@@ -225,6 +226,8 @@ const SKY_DEPTH : f32 = 1.0;
 const SUN_DISC_INNER : f32 = 0.02;
 const SUN_DISC_OUTER : f32 = 0.08;
 const SHAFT_LUM_THRESHOLD : f32 = 1.0;
+const SHAFT_HALO_INNER : f32 = 0.15;
+const SHAFT_HALO_OUTER : f32 = 0.35;
 const SHAFT_EXPOSURE : f32 = 5.0;
 const LUMA : vec3f = vec3f(0.2126, 0.7152, 0.0722);
 
@@ -244,7 +247,8 @@ fn vs(@builtin(vertex_index) i : u32) -> VOut {
 
 fn shaftMask(depth : f32, distanceToSun : f32, lum : f32) -> f32 {
   if (depth < SKY_DEPTH) { return 0.0; }
-  return 1.0 - smoothstep(SUN_DISC_INNER, SUN_DISC_OUTER, distanceToSun) + max(lum - SHAFT_LUM_THRESHOLD, 0.0);
+  let halo = 1.0 - smoothstep(SHAFT_HALO_INNER, SHAFT_HALO_OUTER, distanceToSun);
+  return 1.0 - smoothstep(SUN_DISC_INNER, SUN_DISC_OUTER, distanceToSun) + max(lum - SHAFT_LUM_THRESHOLD, 0.0) * halo;
 }
 
 @fragment
