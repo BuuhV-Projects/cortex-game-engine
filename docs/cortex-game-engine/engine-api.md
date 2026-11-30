@@ -1850,7 +1850,7 @@ O engine é WebGPU-only, então **não** existe `EffectComposer` (esse é WebGL)
 **PostFX: efeitos de profundidade (opt-in, ADR-0789).** Desligados sem o campo; navegador (TSL) e host nativo (C++) com paridade aproximada.
 - `ao?: AOConfig`: oclusão de ambiente pela profundidade, em meia resolução. `{ intensity = 1, radius = 1 (m), samples = 8 }` (host: até 16).
 - `heightFog?: HeightFogConfig`: neblina de altura com dispersão do sol/lua. `{ color = 0xb0b8c0, density = 0.02, baseHeight = 0, falloff = 0.1, scatterColor, scatter = 0 (g, até 0,95), maxOpacity = 1, source? }`.
-- `sunShafts?: SunShaftsConfig`: raios de sol/lua em tela. `{ source (DirectionalLight, obrigatório), intensity = 1, decay = 0.95, weight = 0.4, samples = 32 (host: até 64), color = branco }`. A `source` também dá a direção da dispersão da neblina quando ela não tem a própria.
+- `sunShafts?: SunShaftsConfig`: raios de sol/lua em tela. `{ source (DirectionalLight, obrigatório), intensity = 1, decay = 0.95, weight = 0.4, samples = 32 (host: até 64), color = branco, maxLuminance = 0 }`. `maxLuminance` é o teto da luminância HDR do céu na máscara (0 = sem teto): com céu HDRI de dia, use de 2 a 8 para o sol não lavar a tela (SPEC-0803). A `source` também dá a direção da dispersão da neblina quando ela não tem a própria.
 - Ao vivo: `setAO(partial)`, `setHeightFog(partial)`, `setSunShafts(partial)` (intensidade ou densidade 0 desliga sem recompilar) e `setExposure(v)` (vale também sem efeito de profundidade).
 - `Renderer.renderSceneHDRFrame(scene, camera, withDepth)` → `{ color, depth }` (uso interno do pós nativo).
 Receita:
