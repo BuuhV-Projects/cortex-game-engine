@@ -181,12 +181,13 @@ export class PostFX {
     // PARIDADE com o Studio (o bloom LDR, sobre a imagem já tonemapeada, saía
     // fraco — ADR-0149). Quem aplica ACES é o composite do host, depois do bloom.
     if (this._native) {
-      const cfg = options.bloom === true ? {} : (options.bloom || {});
+      // sem `bloom` não há bloom, igual ao navegador (SPEC-0797): força 0 no composite do host
+      const cfg = options.bloom === true ? {} : (options.bloom || null);
       const vig = options.vignette === true ? {} : (options.vignette || null);
       this._nativeConfig = {
-        strength: cfg.strength ?? 0.8,
-        threshold: cfg.threshold ?? 0,
-        radius: cfg.radius ?? 0,
+        strength: cfg ? (cfg.strength ?? 0.8) : 0,
+        threshold: cfg?.threshold ?? 0,
+        radius: cfg?.radius ?? 0,
         exposure: options.exposure ?? renderer.threeRenderer.toneMappingExposure,
         vignette: vig !== null,
         vignetteIntensity: vig?.intensity ?? 1,
