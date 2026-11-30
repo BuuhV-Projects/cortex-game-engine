@@ -1,3 +1,15 @@
+# [1.16.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.15.0...v1.16.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **engine:** pausado não corre (zera a corrida na pausa) e teste do toque sem movimento (SPEC-0788) ([6955856](https://github.com/BuuhV-Projects/cortex-game-engine/commit/6955856ec4dee9d3dec8ec482ea81c5392730f36))
+
+
+### Features
+
+* **engine:** corrida na câmera de 1ª pessoa, opt-in por sprintSpeed (SPEC-0788) ([c9f17d3](https://github.com/BuuhV-Projects/cortex-game-engine/commit/c9f17d338875e678bddfabf95302bdf0d4b310d0))
+
 # [1.15.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.14.0...v1.15.0) (2026-11-30)
 
 
