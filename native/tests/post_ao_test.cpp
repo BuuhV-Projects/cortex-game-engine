@@ -43,7 +43,16 @@ void testPostAoBlurBilateralECeu() {
   CHECK(wgsl.find("const BLUR_SHARPNESS : f32 = 40.0;") != std::string::npos);          // = kAoBlurSharpness
   // SPEC-0791: viés que cresce com a distância e normal pelo vizinho de menor diferença (faixas no chão plano)
   CHECK(wgsl.find("let bias = AO_BIAS * radius + AO_DEPTH_BIAS * abs(p.z);") != std::string::npos);
-  CHECK(wgsl.find("abs(px.z - p.z) < abs(p.z - mx.z)") != std::string::npos);
+  CHECK(wgsl.find("abs(plus.z - p.z) < abs(p.z - minus.z)") != std::string::npos);
+  // a normal não tem limiar fixo (SPEC-0802): com ele o chão perto da câmera caía na normal de reserva
+  CHECK(wgsl.find("if (dot(nc, nc) > 0.0) { n = normalize(nc); }") != std::string::npos);
+  CHECK(wgsl.find("dot(nc, nc) > AO_EPS") == std::string::npos);
+  // centro e vizinhos lidos por texel inteiro, nunca pela UV do canto de 4 texels (SPEC-0802)
+  CHECK(wgsl.find("vec2i(uv * vec2f(size) - vec2f(0.5))") != std::string::npos);
+  CHECK(wgsl.find("viewAtTexel(c + vec2i(1, 0)), viewAtTexel(c - vec2i(1, 0))") != std::string::npos);
+  CHECK(wgsl.find("viewAt(in.uv") == std::string::npos);
+  // amostra que projeta fora da tela é ignorada, não conta como oculta (SPEC-0802)
+  CHECK(wgsl.find("if (any(suv < vec2f(0.0)) || any(suv > vec2f(1.0))) { continue; }") != std::string::npos);
   CHECK(wgsl.find("array<vec4f, 16>") != std::string::npos);                            // = kAoKernelSize
   CHECK(webgpu::buildPostCompositeWgsl().find("textureSample(aoTex, samp, uv).r") != std::string::npos);
 }

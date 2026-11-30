@@ -147,23 +147,42 @@ fn viewAt(uv : vec2f) -> vec3f {
   return viewFromDepth(uv, sceneDepth(uv));
 }
 
+// Texel de profundidade de um pixel de meia resolução (SPEC-0802). O centro do pixel cai no canto de 4 texels e o
+// arredondamento da GPU escolhia o texel linha a linha: o centro e um vizinho liam o mesmo texel e a normal degenerava
+// na linha inteira (listras horizontais). Meio texel para trás fixa sempre o de cima à esquerda.
+fn halfResTexel(uv : vec2f) -> vec2i {
+  let size = vec2i(textureDimensions(depthTex));
+  return clamp(vec2i(uv * vec2f(size) - vec2f(0.5)), vec2i(0), size - vec2i(1));
+}
+
+// Posição de vista do CENTRO de um texel da profundidade (preso na borda).
+fn viewAtTexel(q : vec2i) -> vec3f {
+  let size = vec2i(textureDimensions(depthTex));
+  let c = clamp(q, vec2i(0), size - vec2i(1));
+  return viewFromDepth((vec2f(c) + vec2f(0.5)) / vec2f(size), textureLoad(depthTex, c, 0));
+}
+
+// Diferença de posição pelo vizinho de MENOR diferença de profundidade; na borda da tela, pelo vizinho que existe.
+fn nearestDiff(p : vec3f, plus : vec3f, minus : vec3f, hasPlus : bool, hasMinus : bool) -> vec3f {
+  let usePlus = hasPlus && (!hasMinus || abs(plus.z - p.z) < abs(p.z - minus.z));
+  return select(p - minus, plus - p, usePlus);
+}
+
 @fragment
 fn fsAo(in : VOut) -> @location(0) vec4f {
-  let d = sceneDepth(in.uv);
-  if (d >= SKY_DEPTH) { return vec4f(1.0); }
-  let p = viewFromDepth(in.uv, d);
-  let texel = 1.0 / vec2f(textureDimensions(depthTex));
+  let size = vec2i(textureDimensions(depthTex));
+  let c = halfResTexel(in.uv);
+  if (textureLoad(depthTex, c, 0) >= SKY_DEPTH) { return vec4f(1.0); }
+  let p = viewAtTexel(c);
   // normal pelo vizinho de MENOR diferença em cada eixo: a diferença de um lado só entortava a normal em ângulo
   // rasante e em borda (faixas no chão plano, SPEC-0791)
-  let px = viewAt(in.uv + vec2f(texel.x, 0.0));
-  let mx = viewAt(in.uv - vec2f(texel.x, 0.0));
-  let py = viewAt(in.uv + vec2f(0.0, texel.y));
-  let my = viewAt(in.uv - vec2f(0.0, texel.y));
-  let ddx = select(p - mx, px - p, abs(px.z - p.z) < abs(p.z - mx.z));
-  let ddy = select(p - my, py - p, abs(py.z - p.z) < abs(p.z - my.z));
+  let ddx = nearestDiff(p, viewAtTexel(c + vec2i(1, 0)), viewAtTexel(c - vec2i(1, 0)), c.x + 1 < size.x, c.x > 0);
+  let ddy = nearestDiff(p, viewAtTexel(c + vec2i(0, 1)), viewAtTexel(c - vec2i(0, 1)), c.y + 1 < size.y, c.y > 0);
   let nc = cross(ddx, ddy);
   var n = vec3f(0.0, 0.0, 1.0);
-  if (dot(nc, nc) > AO_EPS * AO_EPS) { n = normalize(nc); }
+  // sem limiar fixo: |nc| é a área de 1 texel na superfície, e perto da câmera ela ficava abaixo de AO_EPS; o chão a
+  // menos de ~4,6 m (em 900 linhas) caía na normal de reserva e se ocluía numa faixa que andava com a câmera (SPEC-0802)
+  if (dot(nc, nc) > 0.0) { n = normalize(nc); }
   if (dot(n, p) > 0.0) { n = -n; }
   let angle = hash12(in.pos.xy) * TWO_PI;
   let rnd = vec3f(cos(angle), sin(angle), 0.0);
@@ -178,7 +197,10 @@ fn fsAo(in : VOut) -> @location(0) vec4f {
   for (var i = 0; i < count; i++) {
     let k = kernel[i].xyz;
     let s = p + (t * k.x + b * k.y + n * k.z) * radius;
-    let sz = viewAt(projectToUv(s)).z;
+    let suv = projectToUv(s);
+    // fora da tela não há profundidade: o sceneDepth prenderia na borda e a amostra contaria como oculta (SPEC-0802)
+    if (any(suv < vec2f(0.0)) || any(suv > vec2f(1.0))) { continue; }
+    let sz = viewAt(suv).z;
     let range = smoothstep(0.0, 1.0, radius / max(abs(p.z - sz), AO_EPS));
     occ += select(0.0, 1.0, sz >= s.z + bias) * range;
   }
@@ -191,7 +213,7 @@ fn bilateralWeight(centerZ : f32, sampleZ : f32) -> f32 {
 
 @fragment
 fn fsBlur(in : VOut) -> @location(0) vec4f {
-  let d = sceneDepth(in.uv);
+  let d = textureLoad(depthTex, halfResTexel(in.uv), 0);
   if (d >= SKY_DEPTH) { return vec4f(1.0); }
   let z = viewFromDepth(in.uv, d).z;
   let size = vec2i(textureDimensions(aoSrc));
@@ -201,7 +223,7 @@ fn fsBlur(in : VOut) -> @location(0) vec4f {
   for (var y = -BLUR_RADIUS; y <= BLUR_RADIUS; y++) {
     for (var x = -BLUR_RADIUS; x <= BLUR_RADIUS; x++) {
       let uv = in.uv + vec2f(f32(x), f32(y)) * texel;
-      let w = bilateralWeight(z, viewAt(uv).z);
+      let w = bilateralWeight(z, viewFromDepth(uv, textureLoad(depthTex, halfResTexel(uv), 0)).z);
       let q = clamp(vec2i(uv * vec2f(size)), vec2i(0), size - vec2i(1));
       sum += textureLoad(aoSrc, q, 0).r * w;
       wsum += w;
