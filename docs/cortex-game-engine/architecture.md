@@ -780,7 +780,7 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   junção é o `replaceAnimations`). O `anim_write_clip` aceita `baseGlb`: o clipe base vem desse outro GLB e é levado
   ao esqueleto de destino em Node (`mcp/anim/retarget.ts`), casando os ossos pelo nome sem o prefixo `mixamorig`:
   `W_dst(t) = W_org(t) · W_org_descanso⁻¹ · A · W_dst_descanso`, quadril na proporção das alturas, osso auxiliar com
-  metade do giro do irmão. **Armadilhas:** o alinhamento `A` (pose T contra pose A) vale só para braço e perna;
+  metade do giro do irmão. **Armadilhas:** o alinhamento `A` (pose T contra pose A) vale só para braço, perna e falanges dos dedos (SPEC-0800);
   aplicado à coluna e ao pescoço ele inclina o corpo, porque ali a diferença é de onde a junta foi posta; a busca do
   Mixamo devolve clipe sentado para nomes como `Talking` e `Pointing`: conferir a prévia; os dois modelos precisam
   olhar para +Z.
