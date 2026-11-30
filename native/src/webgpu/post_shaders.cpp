@@ -178,7 +178,10 @@ fn fsAo(in : VOut) -> @location(0) vec4f {
   for (var i = 0; i < count; i++) {
     let k = kernel[i].xyz;
     let s = p + (t * k.x + b * k.y + n * k.z) * radius;
-    let sz = viewAt(projectToUv(s)).z;
+    let suv = projectToUv(s);
+    // fora da tela não há profundidade: o sceneDepth prenderia na borda e a amostra contaria como oculta (SPEC-0802)
+    if (any(suv < vec2f(0.0)) || any(suv > vec2f(1.0))) { continue; }
+    let sz = viewAt(suv).z;
     let range = smoothstep(0.0, 1.0, radius / max(abs(p.z - sz), AO_EPS));
     occ += select(0.0, 1.0, sz >= s.z + bias) * range;
   }
