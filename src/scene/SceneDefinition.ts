@@ -227,6 +227,11 @@ const vegetationNode = z.object({
    * troncos). Default: liga pra árvores/modelos, desliga pra `kind: 'grass'`.
    */
   collide: z.boolean().optional(),
+  /**
+   * Corte por distância por instância (SPEC-0806): só desenha as instâncias a menos de `distance` m (XZ) da câmera,
+   * encolhendo na faixa `fade` antes da borda. Precisa do `VegetationCullSystem` no jogo. Omitido = desenha todas.
+   */
+  cull: z.object({ distance: z.number(), fade: z.number().optional() }).optional(),
   id: z.string().min(1),
   transform: transformSchema,
 });
