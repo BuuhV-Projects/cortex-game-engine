@@ -1,3 +1,11 @@
+# [1.19.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.18.0...v1.19.0) (2026-11-30)
+
+
+### Features
+
+* **engine:** campo dynamic no nó da cena (SPEC-0799) ([41a187d](https://github.com/BuuhV-Projects/cortex-game-engine/commit/41a187dbaf8ffcf07044ef090d938ce9029e5881))
+* **engine:** fusão estática deixa de fora o nó com dynamic: true e a subárvore (SPEC-0799) ([449629f](https://github.com/BuuhV-Projects/cortex-game-engine/commit/449629fefd7ae53f893499aad03ce65a6e29ff56))
+
 # [1.18.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.17.1...v1.18.0) (2026-11-30)
 
 
