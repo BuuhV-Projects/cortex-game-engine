@@ -1,3 +1,10 @@
+## [1.17.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.17.0...v1.17.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **engine:** PostFX sem bloom manda força 0 ao host nativo, igual ao navegador (SPEC-0797) ([8b4e480](https://github.com/BuuhV-Projects/cortex-game-engine/commit/8b4e480f69705d51ca4fc14ca3429daafb192508))
+
 # [1.17.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.16.0...v1.17.0) (2026-11-30)
 
 
