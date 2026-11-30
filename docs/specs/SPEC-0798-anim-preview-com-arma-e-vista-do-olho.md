@@ -25,7 +25,8 @@ Duas opções novas no `anim_preview`, desligadas sem o campo:
   skin ignora a transformação do próprio nó (a cabeça do player continuava na vista do olho). Um nome que não casa com
   nenhum nó é erro, com os nomes que existem. Puro em `mcp/anim/renderClip.ts` (`hideNodes`), testado.
 - **Vista `eye`** em `views`: câmera em perspectiva (70° de abertura) no ponto médio dos ossos dos olhos do quadro
-  (nome com `eye`, sem `lash`, `occlusion` nem `tear`), ou na cabeça quando não há olhos, olhando para a frente do
+  (nome com `eye`, menos os que têm `lash`, `occlusion`, `tear`, `brow`, `lid`, `target` ou `look`: cílios, película,
+  sobrancelha, pálpebra e alvo de olhar deslocariam a média), ou na cabeça quando não há olhos, olhando para a frente do
   modelo (+Z do glTF). Ela acompanha o olho a cada quadro, como a câmera de primeira pessoa. `eyeOffset: [direita,
   cima, trás]` em metros desloca a câmera nos eixos do modelo, para repetir o deslocamento de primeira pessoa do jogo
   (ex.: a Glock do INFERNO, `[-0.15, 0.06, 0.2]`). Combine com `hide: ['head_*']` para tirar a cabeça da frente da
