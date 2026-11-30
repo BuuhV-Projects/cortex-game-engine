@@ -61,4 +61,34 @@ float aoBilateralWeight(float centerZ, float sampleZ) {
 
 bool aoIsSky(float depth) { return depth >= kSkyDepth; }
 
+namespace {
+
+float smoothstep(float edge0, float edge1, float x) {
+  const float t = std::clamp((x - edge0) / (edge1 - edge0), 0.0f, 1.0f);
+  return t * t * (3.0f - 2.0f * t);
+}
+
+}  // namespace
+
+float shaftMask(float depth, float distanceToSun, float luminance) {
+  if (depth < kSkyDepth) return 0.0f;
+  const float disc = 1.0f - smoothstep(kSunDiscInner, kSunDiscOuter, distanceToSun);
+  return disc + std::max(luminance - kShaftLumThreshold, 0.0f);
+}
+
+float shaftSampleWeight(int i, float decay, float weight) {
+  return weight * std::pow(decay, static_cast<float>(i));
+}
+
+float shaftValue(const float* samples, int count, float base, float decay, float weight) {
+  if (count <= 0) return base;
+  float sum = 0.0f;
+  float w = weight;
+  for (int i = 0; i < count; i++) {
+    sum += samples[i] * w;
+    w *= decay;
+  }
+  return kHalf * (sum / static_cast<float>(count)) * kShaftExposure + base;
+}
+
 }  // namespace webgpu

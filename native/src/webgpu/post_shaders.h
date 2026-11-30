@@ -34,6 +34,12 @@ extern const char* const kAoWgsl;
 /** Módulo do AO: `kPostCommonWgsl + kAoWgsl`. */
 std::string buildAoWgsl();
 
+/** Passes dos raios (SPEC-0793): `fsMask` e `fsRadial`, bindings 0..3 (profundidade, Post, origem, sampler). */
+extern const char* const kGodraysWgsl;
+
+/** Módulo dos raios: `kPostCommonWgsl + kGodraysWgsl`. */
+std::string buildGodraysWgsl();
+
 /** Linha do composite HDR que recebe a cadeia (tem que existir uma vez só). */
 extern const char* const kPostAnchor;
 

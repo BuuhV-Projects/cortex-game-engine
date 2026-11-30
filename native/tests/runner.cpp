@@ -16,6 +16,8 @@ void testPostFogLobo();
 void testPostFogNoWgslDoComposite();
 void testPostAoNucleoNoHemisferio();
 void testPostAoBlurBilateralECeu();
+void testPostGodraysMascaraDeCeu();
+void testPostGodraysPesosDoDesfoque();
 void testRaycastLadoDaFace();
 void testRaycastMatrizComEscalaNaoUniforme();
 void testRaycastBvhIgualForcaBruta();
@@ -323,6 +325,8 @@ int main() {
   tests::testPostFogNoWgslDoComposite();
   tests::testPostAoNucleoNoHemisferio();
   tests::testPostAoBlurBilateralECeu();
+  tests::testPostGodraysMascaraDeCeu();
+  tests::testPostGodraysPesosDoDesfoque();
   tests::testRaycastLadoDaFace();
   tests::testRaycastMatrizComEscalaNaoUniforme();
   tests::testRaycastBvhIgualForcaBruta();

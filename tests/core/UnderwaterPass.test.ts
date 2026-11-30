@@ -6,10 +6,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as THREE from 'three';
 
-const { aoMock, blurMock } = vi.hoisted(() => ({
+const { aoMock, blurMock } = vi.hoisted(() => {
+  // nó encadeável qualquer (o resultado do radialBlur é usado como `.r.mul(...)`)
+  const any: object = new Proxy(() => any, { get: (_t, k) => (k === 'then' ? undefined : any), apply: () => any });
+  return {
   aoMock: () => ({ resolutionScale: 1, radius: { value: 0 }, samples: { value: 0 }, getTextureNode: () => ({ sample: () => ({ r: 0 }) }), dispose: () => undefined }),
-  blurMock: () => ({}),
-}));
+  blurMock: () => any,
+  };
+});
 
 vi.mock('three/webgpu', async () => {
   const m = await import('./underwaterTslMock.mjs');

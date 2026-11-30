@@ -9,10 +9,14 @@ import * as THREE from 'three';
 /** Nome de cada função TSL chamada, na ordem (o grafo montado). */
 const calls = vi.hoisted(() => [] as string[]);
 
-const { aoMock, blurMock } = vi.hoisted(() => ({
+const { aoMock, blurMock } = vi.hoisted(() => {
+  // nó encadeável qualquer (o resultado do radialBlur é usado como `.r.mul(...)`)
+  const any: object = new Proxy(() => any, { get: (_t, k) => (k === 'then' ? undefined : any), apply: () => any });
+  return {
   aoMock: () => (calls.push('ao'), { resolutionScale: 1, radius: { value: 0 }, samples: { value: 0 }, getTextureNode: () => ({ sample: () => ({ r: 0 }) }), dispose: () => undefined }),
-  blurMock: () => (calls.push('radialBlur'), {}),
-}));
+  blurMock: () => (calls.push('radialBlur'), any),
+  };
+});
 
 vi.mock('three/webgpu', async () => {
   const m = await import('./underwaterTslMock.mjs');
@@ -29,10 +33,14 @@ vi.mock('three/webgpu', async () => {
                 get: (h, k) => (k === 'value' ? h.value : k === 'then' ? undefined : node),
               });
             }
-          : (..._args: unknown[]) => {
-              calls.push(key);
-              return node;
-            },
+          : // função que registra a chamada; acesso de propriedade (screenSize.x) vira nó
+            new Proxy(
+              (..._args: unknown[]) => {
+                calls.push(key);
+                return node;
+              },
+              { get: (_f, k) => (k === 'then' ? undefined : node) },
+            ),
     },
   );
   return { RenderPipeline: m.FakeRenderPipeline, TSL: tsl };
@@ -72,6 +80,7 @@ import { UnderwaterPass } from '../../src/core/UnderwaterPass.js';
 import { FakeRenderPipeline } from './underwaterTslMock.mjs';
 import { createHeightFogUniforms, writeHeightFogUniforms } from '../../src/core/postfx/heightFogNode.js';
 import { DepthEffects } from '../../src/core/postfx/effects.js';
+import { createSunShaftsUniforms, writeSunShaftsUniforms } from '../../src/core/postfx/sunShaftsNode.js';
 
 const scene = new THREE.Scene();
 const engineScene = { getThreeScene: () => scene };
@@ -115,6 +124,25 @@ describe('PostFX: grafo com efeitos de profundidade', () => {
     const pass = vi.mocked(ao).mock.results.at(-1)!.value as { resolutionScale: number; radius: { value: number } };
     expect(pass.resolutionScale).toBe(0.5);
     expect(pass.radius.value).toBe(2);
+  });
+
+  it('raios: máscara + radialBlur depois da neblina, antes do tone mapping', () => {
+    const graph = build({ heightFog: {}, sunShafts: { source: new THREE.DirectionalLight() } });
+    const blurAt = graph.indexOf('radialBlur');
+    expect(graph).toContain('convertToTexture');
+    expect(blurAt).toBeGreaterThan(graph.lastIndexOf('exp'));
+    expect(graph.indexOf('renderOutput')).toBeGreaterThan(blurAt);
+  });
+
+  it('uniforms dos raios: astro projetado e apagamento fora da tela', () => {
+    const fx = new DepthEffects({ sunShafts: { source: new THREE.Object3D(), intensity: 2, samples: 48 } });
+    const u = createSunShaftsUniforms();
+    writeSunShaftsUniforms(u, fx.sunShafts!, { u: 0.3, v: 0.2, fade: 0.5 });
+    expect(u.center.value.toArray()).toEqual([0.3, 0.2]);
+    expect(u.intensity.value).toBe(1);
+    expect(u.count.value).toBe(48);
+    writeSunShaftsUniforms(u, fx.sunShafts!, { u: 0.5, v: 0.5, fade: 0 });
+    expect(u.intensity.value).toBe(0);
   });
 
   it('uniforms da neblina seguem o estado vivo e a direção do astro', () => {

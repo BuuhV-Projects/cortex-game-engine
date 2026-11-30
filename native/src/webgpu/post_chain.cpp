@@ -2,6 +2,7 @@
 
 #include "bloom.h"
 #include "post_ao.h"
+#include "post_godrays.h"
 
 namespace webgpu {
 namespace {
@@ -63,6 +64,14 @@ PostChainResult runPostChain(HostGpu* gpu, WGPUTextureView sceneView, int sceneW
     if (!inputs.ao) {
       // sem o AO, o bloco vai zerado (a 1×1 vazia escureceria a cena inteira)
       u.ao[0] = 0.0f;
+      writePostUniform(gpu, u);
+    }
+  }
+  // Raios (SPEC-0793): máscara + desfoque radial em meia resolução
+  if (plan.shafts) {
+    inputs.shafts = renderGodrays(gpu, sceneView, inputs.depth, g_postUniform, sceneW, sceneH);
+    if (!inputs.shafts) {
+      u.shafts[0] = 0.0f;
       writePostUniform(gpu, u);
     }
   }

@@ -13,7 +13,14 @@ import { TSL } from 'three/webgpu';
 import { ao } from 'three/examples/jsm/tsl/display/GTAONode.js';
 import type { DepthEffects } from './effects.js';
 import { createHeightFogUniforms, heightFogNode, writeHeightFogUniforms, type HeightFogUniforms } from './heightFogNode.js';
-import { sunDirection } from './sunProjection.js';
+import { projectSun, sunDirection, type SunScreen } from './sunProjection.js';
+import {
+  createSunShaftsUniforms,
+  sunShaftsNode,
+  writeSunShaftsUniforms,
+  type SunShaftsNodes,
+  type SunShaftsUniforms,
+} from './sunShaftsNode.js';
 
 /** Nó TSL genérico (a cadeia muda de tipo a cada operação). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -44,6 +51,10 @@ export class BrowserDepthEffects {
   private readonly _ao: AoPass | null = null;
   private readonly _aoIntensity: { value: number } | null = null;
   private readonly _sunDir = new THREE.Vector3();
+  private readonly _sun: SunScreen = { u: 0, v: 0, fade: 0 };
+  private readonly _shaftUniforms: SunShaftsUniforms | null;
+  /** Nós dos raios, montados no primeiro `apply` (os grafos com e sem água dividem a máscara). */
+  private _shafts: SunShaftsNodes | null = null;
 
   constructor(scenePass: DepthScenePass, camera: THREE.Camera, fx: DepthEffects) {
     this._fx = fx;
@@ -56,6 +67,7 @@ export class BrowserDepthEffects {
       this._ao.resolutionScale = AO_RESOLUTION_SCALE;
       this._aoIntensity = TSL.uniform(fx.ao.intensity) as unknown as { value: number };
     }
+    this._shaftUniforms = fx.sunShafts ? createSunShaftsUniforms() : null;
     this.update();
   }
 
@@ -68,6 +80,10 @@ export class BrowserDepthEffects {
       node = t.vec4(node.rgb.mul(t.mix(t.float(1), occlusion, this._aoIntensity)), node.a);
     }
     if (this._fog) node = heightFogNode(node, this._depth, this._camera, this._fog);
+    if (this._shaftUniforms) {
+      this._shafts ??= sunShaftsNode(color, this._depth, this._shaftUniforms);
+      node = t.vec4(node.rgb.add(this._shafts.shafts), node.a);
+    }
     return node;
   }
 
@@ -76,6 +92,10 @@ export class BrowserDepthEffects {
     const source = this._fx.sunSource;
     const sun = source ? sunDirection(source, this._sunDir) : null;
     if (this._fog && this._fx.heightFog) writeHeightFogUniforms(this._fog, this._fx.heightFog, sun);
+    const shafts = this._fx.sunShafts;
+    if (this._shaftUniforms && shafts && sun) {
+      writeSunShaftsUniforms(this._shaftUniforms, shafts, projectSun(sun, this._camera, this._sun));
+    }
     const aoState = this._fx.ao;
     if (this._ao && this._aoIntensity && aoState) {
       this._aoIntensity.value = aoState.intensity;
@@ -87,5 +107,6 @@ export class BrowserDepthEffects {
   /** Libera os recursos GPU dos passes próprios (AO, raios). */
   dispose(): void {
     this._ao?.dispose();
+    (this._shafts?.mask as { dispose?: () => void } | undefined)?.dispose?.();
   }
 }

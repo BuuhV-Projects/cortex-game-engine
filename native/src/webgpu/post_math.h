@@ -42,4 +42,28 @@ float aoBilateralWeight(float centerZ, float sampleZ);
 /** O pixel é céu (sem AO)? Profundidade 1 = plano far. */
 bool aoIsSky(float depth);
 
+// ── Raios de sol/lua (SPEC-0793) ────────────────────────────────────────────
+
+/** Raio do disco do astro na máscara (UV corrigida pelo aspecto): cheio até o interno, zero no externo. */
+constexpr float kSunDiscInner = 0.02f;
+constexpr float kSunDiscOuter = 0.08f;
+/** Luminância HDR do céu acima da qual ele também entra na máscara. */
+constexpr float kShaftLumThreshold = 1.0f;
+/** Exposição do desfoque radial: a mesma do `radialBlur` do three (paridade com o navegador). */
+constexpr float kShaftExposure = 5.0f;
+
+/** Máscara dos raios: só céu; disco do astro + luminância acima do limiar. */
+float shaftMask(float depth, float distanceToSun, float luminance);
+
+/** Peso da amostra `i` do desfoque radial: `weight · decay^i` (GPU Gems 3). */
+float shaftSampleWeight(int i, float decay, float weight);
+
+/**
+ * Valor dos raios num pixel, a partir das amostras da máscara em direção ao
+ * astro (`samples[0..count)`, a primeira a um passo do pixel) e da máscara no
+ * próprio pixel: `0,5 · (Σ wᵢ·sᵢ / count) · exposição + base` — a conta do
+ * `radialBlur` do three.
+ */
+float shaftValue(const float* samples, int count, float base, float decay, float weight);
+
 }  // namespace webgpu
