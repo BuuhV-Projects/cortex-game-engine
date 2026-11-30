@@ -1,3 +1,10 @@
+## [1.19.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.1...v1.19.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **mcp:** retarget alinha as falanges dos dedos como braço e perna (SPEC-0800) ([7c26769](https://github.com/BuuhV-Projects/cortex-game-engine/commit/7c26769ab24d646ea1fff111ec30cb7957eb407f))
+
 ## [1.19.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.0...v1.19.1) (2026-11-30)
 
 
