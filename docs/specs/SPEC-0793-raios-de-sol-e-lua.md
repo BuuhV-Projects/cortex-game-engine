@@ -10,7 +10,7 @@
   campo; `setSunShafts(partial)` ao vivo. `source` é a luz direcional (sol/lua): a direção dela vem do objeto por
   quadro.
 - **Máscara:** pixels de céu (profundidade = far) com brilho em volta do disco do astro (raio angular), mais a
-  luminância HDR do céu acima de um limiar.
+  luminância HDR do céu acima de um limiar, só no halo em volta do astro (SPEC-0801).
 - **Desfoque radial** (GPU Gems 3) da máscara em direção ao astro projetado na tela, em meia resolução, somado na cor
   HDR depois da neblina e antes do bloom. A intensidade apaga suavemente quando o astro sai da tela ou fica atrás da
   câmera (fator calculado em JS e enviado nos `params`).
