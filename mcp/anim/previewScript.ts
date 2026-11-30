@@ -40,8 +40,8 @@ SKELETON = ${py(o.skeleton)}
 # vista eye (SPEC-0798): deslocamento [direita, cima, tras] em metros nos eixos do modelo, e a abertura da camera
 EYE_OFFSET = ${JSON.stringify(o.eyeOffset)}
 EYE_FOV = 70.0
-# osso de olho: nome com 'eye', menos as malhas/ossos de pelicula e cilios
-EYE_SKIP = ('lash', 'occlusion', 'tear')
+# osso de olho: nome com 'eye', menos pelicula, cilios, sobrancelha, palpebra e alvo de olhar (deslocariam a media)
+EYE_SKIP = ('lash', 'occlusion', 'tear', 'brow', 'lid', 'target', 'look')
 MARGIN = 1.1
 # a camera so acompanha o personagem se ele anda mais que esta fracao do lado do quadro
 FOLLOW_MIN = 0.15
