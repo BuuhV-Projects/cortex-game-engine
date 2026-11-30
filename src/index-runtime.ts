@@ -368,6 +368,9 @@ export { MeshLambertNodeMaterial, MeshBasicNodeMaterial } from 'three/webgpu';
 // lado `three` (o mesmo `view.time` do WGSL).
 export { registerNativeMaterial } from './render/native/GameMaterials.js';
 export { shaderTime, SHADER_TIME_ROLLOVER_S } from './render/native/ShaderClock.js';
+// Vento da vegetação (SPEC-0795): globais comuns aos nós com `wind` (opt-in por nó, `Vegetation.setWind`).
+export { setWindGlobals, windGlobals, DEFAULT_WIND_FREQUENCY, DEFAULT_WIND_GUST, MAX_WIND_GUST, type WindGlobals } from './render/native/WindGlobals.js';
+export { DEFAULT_WIND_FLEX, type VegetationWind } from './scene/VegetationWind.js';
 export type { NativeModelDef, VertexSemantic } from './render/native/models/NativeModel.js';
 export { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js';
 export { fxaa } from 'three/examples/jsm/tsl/display/FXAANode.js';

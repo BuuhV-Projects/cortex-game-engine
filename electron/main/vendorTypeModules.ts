@@ -130,6 +130,7 @@ export const VENDOR_TYPE_MODULES = {
     'ThirdPerson',
     'EngineSound',
     'Vegetation',
+    'VegetationWind',
     'VehicleSetup',
     'VehicleDriver',
     'Kit',
@@ -161,6 +162,6 @@ export const VENDOR_TYPE_MODULES = {
   probuilder: ['EditableMesh', 'shapes'],
   road: ['RoadSpline', 'RoadMesh', 'RoadGrade', 'roadFields', 'RoadCorridor'],
   // WGSL do jogo no renderer nativo (SPEC-0565): registro, relógio e o contrato do modelo.
-  'render/native': ['GameMaterials', 'ShaderClock', 'RendererClassifier'],
+  'render/native': ['GameMaterials', 'ShaderClock', 'WindGlobals', 'RendererClassifier'],
   'render/native/models': ['NativeModel'],
 } as const

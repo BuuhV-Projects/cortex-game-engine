@@ -9,6 +9,7 @@ import { BackSide, DoubleSide, FrontSide, Quaternion, Vector3 } from 'three';
 import { authoredCastShadow } from '../../scene/ShadowCasterCulling.js';
 import { geometryId } from '../../render/GeometryDesc.js';
 import { mainPassNodeFlags, SYNC_FRUSTUM_CULLED, SYNC_MAIN_UNSUPPORTED } from '../../render/MainPassKind.js';
+import { WIND_MATERIAL_KEY } from '../../render/native/windFormula.js';
 import type { ObjetoEnganchado } from './mirrorHooks.js';
 
 /** Floats por nó na descrição inicial (ver `scene_mirror_shim.cpp`). */
@@ -43,6 +44,8 @@ export const FLAG_INSTANCED = 32;
 export const FLAG_MATERIAL_ARRAY = 64;
 export const FLAG_ALPHA_CLIP = 128;
 export const FLAG_POSITION_NODE = 256;
+/** Vento da engine num `InstancedMesh` (SPEC-0795): no lugar de {@link FLAG_POSITION_NODE} — ver `kNodeWind`. */
+export const FLAG_WIND = 16384;
 
 /** `geometryId` deste valor = nó sem geometria (ver `kNoGeometry`). */
 export const NO_GEOMETRY = -1;
@@ -172,7 +175,9 @@ export function flagsDoNo(objeto: NoDaCena, temEsfera: boolean): number {
   if (objeto.isInstancedMesh) flags |= FLAG_INSTANCED;
   if (Array.isArray(objeto.material)) flags |= FLAG_MATERIAL_ARRAY;
   if (temRecorteAlfa(objeto.material)) flags |= FLAG_ALPHA_CLIP;
-  if (temPositionNode(objeto.material)) flags |= FLAG_POSITION_NODE;
+  // O vento da engine é o `positionNode` que o passe nativo reproduz (SPEC-0795); qualquer outro recusa.
+  if (temVento(objeto)) flags |= FLAG_WIND;
+  else if (temPositionNode(objeto.material)) flags |= FLAG_POSITION_NODE;
   // Passe principal (SPEC-0332): o ramo do `_projectObject` e o estado inicial
   // do que depois viaja por quadro.
   return flags | mainPassNodeFlags(objeto);
@@ -291,6 +296,14 @@ export function temPositionNode(material: Material | Material[] | undefined): bo
   return materiais(material).some(
     (m) => ((m as Material & { positionNode?: unknown }).positionNode ?? null) !== null,
   );
+}
+
+/** `InstancedMesh` com um material só, marcado com o vento da engine (`userData.cortexWind`, SPEC-0795). */
+export function temVento(objeto: NoDaCena): boolean {
+  const material = objeto.material;
+  if (!objeto.isInstancedMesh || !material || Array.isArray(material)) return false;
+  const vento = material.userData?.[WIND_MATERIAL_KEY];
+  return typeof vento === 'object' && vento !== null;
 }
 
 export const _posicaoManual = new Vector3();
