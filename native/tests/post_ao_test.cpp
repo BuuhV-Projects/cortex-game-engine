@@ -41,6 +41,9 @@ void testPostAoBlurBilateralECeu() {
   const std::string wgsl = webgpu::buildAoWgsl();
   CHECK(wgsl.find("if (d >= SKY_DEPTH) { return vec4f(1.0); }") != std::string::npos);  // céu sem AO
   CHECK(wgsl.find("const BLUR_SHARPNESS : f32 = 40.0;") != std::string::npos);          // = kAoBlurSharpness
+  // SPEC-0791: viés que cresce com a distância e normal pelo vizinho de menor diferença (faixas no chão plano)
+  CHECK(wgsl.find("let bias = AO_BIAS * radius + AO_DEPTH_BIAS * abs(p.z);") != std::string::npos);
+  CHECK(wgsl.find("abs(px.z - p.z) < abs(p.z - mx.z)") != std::string::npos);
   CHECK(wgsl.find("array<vec4f, 16>") != std::string::npos);                            // = kAoKernelSize
   CHECK(webgpu::buildPostCompositeWgsl().find("textureSample(aoTex, samp, uv).r") != std::string::npos);
 }
