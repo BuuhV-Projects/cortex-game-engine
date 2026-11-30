@@ -6,8 +6,9 @@
 
 ## Decisão
 
-- **Opção:** `new PostFX(..., { heightFog: { color, density, baseHeight, falloff, scatterColor?, scatter?, maxOpacity? } })`,
-  desligada sem o campo; `setHeightFog(partial)` ao vivo (o sistema de horário muda cor e densidade).
+- **Opção:** `new PostFX(..., { heightFog: { color, density, baseHeight, falloff, scatterColor?, scatter?, maxOpacity?, source? } })`,
+  desligada sem o campo; `setHeightFog(partial)` ao vivo (o sistema de horário muda cor e densidade). `source` é a luz
+  direcional da dispersão; sem ela vale a `source` dos raios (`sunShafts`), e sem nenhuma a neblina fica só na `color`.
 - **Cálculo (igual nos dois alvos):** reconstrói a posição de mundo pela profundidade; integra a densidade
   exponencial na altura (`density · e^{-falloff·(y − baseHeight)}`) ao longo do raio câmera → ponto (fórmula analítica
   da neblina exponencial de altura); opacidade `1 − e^{−integral}` limitada por `maxOpacity`. A cor mistura `color` com
@@ -26,3 +27,5 @@ na base → igual à exponencial simples; lóbulo maior olhando para o sol. O WG
 ## Medição
 
 Custo zero de pass (dentro do composite); conferir o `gpu-work` do composite com e sem.
+
+**Pendente** (junto da medição da SPEC-0790, no export do INFERNO). Validação na GPU sem o jogo: ver SPEC-0790, Teste.

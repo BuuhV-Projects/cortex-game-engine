@@ -6,7 +6,9 @@
 
 #include "blit_shaders.h"
 #include "bloom.h"
+#include "hdr_composite.h"
 #include "pass_timing.h"
+#include "post_chain.h"
 #include "underwater.h"
 
 namespace webgpu {
@@ -20,55 +22,11 @@ WGPUTextureFormat g_pipelineFormat = WGPUTextureFormat_Undefined;
 // Formato com que o offscreen ATUAL foi criado. Ligar/desligar o bloom troca o
 // formato (LDR ↔ HDR), então ele entra na condição de recriação.
 WGPUTextureFormat g_offscreenFormat = WGPUTextureFormat_Undefined;
-// Caminho HDR (bloom nativo, ADR-0147) — pipeline/layout próprios: o bind group
-// ganha a textura do bloom e um uniform com os parâmetros do composite.
-WGPURenderPipeline g_hdrPipeline = nullptr;
-WGPUBindGroupLayout g_hdrBindLayout = nullptr;
-WGPUTextureFormat g_hdrPipelineFormat = WGPUTextureFormat_Undefined;
-WGPUBuffer g_hdrUniform = nullptr;
-
-// Uniform do composite HDR (2×vec4 = 32 B, alinhado).
-struct HdrParams {
-  float strength;
-  float exposure;
-  float vignetteIntensity;
-  float vignetteInner;
-  float vignetteOuter;
-  float pad0;
-  float pad1;
-  float pad2;
-};
 // Uniform do efeito embaixo d'água (SPEC-0726), no binding 5 dos DOIS pipelines.
 // Escrito só com o efeito ligado e uma vez ao desligar (zera o `amount`).
 constexpr uint32_t kUnderwaterBinding = 5;
 WGPUBuffer g_underwaterUniform = nullptr;
 bool g_underwaterWritten = false;
-// Textura 1×1 transparente pra o binding da UI quando NÃO há UI neste frame
-// (WebGPU exige o binding preenchido; a=0 → composição passa o jogo direto).
-WGPUTexture g_emptyUi = nullptr;
-WGPUTextureView g_emptyUiView = nullptr;
-
-// Textura 1×1 transparente (a=0), criada uma vez, pro binding da UI "vazia".
-WGPUTextureView ensureEmptyUi(HostGpu* gpu) {
-  if (g_emptyUiView) return g_emptyUiView;
-  WGPUTextureDescriptor td = WGPU_TEXTURE_DESCRIPTOR_INIT;
-  td.size = {1, 1, 1};
-  td.format = WGPUTextureFormat_RGBA8Unorm;
-  td.usage = WGPUTextureUsage_TextureBinding | WGPUTextureUsage_CopyDst;
-  td.dimension = WGPUTextureDimension_2D;
-  g_emptyUi = wgpuDeviceCreateTexture(gpu->device, &td);
-  const uint8_t zero[4] = {0, 0, 0, 0};
-  WGPUTexelCopyTextureInfo dst = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
-  dst.texture = g_emptyUi;
-  WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
-  layout.bytesPerRow = 4;
-  layout.rowsPerImage = 1;
-  WGPUExtent3D ext = {1, 1, 1};
-  wgpuQueueWriteTexture(gpu->queue, &dst, zero, 4, &layout, &ext);
-  g_emptyUiView = wgpuTextureCreateView(g_emptyUi, nullptr);
-  return g_emptyUiView;
-}
-
 /** Sampler linear do blit. Compartilhado pelos DOIS pipelines (LDR e HDR) — o
  *  composite com bloom também o usa no bind group, então não pode nascer só
  *  dentro do `ensurePipeline`. */
@@ -182,70 +140,25 @@ void ensurePipeline(HostGpu* gpu, WGPUTextureFormat targetFormat) {
   wgpuShaderModuleRelease(module);
 }
 
-/** Pipeline do composite HDR (bloom nativo). Espelha `ensurePipeline`, com dois
- *  bindings a mais: a textura do bloom e o uniform dos parâmetros. */
-void ensureHdrPipeline(HostGpu* gpu, WGPUTextureFormat targetFormat) {
-  if (g_hdrPipeline && g_hdrPipelineFormat == targetFormat) return;
-  if (g_hdrPipeline) {
-    wgpuRenderPipelineRelease(g_hdrPipeline);
-    g_hdrPipeline = nullptr;
+/** Bind group do blit LDR: offscreen, sampler, UI e o uniform embaixo d'água. */
+WGPUBindGroup createLdrBindGroup(HostGpu* gpu, WGPUTextureView uiView) {
+  constexpr uint32_t kLdrEntries = 4;
+  WGPUBindGroupEntry bg[kLdrEntries] = {};
+  for (uint32_t i = 0; i < kLdrEntries; i++) {
+    bg[i] = WGPU_BIND_GROUP_ENTRY_INIT;
+    bg[i].binding = i;
   }
-  ensureSampler(gpu);  // o bind group do composite também usa (bind 1)
-  if (!g_hdrUniform) {
-    WGPUBufferDescriptor bd = WGPU_BUFFER_DESCRIPTOR_INIT;
-    bd.size = sizeof(HdrParams);
-    bd.usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst;
-    g_hdrUniform = wgpuDeviceCreateBuffer(gpu->device, &bd);
-  }
-  if (!g_hdrBindLayout) {
-    WGPUBindGroupLayoutEntry entries[6] = {};
-    for (int i = 0; i < 5; i++) {
-      entries[i] = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;
-      entries[i].binding = static_cast<uint32_t>(i);
-      entries[i].visibility = WGPUShaderStage_Fragment;
-    }
-    entries[0].texture.sampleType = WGPUTextureSampleType_Float;  // cena HDR
-    entries[0].texture.viewDimension = WGPUTextureViewDimension_2D;
-    entries[1].sampler.type = WGPUSamplerBindingType_Filtering;
-    entries[2].texture.sampleType = WGPUTextureSampleType_Float;  // UI
-    entries[2].texture.viewDimension = WGPUTextureViewDimension_2D;
-    entries[3].texture.sampleType = WGPUTextureSampleType_Float;  // bloom
-    entries[3].texture.viewDimension = WGPUTextureViewDimension_2D;
-    entries[4].buffer.type = WGPUBufferBindingType_Uniform;
-    entries[4].buffer.minBindingSize = sizeof(HdrParams);
-    entries[5] = underwaterLayoutEntry();  // SPEC-0726
-    WGPUBindGroupLayoutDescriptor ld = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
-    ld.entryCount = 6;
-    ld.entries = entries;
-    g_hdrBindLayout = wgpuDeviceCreateBindGroupLayout(gpu->device, &ld);
-  }
-
-  WGPUShaderModule module = createBlitModule(gpu, kHdrBlitShader);
-
-  WGPUPipelineLayoutDescriptor pld = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-  pld.bindGroupLayoutCount = 1;
-  pld.bindGroupLayouts = &g_hdrBindLayout;
-  WGPUPipelineLayout layout = wgpuDeviceCreatePipelineLayout(gpu->device, &pld);
-
-  WGPUColorTargetState target = WGPU_COLOR_TARGET_STATE_INIT;
-  target.format = targetFormat;
-  WGPUFragmentState fragment = WGPU_FRAGMENT_STATE_INIT;
-  fragment.module = module;
-  fragment.entryPoint = {"fs", WGPU_STRLEN};
-  fragment.targetCount = 1;
-  fragment.targets = &target;
-
-  WGPURenderPipelineDescriptor pd = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-  pd.layout = layout;
-  pd.vertex.module = module;
-  pd.vertex.entryPoint = {"vs", WGPU_STRLEN};
-  pd.primitive.topology = WGPUPrimitiveTopology_TriangleList;
-  pd.fragment = &fragment;
-  g_hdrPipeline = wgpuDeviceCreateRenderPipeline(gpu->device, &pd);
-  g_hdrPipelineFormat = targetFormat;
-
-  wgpuPipelineLayoutRelease(layout);
-  wgpuShaderModuleRelease(module);
+  bg[0].textureView = gpu->offscreenView;
+  bg[1].sampler = g_sampler;
+  bg[2].textureView = uiView;
+  bg[3].binding = kUnderwaterBinding;
+  bg[3].buffer = g_underwaterUniform;
+  bg[3].size = sizeof(UnderwaterUniform);
+  WGPUBindGroupDescriptor bgd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
+  bgd.layout = g_bindLayout;
+  bgd.entryCount = kLdrEntries;
+  bgd.entries = bg;
+  return wgpuDeviceCreateBindGroup(gpu->device, &bgd);
 }
 
 }  // namespace
@@ -315,91 +228,57 @@ void clearOffscreen(HostGpu* gpu) {
 }
 
 void blitToSwapchain(HostGpu* gpu, WGPUTextureView swapchainView) {
-  // Fonte da CENA: com bloom HDR (ADR-0149) é a RenderTarget que o JS entregou
+  // Fonte da CENA: com o pós HDR (ADR-0149) é a RenderTarget que o JS entregou
   // (linear HDR); senão é o offscreen do jogo (LDR, já tonemapeado). No caminho
   // HDR o offscreen do host nem é usado.
-  WGPUTextureView sceneView = nullptr;
-  bool ownSceneView = false;
-  int sceneW = gpu->offscreenWidth;
-  int sceneH = gpu->offscreenHeight;
   const bool hdr = gpu->bloom.enabled && gpu->sceneHdrTexture != nullptr;
+  // `__cortexBloom(null)`: os alvos do AO e dos raios não ficam vivos (SPEC-0790).
+  if (!gpu->bloom.enabled) releasePostTargets();
+  // UI do frame (ADR-0105): a textura da RT do three ou a 1×1 transparente. View
+  // criada aqui e liberada no fim (a RT pode ser recriada no resize do JS).
+  WGPUTextureView uiView = gpu->uiTexture ? wgpuTextureCreateView(gpu->uiTexture, nullptr) : nullptr;
+  const bool ownUiView = uiView != nullptr;
+  if (!uiView) uiView = emptyTextureView(gpu);
+  // Embaixo d'água (SPEC-0726): o uniform entra nos dois caminhos, no binding 5.
+  writeUnderwaterUniform(gpu);
+  ensureSampler(gpu);
+
+  WGPUBindGroup bindGroup = nullptr;
+  WGPURenderPipeline pipeline = nullptr;
+  HdrCompositeInputs in;
+  bool composite = false;
   if (hdr) {
-    sceneView = wgpuTextureCreateView(gpu->sceneHdrTexture, nullptr);
-    ownSceneView = true;
+    in.scene = wgpuTextureCreateView(gpu->sceneHdrTexture, nullptr);
     // Dimensões da PRÓPRIA RT HDR — não do offscreen: no fluxo direto-pra-fase
     // (sem frames ui-only antes, ex.: soak/dev ?level=) o offscreen ainda não
     // nasceu e `offscreenWidth/Height` = 0 — a pirâmide do bloom falhava e o
     // blit não desenhava NADA (tela presa nos buffers antigos da swapchain,
     // "splash piscando"). SPEC-0155.
-    sceneW = static_cast<int>(wgpuTextureGetWidth(gpu->sceneHdrTexture));
-    sceneH = static_cast<int>(wgpuTextureGetHeight(gpu->sceneHdrTexture));
-  } else {
-    if (!gpu->offscreenView) return;
-    sceneView = gpu->offscreenView;
+    const int sceneW = static_cast<int>(wgpuTextureGetWidth(gpu->sceneHdrTexture));
+    const int sceneH = static_cast<int>(wgpuTextureGetHeight(gpu->sceneHdrTexture));
+    // Cadeia de pós antes do composite (SPEC-0790): bloom só com força > 0 e, com
+    // profundidade + params, AO e raios.
+    composite = runPostChain(gpu, in.scene, sceneW, sceneH, in).ok;
+    if (composite) {
+      in.ui = uiView;
+      in.sampler = g_sampler;
+      in.underwater = g_underwaterUniform;
+      in.underwaterSize = sizeof(UnderwaterUniform);
+      pipeline = prepareHdrComposite(gpu, gpu->requestedFormat, in, &bindGroup);
+    }
   }
-
-  // Bloom em HDR ANTES do composite: a pirâmide roda sobre a cena linear e o
-  // composite soma + ACES. É acender em HDR que dá a paridade com o Studio.
-  WGPUTextureView bloomView = nullptr;
-  if (hdr) {
-    renderBloom(gpu, sceneView, sceneW, sceneH);
-    bloomView = bloomResultView();
-  }
-  const bool composite = hdr && bloomView != nullptr;
-  if (composite) {
-    ensureHdrPipeline(gpu, gpu->requestedFormat);
-    HdrParams p{};
-    p.strength = gpu->bloom.strength;
-    p.exposure = gpu->bloom.exposure;
-    p.vignetteIntensity = gpu->bloom.vignette ? gpu->bloom.vignetteIntensity : 0.0f;
-    p.vignetteInner = gpu->bloom.vignetteInner;
-    p.vignetteOuter = gpu->bloom.vignetteOuter;
-    wgpuQueueWriteBuffer(gpu->queue, g_hdrUniform, 0, &p, sizeof(p));
-  } else {
-    // Sem bloom: blit LDR normal (downscale do offscreen + UI em gama).
-    if (ownSceneView) wgpuTextureViewRelease(sceneView);
-    if (!gpu->offscreenView) return;
-    sceneView = gpu->offscreenView;
-    ownSceneView = false;
+  if (!composite) {
+    // Sem o pós HDR: blit LDR normal (downscale do offscreen + UI em gama).
+    if (!gpu->offscreenView) {
+      releasePostChain(in);
+      if (in.scene) wgpuTextureViewRelease(in.scene);
+      if (ownUiView) wgpuTextureViewRelease(uiView);
+      return;
+    }
     ensurePipeline(gpu, gpu->requestedFormat);
+    pipeline = g_pipeline;
+    bindGroup = createLdrBindGroup(gpu, uiView);
   }
-
-  // UI do frame (ADR-0105): a textura da RT do three ou a 1×1 transparente. View
-  // criada aqui e liberada no fim (a RT pode ser recriada no resize do JS).
-  WGPUTextureView uiView = nullptr;
-  bool ownUiView = false;
-  if (gpu->uiTexture) {
-    uiView = wgpuTextureCreateView(gpu->uiTexture, nullptr);
-    ownUiView = true;
-  } else {
-    uiView = ensureEmptyUi(gpu);
-  }
-
-  // Embaixo d'água (SPEC-0726): o uniform entra nos dois caminhos, no binding 5.
-  writeUnderwaterUniform(gpu);
-  WGPUBindGroupEntry bg[6] = {};
-  for (int i = 0; i < 6; i++) {
-    bg[i] = WGPU_BIND_GROUP_ENTRY_INIT;
-    bg[i].binding = static_cast<uint32_t>(i);
-  }
-  bg[0].textureView = sceneView;
-  bg[1].sampler = g_sampler;
-  bg[2].textureView = uiView;
-  // LDR: 0, 1, 2 e o uniform embaixo d'água na 4ª entrada; HDR: 0..5.
-  WGPUBindGroupEntry& water = composite ? bg[5] : bg[3];
-  water.binding = kUnderwaterBinding;
-  water.buffer = g_underwaterUniform;
-  water.size = sizeof(UnderwaterUniform);
-  if (composite) {
-    bg[3].textureView = bloomView;
-    bg[4].buffer = g_hdrUniform;
-    bg[4].size = sizeof(HdrParams);
-  }
-  WGPUBindGroupDescriptor bgd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
-  bgd.layout = composite ? g_hdrBindLayout : g_bindLayout;
-  bgd.entryCount = composite ? 6 : 4;
-  bgd.entries = bg;
-  WGPUBindGroup bindGroup = wgpuDeviceCreateBindGroup(gpu->device, &bgd);
 
   WGPURenderPassColorAttachment att = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT;
   att.view = swapchainView;
@@ -414,7 +293,7 @@ void blitToSwapchain(HostGpu* gpu, WGPUTextureView swapchainView) {
   WGPUCommandEncoder encoder =
       wgpuDeviceCreateCommandEncoder(gpu->device, nullptr);
   WGPURenderPassEncoder rp = wgpuCommandEncoderBeginRenderPass(encoder, &pass);
-  wgpuRenderPassEncoderSetPipeline(rp, composite ? g_hdrPipeline : g_pipeline);
+  wgpuRenderPassEncoderSetPipeline(rp, pipeline);
   wgpuRenderPassEncoderSetBindGroup(rp, 0, bindGroup, 0, nullptr);
   wgpuRenderPassEncoderDraw(rp, 3, 1, 0, 0);
   wgpuRenderPassEncoderEnd(rp);
@@ -430,8 +309,9 @@ void blitToSwapchain(HostGpu* gpu, WGPUTextureView swapchainView) {
   startPassTimingRead();
   wgpuCommandBufferRelease(cmd);
   wgpuBindGroupRelease(bindGroup);
+  releasePostChain(in);
+  if (in.scene) wgpuTextureViewRelease(in.scene);
   if (ownUiView) wgpuTextureViewRelease(uiView);
-  if (ownSceneView) wgpuTextureViewRelease(sceneView);
 }
 
 }  // namespace webgpu

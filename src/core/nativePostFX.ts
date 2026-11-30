@@ -34,8 +34,12 @@ export function nativePostFXHost(): NativePostFXHost | null {
   return typeof fn === 'function' ? fn : null;
 }
 
-/** Recebe o handle da textura HDR da cena (RenderTarget do three). */
-type NativeSceneHdrSink = (texture: unknown) => void;
+/**
+ * Recebe o handle da textura HDR da cena (RenderTarget do three) e, só com efeito
+ * de profundidade ligado (SPEC-0790), a profundidade e os params do quadro
+ * (layout em `postfx/postParams.ts`).
+ */
+type NativeSceneHdrSink = (texture: unknown, depth?: unknown, params?: Float32Array) => void;
 
 /**
  * Canal pelo qual o JS entrega ao host a textura HDR da cena a cada frame
