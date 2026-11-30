@@ -44,6 +44,8 @@ void testPostAoBlurBilateralECeu() {
   // SPEC-0791: viés que cresce com a distância e normal pelo vizinho de menor diferença (faixas no chão plano)
   CHECK(wgsl.find("let bias = AO_BIAS * radius + AO_DEPTH_BIAS * abs(p.z);") != std::string::npos);
   CHECK(wgsl.find("abs(px.z - p.z) < abs(p.z - mx.z)") != std::string::npos);
+  // amostra que projeta fora da tela é ignorada, não conta como oculta (SPEC-0802)
+  CHECK(wgsl.find("if (any(suv < vec2f(0.0)) || any(suv > vec2f(1.0))) { continue; }") != std::string::npos);
   CHECK(wgsl.find("array<vec4f, 16>") != std::string::npos);                            // = kAoKernelSize
   CHECK(webgpu::buildPostCompositeWgsl().find("textureSample(aoTex, samp, uv).r") != std::string::npos);
 }
