@@ -27,11 +27,22 @@ void testPostGodraysMascaraDeCeu() {
   CHECK(std::fabs(webgpu::shaftMask(kSky, webgpu::kShaftHaloInner, brightSky) - 0.5f) < kEps);
   CHECK(webgpu::shaftMask(kSky, webgpu::kShaftHaloOuter, brightSky) == 0.0f);
   CHECK(webgpu::shaftMask(kSky, 1.0f, brightSky) == 0.0f);
+  // teto da luminância (SPEC-0803): sem ele o sol de um HDRI passa inteiro; com ele o termo para no teto e o
+  // disco continua somando
+  constexpr float kHdrSun = 25000.0f;
+  constexpr float kCap = 4.0f;
+  CHECK(std::fabs(webgpu::shaftMask(kSky, 0.0f, kHdrSun) - (1.0f + kHdrSun - webgpu::kShaftLumThreshold)) < 1.0f);
+  CHECK(webgpu::shaftMask(kSky, 0.0f, kHdrSun, 0.0f) == webgpu::shaftMask(kSky, 0.0f, kHdrSun));
+  CHECK(std::fabs(webgpu::shaftMask(kSky, 0.0f, kHdrSun, kCap) - (1.0f + kCap)) < kEps);
+  CHECK(webgpu::shaftMask(kSky, 0.0f, brightSky, kCap) == webgpu::shaftMask(kSky, 0.0f, brightSky));  // abaixo do teto
+  CHECK(webgpu::shaftMask(kGround, 0.0f, kHdrSun, kCap) == 0.0f);
   const std::string wgsl = webgpu::buildGodraysWgsl();
   CHECK(wgsl.find("if (depth < SKY_DEPTH) { return 0.0; }") != std::string::npos);
   CHECK(wgsl.find("const SHAFT_EXPOSURE : f32 = 5.0;") != std::string::npos);  // = kShaftExposure
   CHECK(wgsl.find("const SHAFT_HALO_INNER : f32 = 0.15;") != std::string::npos);  // = kShaftHaloInner
   CHECK(wgsl.find("const SHAFT_HALO_OUTER : f32 = 0.35;") != std::string::npos);  // = kShaftHaloOuter
+  CHECK(wgsl.find("select(over, min(over, maxLum), maxLum > 0.0)") != std::string::npos);
+  CHECK(wgsl.find("pfx.shaftsColor.w") != std::string::npos);
 }
 
 void testPostGodraysPesosDoDesfoque() {
