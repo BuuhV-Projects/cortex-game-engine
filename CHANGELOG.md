@@ -1,3 +1,28 @@
+# [1.17.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.16.0...v1.17.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **engine:** bloom pulado só com a cadeia ligada e alvos do pós liberados (SPEC-0790) ([c6084fe](https://github.com/BuuhV-Projects/cortex-game-engine/commit/c6084fe6a0f63966a79f94867e2b918b7f36e959))
+* **engine:** horário escurece o ambiente, exposição pelo PostFX e não liga ACES sozinho (SPEC-0796) ([f981a53](https://github.com/BuuhV-Projects/cortex-game-engine/commit/f981a538497d0d912809b39a5eeee3d249e036c3))
+* **engine:** vento desligado depois do build não derruba a sombra nativa (SPEC-0795) ([447e202](https://github.com/BuuhV-Projects/cortex-game-engine/commit/447e202716c031c413a31f34095026a7660e70ce))
+
+
+### Features
+
+* **engine:** canal de profundidade e cadeia de pós no host, bloom sob demanda (SPEC-0790) ([812b578](https://github.com/BuuhV-Projects/cortex-game-engine/commit/812b578e8e9a1c1a6a98433adf0755ee5fb664c5))
+* **engine:** neblina de altura com dispersão do sol e da lua (SPEC-0792) ([33d775c](https://github.com/BuuhV-Projects/cortex-game-engine/commit/33d775cb85551407e7d60ee2d33d503d1a33db44))
+* **engine:** oclusão de ambiente pela profundidade no host e no navegador (SPEC-0791) ([62494d1](https://github.com/BuuhV-Projects/cortex-game-engine/commit/62494d1d05bf40e0607f6744c88c8e98a537e138))
+* **engine:** raios de sol e lua em tela no host e no navegador (SPEC-0793) ([d475411](https://github.com/BuuhV-Projects/cortex-game-engine/commit/d47541114bed21a58212cc8f7e77d827e9d68b70))
+* **engine:** sistema de horário opcional (hora travada ou ciclo) com sol e lua na mesma luz (SPEC-0796) ([f89a55b](https://github.com/BuuhV-Projects/cortex-game-engine/commit/f89a55bcac9c78ebd82b768fa8b273018a6fa812))
+* **engine:** vento na vegetação no navegador e no passe principal nativo, opt-in (SPEC-0795) ([6aa1f31](https://github.com/BuuhV-Projects/cortex-game-engine/commit/6aa1f31c808acb2b6c8a846815256e991f28e829))
+* **native:** vento da vegetação na sombra nativa, opt-in (SPEC-0795) ([c207074](https://github.com/BuuhV-Projects/cortex-game-engine/commit/c207074c0545085b4399fe86b9352b1a7ed75a10))
+
+
+### Performance Improvements
+
+* **engine:** reaproveita o Vector2 do tamanho do backing store na RT HDR ([2eabd1b](https://github.com/BuuhV-Projects/cortex-game-engine/commit/2eabd1be658392d4c7fec3f1720fa744af81a05e))
+
 # [1.16.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.15.0...v1.16.0) (2026-11-30)
 
 
