@@ -15,10 +15,22 @@
   mesma posição da cadeia. Paridade aproximada com o host, aceita (ADR-0789).
 - Parâmetros: raio (m), intensidade (0–1), amostras (padrão 8 no host).
 
+## Correção: faixas no chão plano (30/11)
+
+No export do INFERNO a estrada longe ganhava faixas escuras horizontais só com o AO ligado (o navegador usa o GTAO do
+three e não tinha o defeito). Duas causas no WGSL do host:
+
+- **Normal reconstruída por diferença de um lado só.** Em ângulo rasante a profundidade quantizada entorta a normal
+  linha a linha. Agora, em cada eixo, vale o vizinho de **menor** diferença de profundidade (o mesmo critério de quem
+  reconstrói normal pela profundidade sem G-buffer).
+- **Viés fixo** (2,5% do raio). O erro da profundidade cresce com a distância, e longe o próprio chão passava do viés.
+  Agora o viés é `AO_BIAS · raio + AO_DEPTH_BIAS · |z|`, com `AO_DEPTH_BIAS = 0,002` (2 mm por metro).
+
 ## Teste
 
 Grafo sem `ao` idêntico; com `ao`, o nó entra antes da neblina. `cortex_host_tests`: núcleo de amostragem, blur
-bilateral (peso cai com a diferença de profundidade) e céu sem AO.
+bilateral (peso cai com a diferença de profundidade), céu sem AO, viés pela distância e normal pelo vizinho de menor
+diferença.
 
 ## Medição
 
