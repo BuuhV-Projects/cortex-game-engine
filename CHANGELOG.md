@@ -1,3 +1,17 @@
+# [1.18.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.17.1...v1.18.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **mcp:** vista eye ignora sobrancelha, pálpebra e alvo de olhar na média dos olhos (SPEC-0798) ([62cd299](https://github.com/BuuhV-Projects/cortex-game-engine/commit/62cd29966230ef90bd585f2f004c0e022580e3a1))
+
+
+### Features
+
+* **mcp:** anim_preview aceita hide, a vista eye e eyeOffset (SPEC-0798) ([243ffdd](https://github.com/BuuhV-Projects/cortex-game-engine/commit/243ffddb9eb64368780652373c17cfde9005f0a0))
+* **mcp:** hide do anim_preview tira a malha de nós e descendentes (SPEC-0798) ([bf0708e](https://github.com/BuuhV-Projects/cortex-game-engine/commit/bf0708e99511f27cd5b7b8e2e7347ada623eb14e))
+* **mcp:** vista eye na folha, câmera de primeira pessoa no olho com deslocamento (SPEC-0798) ([987a883](https://github.com/BuuhV-Projects/cortex-game-engine/commit/987a883e1ea67bfa8b062365092a7a8ef8b8443e))
+
 ## [1.17.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.17.0...v1.17.1) (2026-11-30)
 
 
