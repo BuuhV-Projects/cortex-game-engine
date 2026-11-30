@@ -8,7 +8,7 @@
 
 > **getMaterialType**(`object`): `string`
 
-Defined in: src/scene/Materials.ts:347
+Defined in: src/scene/Materials.ts:350
 
 Preset de material ativo no objeto (`'standard'` se nenhum). Pro inspector.
 

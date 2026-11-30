@@ -36,8 +36,8 @@ const MODEL_BY_TYPE: Record<string, NativeModel | undefined> = {
 /** Physical features the `standard` model does not reproduce: any of them > 0 is a refusal. */
 const PHYSICAL_EXTRAS = ['clearcoat', 'sheen', 'transmission', 'iridescence', 'anisotropy', 'dispersion'] as const;
 
-/** Maps no fixed model covers. */
-const UNCOVERED_MAPS = ['envMap', 'alphaMap', 'lightMap', 'aoMap', 'bumpMap', 'displacementMap', 'specularMap'] as const;
+/** Maps no fixed model covers (`aoMap` is a feature only `standard` takes, SPEC-0787). */
+const UNCOVERED_MAPS = ['envMap', 'alphaMap', 'lightMap', 'bumpMap', 'displacementMap', 'specularMap'] as const;
 
 /** `three` constants (kept local: the classifier must not depend on a renderer). */
 const DOUBLE_SIDE = 2;
@@ -110,6 +110,8 @@ export function classifyDrawable(object: Object3D, material: Material | Material
   for (const map of UNCOVERED_MAPS) {
     if (m[map]) return { kind: 'refused', reason: `map:${map}` };
   }
+  // só o `standard` desenha a oclusão (SPEC-0787); os outros modelos seguem recusando
+  if (m.aoMap && model !== 'standard') return { kind: 'refused', reason: 'map:aoMap' };
   if (m.wireframe) return { kind: 'refused', reason: 'wireframe' };
   if (m.blending !== NORMAL_BLENDING && m.blending !== ADDITIVE_BLENDING) return { kind: 'refused', reason: `blending:${String(m.blending)}` };
   if (hasOwnCallback(object, 'onBeforeRender') || hasOwnCallback(object, 'onAfterRender')) {
@@ -128,6 +130,7 @@ export function classifyDrawable(object: Object3D, material: Material | Material
   add(m.normalMap, 'normalMap');
   add(m.metalnessMap || m.roughnessMap, 'metalRoughMap');
   add(m.emissiveMap, 'emissiveMap');
+  add(m.aoMap, 'aoMap');
   add(m.vertexColors, 'vertexColors');
   add(typeof m.alphaTest === 'number' && m.alphaTest > ALPHA_TEST_OFF, 'alphaTest');
   add(m.transparent, 'transparent');

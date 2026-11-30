@@ -8,6 +8,6 @@
 
 > **ColliderConfig** = `NonNullable`\<`z.infer`\<*typeof* `colliderSchema`\>\>
 
-Defined in: src/scene/SceneDefinition.ts:345
+Defined in: src/scene/SceneDefinition.ts:347
 
 Config de collider 2D (campo `collider` dos nós; ver colliderSchema).

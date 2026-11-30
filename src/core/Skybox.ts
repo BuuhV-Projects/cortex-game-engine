@@ -15,6 +15,7 @@ import { bootAcc, bootSync } from './bootProfile.js';
 
 import * as THREE from 'three';
 import { decodeHdr } from './hdrDecode.js';
+import { attachEnvironmentFold } from '../scene/NativeEnvironmentFold.js';
 import type { Scene } from './Scene.js';
 import type { Renderer } from './Renderer.js';
 
@@ -46,6 +47,14 @@ export interface HDRISkyboxOptions {
    * @default 1
    */
   environmentIntensity?: number;
+  /**
+   * No export nativo com o renderer próprio, desenha este environment como **aproximação**
+   * (irradiância SH L1 no hemisfério + especular borrado, SPEC-0786) em vez de mandar a cena
+   * inteira para o three em JS. Muda o visual (sem reflexo nítido do HDRI), por isso é opt-in.
+   * No navegador/Studio não muda nada.
+   * @default false
+   */
+  nativeApproximation?: boolean;
 }
 
 /** Opções do {@link Skybox.fromGradient} (céu gradiente procedural). */
@@ -152,6 +161,7 @@ export class Skybox {
       asBackground = true,
       backgroundBlurriness = 0,
       environmentIntensity = 1,
+      nativeApproximation = false,
     } = options;
 
     const texture = await loadHdrTexture(url);
@@ -160,6 +170,7 @@ export class Skybox {
     const three = scene.getThreeScene();
     bootSync('HDR: applyEnvironment (PMREM)', () => applyEnvironment(scene, texture, renderer));
     three.environmentIntensity = environmentIntensity;
+    if (nativeApproximation) bootSync('HDR: dobra SH L1 (nativo)', () => attachEnvironmentFold(three.environment, texture));
 
     if (asBackground) {
       three.background = texture;

@@ -287,6 +287,7 @@ function caminho(novo: boolean): Caminho {
   const espelho = new NativeSceneMirror();
   expect(espelho.install(m.scene)).toBe(true);
   host.ligar(espelho);
+  host.compor(); // como o `build` do host: o 1º `update` já vê o mundo (bind do rig, SPEC-0782)
   return { host, espelho, projetor: new MainProjector(espelho, mainPassBridge()!, { native: 0, refused: 0, candidates: 0 }), m };
 }
 

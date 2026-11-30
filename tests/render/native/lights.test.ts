@@ -89,7 +89,11 @@ describe('LightsBlock (R1.2, SPEC-0535)', () => {
 
   it('flags lights the models cannot reproduce', () => {
     const cases: Array<[() => Scene, string]> = [
-      [() => new Scene().add(new PointLight()) as Scene, 'lights:PointLight'],
+      [() => {
+        const p = new PointLight();
+        p.castShadow = true;
+        return new Scene().add(p) as Scene;
+      }, 'lights:pointShadow'],
       [() => new Scene().add(new AmbientLight()) as Scene, 'lights:AmbientLight'],
       [() => new Scene().add(new DirectionalLight(), new DirectionalLight()) as Scene, 'lights:directional'],
       [() => {

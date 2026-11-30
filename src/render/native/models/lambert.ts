@@ -39,8 +39,8 @@ const RECEIVE_SHADOW = true;
 const LIT_FEATURES = ['map', 'emissiveMap', 'vertexColors', 'instanceColor', 'fog', 'alpha', 'alphaTest', 'receiveShadow'] as const;
 /** Accepted without a variant of their own (the uv transform is always applied). */
 const NEUTRAL_FEATURES = ['uvTransform', 'noToneMap'];
-/** Features that sample a texture with the mesh uv (`standard` adds metalRoughMap/normalMap, SPEC-0659; `splat` is the terrain's, SPEC-0662). */
-const UV_FEATURES = ['map', 'emissiveMap', 'metalRoughMap', 'normalMap', 'splat'];
+/** Features that sample a texture with the mesh uv (`standard` adds metalRoughMap/normalMap, SPEC-0659, and aoMap, SPEC-0787; `splat` is the terrain's, SPEC-0662). */
+const UV_FEATURES = ['map', 'emissiveMap', 'metalRoughMap', 'normalMap', 'aoMap', 'splat'];
 const usesUv = (variant: readonly string[]): boolean => UV_FEATURES.some((f) => variant.includes(f));
 
 export type MapLike = Texture & { matrix: { elements: ArrayLike<number> }; matrixAutoUpdate: boolean; updateMatrix(): void };

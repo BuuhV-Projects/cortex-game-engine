@@ -154,6 +154,8 @@ export { cookedTextureUrl, COOKED_TEXTURES_MANIFEST_URL } from './scene/cookedTe
 export * from './scene/modelHotRegistry.js';
 export * from './scene/ModelHotReload.js';
 export * from './scene/Materials.js';
+export * from './scene/pbrTuning.js';
+export * from './scene/materialDefaults.js';
 export * from './scene/OutdoorLighting.js';
 export * from './scene/Water.js';
 export * from './scene/Particles.js';

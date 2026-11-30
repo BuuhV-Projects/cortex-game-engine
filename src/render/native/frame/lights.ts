@@ -15,15 +15,23 @@
  * missed until then. Upgrade path: the core hands the projection's lights to the block.
  *
  * A light the models cannot reproduce makes `lightsRefusal()` non-null: models refuse new objects.
+ *
+ * SPEC-0784: point lights go into the spot slots with an open cone (same attenuation as the three's
+ * `PointLightDataNode`); a light with `intensity <= 0` neither takes a slot nor refuses.
+ * SPEC-0786 (opt-in): `scene.environment` with the SH L1 fold in its `userData` is added to the
+ * hemisphere instead of refusing the scene.
  */
-import { Vector3, type Camera, type Color, type Object3D, type Scene } from 'three';
+import { Vector3, type Camera, type Color, type Object3D, type Scene, type Texture } from 'three';
 import type { FrameBlock, FrameBlockFactory } from './FrameBlock.js';
+import { NATIVE_ENVIRONMENT_KEY, type EnvironmentFold } from '../../../scene/NativeEnvironmentFold.js';
 
 export const LIGHTS_FIRST_BINDING = 0;
 export const LIGHTS_LAST_BINDING = 7;
 
 /** Same caps as the three's `DynamicLighting` in the host (`DynamicLightingSwitch.ts`). */
 export const MAX_SPOT_LIGHTS = 8;
+/** The three's point cap in the host (`DynamicLightingSwitch.ts`); points share the spot slots. */
+const MAX_POINT_LIGHTS = 8;
 const MAX_HEMISPHERE_LIGHTS = 1;
 const MAX_DIRECTIONAL_LIGHTS = 1;
 
@@ -56,6 +64,12 @@ const BUFFER_COPY_DST = 0x08;
 const STAGE_FRAGMENT = 0x2;
 /** Sun direction when there is no sun: any non-zero vector (normalize(0) is NaN), color 0. */
 const NO_SUN_UP = 1;
+/** Cone of a point light in a spot slot: `smoothstep(-2, -1.5, dot)` is exactly 1 for every dot in [-1, 1]. */
+const OPEN_CONE_LOW = -2;
+const OPEN_CONE_HIGH = -1.5;
+/** Hemisphere direction the environment fold uses when the scene has no hemisphere light. */
+const UP_Y = 1;
+const RGB = 3;
 
 const LIGHTS_WGSL = /* wgsl */ `
 struct NativeLights {
@@ -119,6 +133,7 @@ interface LightLike extends Object3D {
   isDirectionalLight?: boolean;
   isHemisphereLight?: boolean;
   isSpotLight?: boolean;
+  isPointLight?: boolean;
   color: Color;
   groundColor?: Color;
   intensity: number;
@@ -132,6 +147,12 @@ interface LightLike extends Object3D {
 }
 
 let refusal: string | null = null;
+let environmentFold = false;
+
+/** Does this frame's hemisphere carry the environment fold (SPEC-0786)? The `standard` adds `envSpecular`. */
+export function environmentFoldActive(): boolean {
+  return environmentFold;
+}
 
 /** Why the frame's lights cannot be drawn by the native models (`null` = they can). */
 export function lightsRefusal(): string | null {
@@ -152,6 +173,7 @@ function byId(a: Object3D, b: Object3D): number {
 function unsupported(light: LightLike): string | null {
   if (light.isDirectionalLight || light.isHemisphereLight) return null;
   if (light.isSpotLight) return light.castShadow || light.map || light.colorNode ? 'spotShadow' : null;
+  if (light.isPointLight) return light.castShadow ? 'pointShadow' : null;
   return light.type;
 }
 
@@ -182,6 +204,7 @@ export class LightsBlock implements FrameBlock {
   private _rootChildren = -1;
   private _lights: LightLike[] = [];
   private readonly _spots: LightLike[] = [];
+  private readonly _points: LightLike[] = [];
 
   constructor(private readonly _device: { createBuffer(d: unknown): unknown; queue: { writeBuffer(b: unknown, o: number, d: ArrayBufferView): void } }) {
     this._buffer = _device.createBuffer({ label: 'native.lights', size: LIGHTS_FLOATS * FLOAT_BYTES, usage: BUFFER_UNIFORM | BUFFER_COPY_DST });
@@ -203,15 +226,19 @@ export class LightsBlock implements FrameBlock {
     const L = LIGHTS_LAYOUT;
     d.fill(0);
     d[L.sunPosition + 1] = NO_SUN_UP;
-    let why: string | null = scene.environment ? 'environment' : null;
+    const fold = environmentFoldOf(scene.environment);
+    let why: string | null = scene.environment && !fold ? 'environment' : null;
     let suns = 0;
     let hemis = 0;
     const spots = this._spots;
+    const points = this._points;
     spots.length = 0;
+    points.length = 0;
     const all = this._lights;
     for (let i = 0; i < all.length; i++) {
       const light = all[i]!;
-      if (!visible(light, camera)) continue;
+      // apagada (o clarão do tiro quase sempre) não ilumina: não ocupa slot nem recusa
+      if (!(light.intensity > 0) || !visible(light, camera)) continue;
       why ??= unsupported(light);
       if (light.isDirectionalLight) {
         if (++suns > MAX_DIRECTIONAL_LIGHTS) why ??= 'directional';
@@ -225,10 +252,22 @@ export class LightsBlock implements FrameBlock {
         writeVec3(d, L.hemiDirection, _position.setFromMatrixPosition(light.matrixWorld).normalize());
       } else if (light.isSpotLight && spots.length < MAX_SPOT_LIGHTS) {
         spots.push(light);
+      } else if (light.isPointLight && points.length < MAX_POINT_LIGHTS) {
+        points.push(light);
       }
     }
+    // o three desenharia todos (8 spots + 8 pontos); o bloco tem 8 slots no total
+    if (spots.length + points.length > MAX_SPOT_LIGHTS) why ??= 'punctualCount';
+    const punctual = Math.min(spots.length + points.length, MAX_SPOT_LIGHTS);
     for (let i = 0; i < spots.length; i++) this._writeSpot(i, spots[i]!, camera);
-    this._counts[L.spotCount] = spots.length;
+    for (let i = spots.length; i < punctual; i++) this._writePoint(i, points[i - spots.length]!, camera);
+    if (fold) {
+      if (hemis === 0) d[L.hemiDirection + 1] = UP_Y;
+      hemis = Math.max(hemis, 1);
+      addFold(d, fold, scene.environmentIntensity ?? 1);
+    }
+    environmentFold = fold !== null;
+    this._counts[L.spotCount] = punctual;
     this._counts[L.hemiCount] = hemis;
     refusal = why === null ? null : `lights:${why}`;
     this._device.queue.writeBuffer(this._buffer, 0, d);
@@ -242,6 +281,21 @@ export class LightsBlock implements FrameBlock {
       if ((o as LightLike).isLight) found.push(o as LightLike);
     });
     this._lights = found.sort(byId);
+  }
+
+  /** PointLightDataNode.update in a spot slot: view-space position, cutoff, decay; open cone (SPEC-0784). */
+  private _writePoint(i: number, light: LightLike, camera: Camera): void {
+    const d = this.data;
+    const L = LIGHTS_LAYOUT;
+    const at = i * ROW_FLOATS;
+    writeVec3(d, L.spotPositionCutoff + at, _position.setFromMatrixPosition(light.matrixWorld).applyMatrix4(camera.matrixWorldInverse));
+    d[L.spotPositionCutoff + at + W] = light.distance!;
+    writeColor(d, L.spotColor + at, light.color, light.intensity);
+    // direção não é lida com o cone aberto; unitária para o dot ficar em [-1, 1]
+    d[L.spotDirectionDecay + at + 2] = 1;
+    d[L.spotDirectionDecay + at + W] = light.decay!;
+    d[L.spotCone + at] = OPEN_CONE_LOW;
+    d[L.spotCone + at + 1] = OPEN_CONE_HIGH;
   }
 
   /** SpotLightDataNode.update, same calls: position/direction in view space, cutoff, decay, cone. */
@@ -258,6 +312,18 @@ export class LightsBlock implements FrameBlock {
     d[L.spotDirectionDecay + at + W] = light.decay!;
     d[L.spotCone + at] = Math.cos(light.angle!);
     d[L.spotCone + at + 1] = Math.cos(light.angle! * (1 - light.penumbra!));
+  }
+}
+
+function environmentFoldOf(environment: Texture | null): EnvironmentFold | null {
+  return (environment?.userData?.[NATIVE_ENVIRONMENT_KEY] as EnvironmentFold | undefined) ?? null;
+}
+
+/** Adds the environment fold × intensity to both ends of the hemisphere (SPEC-0786). */
+function addFold(out: Float32Array, fold: EnvironmentFold, intensity: number): void {
+  for (let k = 0; k < RGB; k++) {
+    out[LIGHTS_LAYOUT.hemiSky + k]! += fold.sky[k]! * intensity;
+    out[LIGHTS_LAYOUT.hemiGround + k]! += fold.ground[k]! * intensity;
   }
 }
 

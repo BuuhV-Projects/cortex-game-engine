@@ -8,4 +8,4 @@
 
 > **PrimitiveNode** = `z.infer`\<*typeof* `primitiveNode`\>
 
-Defined in: src/scene/SceneDefinition.ts:355
+Defined in: src/scene/SceneDefinition.ts:357

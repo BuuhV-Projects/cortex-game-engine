@@ -8,6 +8,6 @@
 
 > **RoadNode** = `z.infer`\<*typeof* `roadNode`\>
 
-Defined in: src/scene/SceneDefinition.ts:364
+Defined in: src/scene/SceneDefinition.ts:366
 
 Nó de estrada por spline (SPEC-0631).

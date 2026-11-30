@@ -14,6 +14,8 @@
 
 #include <node_api.h>
 
+#include <string>
+
 #include "../core/host_gpu.h"
 
 namespace webgpu {
@@ -57,6 +59,10 @@ napi_value gpuGetPreferredCanvasFormat(napi_env env, napi_callback_info info);
 // device.cpp
 napi_value adapterRequestDevice(napi_env env, napi_callback_info info);
 napi_value makeDeviceObject(napi_env env, WGPUDevice device);
+// Desempilha um escopo de erro do wgpu esperando o callback; true = havia erro
+// (mensagem em `message`, se não nulo). Usado pelo popErrorScope do JS e pelo
+// escopo próprio do createRenderPipeline (SPEC-0783).
+bool popErrorScopeSync(WGPUDevice device, std::string* message);
 
 // pipeline.cpp
 napi_value deviceCreateShaderModule(napi_env env, napi_callback_info info);

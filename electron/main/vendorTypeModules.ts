@@ -111,6 +111,8 @@ export const VENDOR_TYPE_MODULES = {
     'modelHotRegistry',
     'ModelHotReload',
     'Materials',
+    'pbrTuning',
+    'materialDefaults',
     'OutdoorLighting',
     'OutlineCulling',
     'ShadowCasterCulling',

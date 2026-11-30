@@ -134,6 +134,26 @@ export const playerSchema = z
   .optional();
 
 /**
+ * Ajuste PBR (SPEC-0781): multiplicadores de rugosidade/metalicidade/relevo sobre o
+ * material original e valores de intensidade/anisotropia. Ausente = sem mudança.
+ */
+const pbrTuningFields = {
+  roughness: z.number().min(0).optional(),
+  metalness: z.number().min(0).optional(),
+  normalScale: z.number().optional(),
+  envMapIntensity: z.number().min(0).optional(),
+  aoMapIntensity: z.number().min(0).optional(),
+  anisotropy: z.number().int().min(1).optional(),
+};
+
+/**
+ * **Padrão PBR da cena** (`materialDefaults` do `level.json`, SPEC-0781): o mesmo
+ * ajuste de `{ type: 'standard' }`, para os nós `model` sem `material` próprio.
+ * Ver {@link withMaterialDefaults}.
+ */
+export const materialDefaultsSchema = z.object(pbrTuningFields).optional();
+
+/**
  * **Material/shader por objeto** (SPEC-0058) — como atribuir um shader a um objeto
  * na Unity. `standard` = PBR original do `.glb`; `unlit` = textura×cor sem luz
  * (porta o `Supyrb/Unlit/Texture`, com cull/zwrite/ztest); `toon` = cel-shading
@@ -141,7 +161,7 @@ export const playerSchema = z
  */
 export const materialSchema = z
   .discriminatedUnion('type', [
-    z.object({ type: z.literal('standard') }),
+    z.object({ type: z.literal('standard'), ...pbrTuningFields }),
     z.object({
       type: z.literal('unlit'),
       color: colorSchema.optional(),

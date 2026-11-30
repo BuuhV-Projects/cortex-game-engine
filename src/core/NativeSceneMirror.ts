@@ -101,6 +101,7 @@ export class NativeSceneMirror extends MirrorSlots {
     if (!api || this._installed) return false;
 
     this._nodes = [];
+    this._skins.clear();
     this._geracao++;
     const fila: Object3D[] = [scene];
     const indicePorObjeto = this._indicePorObjeto;
@@ -310,6 +311,7 @@ export class NativeSceneMirror extends MirrorSlots {
       if (slot === undefined) return;
       this._indicePorObjeto.delete(objeto);
       this._instanciados.delete(objeto as NoDaCena);
+      this._skins.untrack(objeto);
       if (this._recorteAlfa.delete(objeto)) this._ouvintesDoRecorte.forEach((ouvinte) => ouvinte(objeto));
       this._nodes[slot] = undefined;
       this._liveCount--;
@@ -351,6 +353,7 @@ export class NativeSceneMirror extends MirrorSlots {
     this._nodes = [];
     this._indicePorObjeto.clear();
     this._instanciados.clear();
+    this._skins.clear();
     this._recorteAlfa.clear();
     this._liveCount = 0;
     this._qtdSujos = 0;
@@ -387,6 +390,9 @@ export class NativeSceneMirror extends MirrorSlots {
     escreverPlanos(this._frustum, this._planes);
 
     api.update(linhas, this._planes);
+    // O `matrixWorld` do quadro acabou de chegar do C++: antes de qualquer
+    // desenho, o bind dos skinados segue ele, como no `three` (SPEC-0782).
+    this._skins.sync(this._ocultoAcima);
     this._sincronizarInstancias(api);
   }
 

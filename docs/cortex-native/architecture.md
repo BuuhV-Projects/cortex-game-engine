@@ -112,8 +112,9 @@ Ver ADR-0109.
 | `native/src/webgpu/bindings.h` | API pública do módulo: `registerBindings`, `presentIfAcquired`. Fora do módulo, só inclua este. |
 | `native/src/webgpu/internal.h` | Contratos entre os .cpp do módulo (callbacks repartidos). |
 | `native/src/webgpu/navigator.cpp` | `navigator.gpu` (requestAdapter, formato preferido) + dono do `gpuState()`. Registra o binding global `__cortexUiLayer(textureOrNull)` (ADR-0105): o JS entrega a textura da RT da UI pro host compor em gama. Com `?nativeUi=1` (R2.1, SPEC-0616) a RT vem do `NativeUiRenderer` (`src/render/native/ui/`), não do `three`: mesma `rgba16float` premultiplicada, sem mudança no host. O desenho da camada (os dois caminhos) é `src/render/UiLayerRender.ts`: no caminho do `three` o clear vai no passe do render (`autoClear` só durante ele), sem o `clear()` avulso que era um passe + `queue.submit` a mais por quadro, e o desenho todo é a seção `uiLayer` dentro da fatia `ui` (SPEC-0679). ⚠️ A fatia `ui` NÃO contém espera de GPU: `queue.submit` não bloqueia, `__cortexUiLayer` só guarda o handle, e o `wgpuSurfaceGetCurrentTexture` (vsync) roda no present, depois do quadro JS. |
-| `native/src/webgpu/device.cpp` | Aquisição do device, composição do objeto JS `device`, error scopes (push/popErrorScope). |
-| `native/src/webgpu/pipeline.cpp` | Shader modules (WGSL) e render pipelines — sub-parsers por sub-estado (vertex/fragment/primitive/depth/multisample/layout). |
+| `native/src/webgpu/device.cpp` | Aquisição do device, composição do objeto JS `device`, error scopes (push/popErrorScope). O device pede ao adapter as **contagens de binding por estágio** (`device_limits.*`, SPEC-0783: uniform buffers, texturas, samplers, storage), nunca abaixo do padrão da spec; o perf-log registra `device-limits: …`. O shim JS (`webgpu-extras.js`) segue reportando os padrões ao three. |
+| `native/src/webgpu/pipeline.cpp` | Shader modules (WGSL) e render pipelines — sub-parsers por sub-estado (vertex/fragment/primitive/depth/multisample/layout). A criação passa por `createRenderPipelineOrSafe` (`pipeline_fallback.*`, SPEC-0783). |
+| `native/src/webgpu/pipeline_fallback.*` + `error_scope_stack.*` | **Pipeline inválido não derruba o host** (SPEC-0783). O `createRenderPipeline` roda num escopo de validação PRÓPRIO; com erro, devolve um **pipeline seguro** (mesmo primitive, formatos de alvo com `writeMask = 0`, profundidade sem escrita, mesmas amostras, layout vazio, vértice fora do clip): compatível com o mesmo passe e com qualquer bind group/vertex buffer, não desenha nada. O erro engolido é repassado ao escopo de validação que o JS abriu (`ErrorScopeStack`, PURO e testado no harness) — o three marca `pipelineData.error` e para de desenhar o material. Log `[pipeline seguro] …` no error_log. ⚠️ Antes, o pipeline inválido ia para o `draw` do mesmo quadro (o three só marca o erro no `.then` do `popErrorScope`), invalidava o encoder e o `submit` dava pânico (INFERNO: 13 uniform buffers com `DynamicLighting` + hemisfério + ponto + spot). |
 | `native/src/webgpu/layouts.cpp` | Bind group layouts e pipeline layouts explícitos (o Three não usa 'auto'). |
 | `native/src/webgpu/buffers.cpp` | Recursos de DADOS: createBuffer (+mappedAtCreation/getMappedRange/unmap), writeBuffer (assinatura completa da spec, offsets em ELEMENTOS), createBindGroup, global `GPUBufferUsage`. ⚠️ `destroy()` de buffer/textura é **DESTRUIÇÃO ADIADA** (ADR-0153, 2ª rodada): enfileira com `wgpu*AddRef` (segura a fila contra o finalizer do GC — sem isso o destroy adiado virava use-after-free) e o `flushDeferredDestroys` do loop executa `Destroy`+`Release` 10 frames depois — fora da janela de passes em voo que fazia o destroy imediato dar PANIC ("has been destroyed", intermitente em fullscreen). O release-only anterior deixava a VRAM presa (refs internas do wgpu seguravam mesmo com finalizers rodando; ~770 MB POR troca de fase no soak). Telemetria de VRAM: `CORTEX_VRAM_LOG=1` imprime criação×destroy×release + texturas vivas com dimensões. **A coleta é determinística na troca de fase** (ADR-0153): os wrappers são objetos JS minúsculos segurando MBs nativos, o GC não sente pressão e podia nunca rodar — o `Game.reset()` do engine chama o global `__cortexGC()` (registrado em `js_runtime.cpp` → `Runtime::collect`), que roda os finalizers e devolve VRAM/RAM atrás da tela de loading. |
 | `native/src/webgpu/deferred_destroy.cpp` | A destruição adiada (ADR-0153) e a telemetria de VRAM no `perf-log.txt`, separadas do `buffers.cpp` (SPEC-0761). |
@@ -649,6 +650,16 @@ Native (que roda milhares de libs sobre Hermes em produção):
   do DDD 61 buscava ossos por `'Thigh.R'`, mas o `GLTFLoader` sanitiza o nome
   (`PropertyBinding.sanitizeNodeName` tira o `.`) → `ThighR`. Skinning com
   `AnimationMixer` roda no export (120 pessoas, 32 tipos, 20 ossos).
+- **Personagem skinado com translação/giro em dobro só no export — RESOLVIDO na engine
+  (SPEC-0782).** Com o espelho, o `matrixWorld` vem do C++ e o `SkinnedMesh.updateMatrixWorld`
+  do `three` não roda, então o `bindMatrixInverse` (`bindMode` `attached`) ficava com a matriz
+  do carregamento (boneco flutuando à frente, de costas, longe da câmera). Hoje o próprio
+  espelho (`src/core/sceneMirror/skinBinds.ts`, chamado em `NativeSceneMirror.update` logo
+  depois do `api.update`) refaz `bindMatrixInverse = inverse(matrixWorld)` nos skinados
+  visíveis — registro O(1) por slot, sem traverse nem alocação por quadro; vale para o render
+  nativo e para o `three` em JS no host. Jogo novo **não** precisa mais do remendo
+  `scene.onBeforeRender = () => skinRoot.updateMatrixWorld(true)`; quem ainda o tem continua
+  igual (idempotente).
 
 ## Superfície WebGPU coberta (2026-07-06)
 
