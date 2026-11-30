@@ -5,12 +5,12 @@
  * já existem (cor/intensidade/posição da luz, cores do hemisfério, cor/near/far da `Fog`, intensidades da cena,
  * exposição). Nunca troca o tipo de `scene.fog` nem o `environment`: no host nativo isso recompilaria pipelines.
  */
-import { Color, SRGBColorSpace, Vector3, type DirectionalLight, type Fog, type HemisphereLight } from 'three';
+import { Color, SRGBColorSpace, Vector3, type AmbientLight, type DirectionalLight, type Fog, type HemisphereLight } from 'three';
 import { debug } from '../core/debug.js';
-import { enableNativeToneMapping } from '../core/nativePostFX.js';
+import { enableNativeToneMapping, nativeToneMappingActive } from '../core/nativePostFX.js';
 import type { Renderer } from '../core/Renderer.js';
 import type { Scene } from '../core/Scene.js';
-import { AMBIENT_FILL_KEY, adaptsOutdoorLightingToNativeHost } from './NativeOutdoorLighting.js';
+import { AMBIENT_FILL_KEY } from './NativeOutdoorLighting.js';
 import {
   HOURS_PER_DAY,
   createTimeOfDayCurve,
@@ -34,7 +34,8 @@ const EXPOSURE_EPSILON = 1e-4;
 
 /**
  * O que o `TimeOfDay` usa de um pós-processamento. Duck-typed: qualquer método ausente é pulado. O `PostFX`
- * da engine o satisfaz quando tem `setExposure`/`setHeightFog`/`setSunShafts` (SPEC-0792/0793).
+ * da engine tem `setExposure`; `setHeightFog`/`setSunShafts` vêm com a SPEC-0792/0793 e só AJUSTAM um efeito
+ * que o `PostFX` já foi criado com — nunca o ligam (sem a opção, o grafo/WGSL ficam os de antes).
  */
 export interface TimeOfDayPostFX {
   /** Exposição do tone mapping (no nativo, a do composite do host). */
@@ -63,7 +64,7 @@ export type TimeOfDayMode = TimeOfDayLockedMode | TimeOfDayCycleMode;
 /** Opções de {@link TimeOfDay}. */
 export interface TimeOfDayOptions {
   /** As luzes do jogo — o retorno do `setupOutdoorLighting` serve. O hemisfério é opcional. */
-  lighting: { sun: DirectionalLight; hemisphere?: HemisphereLight | null };
+  lighting: { sun: DirectionalLight; hemisphere?: HemisphereLight | null; ambient?: AmbientLight | null };
   /** A cena (neblina e intensidades de environment/fundo). */
   scene: Scene;
   /** O renderer (exposição do three quando não há `postfx` nem tone mapping do host). */
@@ -95,8 +96,9 @@ function setSrgb(target: Color, rgb: TimeOfDayRgb): Color {
  * - Ciclo (`{ cycleSeconds }`): chame `update(dt)` por quadro; o dia dá a volta em `cycleSeconds`.
  *
  * `scene.fog` só é escrita se já for uma `Fog` (linear): crie-a antes, com a cor/near/far que quiser.
- * No host nativo com o renderer próprio, o hemisfério reaplica o preenchimento ambiente do
- * `setupOutdoorLighting` (SPEC-0645) e a exposição vai pelo composite do host.
+ * O `ambient` (opcional em `lighting`) é escalado por `ambientScale`. No host nativo com o renderer próprio,
+ * o hemisfério reaplica o preenchimento ambiente do `setupOutdoorLighting` (SPEC-0645), também escalado, e a
+ * exposição vai pelo composite do host só se o tone mapping do preset já estiver ligado lá.
  *
  * @example
  * const lighting = setupOutdoorLighting(renderer, scene)
@@ -109,12 +111,18 @@ export class TimeOfDay {
   private readonly _sample: TimeOfDaySample = createTimeOfDaySample();
   private readonly _sun: DirectionalLight;
   private readonly _hemisphere: HemisphereLight | null;
+  private readonly _ambient: AmbientLight | null;
+  /** Intensidade do `ambient` como o jogo criou: o `ambientScale` do keyframe multiplica ela. */
+  private readonly _ambientBase: number;
   private readonly _scene: Scene;
   private readonly _renderer: Renderer;
   private readonly _postfx: TimeOfDayPostFX | null;
   private readonly _distance: number;
   private readonly _cycleSeconds: number;
   private readonly _heightFogColor = new Color();
+  private readonly _heightFog = { color: this._heightFogColor, density: 0 };
+  private readonly _shafts = { intensity: 0 };
+  private readonly _fill = new Color();
   private readonly _direction = new Vector3();
   private _locked: boolean;
   private _hour: number;
@@ -126,6 +134,8 @@ export class TimeOfDay {
     this._curve = createTimeOfDayCurve(options.keyframes, options.path);
     this._sun = options.lighting.sun;
     this._hemisphere = options.lighting.hemisphere ?? null;
+    this._ambient = options.lighting.ambient ?? null;
+    this._ambientBase = this._ambient?.intensity ?? 0;
     this._scene = options.scene;
     this._renderer = options.renderer;
     this._postfx = options.postfx ?? null;
@@ -170,11 +180,19 @@ export class TimeOfDay {
     const s = this._curve.sample(this._hour, this._sample);
     this._applyLight(s);
     if (this._hemisphere) this._applyHemisphere(this._hemisphere, s);
+    if (this._ambient) this._ambient.intensity = this._ambientBase * s.ambientScale;
     this._applyScene(s);
     this._applyExposure(s.exposure);
     const postfx = this._postfx;
-    if (postfx?.setHeightFog) postfx.setHeightFog({ color: setSrgb(this._heightFogColor, s.heightFogColor), density: s.heightFogDensity });
-    postfx?.setSunShafts?.({ intensity: s.shaftsIntensity });
+    if (postfx?.setHeightFog) {
+      setSrgb(this._heightFogColor, s.heightFogColor);
+      this._heightFog.density = s.heightFogDensity;
+      postfx.setHeightFog(this._heightFog);
+    }
+    if (postfx?.setSunShafts) {
+      this._shafts.intensity = s.shaftsIntensity;
+      postfx.setSunShafts(this._shafts);
+    }
   }
 
   private _applyLight(s: TimeOfDaySample): void {
@@ -187,7 +205,7 @@ export class TimeOfDay {
 
   /**
    * No host nativo o ambiente do preset mora DENTRO das cores do hemisfério (`foldIntoHemisphere`): reaplica
-   * `cor·I + fill` com intensidade 1, senão o ambiente some ao reescrever as cores.
+   * `cor·I + fill·ambientScale` com intensidade 1, senão o ambiente some ao reescrever as cores.
    */
   private _applyHemisphere(h: HemisphereLight, s: TimeOfDaySample): void {
     setSrgb(h.color, s.skyColor);
@@ -197,8 +215,9 @@ export class TimeOfDay {
       h.intensity = s.hemisphereIntensity;
       return;
     }
-    h.color.multiplyScalar(s.hemisphereIntensity).add(fill);
-    h.groundColor.multiplyScalar(s.hemisphereIntensity).add(fill);
+    const scaledFill = this._fill.copy(fill).multiplyScalar(s.ambientScale);
+    h.color.multiplyScalar(s.hemisphereIntensity).add(scaledFill);
+    h.groundColor.multiplyScalar(s.hemisphereIntensity).add(scaledFill);
     h.intensity = 1;
   }
 
@@ -217,14 +236,17 @@ export class TimeOfDay {
     }
   }
 
-  /** `postfx.setExposure` > tone mapping do host (renderer próprio) > `toneMappingExposure` do three. */
+  /**
+   * `postfx.setExposure` > `toneMappingExposure` do three (+ composite do host, se o tone mapping do preset já
+   * está ligado lá). Nunca LIGA o tone mapping do host: num jogo sem `setupOutdoorLighting` o visual não muda.
+   */
   private _applyExposure(exposure: number): void {
     if (this._postfx?.setExposure) {
       this._postfx.setExposure(exposure);
       return;
     }
     this._renderer.threeRenderer.toneMappingExposure = exposure;
-    if (!adaptsOutdoorLightingToNativeHost()) return;
+    if (!nativeToneMappingActive()) return;
     // reconfigura o composite só quando muda: hora travada não chama o host a cada quadro
     if (Math.abs(exposure - this._nativeExposure) < EXPOSURE_EPSILON) return;
     this._nativeExposure = exposure;

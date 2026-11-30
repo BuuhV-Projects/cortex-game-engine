@@ -85,6 +85,18 @@ const TONE_ONLY_CONFIG: NativePostFXConfig = {
   vignetteOuter: 0,
 };
 
+/** Config reusada a cada chamada (o host copia os números): reconfigurar por quadro não aloca. */
+const toneOnlyScratch: NativePostFXConfig = { ...TONE_ONLY_CONFIG };
+
+/**
+ * O composite do host está fazendo SÓ o tone mapping do preset ({@link enableNativeToneMapping})? Quem anima a
+ * exposição sem `PostFX` (ex.: `TimeOfDay`) só reconfigura o host quando isto é verdade — assim não liga ACES
+ * num jogo que nunca pediu.
+ */
+export function nativeToneMappingActive(): boolean {
+  return toneOnly;
+}
+
 /**
  * ACES do `outdoorLighting` no composite do host, em vez do `toneMapping` do
  * three (que o renderer próprio recusa — SPEC-0645). Devolve `false` fora do
@@ -94,7 +106,8 @@ export function enableNativeToneMapping(exposure: number): boolean {
   const host = nativePostFXHost();
   if (!host) return false;
   if (ownedByPostFX) return true;
-  host({ ...TONE_ONLY_CONFIG, exposure });
+  toneOnlyScratch.exposure = exposure;
+  host(toneOnlyScratch);
   toneOnly = true;
   return true;
 }

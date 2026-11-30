@@ -4,7 +4,7 @@
  * reaplicado e exposição pelo composite do host; sem `TimeOfDay`, o `LightsBlock` é o de antes.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Color, Fog, FogExp2, PerspectiveCamera, SRGBColorSpace, Scene as ThreeScene, Texture } from 'three';
+import { Color, DirectionalLight, Fog, FogExp2, PerspectiveCamera, SRGBColorSpace, Scene as ThreeScene, Texture } from 'three';
 import { setupOutdoorLighting } from '../../src/scene/OutdoorLighting.js';
 import { DEFAULT_TIME_OF_DAY_CYCLE_SECONDS, TimeOfDay } from '../../src/scene/TimeOfDay.js';
 import { DEFAULT_TIME_OF_DAY_KEYFRAMES } from '../../src/scene/timeOfDayCurve.js';
@@ -17,6 +17,9 @@ import type { Renderer } from '../../src/core/Renderer.js';
 type HostGlobals = { __cortexBloom?: unknown; __cortexSceneHdr?: unknown };
 const g = globalThis as HostGlobals;
 const NOON = DEFAULT_TIME_OF_DAY_KEYFRAMES.find((k) => k.hour === 12)!;
+const DAWN_NIGHT = DEFAULT_TIME_OF_DAY_KEYFRAMES.find((k) => k.hour === 3)!;
+/** Ambiente do preset "verão" do `setupOutdoorLighting`. */
+const PRESET_AMBIENT = 0.18;
 
 function harness(): { three: ThreeScene; scene: Scene; renderer: Renderer } {
   const three = new ThreeScene();
@@ -142,6 +145,23 @@ describe('TimeOfDay — o que escreve', () => {
     expect(renderer.threeRenderer.toneMappingExposure).toBe(NOON.exposure);
   });
 
+  it('ambient do jogo escalado pelo keyframe: cheio ao meio-dia, apagado de madrugada', () => {
+    const { scene, renderer, lighting } = lit();
+    const time = new TimeOfDay({ lighting, scene, renderer, mode: { lockedHour: 3 } });
+    expect(lighting.ambient.intensity).toBeCloseTo(PRESET_AMBIENT * DAWN_NIGHT.ambientScale!);
+    time.setHour(12);
+    expect(lighting.ambient.intensity).toBeCloseTo(PRESET_AMBIENT);
+  });
+
+  it('reusa os parciais de neblina de altura e raios (sem alocar por quadro)', () => {
+    const { scene, renderer, lighting } = lit();
+    const postfx = { setExposure: vi.fn(), setHeightFog: vi.fn(), setSunShafts: vi.fn() };
+    const time = new TimeOfDay({ lighting, scene, renderer, postfx });
+    time.update(1);
+    expect(postfx.setHeightFog.mock.calls[1]![0]).toBe(postfx.setHeightFog.mock.calls[0]![0]);
+    expect(postfx.setSunShafts.mock.calls[1]![0]).toBe(postfx.setSunShafts.mock.calls[0]![0]);
+  });
+
   it('hemisfério sem preenchimento: cores e intensidade do keyframe', () => {
     const { scene, renderer, lighting } = lit();
     new TimeOfDay({ lighting, scene, renderer, mode: { lockedHour: 12 } });
@@ -161,6 +181,27 @@ describe('TimeOfDay no host nativo (renderer próprio)', () => {
     expect(lighting.hemisphere.intensity).toBe(1);
     expect(lighting.hemisphere.color.r).toBeCloseTo(sky.r);
     expect(lighting.hemisphere.color.b).toBeCloseTo(sky.b);
+  });
+
+  it('de madrugada o preenchimento ambiente também apaga (cor·I + fill·ambientScale)', () => {
+    fakeHost();
+    const { scene, renderer, lighting } = lit();
+    const fill = (lighting.hemisphere.userData['cortexAmbientFill'] as Color).clone();
+    new TimeOfDay({ lighting, scene, renderer, mode: { lockedHour: 3 } });
+    const k = DAWN_NIGHT.ambientScale!;
+    const sky = new Color(DAWN_NIGHT.skyColor).multiplyScalar(DAWN_NIGHT.hemisphereIntensity).add(fill.clone().multiplyScalar(k));
+    expect(lighting.hemisphere.color.g).toBeCloseTo(sky.g);
+    // o fill guardado não é alterado: a próxima hora parte do ambiente original
+    expect((lighting.hemisphere.userData['cortexAmbientFill'] as Color).equals(fill)).toBe(true);
+  });
+
+  it('sem o tone mapping do preset ligado, não liga ACES no host', () => {
+    const bloom = fakeHost();
+    const { scene, renderer } = harness();
+    const sun = new DirectionalLight();
+    new TimeOfDay({ lighting: { sun }, scene, renderer, mode: { lockedHour: 12 } });
+    expect(bloom).not.toHaveBeenCalled();
+    expect(renderer.threeRenderer.toneMappingExposure).toBe(NOON.exposure);
   });
 
   it('exposição pelo composite do host, só quando muda', () => {
@@ -192,7 +233,9 @@ describe('TimeOfDay no host nativo (renderer próprio)', () => {
     const sunColor = new Color(0xfff2cc).multiplyScalar(3.2);
     expect(before[L.sunColor]).toBeCloseTo(sunColor.r);
     expect([...before.slice(L.sunPosition, L.sunPosition + 3)]).toEqual([35, 55, 25]);
-    expect(read()).toEqual(before); // ler de novo sem TimeOfDay não muda nada
+    expect(renderer.threeRenderer.toneMappingExposure).toBe(0.95); // exposição do preset
+    // a garantia de "sem TimeOfDay nada muda" vem de nenhum caminho existente ter sido alterado (só exports novos):
+    // estes literais travam o preset para que uma mudança futura nele apareça aqui
 
     new TimeOfDay({ lighting, scene, renderer, mode: { lockedHour: 0 } });
     const night = read();

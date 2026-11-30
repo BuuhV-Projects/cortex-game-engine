@@ -29,6 +29,11 @@ export interface TimeOfDayKeyframe {
   groundColor: number;
   /** Intensidade do hemisfério. */
   hemisphereIntensity: number;
+  /**
+   * Fator sobre o ambiente que o jogo criou (o `ambient` do `setupOutdoorLighting`; no host nativo, o
+   * preenchimento somado ao hemisfério): 1 = como o jogo criou, 0 = apagado. Padrão: 1.
+   */
+  ambientScale?: number;
   /** Cor da neblina linear (`scene.fog`). */
   fogColor: number;
   /** Início da neblina linear (m). */
@@ -74,6 +79,8 @@ export interface TimeOfDaySample {
   skyColor: TimeOfDayRgb;
   groundColor: TimeOfDayRgb;
   hemisphereIntensity: number;
+  /** Fator sobre o ambiente do jogo (1 = como o jogo criou). */
+  ambientScale: number;
   fogColor: TimeOfDayRgb;
   fogNear: number;
   fogFar: number;
@@ -116,6 +123,7 @@ const SMOOTH_B = 2;
 const SCALARS = [
   'lightIntensity',
   'hemisphereIntensity',
+  'ambientScale',
   'fogNear',
   'fogFar',
   'exposure',
@@ -140,7 +148,7 @@ export const DEFAULT_TIME_OF_DAY_KEYFRAMES: readonly TimeOfDayKeyframe[] = [
   {
     hour: 3, // madrugada: lua alta, fria
     lightColor: 0x8fa8d8, lightIntensity: 0.35,
-    skyColor: 0x1a2238, groundColor: 0x0d0f16, hemisphereIntensity: 0.35,
+    skyColor: 0x1a2238, groundColor: 0x0d0f16, hemisphereIntensity: 0.35, ambientScale: 0.15,
     fogColor: 0x141a2a, fogNear: 30, fogFar: 260,
     exposure: 1.1, environmentIntensity: 0.15, backgroundIntensity: 0.25,
     heightFogColor: 0x1c2436, heightFogDensity: 0.02, shaftsIntensity: 0.15,
@@ -148,7 +156,7 @@ export const DEFAULT_TIME_OF_DAY_KEYFRAMES: readonly TimeOfDayKeyframe[] = [
   {
     hour: 6.5, // nascer: sol baixo e alaranjado
     lightColor: 0xffb27a, lightIntensity: 1.6,
-    skyColor: 0x8fa6c8, groundColor: 0x6b5a4a, hemisphereIntensity: 0.45,
+    skyColor: 0x8fa6c8, groundColor: 0x6b5a4a, hemisphereIntensity: 0.45, ambientScale: 0.6,
     fogColor: 0xe0a888, fogNear: 40, fogFar: 320,
     exposure: 1, environmentIntensity: 0.6, backgroundIntensity: 0.8,
     heightFogColor: 0xf0b890, heightFogDensity: 0.03, shaftsIntensity: 0.8,
@@ -156,7 +164,7 @@ export const DEFAULT_TIME_OF_DAY_KEYFRAMES: readonly TimeOfDayKeyframe[] = [
   {
     hour: 12, // dia: o preset "verão"
     lightColor: 0xfff2cc, lightIntensity: 3.2,
-    skyColor: 0x9fd6ee, groundColor: 0xb6e2a8, hemisphereIntensity: 0.55,
+    skyColor: 0x9fd6ee, groundColor: 0xb6e2a8, hemisphereIntensity: 0.55, ambientScale: 1,
     fogColor: 0xbfd8ea, fogNear: 60, fogFar: 500,
     exposure: 0.95, environmentIntensity: 1, backgroundIntensity: 1,
     heightFogColor: 0xc8dcec, heightFogDensity: 0.008, shaftsIntensity: 0.35,
@@ -164,7 +172,7 @@ export const DEFAULT_TIME_OF_DAY_KEYFRAMES: readonly TimeOfDayKeyframe[] = [
   {
     hour: 18.5, // pôr: sol rasante, avermelhado
     lightColor: 0xff9a5c, lightIntensity: 1.8,
-    skyColor: 0x9a7fa8, groundColor: 0x5a4038, hemisphereIntensity: 0.45,
+    skyColor: 0x9a7fa8, groundColor: 0x5a4038, hemisphereIntensity: 0.45, ambientScale: 0.55,
     fogColor: 0xd08868, fogNear: 40, fogFar: 300,
     exposure: 1, environmentIntensity: 0.5, backgroundIntensity: 0.7,
     heightFogColor: 0xe09070, heightFogDensity: 0.035, shaftsIntensity: 1,
@@ -172,7 +180,7 @@ export const DEFAULT_TIME_OF_DAY_KEYFRAMES: readonly TimeOfDayKeyframe[] = [
   {
     hour: 22, // noite: lua subindo
     lightColor: 0xa8bce8, lightIntensity: 0.45,
-    skyColor: 0x1c2640, groundColor: 0x0f1118, hemisphereIntensity: 0.4,
+    skyColor: 0x1c2640, groundColor: 0x0f1118, hemisphereIntensity: 0.4, ambientScale: 0.2,
     fogColor: 0x182034, fogNear: 30, fogFar: 240,
     exposure: 1.15, environmentIntensity: 0.2, backgroundIntensity: 0.3,
     heightFogColor: 0x1e2840, heightFogDensity: 0.025, shaftsIntensity: 0.2,
@@ -194,6 +202,7 @@ function compile(k: TimeOfDayKeyframe): Compiled {
     hour: wrapHour(k.hour),
     lightIntensity: k.lightIntensity,
     hemisphereIntensity: k.hemisphereIntensity,
+    ambientScale: k.ambientScale ?? 1,
     fogNear: k.fogNear,
     fogFar: k.fogFar,
     exposure: k.exposure,
@@ -222,7 +231,7 @@ function clamp01(x: number): number {
 export function createTimeOfDaySample(): TimeOfDaySample {
   return {
     hour: 0, body: 'sun', lightDirection: [0, 1, 0], lightColor: [0, 0, 0], lightIntensity: 0,
-    skyColor: [0, 0, 0], groundColor: [0, 0, 0], hemisphereIntensity: 0,
+    skyColor: [0, 0, 0], groundColor: [0, 0, 0], hemisphereIntensity: 0, ambientScale: 1,
     fogColor: [0, 0, 0], fogNear: 0, fogFar: 0,
     exposure: 1, environmentIntensity: 1, backgroundIntensity: 1,
     heightFogColor: [0, 0, 0], heightFogDensity: 0, shaftsIntensity: 0,

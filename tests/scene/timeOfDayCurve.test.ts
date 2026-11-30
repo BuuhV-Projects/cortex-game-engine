@@ -25,7 +25,7 @@ function key(hour: number, v: number, extra: Partial<TimeOfDayKeyframe> = {}): T
 
 function flat(s: TimeOfDaySample): number[] {
   return [
-    s.hemisphereIntensity, s.fogNear, s.fogFar, s.exposure, s.environmentIntensity, s.backgroundIntensity, s.heightFogDensity,
+    s.hemisphereIntensity, s.ambientScale, s.fogNear, s.fogFar, s.exposure, s.environmentIntensity, s.backgroundIntensity, s.heightFogDensity,
     ...s.lightColor, ...s.skyColor, ...s.groundColor, ...s.fogColor, ...s.heightFogColor,
   ];
 }
@@ -42,6 +42,8 @@ describe('createTimeOfDayCurve — keyframes', () => {
     expect(s.lightColor).toEqual(rgb(NOON.lightColor));
     expect(s.skyColor).toEqual(rgb(NOON.skyColor));
     expect(s.heightFogDensity).toBe(NOON.heightFogDensity);
+    expect(s.ambientScale).toBe(NOON.ambientScale);
+    expect(createTimeOfDayCurve([key(12, 1)]).sample(12).ambientScale).toBe(1); // sem o campo: ambiente do jogo
   });
 
   it('a ordem dos keyframes não importa e a hora dá a volta (36h = 12h, −12h = 12h)', () => {

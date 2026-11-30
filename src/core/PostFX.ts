@@ -108,6 +108,8 @@ export class PostFX {
   private readonly _scenePass: { dispose(): void } | null;
   /** Delegado ao host (C++)? Guardado pra `render`/`dispose` saberem o caminho. */
   private readonly _native: ((c: NativePostFXConfig | null) => void) | null;
+  /** Config entregue ao host (`null` no browser) — {@link setExposure} a reenvia com a exposição nova. */
+  private readonly _nativeConfig: NativePostFXConfig | null = null;
   /** Canal da textura HDR da cena pro host (ADR-0149); `null` no browser. */
   private readonly _sceneHdr: ((tex: unknown) => void) | null;
   private readonly _scene: THREE.Scene;
@@ -149,7 +151,7 @@ export class PostFX {
     if (this._native) {
       const cfg = options.bloom === true ? {} : (options.bloom || {});
       const vig = options.vignette === true ? {} : (options.vignette || null);
-      configureNativePostFX({
+      this._nativeConfig = {
         strength: cfg.strength ?? 0.8,
         threshold: cfg.threshold ?? 0,
         radius: cfg.radius ?? 0,
@@ -158,7 +160,8 @@ export class PostFX {
         vignetteIntensity: vig?.intensity ?? 1,
         vignetteInner: vig?.inner ?? 0.4,
         vignetteOuter: vig?.outer ?? 0.75,
-      });
+      };
+      configureNativePostFX(this._nativeConfig);
       this._pipeline = null;
       this._bloom = null;
       this._scenePass = null;
@@ -279,6 +282,19 @@ export class PostFX {
    */
   get bloom(): BloomPass | null {
     return this._bloom;
+  }
+
+  /**
+   * Troca a exposição do tone mapping em runtime (ex.: `TimeOfDay`, SPEC-0796). No browser o `renderOutput`
+   * lê a `toneMappingExposure` do renderer a cada quadro; no host a exposição mora no composite do C++, então a
+   * config é reenviada — só se mudou e só enquanto este `PostFX` é o dono do host.
+   */
+  setExposure(exposure: number): void {
+    this._renderer.threeRenderer.toneMappingExposure = exposure;
+    const config = this._nativeConfig;
+    if (!config || _activeNativeOwner !== this || config.exposure === exposure) return;
+    config.exposure = exposure;
+    configureNativePostFX(config);
   }
 
   /** Libera os recursos GPU do pipeline. */
