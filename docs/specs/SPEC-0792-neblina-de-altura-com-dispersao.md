@@ -6,8 +6,9 @@
 
 ## Decisão
 
-- **Opção:** `new PostFX(..., { heightFog: { color, density, baseHeight, falloff, scatterColor?, scatter?, maxOpacity? } })`,
-  desligada sem o campo; `setHeightFog(partial)` ao vivo (o sistema de horário muda cor e densidade).
+- **Opção:** `new PostFX(..., { heightFog: { color, density, baseHeight, falloff, scatterColor?, scatter?, maxOpacity?, source? } })`,
+  desligada sem o campo; `setHeightFog(partial)` ao vivo (o sistema de horário muda cor e densidade). `source` é a luz
+  direcional da dispersão; sem ela vale a `source` dos raios (`sunShafts`), e sem nenhuma a neblina fica só na `color`.
 - **Cálculo (igual nos dois alvos):** reconstrói a posição de mundo pela profundidade; integra a densidade
   exponencial na altura (`density · e^{-falloff·(y − baseHeight)}`) ao longo do raio câmera → ponto (fórmula analítica
   da neblina exponencial de altura); opacidade `1 − e^{−integral}` limitada por `maxOpacity`. A cor mistura `color` com

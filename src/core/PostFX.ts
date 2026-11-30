@@ -40,6 +40,7 @@ import {
   applySunShafts,
   type AOConfig, type HeightFogConfig, type SunShaftsConfig } from './postfx/effects.js';
 import { createPostParams, packPostParams } from './postfx/postParams.js';
+import { BrowserDepthEffects } from './postfx/BrowserDepthEffects.js';
 
 export type { AOConfig, HeightFogConfig, SunShaftsConfig } from './postfx/effects.js';
 
@@ -142,6 +143,8 @@ export class PostFX {
   private readonly _params: Float32Array | null = null;
   /** Config entregue ao host (o `setExposure` reenvia com a exposição nova); `null` no navegador. */
   private readonly _nativeConfig: NativePostFXConfig | null = null;
+  /** Nós dos efeitos de profundidade no navegador; `null` sem efeito (o grafo de antes) ou no host. */
+  private readonly _depthFx: BrowserDepthEffects | null = null;
 
   /**
    * @param renderer Renderer do engine (usa o `WebGPURenderer` interno).
@@ -216,6 +219,8 @@ export class PostFX {
     // usamos `any` localmente — a API pública do PostFX continua tipada.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sceneTexture: any = scenePass.getTextureNode();
+    // efeitos de profundidade (ADR-0789): só com a opção; sem ela, nem o nó de profundidade
+    if (this._fx.any) this._depthFx = new BrowserDepthEffects(scenePass, camera, this._fx);
     // ── HDR ──────────────────────────────────────────────────────────────────
     if (options.bloom) {
       const cfg = options.bloom === true ? {} : options.bloom;
@@ -237,6 +242,8 @@ export class PostFX {
   private _graph(sceneTexture: any, options: PostFXOptions, water: UnderwaterUniforms | null): unknown {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let node: any = water ? underwaterSample(sceneTexture, water) : sceneTexture;
+    // AO → neblina → raios, na cena HDR antes do bloom (a ordem do composite do host)
+    if (this._depthFx) node = this._depthFx.apply(node);
     if (this._bloom) node = node.add(this._bloom);
 
     // ── HDR → LDR (tone mapping + output color space) ─────────────────────────
@@ -304,6 +311,7 @@ export class PostFX {
     }
     // troca o nó de saída só quando o efeito liga ou desliga (o RenderPipeline remonta o material)
     const out = this._wet && this._renderer.underwaterPass.state ? this._wet : this._dry;
+    this._depthFx?.update();
     if (this._pipeline.outputNode !== out) {
       this._pipeline.outputNode = out as never;
       this._pipeline.needsUpdate = true;
@@ -378,6 +386,7 @@ export class PostFX {
     // BloomNode segura a pirâmide inteira (bright + 5 níveis H/V). Era o grosso
     // do "GPU sobe a cada reabertura de fase" no Studio (SPEC-0152).
     this._scenePass?.dispose();
+    this._depthFx?.dispose();
     (this._bloom as unknown as { dispose?: () => void } | null)?.dispose?.();
     this._pipeline?.dispose();
   }

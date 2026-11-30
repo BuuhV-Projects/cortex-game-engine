@@ -18,7 +18,14 @@ constexpr unsigned kPostUniformBinding = 7;
 constexpr unsigned kPostAoBinding = 8;
 constexpr unsigned kPostShaftsBinding = 9;
 
-/** Trecho da cadeia: `struct Post`, bindings 6..9 e `postScene`. */
+/**
+ * Trecho comum aos módulos do pós: `struct Post` e as funções de profundidade
+ * (`sceneDepth`, `viewFromDepth`, `worldFromDepth`). O módulo que o inclui declara
+ * `depthTex` (texture_depth_2d) e `pfx` (uniform Post).
+ */
+extern const char* const kPostCommonWgsl;
+
+/** Trecho do composite: bindings 6..9, a neblina de altura e `postScene`. */
 extern const char* const kPostWgsl;
 
 /** Linha do composite HDR que recebe a cadeia (tem que existir uma vez só). */
@@ -26,7 +33,7 @@ extern const char* const kPostAnchor;
 
 /**
  * Módulo completo do composite com a cadeia:
- * `kUnderwaterWgsl + kPostWgsl + kHdrBlitShader` com {@link kPostAnchor} trocada.
+ * `kUnderwaterWgsl + kPostCommonWgsl + kPostWgsl + kHdrBlitShader` com {@link kPostAnchor} trocada.
  * Vazio se a âncora não aparece exatamente uma vez (o teste pega).
  */
 std::string buildPostCompositeWgsl();
