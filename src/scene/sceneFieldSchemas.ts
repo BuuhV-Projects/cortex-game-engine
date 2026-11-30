@@ -273,6 +273,12 @@ export const baseFields = {
   /** `false` = mesh não renderizado (invisível), mas ainda presente na física/raycast. */
   visible: z.boolean().optional(),
   /**
+   * `true` = o nó (e a subárvore) fica FORA da fusão estática do host nativo (SPEC-0799) e continua na cena com o
+   * nome do id: para o que o jogo procura pelo nome, mexe ou usa como parede de raycast depois do build. Omitido = o
+   * nó estático entra na fusão (o normal).
+   */
+  dynamic: z.boolean().optional(),
+  /**
    * `false` = a névoa da cena (`fog`) NÃO tinge este objeto.
    *
    * A névoa é global e some com tudo que está longe — inclusive com o que está
