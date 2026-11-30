@@ -92,7 +92,8 @@ function setSrgb(target: Color, rgb: TimeOfDayRgb): Color {
  * Hora do dia aplicada na cena: sol de dia e lua de noite na MESMA `DirectionalLight`, hemisfério, neblina
  * linear, exposição, `environmentIntensity`/`backgroundIntensity` e, com `postfx`, neblina de altura e raios.
  *
- * - Hora travada (`{ lockedHour }`): aplica uma vez; `update` não faz nada.
+ * - Hora travada (`{ lockedHour }`): aplica uma vez; `update` só reaplica a neblina linear se a `Fog` ainda não
+ *   existia (o editor a tira da cena enquanto está ativo, SPEC-0804).
  * - Ciclo (`{ cycleSeconds }`): chame `update(dt)` por quadro; o dia dá a volta em `cycleSeconds`.
  *
  * `scene.fog` só é escrita se já for uma `Fog` (linear): crie-a antes, com a cor/near/far que quiser.
@@ -128,6 +129,8 @@ export class TimeOfDay {
   private _hour: number;
   private _nativeExposure = Number.NaN;
   private _warnedFog = false;
+  /** A última aplicação não achou uma `Fog` linear: em hora travada, o `update` tenta de novo (SPEC-0804). */
+  private _fogPending = false;
 
   constructor(options: TimeOfDayOptions) {
     const mode = options.mode ?? {};
@@ -163,9 +166,16 @@ export class TimeOfDay {
     return this._sample;
   }
 
-  /** Avança o ciclo `dt` segundos e reaplica. Em hora travada, não faz nada. */
+  /**
+   * Avança o ciclo `dt` segundos e reaplica. Em hora travada não avança: só reaplica os valores de cena enquanto a
+   * `Fog` linear não existir (SPEC-0804).
+   */
   update(dt: number): void {
-    if (this._locked || !(dt > 0)) return;
+    if (this._locked) {
+      if (this._fogPending) this._applyScene(this._sample);
+      return;
+    }
+    if (!(dt > 0)) return;
     this._hour = wrapHour(this._hour + (dt * HOURS_PER_DAY) / this._cycleSeconds);
     this._apply();
   }
@@ -226,6 +236,7 @@ export class TimeOfDay {
     three.environmentIntensity = s.environmentIntensity;
     three.backgroundIntensity = s.backgroundIntensity;
     const fog = three.fog as Fog | null;
+    this._fogPending = !fog?.isFog;
     if (fog?.isFog) {
       setSrgb(fog.color, s.fogColor);
       fog.near = s.fogNear;

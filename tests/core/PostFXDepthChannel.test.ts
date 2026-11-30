@@ -158,6 +158,27 @@ describe('PostFX no host: canal de profundidade (SPEC-0790)', () => {
     expect((sink.mock.calls[1] as [unknown, unknown, Float32Array])[2][POST_PARAMS.AO]).toBe(0);
   });
 
+  it('raios: o teto da luminância vai no quarto float da cor; sem a opção é 0 (SPEC-0803)', () => {
+    const { sink } = stubHost();
+    const fx = new PostFX(nativeRenderer() as never, engineScene as never, camera, {
+      sunShafts: { source: new THREE.DirectionalLight() },
+    });
+    const teto = (call: number): number =>
+      (sink.mock.calls[call] as [unknown, unknown, Float32Array])[2][POST_PARAMS.SHAFTS_COLOR + 3];
+    fx.render();
+    expect(teto(0)).toBe(0);
+    fx.setSunShafts({ maxLuminance: 4 });
+    fx.render();
+    expect(teto(1)).toBe(4);
+    // negativo ou não finito = sem teto
+    fx.setSunShafts({ maxLuminance: -1 });
+    fx.render();
+    expect(teto(2)).toBe(0);
+    fx.setSunShafts({ maxLuminance: Number.NaN });
+    fx.render();
+    expect(teto(3)).toBe(0);
+  });
+
   it('backend sem a RT: cai no render direto, sem chamar o host', () => {
     const { sink } = stubHost();
     const r = nativeRenderer();

@@ -33,7 +33,7 @@ export const POST_PARAMS = {
   FOG_SCATTER: 56,
   /** raios: intensidade, decaimento, peso, amostras. */
   SHAFTS: 60,
-  /** raios: cor rgb, reservado. */
+  /** raios: cor rgb, teto da luminância na máscara (0 = sem teto, SPEC-0803). */
   SHAFTS_COLOR: 64,
   /** mat4 (coluna) — projeção da câmera (o AO projeta as amostras de volta na tela). */
   PROJECTION: 68,
@@ -90,7 +90,7 @@ export function packPostParams(out: Float32Array, camera: THREE.Camera, fx: Dept
   const shafts = fx.sunShafts;
   if (shafts) {
     put(out, POST_PARAMS.SHAFTS, shafts.intensity, shafts.decay, shafts.weight, shafts.samples);
-    put(out, POST_PARAMS.SHAFTS_COLOR, shafts.color.r, shafts.color.g, shafts.color.b);
+    put(out, POST_PARAMS.SHAFTS_COLOR, shafts.color.r, shafts.color.g, shafts.color.b, shafts.maxLuminance);
   }
   return out;
 }

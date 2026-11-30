@@ -35,7 +35,7 @@ struct PostParamsUniform {
   float fog[4];             // 52  altura-base, queda, g, opacidade máxima
   float fogScatter[4];      // 56  cor da dispersão rgb, -
   float shafts[4];          // 60  intensidade, decaimento, peso, amostras
-  float shaftsColor[4];     // 64  cor rgb, -
+  float shaftsColor[4];     // 64  cor rgb, teto da luminância na máscara (0 = sem teto)
   float projection[16];     // 68  projeção (coluna): o AO projeta as amostras na tela
 };
 static_assert(sizeof(PostParamsUniform) == kPostParamsFloats * sizeof(float), "params do pós têm 336 B");
