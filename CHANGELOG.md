@@ -1,3 +1,10 @@
+## [1.19.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.0...v1.19.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **nativo:** AO com normal pelo vizinho de menor diferença e viés que cresce com a distância (SPEC-0791) ([ca4ed92](https://github.com/BuuhV-Projects/cortex-game-engine/commit/ca4ed923228116b44b2e9956ec0055981798dabe))
+
 # [1.19.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.18.0...v1.19.0) (2026-11-30)
 
 
