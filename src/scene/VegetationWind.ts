@@ -17,6 +17,10 @@ export const WIND_KEY = WIND_MATERIAL_KEY;
 export const DEFAULT_WIND_FLEX = 2;
 /** Altura usada quando o modelo não tem altura (bounds vazios ou abaixo do chão). */
 const FALLBACK_MODEL_HEIGHT = 1;
+/** Menor força aceita (o schema exige ≥ 0): negativa ou não finita vira esta. */
+const MIN_WIND_STRENGTH = 0;
+/** O vento é no plano XZ: o deslocamento em Y é nulo. */
+const NO_VERTICAL_SWAY = 0;
 
 /** Vento de um nó `vegetation`: amplitude (metros no topo do modelo) e curvatura. */
 export interface VegetationWind {
@@ -60,6 +64,16 @@ interface WindUniforms {
 /** Os uniforms de cada clone com vento (trocar a força não recompila) e o material original dele. */
 const windState = new WeakMap<Material, { uniforms: WindUniforms; original: Material }>();
 
+/**
+ * Valida como o schema: força ≥ 0 e `flex` > 0 (fora disso, {@link DEFAULT_WIND_FLEX}). `flex` 0 daria `pow(0, 0)` no
+ * shader, indefinido, e a vegetação podia sumir em NaN.
+ */
+export function sanitizeWind(wind: VegetationWind): VegetationWind {
+  const strength = Number.isFinite(wind.strength) ? Math.max(MIN_WIND_STRENGTH, wind.strength) : MIN_WIND_STRENGTH;
+  const flex = wind.flex !== undefined && Number.isFinite(wind.flex) && wind.flex > 0 ? wind.flex : DEFAULT_WIND_FLEX;
+  return { strength, flex };
+}
+
 /** Parâmetros de uma sub-malha: `local` = transform dela no modelo; `modelHeight` = topo do modelo. */
 export function windParams(wind: VegetationWind, local: { elements: ArrayLike<number> }, modelHeight: number): WindMaterialParams {
   const height = modelHeight > 0 ? modelHeight : FALLBACK_MODEL_HEIGHT;
@@ -89,7 +103,7 @@ export function windMaterial(original: Material, params: WindMaterialParams): Ma
   const amount: TslNode = uniforms.strength.mul(scalar);
   const direction: TslNode = windDirection;
   (material as Material & { positionNode: unknown }).positionNode = positionLocal.add(
-    vec3(direction.x.mul(amount), float(0), direction.y.mul(amount)),
+    vec3(direction.x.mul(amount), float(NO_VERTICAL_SWAY), direction.y.mul(amount)),
   );
   material.userData[WIND_KEY] = { ...params };
   windState.set(material, { uniforms, original });

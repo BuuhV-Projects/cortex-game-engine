@@ -28,6 +28,7 @@ import {
   geometriaDeDesenho,
   semFlagsDoQuadro,
   temRecorteAlfa,
+  temVento,
   type NoDaCena,
 } from './mirrorLayout.js';
 
@@ -77,6 +78,8 @@ export abstract class MirrorSlots implements MirrorSink, LayersSink {
   protected readonly _instanciados = new Map<NoDaCena, { versao: number; quantas: number }>();
   /** Nós marcados com recorte alfa — quem o `ShadowAlphaClipSync` acompanha (SPEC-0642). */
   protected readonly _recorteAlfa = new Set<Object3D>();
+  /** Nós que nasceram com `FLAG_WIND` (SPEC-0795): a flag é estática, então o `ShadowWindSync` precisa saber quem a tem. */
+  protected readonly _ventoNoBuild = new Set<Object3D>();
   /** Quem quer saber que um nó com recorte saiu do espelho: o host apagou o slot dele (ADR-0692). */
   protected readonly _ouvintesDoRecorte = new Set<(objeto: Object3D) => void>();
   /** `SkinnedMesh` espelhados: o bind segue o `matrixWorld` do host (SPEC-0782). */
@@ -123,6 +126,11 @@ export abstract class MirrorSlots implements MirrorSink, LayersSink {
   /** `InstancedMesh` espelhados — de onde o `ShadowWindSync` lê quem tem vento (SPEC-0795). */
   get instancedNodes(): ReadonlyMap<Object3D, unknown> {
     return this._instanciados;
+  }
+
+  /** Nós marcados com `FLAG_WIND` no `build`/append (SPEC-0795) — o mesmo critério da flag que o gate lê. */
+  get windFlagNodes(): ReadonlySet<Object3D> {
+    return this._ventoNoBuild;
   }
 
   /** Avisa quando um nó com recorte alfa sai do espelho (`removeSubtree`); devolve o `off`. */
@@ -404,6 +412,7 @@ export abstract class MirrorSlots implements MirrorSink, LayersSink {
     }
     // Recorte alfa (SPEC-0642): o mesmo critério da flag que o gate lê.
     if (temRecorteAlfa(no.material)) this._recorteAlfa.add(no);
+    if (temVento(no)) this._ventoNoBuild.add(no);
   }
 
   /**

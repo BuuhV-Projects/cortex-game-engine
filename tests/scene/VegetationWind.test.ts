@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { BoxGeometry, InstancedMesh, Mesh, MeshStandardMaterial, type Material, type Object3D } from 'three';
 import { Vegetation, makePlaceholderVegetation } from '../../src/scene/Vegetation.js';
-import { WIND_KEY, windMargin } from '../../src/scene/VegetationWind.js';
+import { DEFAULT_WIND_FLEX, WIND_KEY, windMargin } from '../../src/scene/VegetationWind.js';
 import { MAX_WIND_GUST, windVersion } from '../../src/render/native/WindGlobals.js';
 import { parseSceneNode } from '../../src/scene/SceneDefinition.js';
 
@@ -101,11 +101,18 @@ describe('vento na vegetação (SPEC-0795)', () => {
     expect(m.userData[WIND_KEY]).toMatchObject({ strength: STRENGTH });
   });
 
-  it('schema: wind opcional no nó vegetation (força ≥ 0, flex > 0)', () => {
+  it('setWind valida como o schema: força negativa vira 0 e flex ≤ 0 volta ao padrão', () => {
+    const veg = new Vegetation(new Mesh(new BoxGeometry(), new MeshStandardMaterial()));
+    veg.setWind({ strength: -1, flex: 0 });
+    expect(veg.windOptions).toEqual({ strength: 0, flex: DEFAULT_WIND_FLEX });
+    veg.setWind({ strength: STRENGTH, flex: -2 });
+    expect(veg.windOptions).toEqual({ strength: STRENGTH, flex: DEFAULT_WIND_FLEX });
+  });
+
+  it('o nó vegetation ainda não tem wind no schema (o SceneBuilder não o lê): o campo não passa adiante', () => {
     const base = { type: 'vegetation', id: 'v', transform: { position: [0, 0, 0] } };
-    expect(parseSceneNode(base)).not.toBeNull();
-    expect(parseSceneNode({ ...base, wind: { strength: 0.2, flex: 2 } })).not.toBeNull();
-    expect(parseSceneNode({ ...base, wind: { strength: -1 } })).toBeNull();
-    expect(parseSceneNode({ ...base, wind: { strength: 0.2, flex: 0 } })).toBeNull();
+    const node = parseSceneNode({ ...base, wind: { strength: 0.2 } });
+    expect(node).not.toBeNull();
+    expect(node).not.toHaveProperty('wind');
   });
 });

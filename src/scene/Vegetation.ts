@@ -16,7 +16,7 @@ import {
   type Material,
 } from 'three';
 import { writeInstanceMatrices, type VegetationSub } from './vegetationMatrices.js';
-import { applyWind, releaseWind, windMargin, type VegetationWind } from './VegetationWind.js';
+import { applyWind, releaseWind, sanitizeWind, windMargin, type VegetationWind } from './VegetationWind.js';
 
 /**
  * Uma instância espalhada: posição (XZ no terreno, Y = chão), rotação em Y (radianos)
@@ -162,7 +162,7 @@ export class Vegetation {
    * **Vento** (SPEC-0795, ADR-0794): a vegetação balança na direção das globais de `setWindGlobals`, com `strength`
    * metros de amplitude no topo do modelo e curvatura `flex` (padrão 2). Desligado por padrão; `null` volta ao material
    * do modelo. Liga clonando o material de cada sub-malha (o do GLB não é mexido); mudar a força depois não recompila.
-   * A esfera de culling ganha a folga da amplitude.
+   * A esfera de culling ganha a folga da amplitude. Força negativa vira 0 e `flex` ≤ 0 volta ao padrão.
    *
    * @example
    * veg.setWind({ strength: 0.15, flex: 2 })
@@ -172,7 +172,7 @@ export class Vegetation {
       if (this.wind) releaseWind(this.subs);
       this.wind = null;
     } else {
-      this.wind = { ...wind };
+      this.wind = sanitizeWind(wind);
       applyWind(this.subs, this.wind, this.modelHeight());
     }
     this.sync();

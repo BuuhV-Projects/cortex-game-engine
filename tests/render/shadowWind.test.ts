@@ -1,7 +1,8 @@
 /**
  * SPEC-0795 — vento na sombra nativa (lado JS): a flag do espelho troca `positionNode` por vento só no
  * `InstancedMesh` marcado, o sync não chama a ponte sem material com vento, manda os parâmetros só quando mudam e
- * apaga quem perde o vento; e o WGSL colado no C++ é o texto que a fórmula única gera.
+ * apaga quem perde o vento (ou manda o "sem vento" a quem nasceu com `FLAG_WIND`); e o WGSL colado no C++ é o texto
+ * que a fórmula única gera.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -24,9 +25,10 @@ function ponteFalsa(): Chamada[] {
   return chamadas;
 }
 
-function espelhoDe(nos: Object3D[]) {
+function espelhoDe(nos: Object3D[], marcados: Object3D[] = []) {
   return {
     instancedNodes: new Map<Object3D, unknown>(nos.map((n) => [n, {}])),
+    windFlagNodes: new Set<Object3D>(marcados),
     nodeIndex: (o: Object3D) => { const i = nos.indexOf(o); return i < 0 ? undefined : i; },
     generation: 1,
   };
@@ -84,6 +86,47 @@ describe('vento na sombra nativa — lado JS (SPEC-0795)', () => {
     expect(chamadas.at(-1)).toEqual(['erase', 0]);
     const n = chamadas.length;
     sync.sync(espelho);
+    expect(chamadas.length).toBe(n);
+  });
+
+  it('nasceu com FLAG_WIND e perdeu o vento: manda o "sem vento" (força 0, base 1) em vez de erase, uma vez só', () => {
+    const chamadas = ponteFalsa();
+    const sync = new ShadowWindSync();
+    const veg = new Vegetation(new Mesh(new BoxGeometry(1, 2, 1), new MeshStandardMaterial()));
+    veg.setWind({ strength: STRENGTH });
+    const espelho = espelhoDe(veg.group.children, veg.group.children);
+    sync.sync(espelho);
+    veg.setWind(null);
+    sync.sync(espelho);
+    expect(chamadas.at(-1)).toEqual(['set', 0, 0, 1, 0, 1]);
+    expect(chamadas.some((c) => c[0] === 'erase')).toBe(false);
+    const n = chamadas.length;
+    sync.sync(espelho);
+    expect(chamadas.slice(n).map((c) => c[0])).toEqual(['globals']);
+    veg.setWind({ strength: STRENGTH });
+    sync.sync(espelho);
+    expect(chamadas.at(-1)!.slice(0, 3)).toEqual(['set', 0, STRENGTH]);
+    veg.dispose(); // libera o material com vento (a contagem é global)
+  });
+
+  it('marcado com FLAG_WIND mas sem vento antes do 1º passe: ainda recebe o "sem vento"', () => {
+    const chamadas = ponteFalsa();
+    const veg = new Vegetation(new Mesh(new BoxGeometry(), new MeshStandardMaterial()));
+    new ShadowWindSync().sync(espelhoDe(veg.group.children, veg.group.children));
+    expect(chamadas.map((c) => c[0])).toEqual(['globals', 'set']);
+    expect(chamadas[1]!.slice(2)).toEqual([0, 1, 0, 1]);
+  });
+
+  it('nó com vento que sai do espelho é esquecido: sem vento vivo, o sync volta a ficar mudo', () => {
+    const chamadas = ponteFalsa();
+    const sync = new ShadowWindSync();
+    const veg = new Vegetation(new Mesh(new BoxGeometry(1, 2, 1), new MeshStandardMaterial()));
+    veg.setWind({ strength: STRENGTH });
+    sync.sync(espelhoDe(veg.group.children));
+    veg.setWind(null); // o material com vento some da contagem, mas o nó já tinha saído do espelho
+    sync.sync(espelhoDe([]));
+    const n = chamadas.length;
+    sync.sync(espelhoDe([]));
     expect(chamadas.length).toBe(n);
   });
 

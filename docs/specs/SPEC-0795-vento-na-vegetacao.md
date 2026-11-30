@@ -6,11 +6,14 @@
 
 ## Decisão
 
-- **Opção por nó, desligada por padrão:** `wind?: { strength: number, flex?: number }` no nó `vegetation` (zod: força
-  ≥ 0, flex > 0) e `Vegetation.setWind(w | null)`. Sem vento, o material de cada sub-malha é o mesmo objeto do GLB, o
-  WGSL do núcleo é byte a byte o de antes e nenhuma chamada nova vai ao host. O `SceneBuilder` (acima de 500 linhas)
-  ainda não lê o campo: o jogo chama `setWind` pelo `group.userData.cortexVegetation` (ligar o campo no builder fica
-  para a mudança que dividir o `SceneBuilder.ts`).
+- **Opção por objeto, desligada por padrão:** `Vegetation.setWind(w | null)`, com `w = { strength, flex? }`. A entrada
+  é validada como um schema faria (`sanitizeWind`): força negativa ou não finita vira 0 e `flex` ≤ 0 volta ao padrão 2
+  (`flex` 0 daria `pow(0, 0)` no shader). Sem vento, o material de cada sub-malha é o mesmo objeto do GLB, o WGSL do
+  núcleo é byte a byte o de antes e nenhuma chamada nova vai ao host.
+  - **Mudança de desenho (revisão):** o nó `vegetation` do `level.json` **não** ganhou `wind`. O `SceneBuilder` (acima
+    de 500 linhas) não leria o campo, e um campo que passa na validação e não faz nada é pior que a ausência (a IA pelo
+    MCP `cortex` o geraria). O jogo liga o vento por código, pelo `group.userData.cortexVegetation`. Pôr `wind` no
+    schema e no builder fica no backlog, para a mudança que dividir o `SceneBuilder.ts`.
 - **Globais:** `setWindGlobals({ direction: [x, z], frequency, gust })` em `src/render/native/WindGlobals.ts` (irmão
   do `ShaderClock`): direção normalizada (espaço da malha), frequência em rad/s (padrão 1,3), rajada em `[0, 1]`
   (padrão 0,35). Tempo = `shaderTime`. `windVersion()` sobe a cada mudança de global ou de parâmetro de nó.
@@ -50,6 +53,13 @@
   entrar no espelho também chega à sombra.
 - Gate: nó com `kNodeWind` sem parâmetros no store recusa como `position-node` (nunca desenha a sombra parada de uma
   árvore que balança); com parâmetros, aceita.
+- A flag é **estática** (sai do `build`). Um nó que nasceu com vento e o perdeu depois (`setWind(null)`, uma opção
+  gráfica) não é apagado do store: o sync manda o "sem vento" (força 0, `yScale` 0, `yOffset` 1 e `flex` 1, para a base
+  da curva ser 1 e o shader nunca ver `pow(0, ·)`). Apagar faria o gate recusar o nó, e uma recusa só devolve o passe de
+  sombra INTEIRO ao `three`. Para saber quem tem a flag, o espelho JS guarda os nós marcados (`windFlagNodes`, mesmo
+  critério do `flagsDoNo`), e o sync também roda quando só há nó marcado sem vento.
+- Nó com vento que sai do espelho é esquecido pelo sync na mesma passada (o host já o apagou no `removeNode`): sem vento
+  vivo, o sync volta a não chamar a ponte. As globais são lidas direto dos uniforms, sem alocar por passe.
 - Uniforme do caster (256 B, `ShadowCasterUniforms`): nas variantes com vento os floats sem uso viram o vento — a
   linha 2 das colunas do `uvTransform` (o recorte só usa `.xy` do produto) e o 4º float de cada coluna levam
   `dir.x·força`, `dir.z·força`, `yScale`, `yOffset`, `flex`, `t·f`; o 1º float de preenchimento leva a rajada. As
@@ -64,11 +74,12 @@
 
 - `tests/scene/VegetationWind.test.ts`: sem `wind`, mesmo material e sem `positionNode`; com `wind`, clone marcado e
   original intocado; altura normalizada do placeholder (pé 0, topo 1); atualizar mantém o clone; `null` volta;
-  folga da esfera; troca de modelo mantém o vento; schema.
+  folga da esfera; troca de modelo mantém o vento; `setWind` valida a entrada; o nó `vegetation` não tem `wind`.
 - `tests/render/native/nativeWind.test.ts`: classificador; hash do núcleo sem a feature (inclusive `wind: false` e
   vento sem instância) igual ao de antes; campos e chamada com a feature; expressão WGSL × referência numérica em
   pontos fixos; bloco de 112 B sem vento e 144 B com, parâmetros gravados só na mudança.
-- Sombra: `tests/render/shadowWind.test.ts` (flag, sync sem chamadas quando não há vento, texto WGSL colado no C++) e
+- Sombra: `tests/render/shadowWind.test.ts` (flag, sync sem chamadas quando não há vento, "sem vento" no lugar do
+  `erase` para nó marcado, inclusive antes do 1º passe, nó removido esquecido, texto WGSL colado no C++) e
   `cortex_host_tests` (`shadow_wind_test.cpp`: gate, uniformes do caster com o vento no preenchimento e sem ele igual).
 
 ## Medição
