@@ -1679,6 +1679,7 @@ Tudo **desligado por padrão**: sem a opção, o grafo do navegador, o WGSL, a R
 - Bloom sob demanda (opt-in estrito): com força 0 a pirâmide só é pulada com a cadeia ligada. Sem a cadeia ela roda como antes (tone-only do outdoorLighting, Port Hollow).
 - Alvos: os de meia resolução do AO e dos raios saem quando o efeito sai da config e quando o pós HDR é desligado (`releasePostTargets`). São recriados sob demanda (`ensurePostTarget`).
 - gpu-work: origens novas 'a' (AO) e 'r' (raios), em `kOrigensDoPos`, só aparecem com o efeito ligado.
+- Máscara dos raios (SPEC-0793/0801): céu × (disco do astro + luminância HDR acima do limiar SÓ no halo em volta dele, 0,15–0,35 em UV corrigida pelo aspecto). Sem o halo, luzes de cidade do HDRI longe do astro viravam traços pontilhados. Constantes iguais em `post_math.h`, no WGSL e em `sunShaftsNode.ts` (teste de paridade em `tests/core/postfx/sunShaftsParity.test.ts`).
 - Armadilhas: (1) a profundidade é amostrada com `textureLoad` (texture_depth_2d não aceita sampler filtrante); (2) o AO depende de z de vista negativo (convenção do three): matrizes de teste identidade dão oclusão total falsa; (3) validação na GPU fora do cortex_host_tests (TDR-0004 = só unidades puras).
 
 ### Vento na vegetação (SPEC-0795, ADR-0794)
