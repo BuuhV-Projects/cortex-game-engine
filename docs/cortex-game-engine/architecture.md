@@ -262,6 +262,11 @@ senão o **editor do Studio** não resolve o tipo (runtime funciona, IntelliSens
   procedural antes pra física do Character enxergar). Sem entidade ECS, a engine
   não sabe que aquilo vai andar: o carro do DDD 61 perdeu a lataria no export (foi
   pra `static-merged-N`, parada no spawn). Quem cria o objeto marca a raiz.
+  ⚠️ **Nó do `level.json` que o jogo procura pelo nome, mexe ou usa como parede de
+  raycast = `"dynamic": true` no nó** (SPEC-0799). Fundido, ele sai da cena com o
+  nome junto, e só no export (no navegador a fusão fica desligada): o INFERNO parou
+  no boot com "nó estrada-… não está na cena". A fusão lê o campo pela definição
+  do nó (`userData.cortexNodeDef`), em `staticClassification.ts`.
   `InstancedMesh`/`BatchedMesh` ficam fora sempre (o bake perderia as instâncias).
   A malha fundida herda `cortexSolid` **e `cortexRoad`**: o `setupVehicle` roda
   depois do build e monta o chão do carro do `cortexRoad` — perdido, o carro caía.

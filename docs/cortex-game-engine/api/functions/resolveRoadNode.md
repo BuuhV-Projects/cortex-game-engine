@@ -221,6 +221,14 @@ Cor da pista (sem textura). Com textura, o default é branco.
 
 Chão do carro (`userData.cortexRoad`). Default true.
 
+#### dynamic?
+
+`boolean` = `...`
+
+`true` = o nó (e a subárvore) fica FORA da fusão estática do host nativo (SPEC-0799) e continua na cena com o
+nome do id: para o que o jogo procura pelo nome, mexe ou usa como parede de raycast depois do build. Omitido = o
+nó estático entra na fusão (o normal).
+
 #### fog?
 
 `boolean` = `...`
@@ -1035,6 +1043,14 @@ Cor da pista (sem textura). Com textura, o default é branco.
 > `optional` **drivable?**: `boolean`
 
 Chão do carro (`userData.cortexRoad`). Default true.
+
+### dynamic?
+
+> `optional` **dynamic?**: `boolean`
+
+`true` = o nó (e a subárvore) fica FORA da fusão estática do host nativo (SPEC-0799) e continua na cena com o
+nome do id: para o que o jogo procura pelo nome, mexe ou usa como parede de raycast depois do build. Omitido = o
+nó estático entra na fusão (o normal).
 
 ### fog?
 

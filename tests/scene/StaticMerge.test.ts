@@ -130,6 +130,23 @@ describe('mergeStaticScene', () => {
     expect(car.children).toHaveLength(2); // nada saiu do carro
   });
 
+  it('NÃO funde o nó da cena com dynamic: true, nem a subárvore dele (SPEC-0799)', () => {
+    const root = new Object3D();
+    const mat = new MeshBasicMaterial();
+    const gate = new Group();
+    gate.name = 'portao';
+    gate.userData['cortexNodeDef'] = { id: 'portao', type: 'model', url: 'g.glb', dynamic: true };
+    gate.add(box(mat, 0), box(mat, 1));
+    const road = box(mat, 2);
+    road.name = 'estrada';
+    road.userData['cortexNodeDef'] = { id: 'estrada', type: 'road', dynamic: false }; // false = funde normal
+    root.add(gate, road, box(mat, 5));
+    const stats = mergeStaticScene(root);
+    expect(stats.merged).toBe(2); // estrada + a caixa solta; o portão fica
+    expect(root.getObjectByName('portao')?.children).toHaveLength(2);
+    expect(root.getObjectByName('estrada')).toBeUndefined();
+  });
+
   it('NÃO funde InstancedMesh (as instâncias sumiriam no bake), SPEC-0316', () => {
     const root = new Object3D();
     const mat = new MeshBasicMaterial();
