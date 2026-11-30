@@ -92,8 +92,108 @@ fn heightFog(c : vec3f, uv : vec2f) -> vec3f {
 // efeito é um ramo UNIFORME: desligado, o bloco dele chega zerado.
 fn postScene(scene : vec3f, uv : vec2f) -> vec3f {
   var c = scene;
+  if (pfx.ao.x > 0.0) { c = c * mix(1.0, textureSample(aoTex, samp, uv).r, pfx.ao.x); }
   if (pfx.fogColor.w > 0.0) { c = heightFog(c, uv); }
   return c;
+}
+)WGSL";
+
+// Oclusão de ambiente (SPEC-0791), em meia resolução: `fsAo` (SSAO pela
+// profundidade, normal reconstruída, núcleo no hemisfério) e `fsBlur` (bilateral
+// pela profundidade). Saída em `r`: 1 = sem oclusão. O céu nunca escurece.
+const char* const kAoWgsl = R"WGSL(
+@group(0) @binding(0) var depthTex : texture_depth_2d;
+@group(0) @binding(1) var<uniform> pfx : Post;
+@group(0) @binding(2) var<uniform> kernel : array<vec4f, 16>;
+@group(0) @binding(3) var aoSrc : texture_2d<f32>;
+
+const SKY_DEPTH : f32 = 1.0;
+const AO_BIAS : f32 = 0.025;      // fração do raio: evita a auto-oclusão do plano
+const AO_EPS : f32 = 1e-4;
+const TWO_PI : f32 = 6.2831853;
+const BLUR_RADIUS : i32 = 2;      // 5×5 texels de meia resolução
+const BLUR_SHARPNESS : f32 = 40.0;  // = kAoBlurSharpness (post_math.h)
+
+struct VOut {
+  @builtin(position) pos : vec4f,
+  @location(0) uv : vec2f,
+};
+
+@vertex
+fn vs(@builtin(vertex_index) i : u32) -> VOut {
+  var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+  var out : VOut;
+  out.pos = vec4f(p[i], 0.0, 1.0);
+  out.uv = vec2f((p[i].x + 1.0) * 0.5, 1.0 - (p[i].y + 1.0) * 0.5);
+  return out;
+}
+
+fn hash12(p : vec2f) -> f32 {
+  return fract(sin(dot(p, vec2f(12.9898, 78.233))) * 43758.5453);
+}
+
+fn projectToUv(v : vec3f) -> vec2f {
+  let c = pfx.projection * vec4f(v, 1.0);
+  let ndc = c.xy / c.w;
+  return vec2f(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
+}
+
+fn viewAt(uv : vec2f) -> vec3f {
+  return viewFromDepth(uv, sceneDepth(uv));
+}
+
+@fragment
+fn fsAo(in : VOut) -> @location(0) vec4f {
+  let d = sceneDepth(in.uv);
+  if (d >= SKY_DEPTH) { return vec4f(1.0); }
+  let p = viewFromDepth(in.uv, d);
+  let texel = 1.0 / vec2f(textureDimensions(depthTex));
+  let nc = cross(viewAt(in.uv + vec2f(texel.x, 0.0)) - p, viewAt(in.uv + vec2f(0.0, texel.y)) - p);
+  var n = vec3f(0.0, 0.0, 1.0);
+  if (dot(nc, nc) > AO_EPS * AO_EPS) { n = normalize(nc); }
+  if (dot(n, p) > 0.0) { n = -n; }
+  let angle = hash12(in.pos.xy) * TWO_PI;
+  let rnd = vec3f(cos(angle), sin(angle), 0.0);
+  var t = rnd - n * dot(rnd, n);
+  if (dot(t, t) < AO_EPS) { t = vec3f(1.0, 0.0, 0.0) - n * n.x; }
+  t = normalize(t);
+  let b = cross(n, t);
+  let radius = pfx.ao.y;
+  let count = i32(pfx.ao.z);
+  var occ = 0.0;
+  for (var i = 0; i < count; i++) {
+    let k = kernel[i].xyz;
+    let s = p + (t * k.x + b * k.y + n * k.z) * radius;
+    let sz = viewAt(projectToUv(s)).z;
+    let range = smoothstep(0.0, 1.0, radius / max(abs(p.z - sz), AO_EPS));
+    occ += select(0.0, 1.0, sz >= s.z + AO_BIAS * radius) * range;
+  }
+  return vec4f(vec3f(1.0 - occ / f32(max(count, 1))), 1.0);
+}
+
+fn bilateralWeight(centerZ : f32, sampleZ : f32) -> f32 {
+  return exp(-abs(centerZ - sampleZ) * BLUR_SHARPNESS / max(abs(centerZ), AO_EPS));
+}
+
+@fragment
+fn fsBlur(in : VOut) -> @location(0) vec4f {
+  let d = sceneDepth(in.uv);
+  if (d >= SKY_DEPTH) { return vec4f(1.0); }
+  let z = viewFromDepth(in.uv, d).z;
+  let size = vec2i(textureDimensions(aoSrc));
+  let texel = 1.0 / vec2f(size);
+  var sum = 0.0;
+  var wsum = 0.0;
+  for (var y = -BLUR_RADIUS; y <= BLUR_RADIUS; y++) {
+    for (var x = -BLUR_RADIUS; x <= BLUR_RADIUS; x++) {
+      let uv = in.uv + vec2f(f32(x), f32(y)) * texel;
+      let w = bilateralWeight(z, viewAt(uv).z);
+      let q = clamp(vec2i(uv * vec2f(size)), vec2i(0), size - vec2i(1));
+      sum += textureLoad(aoSrc, q, 0).r * w;
+      wsum += w;
+    }
+  }
+  return vec4f(vec3f(sum / max(wsum, AO_EPS)), 1.0);
 }
 )WGSL";
 
@@ -104,6 +204,8 @@ namespace {
 constexpr const char* kPostReplacement = "var hdr = postScene(scene, sceneUv) + bloomC * params.strength;";
 
 }  // namespace
+
+std::string buildAoWgsl() { return std::string(kPostCommonWgsl) + kAoWgsl; }
 
 std::string buildHdrCompositeWgsl() { return std::string(kUnderwaterWgsl) + kHdrBlitShader; }
 

@@ -9,6 +9,11 @@ import * as THREE from 'three';
 /** Nome de cada função TSL chamada, na ordem (o grafo montado). */
 const calls = vi.hoisted(() => [] as string[]);
 
+const { aoMock, blurMock } = vi.hoisted(() => ({
+  aoMock: () => (calls.push('ao'), { resolutionScale: 1, radius: { value: 0 }, samples: { value: 0 }, getTextureNode: () => ({ sample: () => ({ r: 0 }) }), dispose: () => undefined }),
+  blurMock: () => (calls.push('radialBlur'), {}),
+}));
+
 vi.mock('three/webgpu', async () => {
   const m = await import('./underwaterTslMock.mjs');
   const node = m.chainNode();
@@ -59,6 +64,8 @@ vi.mock('three/tsl', async () => {
 });
 vi.mock('three/examples/jsm/tsl/display/BloomNode.js', () => ({ bloom: vi.fn(() => ({ dispose: vi.fn() })) }));
 vi.mock('three/examples/jsm/tsl/display/FXAANode.js', () => ({ fxaa: vi.fn() }));
+vi.mock('three/examples/jsm/tsl/display/GTAONode.js', () => ({ ao: vi.fn(aoMock) }));
+vi.mock('three/examples/jsm/tsl/display/radialBlur.js', () => ({ radialBlur: vi.fn(blurMock) }));
 
 import { PostFX, type PostFXOptions } from '../../src/core/PostFX.js';
 import { UnderwaterPass } from '../../src/core/UnderwaterPass.js';
@@ -98,6 +105,16 @@ describe('PostFX: grafo com efeitos de profundidade', () => {
     expect(fogAt).toBeGreaterThanOrEqual(0);
     expect(graph.indexOf('exp')).toBeGreaterThan(fogAt);
     expect(graph.indexOf('renderOutput')).toBeGreaterThan(graph.lastIndexOf('exp'));
+  });
+
+  it('AO: GTAO em meia resolução antes da neblina, ajuste ao vivo nos uniforms', async () => {
+    const { ao } = await import('three/examples/jsm/tsl/display/GTAONode.js');
+    const graph = build({ ao: { intensity: 0.7, radius: 2, samples: 12 }, heightFog: {} });
+    expect(graph.indexOf('ao')).toBeGreaterThanOrEqual(0);
+    expect(graph.indexOf('ao')).toBeLessThan(graph.indexOf('getViewPosition'));
+    const pass = vi.mocked(ao).mock.results.at(-1)!.value as { resolutionScale: number; radius: { value: number } };
+    expect(pass.resolutionScale).toBe(0.5);
+    expect(pass.radius.value).toBe(2);
   });
 
   it('uniforms da neblina seguem o estado vivo e a direção do astro', () => {

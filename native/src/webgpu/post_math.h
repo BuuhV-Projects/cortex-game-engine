@@ -23,4 +23,23 @@ float heightFogOpacity(float camY, float pointY, float distance, float density, 
 /** Lóbulo Henyey-Greenstein normalizado pelo pico, em [0, 1]. */
 float scatterLobe(float cosTheta, float g);
 
+// ── Oclusão de ambiente (SPEC-0791) ─────────────────────────────────────────
+
+/** Amostras do núcleo do AO no uniform do WGSL (`array<vec4f, 16>`). */
+constexpr int kAoKernelSize = 16;
+/** Nitidez do blur bilateral: igual a `BLUR_SHARPNESS` do WGSL do AO. */
+constexpr float kAoBlurSharpness = 40.0f;
+
+/**
+ * Núcleo do AO: `samples` (1..16) pontos no hemisfério +z (espaço tangente),
+ * determinísticos (ângulo áureo), mais densos perto do centro. O resto fica zerado.
+ */
+void buildAoKernel(int samples, float out[kAoKernelSize][4]);
+
+/** Peso do blur bilateral: 1 com a mesma profundidade, cai com a diferença relativa. */
+float aoBilateralWeight(float centerZ, float sampleZ);
+
+/** O pixel é céu (sem AO)? Profundidade 1 = plano far. */
+bool aoIsSky(float depth);
+
 }  // namespace webgpu

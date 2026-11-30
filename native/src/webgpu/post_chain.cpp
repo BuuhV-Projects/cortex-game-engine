@@ -1,6 +1,7 @@
 #include "post_chain.h"
 
 #include "bloom.h"
+#include "post_ao.h"
 
 namespace webgpu {
 namespace {
@@ -56,6 +57,15 @@ PostChainResult runPostChain(HostGpu* gpu, WGPUTextureView sceneView, int sceneW
   writePostUniform(gpu, u);
   inputs.post = g_postUniform;
   inputs.depth = createDepthView(gpu->sceneDepthTexture);
+  // AO (SPEC-0791): dois passes em meia resolução, antes do composite
+  if (plan.ao) {
+    inputs.ao = renderAo(gpu, inputs.depth, g_postUniform, sceneW, sceneH);
+    if (!inputs.ao) {
+      // sem o AO, o bloco vai zerado (a 1×1 vazia escureceria a cena inteira)
+      u.ao[0] = 0.0f;
+      writePostUniform(gpu, u);
+    }
+  }
   return result;
 }
 

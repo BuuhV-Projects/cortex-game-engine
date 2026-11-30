@@ -28,6 +28,12 @@ extern const char* const kPostCommonWgsl;
 /** Trecho do composite: bindings 6..9, a neblina de altura e `postScene`. */
 extern const char* const kPostWgsl;
 
+/** Passes do AO (SPEC-0791): `fsAo` e `fsBlur`, bindings 0..3 (profundidade, Post, núcleo, AO de origem). */
+extern const char* const kAoWgsl;
+
+/** Módulo do AO: `kPostCommonWgsl + kAoWgsl`. */
+std::string buildAoWgsl();
+
 /** Linha do composite HDR que recebe a cadeia (tem que existir uma vez só). */
 extern const char* const kPostAnchor;
 

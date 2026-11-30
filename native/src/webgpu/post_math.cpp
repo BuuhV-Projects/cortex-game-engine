@@ -7,6 +7,12 @@ namespace webgpu {
 namespace {
 
 constexpr float kHgExponent = 1.5f;
+// Núcleo do AO: ângulo áureo (rad), inclinação máxima (z mínimo 0,1) e escala mínima.
+constexpr float kGoldenAngle = 2.39996323f;
+constexpr float kAoMaxTilt = 0.9f;
+constexpr float kAoMinScale = 0.1f;
+constexpr float kHalf = 0.5f;
+constexpr float kSkyDepth = 1.0f;
 
 float clampExp(float v) { return std::clamp(v, -kFogMaxExponent, kFogMaxExponent); }
 
@@ -30,5 +36,29 @@ float scatterLobe(float cosTheta, float g) {
   const float den = std::max(1.0f + g * g - 2.0f * g * cosTheta, kFogEpsilon);
   return std::clamp(std::pow(num / den, kHgExponent), 0.0f, 1.0f);
 }
+
+void buildAoKernel(int samples, float out[kAoKernelSize][4]) {
+  const int n = std::clamp(samples, 1, kAoKernelSize);
+  for (int i = 0; i < kAoKernelSize; i++) {
+    for (int c = 0; c < 4; c++) out[i][c] = 0.0f;
+  }
+  for (int i = 0; i < n; i++) {
+    const float u = (static_cast<float>(i) + kHalf) / static_cast<float>(n);
+    const float z = 1.0f - u * kAoMaxTilt;
+    const float r = std::sqrt(1.0f - z * z);
+    const float phi = static_cast<float>(i) * kGoldenAngle;
+    const float t = static_cast<float>(i + 1) / static_cast<float>(n);
+    const float scale = kAoMinScale + (1.0f - kAoMinScale) * t * t;
+    out[i][0] = r * std::cos(phi) * scale;
+    out[i][1] = r * std::sin(phi) * scale;
+    out[i][2] = z * scale;
+  }
+}
+
+float aoBilateralWeight(float centerZ, float sampleZ) {
+  return std::exp(-std::fabs(centerZ - sampleZ) * kAoBlurSharpness / std::max(std::fabs(centerZ), kFogEpsilon));
+}
+
+bool aoIsSky(float depth) { return depth >= kSkyDepth; }
 
 }  // namespace webgpu

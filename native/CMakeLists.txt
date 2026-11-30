@@ -118,9 +118,11 @@ add_executable(cortex_host
   src/webgpu/bloom.cpp
   src/webgpu/blit_shaders.cpp
   src/webgpu/hdr_composite.cpp
+  src/webgpu/post_ao.cpp
   src/webgpu/post_chain.cpp
   src/webgpu/post_math.cpp
   src/webgpu/post_params.cpp
+  src/webgpu/post_pass.cpp
   src/webgpu/post_shaders.cpp
   src/webgpu/supersample.cpp
   src/webgpu/underwater.cpp
@@ -380,6 +382,7 @@ add_executable(cortex_host_tests
   tests/underwater_test.cpp
   tests/post_chain_test.cpp
   tests/post_fog_test.cpp
+  tests/post_ao_test.cpp
   tests/raycast_test.cpp
   tests/raycast_parity_test.cpp
   tests/raycast_grid_test.cpp

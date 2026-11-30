@@ -6,6 +6,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import * as THREE from 'three';
 
+const { aoMock, blurMock } = vi.hoisted(() => ({
+  aoMock: () => ({ resolutionScale: 1, radius: { value: 0 }, samples: { value: 0 }, getTextureNode: () => ({ sample: () => ({ r: 0 }) }), dispose: () => undefined }),
+  blurMock: () => ({}),
+}));
+
 vi.mock('three/webgpu', async () => {
   const m = await import('./underwaterTslMock.mjs');
   return { RenderPipeline: m.FakeRenderPipeline, TSL: m.fakeTSL() };
@@ -28,6 +33,8 @@ vi.mock('three/tsl', async () => {
 });
 vi.mock('three/examples/jsm/tsl/display/BloomNode.js', () => ({ bloom: vi.fn() }));
 vi.mock('three/examples/jsm/tsl/display/FXAANode.js', () => ({ fxaa: vi.fn() }));
+vi.mock('three/examples/jsm/tsl/display/GTAONode.js', () => ({ ao: vi.fn(aoMock) }));
+vi.mock('three/examples/jsm/tsl/display/radialBlur.js', () => ({ radialBlur: vi.fn(blurMock) }));
 
 import { PostFX } from '../../src/core/PostFX.js';
 import { UnderwaterPass } from '../../src/core/UnderwaterPass.js';

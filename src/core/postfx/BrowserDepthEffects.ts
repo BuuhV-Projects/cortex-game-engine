@@ -9,6 +9,8 @@
  */
 
 import * as THREE from 'three';
+import { TSL } from 'three/webgpu';
+import { ao } from 'three/examples/jsm/tsl/display/GTAONode.js';
 import type { DepthEffects } from './effects.js';
 import { createHeightFogUniforms, heightFogNode, writeHeightFogUniforms, type HeightFogUniforms } from './heightFogNode.js';
 import { sunDirection } from './sunProjection.js';
@@ -16,6 +18,18 @@ import { sunDirection } from './sunProjection.js';
 /** Nó TSL genérico (a cadeia muda de tipo a cada operação). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Node = any;
+
+/** AO do navegador em meia resolução (SPEC-0791), como o host. */
+export const AO_RESOLUTION_SCALE = 0.5;
+
+/** `GTAONode` do three: só o que este módulo usa. */
+interface AoPass {
+  resolutionScale: number;
+  radius: { value: number };
+  samples: { value: number };
+  getTextureNode(): Node;
+  dispose(): void;
+}
 
 /** O `pass(scene, camera)` do `PostFX`: dá a textura de profundidade. */
 export interface DepthScenePass {
@@ -27,6 +41,8 @@ export class BrowserDepthEffects {
   private readonly _camera: THREE.Camera;
   private readonly _depth: Node;
   private readonly _fog: HeightFogUniforms | null;
+  private readonly _ao: AoPass | null = null;
+  private readonly _aoIntensity: { value: number } | null = null;
   private readonly _sunDir = new THREE.Vector3();
 
   constructor(scenePass: DepthScenePass, camera: THREE.Camera, fx: DepthEffects) {
@@ -34,11 +50,23 @@ export class BrowserDepthEffects {
     this._camera = camera;
     this._depth = scenePass.getTextureNode('depth');
     this._fog = fx.heightFog ? createHeightFogUniforms(fx.heightFog) : null;
+    if (fx.ao) {
+      // GTAO do three só pela profundidade (sem MRT de normais), paridade aproximada com o host
+      this._ao = ao(this._depth, null as never, camera) as unknown as AoPass;
+      this._ao.resolutionScale = AO_RESOLUTION_SCALE;
+      this._aoIntensity = TSL.uniform(fx.ao.intensity) as unknown as { value: number };
+    }
+    this.update();
   }
 
   /** `color` (HDR) com os efeitos pedidos, na ordem AO → neblina → raios. */
   apply(color: Node): Node {
+    const t = TSL as Node;
     let node = color;
+    if (this._ao) {
+      const occlusion: Node = this._ao.getTextureNode().sample(t.screenUV).r;
+      node = t.vec4(node.rgb.mul(t.mix(t.float(1), occlusion, this._aoIntensity)), node.a);
+    }
     if (this._fog) node = heightFogNode(node, this._depth, this._camera, this._fog);
     return node;
   }
@@ -48,8 +76,16 @@ export class BrowserDepthEffects {
     const source = this._fx.sunSource;
     const sun = source ? sunDirection(source, this._sunDir) : null;
     if (this._fog && this._fx.heightFog) writeHeightFogUniforms(this._fog, this._fx.heightFog, sun);
+    const aoState = this._fx.ao;
+    if (this._ao && this._aoIntensity && aoState) {
+      this._aoIntensity.value = aoState.intensity;
+      this._ao.radius.value = aoState.radius;
+      this._ao.samples.value = aoState.samples;
+    }
   }
 
   /** Libera os recursos GPU dos passes próprios (AO, raios). */
-  dispose(): void {}
+  dispose(): void {
+    this._ao?.dispose();
+  }
 }

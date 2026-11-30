@@ -14,6 +14,8 @@ void testPostCompositeWgslSemCadeiaIgualAoDeAntes();
 void testPostFogCasosDoJs();
 void testPostFogLobo();
 void testPostFogNoWgslDoComposite();
+void testPostAoNucleoNoHemisferio();
+void testPostAoBlurBilateralECeu();
 void testRaycastLadoDaFace();
 void testRaycastMatrizComEscalaNaoUniforme();
 void testRaycastBvhIgualForcaBruta();
@@ -319,6 +321,8 @@ int main() {
   tests::testPostFogCasosDoJs();
   tests::testPostFogLobo();
   tests::testPostFogNoWgslDoComposite();
+  tests::testPostAoNucleoNoHemisferio();
+  tests::testPostAoBlurBilateralECeu();
   tests::testRaycastLadoDaFace();
   tests::testRaycastMatrizComEscalaNaoUniforme();
   tests::testRaycastBvhIgualForcaBruta();
