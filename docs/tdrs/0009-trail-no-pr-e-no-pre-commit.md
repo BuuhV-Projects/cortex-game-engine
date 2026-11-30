@@ -1,7 +1,7 @@
 # 0009 - Trail no PR e no pre-commit, mapa fora do git
 
 **Data:** 2026-11-02
-**Status:** aceito
+**Status:** aceito; a parte do `trail check` reprovar o PR foi substituída por 0016 (só avisa)
 
 ## Contexto
 
