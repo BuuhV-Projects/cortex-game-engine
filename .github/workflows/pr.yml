@@ -140,7 +140,8 @@ jobs:
 
       - name: trail check
         # Base real do PR (a `main` ou a branch do PR de baixo, na pilha); no disparo manual, a `main`.
-        run: trail check --base "origin/${{ github.base_ref || 'main' }}"
+        # Conflito (✗) reprova e vira erro no arquivo; aviso (●) vira aviso e não reprova (TDR-0016).
+        run: node .github/scripts/trail-check.mjs "origin/${{ github.base_ref || 'main' }}"
 
   test:
     name: Tests (Vitest)

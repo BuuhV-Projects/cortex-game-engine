@@ -1,7 +1,7 @@
 # 0009 - Trail no PR e no pre-commit, mapa fora do git
 
 **Data:** 2026-11-02
-**Status:** aceito
+**Status:** aceito (complementado por 0016: conflito e aviso do `trail check` separados no PR)
 
 ## Contexto
 
