@@ -28,6 +28,8 @@ interface BackendLike {
 
 export class SceneHdrTarget {
   private _target: THREE.RenderTarget | null = null;
+  /** Reaproveitado a cada quadro para ler o tamanho do backing store. */
+  private readonly _size = new THREE.Vector2();
 
   /**
    * Desenha `scene` na RT HDR (criada ou recriada no tamanho do backing store) e
@@ -38,7 +40,7 @@ export class SceneHdrTarget {
     // Tamanho do BACKING STORE (nativo × renderScale/dpr): a RT tem de casar com o
     // supersample, senão o host amostra numa resolução torta. `getDrawingBufferSize`
     // já multiplica pelo pixelRatio que o host setou (= renderScale).
-    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    const size = renderer.getDrawingBufferSize(this._size);
     const width = Math.max(1, Math.round(size.x));
     const height = Math.max(1, Math.round(size.y));
     const target = this._ensure(width, height, withDepth);
