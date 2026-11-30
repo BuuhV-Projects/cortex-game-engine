@@ -73,7 +73,8 @@ float smoothstep(float edge0, float edge1, float x) {
 float shaftMask(float depth, float distanceToSun, float luminance) {
   if (depth < kSkyDepth) return 0.0f;
   const float disc = 1.0f - smoothstep(kSunDiscInner, kSunDiscOuter, distanceToSun);
-  return disc + std::max(luminance - kShaftLumThreshold, 0.0f);
+  const float halo = 1.0f - smoothstep(kShaftHaloInner, kShaftHaloOuter, distanceToSun);
+  return disc + std::max(luminance - kShaftLumThreshold, 0.0f) * halo;
 }
 
 float shaftSampleWeight(int i, float decay, float weight) {

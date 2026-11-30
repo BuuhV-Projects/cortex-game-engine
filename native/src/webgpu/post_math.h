@@ -49,10 +49,13 @@ constexpr float kSunDiscInner = 0.02f;
 constexpr float kSunDiscOuter = 0.08f;
 /** Luminância HDR do céu acima da qual ele também entra na máscara. */
 constexpr float kShaftLumThreshold = 1.0f;
+/** Halo do céu claro (SPEC-0801): a luminância vale cheia até o interno e some no externo (mesma UV do disco). */
+constexpr float kShaftHaloInner = 0.15f;
+constexpr float kShaftHaloOuter = 0.35f;
 /** Exposição do desfoque radial: a mesma do `radialBlur` do three (paridade com o navegador). */
 constexpr float kShaftExposure = 5.0f;
 
-/** Máscara dos raios: só céu; disco do astro + luminância acima do limiar. */
+/** Máscara dos raios: só céu; disco do astro + luminância acima do limiar no halo em volta dele. */
 float shaftMask(float depth, float distanceToSun, float luminance);
 
 /** Peso da amostra `i` do desfoque radial: `weight · decay^i` (GPU Gems 3). */

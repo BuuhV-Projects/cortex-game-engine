@@ -22,11 +22,16 @@ void testPostGodraysMascaraDeCeu() {
   CHECK(webgpu::shaftMask(kSky, webgpu::kSunDiscOuter, 0.0f) == 0.0f);  // fora do disco, céu escuro
   const float mid = webgpu::shaftMask(kSky, (webgpu::kSunDiscInner + webgpu::kSunDiscOuter) / 2, 0.0f);
   CHECK(mid > 0.0f && mid < 1.0f);
-  // céu HDR acima do limiar entra mesmo longe do astro
-  CHECK(std::fabs(webgpu::shaftMask(kSky, 1.0f, webgpu::kShaftLumThreshold + 0.5f) - 0.5f) < kEps);
+  // céu HDR acima do limiar entra perto do astro (halo, SPEC-0801) e não longe dele (luzes de cidade)
+  const float brightSky = webgpu::kShaftLumThreshold + 0.5f;
+  CHECK(std::fabs(webgpu::shaftMask(kSky, webgpu::kShaftHaloInner, brightSky) - 0.5f) < kEps);
+  CHECK(webgpu::shaftMask(kSky, webgpu::kShaftHaloOuter, brightSky) == 0.0f);
+  CHECK(webgpu::shaftMask(kSky, 1.0f, brightSky) == 0.0f);
   const std::string wgsl = webgpu::buildGodraysWgsl();
   CHECK(wgsl.find("if (depth < SKY_DEPTH) { return 0.0; }") != std::string::npos);
   CHECK(wgsl.find("const SHAFT_EXPOSURE : f32 = 5.0;") != std::string::npos);  // = kShaftExposure
+  CHECK(wgsl.find("const SHAFT_HALO_INNER : f32 = 0.15;") != std::string::npos);  // = kShaftHaloInner
+  CHECK(wgsl.find("const SHAFT_HALO_OUTER : f32 = 0.35;") != std::string::npos);  // = kShaftHaloOuter
 }
 
 void testPostGodraysPesosDoDesfoque() {
