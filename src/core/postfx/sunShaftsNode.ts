@@ -1,6 +1,6 @@
 /**
  * Raios de sol/lua no grafo TSL do navegador (SPEC-0793): a mesma máscara do host
- * (céu × disco do astro + luminância HDR acima do limiar) numa textura, e o
+ * (céu × disco do astro + luminância HDR acima do limiar no halo dele, SPEC-0801) numa textura, e o
  * `radialBlur` do three em direção ao astro projetado (`sunProjection.ts`). As
  * constantes são as do host (`post_math.h`), para a paridade.
  *
@@ -24,6 +24,12 @@ export const SUN_DISC_INNER = 0.02;
 export const SUN_DISC_OUTER = 0.08;
 /** Luminância HDR do céu acima da qual ele entra na máscara = kShaftLumThreshold. */
 export const SHAFT_LUM_THRESHOLD = 1;
+/**
+ * Halo do céu claro (SPEC-0801) = kShaftHaloInner/Outer: a luminância vale cheia até o interno e some no externo.
+ * Sem ele, luzes de cidade longe do astro viravam traços pontilhados.
+ */
+export const SHAFT_HALO_INNER = 0.15;
+export const SHAFT_HALO_OUTER = 0.35;
 /** Exposição do desfoque radial = kShaftExposure (o padrão do `radialBlur`). */
 export const SHAFT_EXPOSURE = 5;
 /** Profundidade do céu (plano far). */
@@ -78,7 +84,8 @@ export function sunShaftsNode(sceneColor: Node, depthNode: Node, u: SunShaftsUni
   const aspect: Node = t.screenSize.x.div(t.screenSize.y);
   const toSun: Node = t.screenUV.sub(n.center).mul(t.vec2(aspect, 1));
   const disc: Node = t.float(1).sub(t.smoothstep(SUN_DISC_INNER, SUN_DISC_OUTER, t.length(toSun)));
-  const bright: Node = t.max(t.luminance(sceneColor.rgb).sub(SHAFT_LUM_THRESHOLD), 0);
+  const halo: Node = t.float(1).sub(t.smoothstep(SHAFT_HALO_INNER, SHAFT_HALO_OUTER, t.length(toSun)));
+  const bright: Node = t.max(t.luminance(sceneColor.rgb).sub(SHAFT_LUM_THRESHOLD), 0).mul(halo);
   const value: Node = t.select(depth.greaterThanEqual(SKY_DEPTH), disc.add(bright), t.float(0));
   const mask: Node = t.convertToTexture(t.vec4(t.vec3(value), 1));
   const blurred: Node = radialBlur(mask, {
