@@ -63,15 +63,16 @@ void testPostParamsLayoutESaneamento() {
 
 void testPostChainPlanoPorCombinacao() {
   const webgpu::PostParamsUniform p = ligado();
-  // sem profundidade ou sem params: só o bloom, e só com força > 0
+  // sem profundidade ou sem params: só o bloom, que roda como antes (até com força 0)
   webgpu::PostChainPlan plan = webgpu::planPostChain(false, true, p, 0.8f);
   CHECK(!plan.post && !plan.ao && !plan.fog && !plan.shafts && plan.bloom);
   plan = webgpu::planPostChain(true, false, p, 0.0f);
-  CHECK(!plan.post && !plan.bloom);
+  CHECK(!plan.post && plan.bloom);
+  CHECK(webgpu::planPostChain(false, false, p, 0.0f).bloom);
   // tudo ligado
   plan = webgpu::planPostChain(true, true, p, 0.8f);
   CHECK(plan.post && plan.ao && plan.fog && plan.shafts && plan.bloom);
-  // bloom com força 0 é pulado (SPEC-0790)
+  // bloom com força 0 só é pulado com a cadeia ligada (SPEC-0790, opt-in)
   CHECK(!webgpu::planPostChain(true, true, p, 0.0f).bloom);
   // cada efeito desliga sozinho pelo próprio bloco
   webgpu::PostParamsUniform q = p;

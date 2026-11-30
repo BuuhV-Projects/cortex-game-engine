@@ -35,9 +35,15 @@ PostChainResult runPostChain(HostGpu* gpu, WGPUTextureView sceneView, int sceneW
   result.plan = planPostChain(gpu->sceneDepthTexture != nullptr, gpu->postValid, gpu->post, gpu->bloom.strength);
   const PostChainPlan& plan = result.plan;
 
+  // Efeito desligado na config (não só o astro fora da tela): os alvos em meia
+  // resolução dele saem; voltam no próximo quadro em que o efeito ligar.
+  if (!plan.ao) destroyAo();
+  if (!plan.post || gpu->post.shafts[0] <= 0.0f) destroyGodrays();
+
   // Bloom em HDR ANTES do composite: a pirâmide roda sobre a cena linear e o
-  // composite soma + ACES. Com força 0 a pirâmide nem roda: o composite soma a
-  // 1×1 vazia × 0, o mesmo resultado sem as ~9 passadas (SPEC-0790).
+  // composite soma + ACES. Com força 0 E a cadeia ligada a pirâmide nem roda: o
+  // composite soma a 1×1 vazia × 0, o mesmo resultado sem as ~9 passadas. Sem a
+  // cadeia ela roda como antes, mesmo com força 0 (opt-in estrito, SPEC-0790).
   if (plan.bloom) {
     renderBloom(gpu, sceneView, sceneW, sceneH);
     inputs.bloom = bloomResultView();
@@ -76,6 +82,11 @@ PostChainResult runPostChain(HostGpu* gpu, WGPUTextureView sceneView, int sceneW
     }
   }
   return result;
+}
+
+void releasePostTargets() {
+  destroyAo();
+  destroyGodrays();
 }
 
 void releasePostChain(HdrCompositeInputs& inputs) {

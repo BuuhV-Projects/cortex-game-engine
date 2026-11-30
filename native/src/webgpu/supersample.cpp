@@ -232,6 +232,8 @@ void blitToSwapchain(HostGpu* gpu, WGPUTextureView swapchainView) {
   // (linear HDR); senão é o offscreen do jogo (LDR, já tonemapeado). No caminho
   // HDR o offscreen do host nem é usado.
   const bool hdr = gpu->bloom.enabled && gpu->sceneHdrTexture != nullptr;
+  // `__cortexBloom(null)`: os alvos do AO e dos raios não ficam vivos (SPEC-0790).
+  if (!gpu->bloom.enabled) releasePostTargets();
   // UI do frame (ADR-0105): a textura da RT do three ou a 1×1 transparente. View
   // criada aqui e liberada no fim (a RT pode ser recriada no resize do JS).
   WGPUTextureView uiView = gpu->uiTexture ? wgpuTextureCreateView(gpu->uiTexture, nullptr) : nullptr;

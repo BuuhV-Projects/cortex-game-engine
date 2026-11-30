@@ -86,6 +86,20 @@ const scene = new THREE.Scene();
 const engineScene = { getThreeScene: () => scene };
 const camera = new THREE.PerspectiveCamera();
 
+/**
+ * Chamadas TSL do grafo SEM efeito de profundidade, gravadas com o `PostFX.ts` da
+ * base 535f361f (antes da SPEC-0790), com estes mesmos mocks. Valor fixo: uma
+ * regressão no grafo padrão (Port Hollow) muda a sequência e o teste pega.
+ */
+const GRAPH_BEFORE_BLOOM_VIGNETTE = [
+  'getTextureNode:output', 'renderOutput', 'vec2', 'length', 'smoothstep', 'oneMinus', 'float', 'float', 'mix',
+];
+const GRAPH_BEFORE_UNDERWATER = [
+  ...GRAPH_BEFORE_BLOOM_VIGNETTE,
+  'sin', 'vec2', 'renderOutput', 'vec2', 'length', 'smoothstep', 'oneMinus', 'float', 'float', 'mix', 'mix', 'mix', 'vec4',
+];
+const GRAPH_BEFORE_PLAIN = ['getTextureNode:output', 'renderOutput'];
+
 function build(options: PostFXOptions): string[] {
   calls.length = 0;
   const renderer = { threeRenderer: {}, underwaterPass: new UnderwaterPass(), isReady: true };
@@ -98,13 +112,15 @@ describe('PostFX: grafo com efeitos de profundidade', () => {
     FakeRenderPipeline.instances = [];
   });
 
-  it('sem a opção o grafo é o de antes: sem o nó de profundidade nem nós novos', () => {
-    const base = build({ bloom: true, vignette: true });
-    expect(base).not.toContain('getTextureNode:depth');
-    expect(base).not.toContain('exp');
-    expect(base).not.toContain('getViewPosition');
-    // mesmo grafo que um PostFX sem nenhum campo dos efeitos novos
-    expect(build({ bloom: true, vignette: true, ao: undefined, heightFog: undefined })).toEqual(base);
+  it('sem a opção o grafo é o de antes (sequência gravada na base 535f361f)', () => {
+    expect(build({ bloom: true, vignette: true })).toEqual(GRAPH_BEFORE_BLOOM_VIGNETTE);
+    expect(build({ bloom: true, vignette: true, underwater: true })).toEqual(GRAPH_BEFORE_UNDERWATER);
+    expect(build({ bloom: false, vignette: false })).toEqual(GRAPH_BEFORE_PLAIN);
+    expect(build({})).toEqual(GRAPH_BEFORE_PLAIN);
+    // campos dos efeitos presentes mas vazios também não mexem no grafo
+    expect(build({ bloom: true, vignette: true, ao: undefined, heightFog: undefined, sunShafts: undefined })).toEqual(
+      GRAPH_BEFORE_BLOOM_VIGNETTE,
+    );
   });
 
   it('neblina: nós de profundidade e da fórmula antes do tone mapping', () => {

@@ -23,3 +23,5 @@ bilateral (peso cai com a diferença de profundidade) e céu sem AO.
 ## Medição
 
 Custo do pass de AO por origem no `gpu-work`, base e horda 40.
+
+**Pendente** (junto da medição da SPEC-0790, no export do INFERNO). Validação na GPU sem o jogo: ver SPEC-0790, Teste.

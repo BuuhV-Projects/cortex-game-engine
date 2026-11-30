@@ -53,12 +53,12 @@ struct PostChainPlan {
   bool ao = false;      // pass de AO (SPEC-0791)
   bool fog = false;     // neblina de altura no composite (SPEC-0792)
   bool shafts = false;  // passes dos raios (SPEC-0793)
-  bool bloom = false;   // pirâmide do bloom (só com força > 0)
+  bool bloom = false;   // pirâmide do bloom (pulada só com força 0 E a cadeia ligada)
 };
 
 /**
- * Plano do quadro. Sem profundidade ou sem params, só o bloom pode rodar (e só
- * com `bloomStrength > 0`): o composite é o de antes.
+ * Plano do quadro. Sem profundidade ou sem params, só o bloom roda, sempre
+ * (mesmo com `bloomStrength` 0): o composite e o gpu-work são os de antes.
  */
 PostChainPlan planPostChain(bool hasDepth, bool hasParams, const PostParamsUniform& p, float bloomStrength);
 

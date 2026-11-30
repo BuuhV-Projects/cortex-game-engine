@@ -27,3 +27,5 @@ na base → igual à exponencial simples; lóbulo maior olhando para o sol. O WG
 ## Medição
 
 Custo zero de pass (dentro do composite); conferir o `gpu-work` do composite com e sem.
+
+**Pendente** (junto da medição da SPEC-0790, no export do INFERNO). Validação na GPU sem o jogo: ver SPEC-0790, Teste.

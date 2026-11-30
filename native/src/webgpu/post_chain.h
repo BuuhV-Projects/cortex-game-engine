@@ -27,6 +27,9 @@ struct PostChainResult {
 PostChainResult runPostChain(HostGpu* gpu, WGPUTextureView sceneView, int sceneW, int sceneH,
                              HdrCompositeInputs& inputs);
 
+/** Libera os alvos do AO e dos raios (pós HDR desligado). No-op sem eles. */
+void releasePostTargets();
+
 /** Libera o que a cadeia criou só para este quadro (a view da profundidade). */
 void releasePostChain(HdrCompositeInputs& inputs);
 

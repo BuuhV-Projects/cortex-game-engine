@@ -34,8 +34,10 @@ bool sanitizePostParams(const float* data, size_t count, PostParamsUniform& out)
 
 PostChainPlan planPostChain(bool hasDepth, bool hasParams, const PostParamsUniform& p, float bloomStrength) {
   PostChainPlan plan;
-  plan.bloom = bloomStrength > 0.0f;
   plan.post = hasDepth && hasParams;
+  // Opt-in estrito: a pirâmide só é pulada com força 0 COM a cadeia ligada. Sem
+  // ela (Port Hollow, tone-only do outdoorLighting) roda como antes, mesmo com 0.
+  plan.bloom = bloomStrength > 0.0f || !plan.post;
   if (!plan.post) return plan;
   plan.ao = p.ao[0] > 0.0f && p.ao[kRadiusIndex] > 0.0f;
   plan.fog = p.fogColor[kFogDensityIndex] > 0.0f;
