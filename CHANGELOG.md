@@ -1,3 +1,11 @@
+## [1.19.4](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.3...v1.19.4) (2026-11-30)
+
+
+### Bug Fixes
+
+* **native:** AO ignora a amostra que projeta fora da tela (SPEC-0802) ([994028e](https://github.com/BuuhV-Projects/cortex-game-engine/commit/994028e90f6e973f31529bb22b52bd8f43868545))
+* **native:** AO sem limiar fixo na normal e profundidade lida por texel inteiro (SPEC-0802) ([1bec284](https://github.com/BuuhV-Projects/cortex-game-engine/commit/1bec2841ff70dd007bc78a2ae7e0f8d7e703a4d4))
+
 ## [1.19.3](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.2...v1.19.3) (2026-11-30)
 
 
