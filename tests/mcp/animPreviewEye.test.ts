@@ -47,6 +47,8 @@ describe('anim_preview: hide e vista eye', () => {
     expect(eye).toMatch(/if 'eye' in VIEWS:\n {4}eye_data = bpy\.data\.cameras\.new/)
     expect(eye).toContain('VIEWS = ["side","eye"]')
     expect(eye).toContain('EYE_OFFSET = [-0.15,0.06,0.2]')
+    // sobrancelha, pálpebra e alvo de olhar têm "eye" no nome e deslocariam o ponto médio
+    for (const skip of ['lash', 'brow', 'lid', 'target', 'look']) expect(eye).toMatch(new RegExp(`EYE_SKIP = \\(.*'${skip}'`))
     expect(buildPreviewScript(SCRIPT)).toContain('VIEWS = ["front"]')
   })
 
