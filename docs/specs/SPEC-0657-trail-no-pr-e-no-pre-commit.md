@@ -3,8 +3,8 @@
 **Data:** 2026-11-02
 **Status:** aceito
 
-Decisão e alternativas no [TDR-0009](../tdrs/0009-trail-no-pr-e-no-pre-commit.md); o `trail check` só avisa desde o
-[TDR-0016](../tdrs/0016-trail-check-so-avisa-no-pr.md).
+Decisão e alternativas no [TDR-0009](../tdrs/0009-trail-no-pr-e-no-pre-commit.md); conflito e aviso separados no
+[TDR-0016](../tdrs/0016-trail-check-conflito-e-aviso-separados.md).
 
 ## Contexto
 
@@ -19,8 +19,8 @@ Ver TDR-0009: todo PR deve passar pelo trail e o mapa local deve ficar fresco.
 3. Se `yarn info @trailhq/trail-code version` for diferente do pinado:
    `::warning::` com a versão nova. Não reprova.
 4. `trail build` — gera o mapa do zero; falha = job vermelho.
-5. `trail check --base origin/main` — lista as coincidências com os learnings no log e, se houver, gera um
-   `::warning::`. Não reprova (TDR-0016: o check casa palavras e dava falso positivo sem como justificar no CI).
+5. `trail check --base origin/main` pelo `.github/scripts/trail-check.mjs` (TDR-0016): conflito (`✗`) reprova e vira
+   anotação de erro no arquivo e na linha; aviso (`●`, "can't fail the check") vira anotação de aviso e não reprova.
 
 ### Local: `.husky/pre-commit`
 
