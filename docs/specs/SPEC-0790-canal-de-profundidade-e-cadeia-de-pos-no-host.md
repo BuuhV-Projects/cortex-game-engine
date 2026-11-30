@@ -15,15 +15,22 @@ câmera, sol na tela). O bloom HDR em C++ já existe, mas roda a pirâmide mesmo
 - **RT HDR com profundidade sob demanda:** a criação da RenderTarget HDR sai do `Renderer.ts` (484 linhas) para um
   módulo próprio. Ela só ganha `depthTexture` (Depth32Float, amostrável) quando algum efeito que precisa de
   profundidade está ligado.
-- **Canal:** `__cortexSceneHdr(cor, profundidade?, params?: Float32Array)`. `params` carrega: `invProjection`,
-  `invView` (ou `cameraWorld`), `near`, `far`, posição da câmera, direção do sol/lua no mundo e na tela (uv +
-  visível), exposição e os blocos de cada efeito. Layout fixo documentado num `post_params.h` puro (molde do
-  `underwater_params`), testado no `cortex_host_tests`. Sem profundidade nem params, o host faz exatamente o de hoje.
+- **Canal:** `__cortexSceneHdr(cor, profundidade?, params?: Float32Array)`. `params` (84 floats, blocos vec4) carrega:
+  `invProjection`, `cameraWorld`, `near`, `far`, o fator do astro na tela, a direção do sol/lua no mundo e a UV dele na
+  tela, os blocos de cada efeito (AO, neblina, raios) e, no fim, a `projection` (o AO projeta as amostras de volta na
+  tela). A posição da câmera sai da coluna 3 de `cameraWorld`. Layout fixo em `src/core/postfx/postParams.ts`
+  (`POST_PARAMS`) e no `post_params.h` puro (molde do `underwater_params`), testado no `cortex_host_tests`. Sem
+  profundidade nem params, o host faz exatamente o de hoje (o composite usa o mesmo WGSL, provado por hash).
 - **Cadeia no host:** `post_chain.{h,cpp}` orquestra os passes de pós antes do composite, tirando essa lógica do
   `supersample.cpp`. Ordem: cena → AO → neblina → raios → bloom → exposição + ACES → vinheta → água → UI. Cada pass
   novo com `PassOrigin` própria no `pass_timing`.
 - **Bloom sob demanda:** a pirâmide só roda com `strength > 0`; com força 0 o composite fica byte a byte igual sem ela.
-- **Exposição por quadro:** `PostFX.setExposure(v)` (navegador: `toneMappingExposure`; nativo: vai nos `params`).
+- **Exposição por quadro:** `PostFX.setExposure(v)` (navegador: `toneMappingExposure`; nativo: reenvia a config do
+  `__cortexBloom` com a exposição nova, só quando o valor muda). A exposição **não** vai nos `params`: assim ela vale
+  também sem efeito de profundidade (sem `params`), e o host tem uma fonte só para ela.
+- **Composite com a cadeia derivado do de antes:** `post_shaders.cpp` monta a variante com a cadeia a partir do
+  `kHdrBlitShader` intocado, trocando uma única linha (a soma cena + bloom passa por `postScene`). ACES, vinheta, água
+  e UI ficam iguais nos dois; o pipeline/layout do composite HDR saiu do `supersample.cpp` para `hdr_composite.cpp`.
 - **Navegador:** o `PostFX` mantém a fachada; cada efeito novo num módulo em `src/core/postfx/`, com o `PostFX.ts`
   abaixo de 500 linhas. O depth vem do `scenePass.getTextureNode('depth')`.
 

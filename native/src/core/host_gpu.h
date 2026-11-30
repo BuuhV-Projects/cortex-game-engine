@@ -5,6 +5,8 @@
 
 #include <webgpu/webgpu.h>
 
+#include "../webgpu/post_params.h"
+
 struct HostGpu {
   WGPUInstance instance = nullptr;
   WGPUSurface surface = nullptr;
@@ -103,4 +105,12 @@ struct HostGpu {
   // HDR, antes do tone mapping).
   WGPUTexture sceneHdrTexture = nullptr;
   bool sceneHdrPending = false;  // o JS entregou a cena HDR neste frame → apresenta
+
+  // Pós atmosférico (SPEC-0790, ADR-0789): profundidade da cena e params do
+  // quadro, entregues JUNTO da cena HDR só com um efeito de profundidade ligado
+  // (AO, neblina de altura, raios). Sem eles (`postValid` false), o composite é o
+  // de antes. A textura é NÃO-own (vive no three/JS) e vale só no frame.
+  WGPUTexture sceneDepthTexture = nullptr;
+  bool postValid = false;
+  webgpu::PostParamsUniform post{};
 };

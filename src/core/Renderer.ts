@@ -51,6 +51,7 @@ import { UiLayerRender } from '../render/UiLayerRender.js';
 import { installSingleMatrixUpdate, type MatrixRenderer } from '../render/SingleMatrixUpdate.js';
 import { activeSceneMirror } from './NativeSceneMirror.js';
 import { UnderwaterPass } from './UnderwaterPass.js';
+import { SceneHdrTarget, type SceneHdrFrame } from './postfx/SceneHdrTarget.js';
 import type { ResolvedUnderwater, UnderwaterState } from './underwater.js';
 
 // ─── Tipos públicos ────────────────────────────────────────────────────────────
@@ -119,13 +120,8 @@ export class Renderer {
   /** Efeito de tela embaixo d'água (SPEC-0726): estado + pipeline preguiçoso do navegador. */
   private readonly _underwater = new UnderwaterPass();
 
-  /**
-   * RenderTarget HDR da CENA pro bloom nativo (ADR-0147/0149). O jogo é desenhado
-   * aqui em **linear HDR** (`HalfFloatType`, sem tone mapping) e a textura vai pro
-   * host, que faz bloom + ACES no seu próprio passe. Precisa de **depth buffer**
-   * (é cena 3D, ao contrário da RT da UI). Criada sob demanda em `renderSceneHDR`.
-   */
-  private _sceneHdrTarget: THREE.RenderTarget | null = null;
+  /** RT HDR da cena pro pós do host (ADR-0147/0149, SPEC-0790), criada sob demanda. */
+  private readonly _sceneHdr = new SceneHdrTarget();
 
   /** `true` quando o backend (WebGPU ou fallback WebGL2) terminou o init. */
   private _initialized = false;
@@ -358,45 +354,17 @@ export class Renderer {
    * Devolve `null` se o backend não iniciou (o chamador cai no caminho antigo).
    */
   renderSceneHDR(scene: THREE.Scene, camera: THREE.Camera): unknown {
+    return this.renderSceneHDRFrame(scene, camera, false)?.color ?? null;
+  }
+
+  /**
+   * Como {@link renderSceneHDR}, mas devolve a cor e, com `withDepth`, a
+   * profundidade amostrável (Depth32Float) da RT HDR, para o pós do host que lê
+   * profundidade (SPEC-0790). Sem `withDepth` a RT é a de sempre.
+   */
+  renderSceneHDRFrame(scene: THREE.Scene, camera: THREE.Camera, withDepth: boolean): SceneHdrFrame | null {
     if (!this._initialized || this._width <= 0 || this._height <= 0) return null;
-    // Tamanho do BACKING STORE (nativo × renderScale/dpr): a RT tem de casar com o
-    // supersample, senão o host amostra numa resolução torta. `getDrawingBufferSize`
-    // já multiplica pelo pixelRatio que o host setou (= renderScale).
-    const size = this._renderer.getDrawingBufferSize(new THREE.Vector2());
-    const width = Math.max(1, Math.round(size.x));
-    const height = Math.max(1, Math.round(size.y));
-    if (
-      !this._sceneHdrTarget ||
-      this._sceneHdrTarget.width !== width ||
-      this._sceneHdrTarget.height !== height
-    ) {
-      this._sceneHdrTarget?.dispose();
-      this._sceneHdrTarget = new THREE.RenderTarget(width, height, {
-        type: THREE.HalfFloatType, // HDR: guarda valores acima de 1.0 pro bloom morder
-        format: THREE.RGBAFormat,
-        depthBuffer: true, // cena 3D precisa de depth test (a UI não precisava)
-        stencilBuffer: false,
-        minFilter: THREE.LinearFilter,
-        magFilter: THREE.LinearFilter,
-      });
-    }
-    // Tone mapping OFF: o host aplica ACES no composite, depois do bloom. Salva e
-    // restaura pra não vazar pro resto do frame (UI, telas alternativas).
-    const prevToneMapping = this._renderer.toneMapping;
-    this._renderer.toneMapping = THREE.NoToneMapping;
-    this._renderer.setRenderTarget(this._sceneHdrTarget);
-    const backend = (
-      this._renderer as unknown as {
-        backend?: {
-          get(t: unknown): { texture?: unknown; depthTexture?: unknown } | undefined;
-        };
-      }
-    ).backend;
-    this._renderer.clear();
-    this._renderer.render(scene, camera);
-    this._renderer.setRenderTarget(null);
-    this._renderer.toneMapping = prevToneMapping;
-    return backend?.get(this._sceneHdrTarget.texture)?.texture ?? null;
+    return this._sceneHdr.render(this._renderer, scene, camera, withDepth);
   }
 
   /**
@@ -450,8 +418,7 @@ export class Renderer {
     }
     this._uiLayer.dispose();
     this._underwater.dispose();
-    this._sceneHdrTarget?.dispose();
-    this._sceneHdrTarget = null;
+    this._sceneHdr.dispose();
     this._renderer.dispose();
   }
 

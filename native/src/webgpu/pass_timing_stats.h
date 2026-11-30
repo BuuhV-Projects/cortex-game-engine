@@ -33,11 +33,19 @@ enum class PassOrigin : char {
   Bloom = 'b',   ///< bloom do host
   Clear = 'c',   ///< limpeza do offscreen do SSAA
   Blit = 'p',    ///< blit/composição final para a swapchain
+  Ao = 'a',      ///< oclusão de ambiente do pós atmosférico (SPEC-0791)
+  Shafts = 'r',  ///< raios de sol/lua: máscara + desfoque radial (SPEC-0793)
 };
 
 /** Origens que o relatório lista, na ordem em que aparecem. */
 constexpr std::array<PassOrigin, 5> kOrigensDoRelatorio = {PassOrigin::Js, PassOrigin::Shadow, PassOrigin::Bloom,
                                                            PassOrigin::Clear, PassOrigin::Blit};
+
+/**
+ * Origens do pós atmosférico (ADR-0789): opt-in, só entram na linha `gpu-work`
+ * quando gastaram tempo — sem o efeito, a linha é a de antes.
+ */
+constexpr std::array<PassOrigin, 2> kOrigensDoPos = {PassOrigin::Ao, PassOrigin::Shafts};
 
 /** Tamanho da tabela por origem: indexada pelo próprio caractere ASCII. */
 constexpr size_t kOrigensPossiveis = 128;

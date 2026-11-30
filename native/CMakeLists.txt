@@ -117,6 +117,10 @@ add_executable(cortex_host
   src/scene/shadow_pass_gate.cpp
   src/webgpu/bloom.cpp
   src/webgpu/blit_shaders.cpp
+  src/webgpu/hdr_composite.cpp
+  src/webgpu/post_chain.cpp
+  src/webgpu/post_params.cpp
+  src/webgpu/post_shaders.cpp
   src/webgpu/supersample.cpp
   src/webgpu/underwater.cpp
   src/webgpu/underwater_params.cpp
@@ -373,6 +377,7 @@ add_executable(cortex_host_tests
   tests/pass_timing_stats_test.cpp
   tests/blit_test.cpp
   tests/underwater_test.cpp
+  tests/post_chain_test.cpp
   tests/raycast_test.cpp
   tests/raycast_parity_test.cpp
   tests/raycast_grid_test.cpp
@@ -397,6 +402,9 @@ add_executable(cortex_host_tests
   src/physics/raycast/raycast_world.cpp
   src/webgpu/enums.cpp
   src/webgpu/underwater_params.cpp
+  src/webgpu/post_params.cpp
+  src/webgpu/post_shaders.cpp
+  src/webgpu/blit_shaders.cpp
   src/webgpu/device_limits.cpp
   src/webgpu/error_scope_stack.cpp
   src/webgpu/upload_budget.cpp
