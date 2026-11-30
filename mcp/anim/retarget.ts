@@ -20,9 +20,10 @@ const OPPOSITE_DOT = -0.999999
 const SOURCE_PREFIX = /^mixamorig/
 /**
  * Ossos cuja direção de descanso é alinhada entre os dois esqueletos: os longos de braço e perna (Arm, ForeArm,
- * UpLeg, Leg). Ancorado no fim do nome para um nó como `Armature` ou `Legacy` não entrar.
+ * UpLeg, Leg) e as falanges dos dedos (Thumb1–3 … Pinky1–3, SPEC-0800: a base do dedão muda de um rig para outro e
+ * o dedo saía torto). Ancorado no fim do nome para um nó como `Armature` ou `Legacy` não entrar.
  */
-const LIMB = /(arm|leg)$/
+const LIMB = /(arm|leg)$|(thumb|index|middle|ring|pinky)[1-3]$/
 const HALF = 0.5
 
 export interface RetargetOptions {
@@ -142,7 +143,7 @@ export function retargetClip(clip: BakedClip, source: readonly RigNode[], target
       for (let up = node.parent; up !== null; up = target[up]?.parent ?? null) if (align.has(up)) return align.get(up)!
       return [...IDENTITY]
     }
-    // ponytail: só braço e perna, pelo nome (Arm, ForeArm, UpLeg, Leg). Na coluna, no pescoço e no pé a direção do
+    // ponytail: só braço, perna e dedos, pelo nome (Arm, ForeArm, UpLeg, Leg, falanges). Na coluna, no pescoço e no pé a direção do
     // osso muda de um rig para outro por onde a junta foi posta, não pela pose: alinhar ali inclina o corpo. Um mapa
     // de ossos por rig substitui o nome quando houver esqueleto que não seja humanoide.
     const child = LIMB.test(boneKey(node.name))
