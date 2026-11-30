@@ -23,11 +23,15 @@ const EXCLUDED_USER_DATA = [
   'cortexDynamic',
 ] as const;
 
-/** `obj` (ou ancestral) tem flag de exclusão (editor/vegetação/terreno/dinâmico do jogo)? */
+/**
+ * `obj` (ou ancestral) tem flag de exclusão (editor/vegetação/terreno/dinâmico do jogo) ou é nó da cena com
+ * `dynamic: true` (SPEC-0799: o `buildScene` guarda a definição do nó em `userData.cortexNodeDef`)?
+ */
 export function hasExclusionFlag(obj: Object3D): boolean {
   for (let p: Object3D | null = obj; p; p = p.parent) {
     const ud = p.userData as Record<string, unknown>;
     for (const flag of EXCLUDED_USER_DATA) if (ud[flag]) return true;
+    if ((ud['cortexNodeDef'] as { dynamic?: boolean } | undefined)?.dynamic === true) return true;
   }
   return false;
 }
