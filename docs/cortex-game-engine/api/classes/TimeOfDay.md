@@ -6,12 +6,13 @@
 
 # Class: TimeOfDay
 
-Defined in: src/scene/TimeOfDay.ts:109
+Defined in: src/scene/TimeOfDay.ts:110
 
 Hora do dia aplicada na cena: sol de dia e lua de noite na MESMA `DirectionalLight`, hemisfério, neblina
 linear, exposição, `environmentIntensity`/`backgroundIntensity` e, com `postfx`, neblina de altura e raios.
 
-- Hora travada (`{ lockedHour }`): aplica uma vez; `update` não faz nada.
+- Hora travada (`{ lockedHour }`): aplica uma vez; `update` só reaplica a neblina linear se a `Fog` ainda não
+  existia (o editor a tira da cena enquanto está ativo, SPEC-0804).
 - Ciclo (`{ cycleSeconds }`): chame `update(dt)` por quadro; o dia dá a volta em `cycleSeconds`.
 
 `scene.fog` só é escrita se já for uma `Fog` (linear): crie-a antes, com a cor/near/far que quiser.
@@ -34,7 +35,7 @@ game.onUpdate((dt) => time.update(dt))
 
 > **new TimeOfDay**(`options`): `TimeOfDay`
 
-Defined in: src/scene/TimeOfDay.ts:132
+Defined in: src/scene/TimeOfDay.ts:135
 
 #### Parameters
 
@@ -54,7 +55,7 @@ Defined in: src/scene/TimeOfDay.ts:132
 
 > **get** **hour**(): `number`
 
-Defined in: src/scene/TimeOfDay.ts:152
+Defined in: src/scene/TimeOfDay.ts:155
 
 Hora atual, em [0, 24).
 
@@ -70,7 +71,7 @@ Hora atual, em [0, 24).
 
 > **get** **locked**(): `boolean`
 
-Defined in: src/scene/TimeOfDay.ts:157
+Defined in: src/scene/TimeOfDay.ts:160
 
 Está em hora travada?
 
@@ -86,7 +87,7 @@ Está em hora travada?
 
 > **get** **sample**(): `Readonly`\<[`TimeOfDaySample`](../interfaces/TimeOfDaySample.md)\>
 
-Defined in: src/scene/TimeOfDay.ts:162
+Defined in: src/scene/TimeOfDay.ts:165
 
 Últimos valores aplicados (só leitura; reusado a cada quadro).
 
@@ -100,7 +101,7 @@ Defined in: src/scene/TimeOfDay.ts:162
 
 > **setHour**(`hour`): `void`
 
-Defined in: src/scene/TimeOfDay.ts:174
+Defined in: src/scene/TimeOfDay.ts:184
 
 Vai para a hora `hour` e aplica. Em hora travada, troca a trava; no ciclo, o ciclo segue dali.
 
@@ -120,9 +121,10 @@ Vai para a hora `hour` e aplica. Em hora travada, troca a trava; no ciclo, o cic
 
 > **update**(`dt`): `void`
 
-Defined in: src/scene/TimeOfDay.ts:167
+Defined in: src/scene/TimeOfDay.ts:173
 
-Avança o ciclo `dt` segundos e reaplica. Em hora travada, não faz nada.
+Avança o ciclo `dt` segundos e reaplica. Em hora travada não avança: só reaplica os valores de cena enquanto a
+`Fog` linear não existir (SPEC-0804).
 
 #### Parameters
 
