@@ -1659,6 +1659,38 @@ Substitui o `three` no desenho do export **por objeto**, a caminho de 0 recusas 
   plantado `?nativeUiTint=1`. ⚠️ O backend continua dono do layout: mudar a forma de um widget no
   `RendererUiBackend` exige o campo equivalente no registro (senão o nativo desenha o valor velho).
 
+## 8e9. Pós atmosférico, vento e horário — opt-in (ADR-0789/0794, SPEC-0790 a 0796)
+
+Tudo **desligado por padrão**: sem a opção, o grafo do navegador, o WGSL, a RT HDR e as chamadas ao host são os de antes
+(testes de igualdade por hash/sequência gravada). Quem liga é o jogo.
+
+### Cadeia de pós atmosférico (AO, neblina de altura, raios, bloom sob demanda)
+
+- Canal: `__cortexSceneHdr(cor, profundidade?, params?)` (bloom.cpp, jsSceneHdr). Com 1 argumento é o de antes. Com os 3, `HostGpu::sceneDepthTexture` (Depth32Float, NÃO-own, vale só no quadro) e `HostGpu::post` (PostParamsUniform, 84 floats / 336 B, saneado por `sanitizePostParams`; `postValid`) chegam junto. O JS só manda profundidade e params com AO, neblina de altura ou raios ligados no `PostFX` (`SceneHdrTarget` cria a `depthTexture` FloatType só nesse caso). Layout: `src/core/postfx/postParams.ts` (POST_PARAMS) = `native/src/webgpu/post_params.h` = `struct Post` do WGSL.
+- Ordem: `blitToSwapchain` (supersample.cpp) → `runPostChain` (post_chain.cpp) → `prepareHdrComposite` (hdr_composite.cpp) → passe do composite. Dentro da cadeia: plano (`planPostChain`) → bloom (pirâmide) → AO (2 passes em meia resolução, post_ao.cpp, `PassOrigin::Ao` = 'a') → raios (máscara + desfoque radial em meia resolução, post_godrays.cpp, `PassOrigin::Shafts` = 'r'). A neblina de altura não tem passe: é matemática no composite. No composite: cena × AO → neblina → + raios → + bloom → exposição + ACES → vinheta → água → UI.
+- Composite com duas variantes (hdr_composite.cpp): SEM a cadeia é `kUnderwaterWgsl + kHdrBlitShader`, intocado, com 6 bindings (o teste confere o hash FNV-1a 0xad1d3424fc7915af). COM a cadeia, o módulo é derivado do de antes: `kPostCommonWgsl + kPostWgsl` na frente, uma única linha trocada (`kPostAnchor` → `postScene(scene, sceneUv)`) e bindings 6..9 (profundidade, Post, AO, raios). Cada efeito é um ramo uniforme: bloco zerado = desligado.
+- Bloom sob demanda (opt-in estrito): com força 0 a pirâmide só é pulada com a cadeia ligada. Sem a cadeia ela roda como antes (tone-only do outdoorLighting, Port Hollow).
+- Alvos: os de meia resolução do AO e dos raios saem quando o efeito sai da config e quando o pós HDR é desligado (`releasePostTargets`). São recriados sob demanda (`ensurePostTarget`).
+- gpu-work: origens novas 'a' (AO) e 'r' (raios), em `kOrigensDoPos`, só aparecem com o efeito ligado.
+- Armadilhas: (1) a profundidade é amostrada com `textureLoad` (texture_depth_2d não aceita sampler filtrante); (2) o AO depende de z de vista negativo (convenção do three): matrizes de teste identidade dão oclusão total falsa; (3) validação na GPU fora do cortex_host_tests (TDR-0004 = só unidades puras).
+
+### Vento na vegetação (SPEC-0795, ADR-0794)
+
+Opt-in, desligado por padrão. `Vegetation.setWind({ strength, flex? } | null)` clona o material de cada sub-malha com um `positionNode` TSL da fórmula única (`src/render/native/windFormula.ts`) e o marca em `userData.cortexWind = { strength, flex, yScale, yOffset }`. As globais (direção, frequência, rajada) vêm de `setWindGlobals` (`WindGlobals.ts`) e o tempo é o `shaderTime`. Há três consumidores da mesma conta: o `three` no navegador (TSL, que o three leva à sombra), o núcleo WGSL do renderer nativo (feature `wind`, parâmetros no bloco do objeto, floats 28..35) e a sombra nativa em C++. Fluxo para a sombra nativa: `flagsDoNo` marca `FLAG_WIND` (bit 14) no lugar de `FLAG_POSITION_NODE` num `InstancedMesh` com `cortexWind`. Antes de cada passe nativo (sol e CSM), `ShadowWindSync` manda à ponte `__cortexShadowWind` (`set`/`erase`/`globals`) as globais e os parâmetros de quem tem vento no material ATUAL. Armadilha: a flag é ESTÁTICA (sai do `build`). Um nó que nasceu com vento e o perdeu (`setWind(null)`) recebe o 'sem vento' (força 0, base 1) em vez de `erase`, porque apagar faria o gate recusar e devolver o passe de sombra INTEIRO ao three. O espelho guarda esses nós em `windFlagNodes`. O nó `vegetation` do level.json ainda não tem `wind`: o jogo liga por código, com `group.userData.cortexVegetation`.
+
+### Sistema de horário (SPEC-0796)
+
+Opcional e desligado por padrão: a engine nunca cria um `TimeOfDay`. O jogo cria com `new TimeOfDay({ lighting, scene, renderer, postfx?, keyframes?, path?, mode })`, com `mode = { lockedHour } | { cycleSeconds?, startHour? }` (padrão: ciclo de 180 s começando às 12 h), e chama `update(dt)` por quadro (com hora travada não faz nada) ou `setHour(h)`.
+- Curva pura em `src/scene/timeOfDayCurve.ts` (sem three): recebe hora e keyframes e devolve luz, hemisfério, `ambientScale`, neblina linear, exposição, environment/background intensity, neblina de altura e raios. A interpolação é suave e dá a volta da meia-noite.
+- O aplicador `src/scene/TimeOfDay.ts` só ESCREVE valores em objetos que já existem. Sol e lua usam a MESMA `DirectionalLight` (o host desenha uma só), em pontos opostos do mesmo círculo. A troca acontece no horizonte com a luz apagada (`HORIZON_FADE_ELEVATION`). A sombra segue o astro, porque só a posição da luz anda.
+- O ambiente do jogo é escalado por `ambientScale`: no navegador `ambient.intensity = base·k`; no nativo o hemisfério recebe `cor·I + fill·k` com intensidade 1 (o fill fica em `userData.cortexAmbientFill`, SPEC-0645).
+- Exposição: com `postfx` vai por `PostFX.setExposure` (no nativo reenvia a config do composite). Sem postfx, vai para `toneMappingExposure` e, no nativo, para o composite do host só se `nativeToneMappingActive()` for verdadeiro.
+Armadilhas (adicionar à lista):
+1. O TimeOfDay NUNCA troca o tipo de `scene.fog` nem o `environment`. Criar, remover ou trocar `Fog`/`FogExp2`/environment recompila pipelines no host nativo. Por isso `scene.fog` só é escrita se o jogo já criou uma `Fog` linear (com FogExp2 ou sem neblina, nada muda).
+2. Quem reescreve as cores do hemisfério no nativo precisa reaplicar o fill, senão o ambiente some.
+3. O TimeOfDay nunca liga o ACES no host num jogo que não usou setupOutdoorLighting.
+4. `setHeightFog`/`setSunShafts` (SPEC-0792/0793) só ajustam um efeito já criado e não o ligam.
+
 ## 8e2. Fusão de malhas dentro de um modelo (`mergeSubtree`) — SPEC-0213
 
 Duas fusões diferentes, com propósitos opostos, no mesmo módulo

@@ -21,7 +21,8 @@ export interface VegetationSub {
  * une a esfera de cada uma à `mesh.boundingSphere` (que o chamador esvaziou, numa escrita inteira, ou mantém, numa
  * faixa — aí a esfera só cresce). A esfera de uma instância é a do `computeBoundingSphere` do `three` (a da geometria
  * levada pela matriz), calculada com a matriz em `double` antes de ir para o `Float32Array` — difere do `three`, que
- * relê a matriz já arredondada, só no arredondamento de `float`.
+ * relê a matriz já arredondada, só no arredondamento de `float`. `margin` alarga o raio de cada instância (a folga do
+ * vento, SPEC-0795; 0 = sem folga).
  */
 export function writeInstanceMatrices(
   subs: readonly VegetationSub[],
@@ -29,6 +30,7 @@ export function writeInstanceMatrices(
   hidden: Uint8Array | null,
   first: number,
   count: number,
+  margin = 0,
 ): void {
   const acc = accumulators(subs.length);
   for (let s = 0; s < subs.length; s++) {
@@ -55,7 +57,7 @@ export function writeInstanceMatrices(
     const ss = Math.sin(rot) * scale;
     for (let s = 0; s < subs.length; s++) {
       const sub = subs[s]!;
-      writeOne(sub, sub.mesh.instanceMatrix.array as Float32Array, i * MATRIX_FLOATS, x, y, z, cs, ss, scale, acc, s * SPHERE_FLOATS);
+      writeOne(sub, sub.mesh.instanceMatrix.array as Float32Array, i * MATRIX_FLOATS, x, y, z, cs, ss, scale, acc, s * SPHERE_FLOATS, margin);
     }
   }
   for (let s = 0; s < subs.length; s++) {
@@ -83,7 +85,7 @@ function accumulators(subs: number): Float64Array {
 function writeOne(
   sub: VegetationSub, out: Float32Array, at: number,
   x: number, y: number, z: number, cs: number, ss: number, scale: number,
-  acc: Float64Array, a: number,
+  acc: Float64Array, a: number, margin: number,
 ): void {
   const l = sub.local.elements;
   const m0 = cs * l[0]! + ss * l[2]! + x * l[3]!;
@@ -133,7 +135,7 @@ function writeOne(
   const big = sx > sy ? (sx > sz ? sx : sz) : sy > sz ? sy : sz;
   // Escala 0 (vão de `writeInstances` ou máscara da estrada) não desenha: a matriz nula iria para a origem e
   // esticaria a esfera de culling até lá.
-  if (scale !== 0) unite(acc, a, cx, cy, cz, g.radius * Math.sqrt(big));
+  if (scale !== 0) unite(acc, a, cx, cy, cz, g.radius * Math.sqrt(big) + margin);
 }
 
 /**

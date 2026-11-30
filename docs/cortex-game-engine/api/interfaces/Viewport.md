@@ -6,7 +6,7 @@
 
 # Interface: Viewport
 
-Defined in: src/core/Renderer.ts:83
+Defined in: src/core/Renderer.ts:84
 
 Retângulo de viewport em pixels (origem no canto inferior-esquerdo do
 canvas, seguindo a convenção do WebGL).
@@ -17,7 +17,7 @@ canvas, seguindo a convenção do WebGL).
 
 > **height**: `number`
 
-Defined in: src/core/Renderer.ts:91
+Defined in: src/core/Renderer.ts:92
 
 Altura em pixels.
 
@@ -27,7 +27,7 @@ Altura em pixels.
 
 > **width**: `number`
 
-Defined in: src/core/Renderer.ts:89
+Defined in: src/core/Renderer.ts:90
 
 Largura em pixels.
 
@@ -37,7 +37,7 @@ Largura em pixels.
 
 > **x**: `number`
 
-Defined in: src/core/Renderer.ts:85
+Defined in: src/core/Renderer.ts:86
 
 Coordenada X do canto inferior-esquerdo, em pixels.
 
@@ -47,6 +47,6 @@ Coordenada X do canto inferior-esquerdo, em pixels.
 
 > **y**: `number`
 
-Defined in: src/core/Renderer.ts:87
+Defined in: src/core/Renderer.ts:88
 
 Coordenada Y do canto inferior-esquerdo, em pixels.

@@ -147,6 +147,12 @@ using InstancePresence = bool (*)(int32_t node, void* userData);
  */
 using AlphaClipPresence = bool (*)(int32_t node, void* userData);
 
+/**
+ * O host tem os parâmetros do vento deste nó (SPEC-0795)? `nullptr` = não há a quem perguntar, e
+ * todo caster marcado com {@link kNodeWind} recusa como `position-node` — o comportamento anterior.
+ */
+using WindPresence = bool (*)(int32_t node, void* userData);
+
 /** Veredito do gate, com o que basta para explicá-lo no log. */
 struct ShadowGateResult {
   bool accepted = false;
@@ -198,6 +204,7 @@ bool excludedFromShadowPass(const SceneMirror& mirror, NodeIndex index);
  * @param drawList  opcional: recebe os casters que seguem para o desenho (sem
  *                  os excluídos), na ordem do enumerador; é limpa antes
  * @param positionRefused consulta ao formato recusado (ver {@link PositionFormatRefused})
+ * @param wind      consulta ao vento do host (ver {@link WindPresence})
  */
 ShadowGateResult evaluateShadowPassGate(const SceneMirror& mirror,
                                         const std::vector<NodeIndex>& casters,
@@ -205,7 +212,8 @@ ShadowGateResult evaluateShadowPassGate(const SceneMirror& mirror,
                                         void* userData, InstancePresence instances = nullptr,
                                         AlphaClipPresence alphaClip = nullptr,
                                         std::vector<NodeIndex>* drawList = nullptr,
-                                        PositionFormatRefused positionRefused = nullptr);
+                                        PositionFormatRefused positionRefused = nullptr,
+                                        WindPresence wind = nullptr);
 
 /** Nome do motivo, para o relato por log sair legível sem depurador. */
 const char* shadowGateRefusalName(ShadowGateRefusal reason);

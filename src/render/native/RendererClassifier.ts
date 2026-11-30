@@ -8,6 +8,7 @@
  */
 import type { Material, Object3D } from 'three';
 import { OUTLINE_THICKNESS_KEY } from '../../scene/Materials.js';
+import { WIND_MATERIAL_KEY } from './windFormula.js';
 
 /** Fixed models of the native renderer (ADR-0465 §3). */
 export type NativeModel = 'unlit' | 'lambert' | 'standard' | 'toon' | 'outline';
@@ -100,8 +101,11 @@ export function classifyDrawable(object: Object3D, material: Material | Material
     typeof wgsl === 'string' ? `wgsl:${wgsl}` : outline ? 'outline' : MODEL_BY_TYPE[material.type];
   if (!model) return { kind: 'refused', reason: `type:${material.type}` };
 
+  // Vento da engine (SPEC-0795): o `positionNode` dele é a fórmula conhecida, que o núcleo reproduz (só instanciado).
+  const wind = typeof material.userData?.[WIND_MATERIAL_KEY] === 'object' && material.userData[WIND_MATERIAL_KEY] !== null;
+  if (wind && !o.isInstancedMesh) return { kind: 'refused', reason: 'wind:notInstanced' };
   if (typeof wgsl !== 'string' && !outline) {
-    const nodes = nodeProps(m);
+    const nodes = wind ? nodeProps(m).filter((key) => key !== 'positionNode') : nodeProps(m);
     if (nodes.length > 0) return { kind: 'refused', reason: `node:${nodes.sort().join('+')}` };
   }
   for (const extra of PHYSICAL_EXTRAS) {
@@ -142,6 +146,7 @@ export function classifyDrawable(object: Object3D, material: Material | Material
   add(o.isSkinnedMesh, 'skinned');
   add(o.isInstancedMesh, 'instanced');
   add(o.isInstancedMesh && o.instanceColor, 'instanceColor');
+  add(wind, 'wind');
   add(o.receiveShadow, 'receiveShadow');
   add(m.polygonOffset, 'polygonOffset');
   add(m.depthWrite === false, 'noDepthWrite');

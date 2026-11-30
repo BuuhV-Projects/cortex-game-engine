@@ -9,6 +9,7 @@
 
 #include "../napi/napi_util.h"
 #include "../render/alpha_clip_store.h"
+#include "../render/wind_store.h"
 #include "../render/geometry_registry.h"
 #include "../render/shadow_pass_status.h"
 #include "../render/shadow_pass_timing.h"
@@ -85,6 +86,11 @@ bool recortePresente(int32_t node, void*) {
   return render::alphaClipStore().find(node) != nullptr;
 }
 
+/** O host tem o vento deste nó (SPEC-0795)? */
+bool ventoPresente(int32_t node, void*) {
+  return render::windStore().find(node) != nullptr;
+}
+
 /**
  * Monta a lista do desenho a partir dos casters que o gate deixou seguir.
  *
@@ -128,6 +134,8 @@ uint32_t montarItens(MirrorState& s) {
     if (lote) {
       item.instanceBuffer = lote->buffer;
       item.instanceCount = lote->count;
+      // Vento (SPEC-0795): pelo store, não pela flag — `setWind` depois do `build` também chega aqui.
+      item.wind = render::windStore().find(static_cast<int32_t>(index));
     }
     item.alphaClip = recorte;
     s.shadowItems.push_back(item);
@@ -242,7 +250,7 @@ napi_value jsDrawShadowPass(napi_env env, napi_callback_info info) {
   cronometro.mark(render::ShadowPhase::kEnumerate);
   const scene::ShadowGateResult veredito = scene::evaluateShadowPassGate(
       s.mirror, s.shadowCasters.casters(), frame, geometriaRegistrada, nullptr,
-      instanciasPresentes, recortePresente, &s.shadowDrawList, posicaoRecusada);
+      instanciasPresentes, recortePresente, &s.shadowDrawList, posicaoRecusada, ventoPresente);
   cronometro.mark(render::ShadowPhase::kGate);
 
   auto* out = static_cast<double*>(outData);

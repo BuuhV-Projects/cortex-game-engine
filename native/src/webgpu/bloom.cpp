@@ -341,23 +341,47 @@ napi_value jsBloom(napi_env env, napi_callback_info info) {
   return njs::undefined(env);
 }
 
-/** `__cortexSceneHdr(texture | null)` — a cena em linear HDR do frame (ADR-0149). */
+/** `WGPUTexture` de um argumento (GPUTexture do JS), ou `nullptr`. */
+WGPUTexture textureArg(napi_env env, napi_value value) {
+  if (!value) return nullptr;
+  napi_valuetype type = napi_undefined;
+  napi_typeof(env, value, &type);
+  return type == napi_object ? static_cast<WGPUTexture>(njs::unwrapValue(env, value)) : nullptr;
+}
+
+/** Params do quadro (`Float32Array`, SPEC-0790) em `out`; `false` se ausentes ou fora do layout. */
+bool postParamsArg(napi_env env, napi_value value, PostParamsUniform& out) {
+  bool isTyped = false;
+  if (!value || napi_is_typedarray(env, value, &isTyped) != napi_ok || !isTyped) return sanitizePostParams(nullptr, 0, out);
+  napi_typedarray_type type = napi_int8_array;
+  size_t length = 0;
+  void* data = nullptr;
+  if (napi_get_typedarray_info(env, value, &type, &length, &data, nullptr, nullptr) != napi_ok ||
+      type != napi_float32_array) {
+    return sanitizePostParams(nullptr, 0, out);
+  }
+  return sanitizePostParams(static_cast<const float*>(data), length, out);
+}
+
+/**
+ * `__cortexSceneHdr(texture | null, depth?, params?)` — a cena em linear HDR do
+ * frame (ADR-0149) e, só com efeito de profundidade ligado, a profundidade e os
+ * params do pós atmosférico (SPEC-0790). Só com a cor, é a chamada de antes.
+ */
 napi_value jsSceneHdr(napi_env env, napi_callback_info info) {
-  size_t argc = 1;
-  napi_value argv[1] = {nullptr};
+  constexpr size_t kMaxArgs = 3;
+  size_t argc = kMaxArgs;
+  napi_value argv[kMaxArgs] = {nullptr, nullptr, nullptr};
   napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
   HostGpu* gpu = gpuState();
   if (!gpu) return njs::undefined(env);
   // O JS usa o caminho de composição (força offscreen pro blit/composite rodar).
   gpu->uiCompositor = true;
-  WGPUTexture tex = nullptr;
-  if (argc >= 1 && argv[0]) {
-    napi_valuetype type = napi_undefined;
-    napi_typeof(env, argv[0], &type);
-    if (type == napi_object) tex = static_cast<WGPUTexture>(njs::unwrapValue(env, argv[0]));
-  }
+  WGPUTexture tex = argc >= 1 ? textureArg(env, argv[0]) : nullptr;
   gpu->sceneHdrTexture = tex;
   gpu->sceneHdrPending = tex != nullptr;  // apresenta este frame (a cena chegou)
+  gpu->sceneDepthTexture = argc >= 2 ? textureArg(env, argv[1]) : nullptr;
+  gpu->postValid = postParamsArg(env, argc >= kMaxArgs ? argv[2] : nullptr, gpu->post);
   return njs::undefined(env);
 }
 

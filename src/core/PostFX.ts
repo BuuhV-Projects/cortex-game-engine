@@ -33,6 +33,16 @@ import { configureNativePostFX, nativePostFXHost, nativeSceneHdrSink, type Nativ
 import { debug } from './debug.js';
 import { underwaterColorize, underwaterSample, type UnderwaterUniforms } from './UnderwaterPass.js';
 import { nativeUnderwaterHost } from './underwater.js';
+import {
+  DepthEffects,
+  applyAO,
+  applyHeightFog,
+  applySunShafts,
+  type AOConfig, type HeightFogConfig, type SunShaftsConfig } from './postfx/effects.js';
+import { createPostParams, packPostParams } from './postfx/postParams.js';
+import { BrowserDepthEffects } from './postfx/BrowserDepthEffects.js';
+
+export type { AOConfig, HeightFogConfig, SunShaftsConfig } from './postfx/effects.js';
 
 /** Ajustes do bloom. Alteráveis em runtime via `postfx.bloom`. */
 export interface BloomConfig {
@@ -78,6 +88,21 @@ export interface PostFXOptions {
    * `false` nem monta o grafo com água. @default true
    */
   underwater?: boolean;
+  /**
+   * Oclusão de ambiente pela profundidade (SPEC-0791). Desligada sem o campo;
+   * `setAO` ajusta ao vivo (`intensity` 0 desliga sem recompilar).
+   */
+  ao?: AOConfig;
+  /**
+   * Neblina de altura com dispersão do sol/lua (SPEC-0792). Desligada sem o campo;
+   * `setHeightFog` ajusta ao vivo. Convive com a `scene.fog` linear.
+   */
+  heightFog?: HeightFogConfig;
+  /**
+   * Raios de sol/lua em tela (SPEC-0793). Desligados sem o campo; `setSunShafts`
+   * ajusta ao vivo. A direção do astro sai da `source` a cada quadro.
+   */
+  sunShafts?: SunShaftsConfig;
 }
 
 /** Nó de bloom — expõe `strength`/`radius`/`threshold` (UniformNode com `.value`). */
@@ -108,10 +133,18 @@ export class PostFX {
   private readonly _scenePass: { dispose(): void } | null;
   /** Delegado ao host (C++)? Guardado pra `render`/`dispose` saberem o caminho. */
   private readonly _native: ((c: NativePostFXConfig | null) => void) | null;
+  /** Config entregue ao host (`null` no browser) — {@link setExposure} a reenvia com a exposição nova. */
+  private readonly _nativeConfig: NativePostFXConfig | null = null;
   /** Canal da textura HDR da cena pro host (ADR-0149); `null` no browser. */
-  private readonly _sceneHdr: ((tex: unknown) => void) | null;
+  private readonly _sceneHdr: ReturnType<typeof nativeSceneHdrSink>;
   private readonly _scene: THREE.Scene;
   private readonly _camera: THREE.Camera;
+  /** Efeitos de profundidade (AO, neblina de altura, raios): estado vivo, `null` por efeito sem opção. */
+  private readonly _fx: DepthEffects;
+  /** Params por quadro pro host (SPEC-0790); `null` no navegador ou sem efeito de profundidade. */
+  private readonly _params: Float32Array | null = null;
+  /** Nós dos efeitos de profundidade no navegador; `null` sem efeito (o grafo de antes) ou no host. */
+  private readonly _depthFx: BrowserDepthEffects | null = null;
 
   /**
    * @param renderer Renderer do engine (usa o `WebGPURenderer` interno).
@@ -136,6 +169,7 @@ export class PostFX {
     this._camera = camera;
     this._native = nativePostFXHost();
     this._sceneHdr = nativeSceneHdrSink();
+    this._fx = new DepthEffects(options);
 
     // ── Caminho do HOST NATIVO (ADR-0147/0149) ───────────────────────────────
     // Lá o bloom e a vinheta rodam em C++. Não é otimização prematura: no host o
@@ -149,7 +183,7 @@ export class PostFX {
     if (this._native) {
       const cfg = options.bloom === true ? {} : (options.bloom || {});
       const vig = options.vignette === true ? {} : (options.vignette || null);
-      configureNativePostFX({
+      this._nativeConfig = {
         strength: cfg.strength ?? 0.8,
         threshold: cfg.threshold ?? 0,
         radius: cfg.radius ?? 0,
@@ -158,7 +192,10 @@ export class PostFX {
         vignetteIntensity: vig?.intensity ?? 1,
         vignetteInner: vig?.inner ?? 0.4,
         vignetteOuter: vig?.outer ?? 0.75,
-      });
+      };
+      configureNativePostFX(this._nativeConfig);
+      // profundidade + params só com efeito que os lê (SPEC-0790): sem ele, a chamada de antes
+      if (this._fx.any) this._params = createPostParams();
       this._pipeline = null;
       this._bloom = null;
       this._scenePass = null;
@@ -182,6 +219,8 @@ export class PostFX {
     // usamos `any` localmente — a API pública do PostFX continua tipada.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sceneTexture: any = scenePass.getTextureNode();
+    // efeitos de profundidade (ADR-0789): só com a opção; sem ela, nem o nó de profundidade
+    if (this._fx.any) this._depthFx = new BrowserDepthEffects(scenePass, camera, this._fx);
     // ── HDR ──────────────────────────────────────────────────────────────────
     if (options.bloom) {
       const cfg = options.bloom === true ? {} : options.bloom;
@@ -203,6 +242,8 @@ export class PostFX {
   private _graph(sceneTexture: any, options: PostFXOptions, water: UnderwaterUniforms | null): unknown {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let node: any = water ? underwaterSample(sceneTexture, water) : sceneTexture;
+    // AO → neblina → raios, na cena HDR antes do bloom (a ordem do composite do host)
+    if (this._depthFx) node = this._depthFx.apply(node);
     if (this._bloom) node = node.add(this._bloom);
 
     // ── HDR → LDR (tone mapping + output color space) ─────────────────────────
@@ -259,6 +300,10 @@ export class PostFX {
     // Se o host não devolver a textura (backend não pronto), cai no render normal
     // pra não piscar preto.
     if (!this._pipeline) {
+      if (this._params) {
+        this._renderNativeWithDepth(this._params);
+        return;
+      }
       const tex = this._renderer.renderSceneHDR(this._scene, this._camera);
       if (tex && this._sceneHdr) this._sceneHdr(tex);
       else this._renderer.render(this._scene, this._camera);
@@ -266,11 +311,37 @@ export class PostFX {
     }
     // troca o nó de saída só quando o efeito liga ou desliga (o RenderPipeline remonta o material)
     const out = this._wet && this._renderer.underwaterPass.state ? this._wet : this._dry;
+    this._depthFx?.update();
     if (this._pipeline.outputNode !== out) {
       this._pipeline.outputNode = out as never;
       this._pipeline.needsUpdate = true;
     }
     this._pipeline.render();
+  }
+
+  /** Host com efeito de profundidade: cena + profundidade + params do quadro (SPEC-0790). */
+  private _renderNativeWithDepth(params: Float32Array): void {
+    const frame = this._renderer.renderSceneHDRFrame(this._scene, this._camera, true);
+    if (!frame || !this._sceneHdr) {
+      this._renderer.render(this._scene, this._camera);
+      return;
+    }
+    this._sceneHdr(frame.color, frame.depth, packPostParams(params, this._camera, this._fx));
+  }
+
+  /** Ajusta a oclusão de ambiente ao vivo. Sem `ao` no construtor, não faz nada. */
+  setAO(partial: AOConfig): void {
+    if (this._fx.ao) applyAO(this._fx.ao, partial);
+  }
+
+  /** Ajusta a neblina de altura ao vivo. Sem `heightFog` no construtor, não faz nada. */
+  setHeightFog(partial: HeightFogConfig): void {
+    if (this._fx.heightFog) applyHeightFog(this._fx.heightFog, partial);
+  }
+
+  /** Ajusta os raios de sol/lua ao vivo. Sem `sunShafts` no construtor, não faz nada. */
+  setSunShafts(partial: Partial<SunShaftsConfig>): void {
+    if (this._fx.sunShafts) applySunShafts(this._fx.sunShafts, partial);
   }
 
   /**
@@ -279,6 +350,19 @@ export class PostFX {
    */
   get bloom(): BloomPass | null {
     return this._bloom;
+  }
+
+  /**
+   * Troca a exposição do tone mapping em runtime (ex.: `TimeOfDay`, SPEC-0796). No browser o `renderOutput`
+   * lê a `toneMappingExposure` do renderer a cada quadro; no host a exposição mora no composite do C++, então a
+   * config é reenviada — só se mudou e só enquanto este `PostFX` é o dono do host.
+   */
+  setExposure(exposure: number): void {
+    this._renderer.threeRenderer.toneMappingExposure = exposure;
+    const config = this._nativeConfig;
+    if (!config || _activeNativeOwner !== this || config.exposure === exposure) return;
+    config.exposure = exposure;
+    configureNativePostFX(config);
   }
 
   /** Libera os recursos GPU do pipeline. */
@@ -300,6 +384,7 @@ export class PostFX {
     // BloomNode segura a pirâmide inteira (bright + 5 níveis H/V). Era o grosso
     // do "GPU sobe a cada reabertura de fase" no Studio (SPEC-0152).
     this._scenePass?.dispose();
+    this._depthFx?.dispose();
     (this._bloom as unknown as { dispose?: () => void } | null)?.dispose?.();
     this._pipeline?.dispose();
   }

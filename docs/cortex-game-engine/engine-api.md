@@ -987,6 +987,17 @@ das suas instâncias reais. Em mapa grande, divida a vegetação em **vários n�
 (ex.: blocos de ~120 m) e limite `camera.far` com névoa — um nó único do mapa inteiro
 quase nunca sai de vista.
 
+### Vento na vegetação — SPEC-0795 / ADR-0794
+
+```ts
+import { setWindGlobals } from 'cortex-game-engine';
+const veg = group.userData.cortexVegetation as Vegetation;
+setWindGlobals({ direction: [1, 0.3], frequency: 1.6, gust: 0.5 }); // opcional
+veg.setWind({ strength: 0.15, flex: 2 }); // amplitude em metros no topo do modelo
+veg.setWind(null); // desliga e devolve o material do GLB
+```
+Catálogo: `setWindGlobals`, `windGlobals`, `WindGlobals`, `DEFAULT_WIND_FREQUENCY`, `DEFAULT_WIND_GUST`, `MAX_WIND_GUST`, `VegetationWind`, `DEFAULT_WIND_FLEX`, `Vegetation.setWind` e `Vegetation.windOptions`. Desligado por padrão. Força negativa vira 0, flex ≤ 0 volta a 2. A esfera de culling ganha `strength · (1 + MAX_WIND_GUST)` de folga.
+
 ## Animação de modelos (clipes do .glb)
 
 `SceneAnimator` + campo `animation` no nó `model`.
@@ -1152,6 +1163,22 @@ setShadows(decalMesh, { castShadow: false }) // tira um objeto do shadowMap
 Pros meshes entrarem nas sombras, marque `castShadow`/`receiveShadow` (o `instance`
 acima já faz isso pros `.glb`). Constantes de shadow map também exportadas:
 `PCFSoftShadowMap`, `PCFShadowMap`, `BasicShadowMap`, `VSMShadowMap`.
+
+### Horário (`TimeOfDay`): hora travada ou ciclo rápido — SPEC-0796
+
+Catálogo: `TimeOfDay` (classe: `update(dt)`, `setHour(h)`, `hour`, `locked`, `sample`), `createTimeOfDayCurve(keyframes?, path?)`, `DEFAULT_TIME_OF_DAY_KEYFRAMES` (madrugada 3h, nascer 6.5h, dia 12h = preset "verão", pôr 18.5h, noite 22h), `DEFAULT_CELESTIAL_PATH`, `DEFAULT_TIME_OF_DAY_CYCLE_SECONDS` (180), `DEFAULT_TIME_OF_DAY_START_HOUR` (12), `HORIZON_FADE_ELEVATION`, `celestialDirection`, `horizonFade`, `wrapHour`, e os tipos `TimeOfDayKeyframe` (inclui `ambientScale?`, `heightFogColor?`, `heightFogDensity?`, `shaftsIntensity?`), `TimeOfDaySample`, `TimeOfDayOptions`, `TimeOfDayMode` e `TimeOfDayPostFX`. Também `PostFX.setExposure(exposure)`.
+Receita, hora travada (noite fixa):
+```ts
+const lighting = setupOutdoorLighting(renderer, scene)
+scene.getThreeScene().fog = new Fog(0x141a2a, 30, 260) // crie a Fog ANTES: o TimeOfDay nunca troca o tipo
+new TimeOfDay({ lighting, scene, renderer, mode: { lockedHour: 23 } })
+```
+Receita, ciclo rápido:
+```ts
+const time = new TimeOfDay({ lighting, scene, renderer, postfx, mode: { cycleSeconds: 180, startHour: 6 } })
+game.onUpdate((dt) => time.update(dt))
+```
+Receita, keyframes próprios: `const keys = DEFAULT_TIME_OF_DAY_KEYFRAMES.map((k) => k.hour === 22 ? { ...k, ambientScale: 0.05 } : k)` e depois `new TimeOfDay({ ..., keyframes: keys })`.
 
 ## Água
 
@@ -1813,6 +1840,29 @@ O engine é WebGPU-only, então **não** existe `EffectComposer` (esse é WebGL)
 - **Tone mapping** (constantes): `NoToneMapping`, `LinearToneMapping`,
   `ReinhardToneMapping`, `CineonToneMapping`, `ACESFilmicToneMapping`,
   `AgXToneMapping`, `NeutralToneMapping`.
+
+### Efeitos de profundidade: AO, neblina de altura, raios de sol/lua — ADR-0789 / SPEC-0790 a 0793
+
+**PostFX: efeitos de profundidade (opt-in, ADR-0789).** Desligados sem o campo; navegador (TSL) e host nativo (C++) com paridade aproximada.
+- `ao?: AOConfig`: oclusão de ambiente pela profundidade, em meia resolução. `{ intensity = 1, radius = 1 (m), samples = 8 }` (host: até 16).
+- `heightFog?: HeightFogConfig`: neblina de altura com dispersão do sol/lua. `{ color = 0xb0b8c0, density = 0.02, baseHeight = 0, falloff = 0.1, scatterColor, scatter = 0 (g, até 0,95), maxOpacity = 1, source? }`.
+- `sunShafts?: SunShaftsConfig`: raios de sol/lua em tela. `{ source (DirectionalLight, obrigatório), intensity = 1, decay = 0.95, weight = 0.4, samples = 32 (host: até 64), color = branco }`. A `source` também dá a direção da dispersão da neblina quando ela não tem a própria.
+- Ao vivo: `setAO(partial)`, `setHeightFog(partial)`, `setSunShafts(partial)` (intensidade ou densidade 0 desliga sem recompilar) e `setExposure(v)` (vale também sem efeito de profundidade).
+- `Renderer.renderSceneHDRFrame(scene, camera, withDepth)` → `{ color, depth }` (uso interno do pós nativo).
+Receita:
+```ts
+const sun = new THREE.DirectionalLight(0xfff1d0, 3);
+const fx = new PostFX(renderer, scene, camera, {
+  bloom: true,
+  ao: { intensity: 0.8, radius: 1.5 },
+  heightFog: { density: 0.03, baseHeight: 0, falloff: 0.15, scatter: 0.6, scatterColor: 0xffd8a0 },
+  sunShafts: { source: sun, intensity: 0.8 },
+});
+// por quadro / ciclo do dia:
+fx.setHeightFog({ density: isNight ? 0.05 : 0.02 });
+fx.setExposure(isNight ? 0.6 : 1.0);
+```
+Sem esses campos, o grafo do navegador, a RT HDR e a chamada do host são exatamente os de antes (Port Hollow intacto).
 
 ## Shader próprio com TSL (`TSL`, `MeshLambertNodeMaterial`)
 

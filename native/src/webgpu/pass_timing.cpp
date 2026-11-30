@@ -102,6 +102,14 @@ void relatarGpuWork() {
                                 static_cast<char>(origem), msPorQuadro);
     if (k > 0) n += k;
   }
+  for (PassOrigin origem : kOrigensDoPos) {
+    const uint64_t ns = g_stats.nsPorOrigem[indiceDaOrigem(origem)];
+    if (ns == 0 || n < 0 || static_cast<size_t>(n) >= sizeof(buf)) continue;
+    const double msPorQuadro = msDeTicks(static_cast<double>(ns)) / quadros;
+    const int k = std::snprintf(buf + n, sizeof(buf) - static_cast<size_t>(n), " %c=%.3f",
+                                static_cast<char>(origem), msPorQuadro);
+    if (k > 0) n += k;
+  }
   core::appendPerfLog("%s", buf);
 }
 

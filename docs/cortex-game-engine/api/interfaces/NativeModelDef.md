@@ -6,7 +6,7 @@
 
 # Interface: NativeModelDef
 
-Defined in: src/render/native/models/NativeModel.ts:43
+Defined in: src/render/native/models/NativeModel.ts:49
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: src/render/native/models/NativeModel.ts:43
 
 > `readonly` `optional` **attributeTypes?**: `Readonly`\<`Record`\<`string`, `string`\>\>
 
-Defined in: src/render/native/models/NativeModel.ts:60
+Defined in: src/render/native/models/NativeModel.ts:66
 
 WGSL type of each own attribute of the model, by geometry attribute name (a game WGSL, SPEC-0565):
 e.g. `{ instancePaint: 'vec3<f32>', paintMask: 'f32' }`. An `InstancedBufferAttribute` is per instance.
@@ -25,7 +25,7 @@ e.g. `{ instancePaint: 'vec3<f32>', paintMask: 'f32' }`. An `InstancedBufferAttr
 
 > `readonly` **name**: `string`
 
-Defined in: src/render/native/models/NativeModel.ts:45
+Defined in: src/render/native/models/NativeModel.ts:51
 
 Name the classifier gives (`unlit`, `lambert`, …, or `wgsl:<game material>`).
 
@@ -35,7 +35,7 @@ Name the classifier gives (`unlit`, `lambert`, …, or `wgsl:<game material>`).
 
 > `readonly` **paramFloats**: `number`
 
-Defined in: src/render/native/models/NativeModel.ts:64
+Defined in: src/render/native/models/NativeModel.ts:70
 
 Floats of the material params block (a multiple of 4: std140 rows); starts with the color rgb.
 
@@ -45,7 +45,7 @@ Floats of the material params block (a multiple of 4: std140 rows); starts with 
 
 > **attributes**(`variant`): readonly `string`[]
 
-Defined in: src/render/native/models/NativeModel.ts:55
+Defined in: src/render/native/models/NativeModel.ts:61
 
 Vertex attributes the variant reads, in location order (`position` first): the
 [VertexSemantic](../type-aliases/VertexSemantic.md)s, or a geometry attribute named in [attributeTypes](#attributetypes).
@@ -66,7 +66,7 @@ readonly `string`[]
 
 > **textures**(`material`, `variant`): readonly `unknown`[]
 
-Defined in: src/render/native/models/NativeModel.ts:72
+Defined in: src/render/native/models/NativeModel.ts:78
 
 Textures bound in group 2 after the params UBO, one sampler + texture pair each, visible in the
 vertex and fragment stages. A `FloatType` texture (a `DataTexture` of per-instance data) is
@@ -92,7 +92,7 @@ readonly `unknown`[]
 
 > **variant**(`c`, `object`, `material`): `string`[] \| `null`
 
-Defined in: src/render/native/models/NativeModel.ts:50
+Defined in: src/render/native/models/NativeModel.ts:56
 
 Variant key for the MATERIAL features (the core already removed and checked the
 object/pipeline ones), or `null` = refused (the three keeps the object).
@@ -121,7 +121,7 @@ object/pipeline ones), or `null` = refused (the three keeps the object).
 
 > **wgsl**(`variant`): `string`
 
-Defined in: src/render/native/models/NativeModel.ts:62
+Defined in: src/render/native/models/NativeModel.ts:68
 
 WGSL of the variant: a `vs(vin : VIn) -> …` and an `fs`, against `coreWgsl`.
 
@@ -141,7 +141,7 @@ readonly `string`[]
 
 > **writeParams**(`material`, `out`): `void`
 
-Defined in: src/render/native/models/NativeModel.ts:66
+Defined in: src/render/native/models/NativeModel.ts:72
 
 Writes the material params into `out` (the snapshot that detects a change, too).
 

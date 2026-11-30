@@ -6,6 +6,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as THREE from 'three';
 
+const { aoMock, blurMock } = vi.hoisted(() => {
+  // nó encadeável qualquer (o resultado do radialBlur é usado como `.r.mul(...)`)
+  const any: object = new Proxy(() => any, { get: (_t, k) => (k === 'then' ? undefined : any), apply: () => any });
+  return {
+  aoMock: () => ({ resolutionScale: 1, radius: { value: 0 }, samples: { value: 0 }, getTextureNode: () => ({ sample: () => ({ r: 0 }) }), dispose: () => undefined }),
+  blurMock: () => any,
+  };
+});
+
 vi.mock('three/webgpu', async () => {
   const m = await import('./underwaterTslMock.mjs');
   return { RenderPipeline: m.FakeRenderPipeline, TSL: m.fakeTSL() };
@@ -28,6 +37,8 @@ vi.mock('three/tsl', async () => {
 });
 vi.mock('three/examples/jsm/tsl/display/BloomNode.js', () => ({ bloom: vi.fn() }));
 vi.mock('three/examples/jsm/tsl/display/FXAANode.js', () => ({ fxaa: vi.fn() }));
+vi.mock('three/examples/jsm/tsl/display/GTAONode.js', () => ({ ao: vi.fn(aoMock) }));
+vi.mock('three/examples/jsm/tsl/display/radialBlur.js', () => ({ radialBlur: vi.fn(blurMock) }));
 
 import { TSL } from 'three/webgpu';
 import { smoothstep } from 'three/tsl';

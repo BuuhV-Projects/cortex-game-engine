@@ -38,6 +38,8 @@ export const VENDOR_TYPE_MODULES = {
     'steamCloud',
     'achievements',
   ],
+  // Pós atmosférico (ADR-0789): tipos das opções do PostFX e a RT HDR do Renderer.
+  'core/postfx': ['effects', 'SceneHdrTarget'],
   // Ações de input remapeáveis + tela de Controles (ADR-0164 / SPEC-0165).
   input: [
     'bindings',
@@ -114,6 +116,8 @@ export const VENDOR_TYPE_MODULES = {
     'pbrTuning',
     'materialDefaults',
     'OutdoorLighting',
+    'timeOfDayCurve',
+    'TimeOfDay',
     'OutlineCulling',
     'ShadowCasterCulling',
     'Water',
@@ -128,6 +132,7 @@ export const VENDOR_TYPE_MODULES = {
     'ThirdPerson',
     'EngineSound',
     'Vegetation',
+    'VegetationWind',
     'VehicleSetup',
     'VehicleDriver',
     'Kit',
@@ -159,6 +164,6 @@ export const VENDOR_TYPE_MODULES = {
   probuilder: ['EditableMesh', 'shapes'],
   road: ['RoadSpline', 'RoadMesh', 'RoadGrade', 'roadFields', 'RoadCorridor'],
   // WGSL do jogo no renderer nativo (SPEC-0565): registro, relógio e o contrato do modelo.
-  'render/native': ['GameMaterials', 'ShaderClock', 'RendererClassifier'],
+  'render/native': ['GameMaterials', 'ShaderClock', 'WindGlobals', 'RendererClassifier'],
   'render/native/models': ['NativeModel'],
 } as const
