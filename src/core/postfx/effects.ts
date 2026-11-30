@@ -56,6 +56,11 @@ export interface SunShaftsConfig {
   samples?: number;
   /** Cor dos raios (linear). @default branco */
   color?: THREE.ColorRepresentation;
+  /**
+   * Teto da luminância HDR do céu que entra na máscara, acima do limiar (SPEC-0803). Um sol de HDRI de dia passa
+   * de dezenas de milhares e lava a tela; de 2 a 8 segura o clarão. 0 = sem teto. @default 0
+   */
+  maxLuminance?: number;
 }
 
 /** Estado resolvido de cada efeito (sem opcionais). */
@@ -83,12 +88,13 @@ export interface ResolvedSunShafts {
   weight: number;
   samples: number;
   color: THREE.Color;
+  maxLuminance: number;
 }
 
 const AO_DEFAULTS = { intensity: 1, radius: 1, samples: 8 } as const;
 const FOG_DEFAULT_COLOR = 0xb0b8c0;
 const FOG_DEFAULTS = { density: 0.02, baseHeight: 0, falloff: 0.1, scatter: 0, maxOpacity: 1 } as const;
-const SHAFT_DEFAULTS = { intensity: 1, decay: 0.95, weight: 0.4, samples: 32 } as const;
+const SHAFT_DEFAULTS = { intensity: 1, decay: 0.95, weight: 0.4, samples: 32, maxLuminance: 0 } as const;
 /** Teto do g do Henyey-Greenstein: em 1 o lóbulo vira um delta (divisão por zero). */
 export const MAX_SCATTER_G = 0.95;
 
@@ -123,6 +129,7 @@ export function applySunShafts(into: ResolvedSunShafts, p: Partial<SunShaftsConf
   if (p.weight !== undefined) into.weight = clamp(p.weight, 0, 1);
   if (p.samples !== undefined) into.samples = Math.max(1, Math.round(p.samples));
   if (p.color !== undefined) into.color.set(p.color);
+  if (p.maxLuminance !== undefined) into.maxLuminance = clamp(p.maxLuminance, 0, Infinity);
 }
 
 /** Opções dos três efeitos, como chegam no `PostFXOptions`. */
