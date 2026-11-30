@@ -80,3 +80,14 @@ roda** pra poder restaurar a visibilidade do corpo ao voltar pro editor.
 Defined in: src/systems/FirstPersonCameraSystem.ts:17
 
 Sensibilidade do mouse (rad por pixel de movimento). Default `0.0022`.
+
+***
+
+### sprintSpeed?
+
+> `optional` **sprintSpeed?**: `number`
+
+Defined in: src/systems/FirstPersonCameraSystem.ts:41
+
+**Corrida** (SPEC-0788, opt-in): velocidade (unidades/s) enquanto corre. Um toque na ação `sprint` liga a
+corrida até o movimento parar; segurar a ação também corre. Só vale com `actions`. Ausente = sem corrida.

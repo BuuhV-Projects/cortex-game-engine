@@ -76,7 +76,7 @@ lado).
 |---|---|
 | `Object3DSyncSystem` | Copia `TransformComponent` → `Object3D` da cena a cada frame. Entidade congelada (`Object3DSyncSystem.freeze`/`unfreeze`/`isFrozen`, SPEC-0684) fica fora do laço. |
 | `ThirdPersonCameraSystem` | Câmera de perseguição da entity com `FollowCameraTargetComponent`. |
-| `FirstPersonCameraSystem` | Câmera/controle de **1ª pessoa** (FPS): mouse-look (pointer lock) + analógico direito + WASD + pulo; `yaw`/`pitch`/`setLook()` sobre o player `CharacterBodyComponent`. Helper: `setupFirstPerson(game)`. |
+| `FirstPersonCameraSystem` | Câmera/controle de **1ª pessoa** (FPS): mouse-look (pointer lock) + analógico direito + WASD + pulo + corrida opt-in (`sprintSpeed`, ação `sprint`: toque liga até parar, SPEC-0788); `yaw`/`pitch`/`setLook()`/`sprinting` sobre o player `CharacterBodyComponent`. Helper: `setupFirstPerson(game)`. |
 | `FollowCamera2DSystem` | Câmera 2.5D de plataforma (segue no plano XY; roll/pitch/yaw e preset isométrico opcionais). |
 | `TopDownCameraSystem` | Câmera **vista de cima** (jogos de fazenda/RPG 2D): segue o alvo no plano **XZ**, câmera acima olhando pra baixo; `angle` de reto top-down a 3/4. |
 | `TopDownMovementSystem` | Movimento top-down (plano XZ + vira na direção). Recebe um `readMove: () => {x,y}` que o **jogo** fornece (input é do jogo, ADR-0066). Helper: `setupTopDown(game)`. |

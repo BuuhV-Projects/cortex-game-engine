@@ -6,7 +6,7 @@
 
 # Class: FirstPersonCameraSystem
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:81
+Defined in: src/systems/FirstPersonCameraSystem.ts:86
 
 Câmera + controle de **primeira pessoa** (FPS). Mira o único [Entity](Entity.md) com
 [TransformComponent](TransformComponent.md) + [CharacterBodyComponent](CharacterBodyComponent.md) (o player cápsula) e:
@@ -50,7 +50,7 @@ game.world.addSystem(fps)
 
 > **new FirstPersonCameraSystem**(`camera`, `input`, `canvas`, `options?`): `FirstPersonCameraSystem`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:103
+Defined in: src/systems/FirstPersonCameraSystem.ts:112
 
 #### Parameters
 
@@ -122,7 +122,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `20`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:84
+Defined in: src/systems/FirstPersonCameraSystem.ts:89
 
 Prioridade de execução deste sistema.
 
@@ -139,7 +139,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"FirstPersonCameraSystem"` = `'FirstPersonCameraSystem'`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:82
+Defined in: src/systems/FirstPersonCameraSystem.ts:87
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -155,7 +155,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: (*typeof* [`TransformComponent`](TransformComponent.md) \| *typeof* [`CharacterBodyComponent`](CharacterBodyComponent.md))[]
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:83
+Defined in: src/systems/FirstPersonCameraSystem.ts:88
 
 Construtores dos componentes que este sistema requer.
 
@@ -183,7 +183,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **get** **pitch**(): `number`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:144
+Defined in: src/systems/FirstPersonCameraSystem.ts:168
 
 Ângulo vertical (rad). `0` = horizonte; positivo = pra cima.
 
@@ -193,13 +193,29 @@ Defined in: src/systems/FirstPersonCameraSystem.ts:144
 
 ***
 
+### sprinting
+
+#### Get Signature
+
+> **get** **sprinting**(): `boolean`
+
+Defined in: src/systems/FirstPersonCameraSystem.ts:139
+
+Está correndo neste quadro (SPEC-0788). Sempre `false` sem `sprintSpeed`.
+
+##### Returns
+
+`boolean`
+
+***
+
 ### yaw
 
 #### Get Signature
 
 > **get** **yaw**(): `number`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:139
+Defined in: src/systems/FirstPersonCameraSystem.ts:163
 
 Ângulo horizontal (rad). `0` = olhando pra −Z; positivo gira pra esquerda.
 
@@ -213,7 +229,7 @@ Defined in: src/systems/FirstPersonCameraSystem.ts:139
 
 > **dispose**(): `void`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:133
+Defined in: src/systems/FirstPersonCameraSystem.ts:157
 
 Remove o listener de `mousedown` do canvas — chamado pelo [World.clear](World.md#clear)
 na troca de fase. Sem isto, a closure retém este system (e a câmera) da fase
@@ -233,7 +249,7 @@ anterior a cada troca (SPEC-0152).
 
 > **setLook**(`yaw`, `pitch`): `void`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:155
+Defined in: src/systems/FirstPersonCameraSystem.ts:179
 
 Define o giro da visão (rad) — ex.: mira travada no inimigo. O pitch é preso
 a ~±85°. O personagem vira junto (o movimento e `rotationY` usam o yaw).
@@ -264,7 +280,7 @@ fps.setLook(Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)))
 
 > **update**(`entities`, `deltaTime`): `void`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:160
+Defined in: src/systems/FirstPersonCameraSystem.ts:184
 
 Executa a lógica do sistema para o frame/passo atual.
 
