@@ -1,3 +1,13 @@
+## [1.19.3](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.2...v1.19.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **engine:** máscara dos raios no navegador com o halo do astro (SPEC-0801) ([b332866](https://github.com/BuuhV-Projects/cortex-game-engine/commit/b3328668e12d93e07024a8aa6b2183f9db6275c8))
+* **native:** máscara dos raios conta o céu claro só no halo do astro (SPEC-0801) ([932b8ce](https://github.com/BuuhV-Projects/cortex-game-engine/commit/932b8cec6084db6e4edb611f341e7b23d96bb137))
+* **native:** shaftMask aplica o halo do astro (SPEC-0801) ([6023a2e](https://github.com/BuuhV-Projects/cortex-game-engine/commit/6023a2ebc5e259b04581c4dd555051818e4a3df6))
+* **native:** WGSL da máscara dos raios com o halo do astro (SPEC-0801) ([b48ce3e](https://github.com/BuuhV-Projects/cortex-game-engine/commit/b48ce3ecd48df74e2c397033a9c9e48f43648279))
+
 ## [1.19.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.1...v1.19.2) (2026-11-30)
 
 
