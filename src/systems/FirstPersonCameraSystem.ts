@@ -34,6 +34,11 @@ export interface FirstPersonCameraOptions {
    * Espaço fixos. `null` força o modo fixo mesmo indo pelo `setupFirstPerson`.
    */
   actions?: InputActions | null;
+  /**
+   * **Corrida** (SPEC-0788, opt-in): velocidade (unidades/s) enquanto corre. Um toque na ação `sprint` liga a
+   * corrida até o movimento parar; segurar a ação também corre. Só vale com `actions`. Ausente = sem corrida.
+   */
+  sprintSpeed?: number;
 }
 
 /** Limite do pitch (olhar p/ cima/baixo) — ~85°, evita virar de cabeça pra baixo. */
@@ -87,6 +92,10 @@ export class FirstPersonCameraSystem extends System {
   private readonly eyeHeight: number;
   private readonly sensitivity: number;
   private readonly lookSpeed: number;
+  private readonly sprintSpeed?: number;
+  /** Corrida ligada por toque, até o movimento parar (SPEC-0788). */
+  private sprintLatched = false;
+  private _sprinting = false;
   /** Pausa interna (NÃO é o `System.pauseWhen` — ver {@link FirstPersonCameraOptions.pauseWhen}). */
   private readonly shouldPause?: () => boolean;
   /** Mapa de ações remapeáveis; `undefined` = teclas fixas de sempre. */
@@ -111,6 +120,7 @@ export class FirstPersonCameraSystem extends System {
     this.eyeHeight = options.eyeHeight ?? 1.6;
     this.sensitivity = options.sensitivity ?? 0.0022;
     this.lookSpeed = options.lookSpeed ?? DEFAULT_LOOK_SPEED;
+    this.sprintSpeed = options.sprintSpeed;
     this.shouldPause = options.pauseWhen;
     this.actions = options.actions ?? undefined;
 
@@ -123,6 +133,20 @@ export class FirstPersonCameraSystem extends System {
       };
       this.canvas.addEventListener('mousedown', this.onCanvasMouseDown);
     }
+  }
+
+  /** Está correndo neste quadro (SPEC-0788). Sempre `false` sem `sprintSpeed`. */
+  get sprinting(): boolean {
+    return this._sprinting;
+  }
+
+  /** Toque liga até parar de andar; segurar também corre. Devolve se corre neste quadro. */
+  private updateSprint(moving: boolean): boolean {
+    if (this.sprintSpeed === undefined || !this.actions) return (this._sprinting = false);
+    if (!moving) this.sprintLatched = false;
+    else if (this.actions.pressed('sprint')) this.sprintLatched = true;
+    this._sprinting = moving && (this.sprintLatched || this.actions.isDown('sprint'));
+    return this._sprinting;
   }
 
   /**
@@ -227,8 +251,9 @@ export class FirstPersonCameraSystem extends System {
       if (k.isKeyDown('a') || k.isKeyDown('ArrowLeft')) { mx -= rx; mz -= rz; }
     }
     const len = Math.hypot(mx, mz);
+    const speed = this.updateSprint(len > 0) ? this.sprintSpeed! : this.moveSpeed;
     if (len > 0) {
-      const step = (this.moveSpeed * dt) / len;
+      const step = (speed * dt) / len;
       t.x += mx * step;
       t.z += mz * step;
     }
