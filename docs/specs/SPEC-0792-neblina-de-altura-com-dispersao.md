@@ -1,7 +1,7 @@
 # SPEC-0792 - Neblina de altura com dispersão do sol e da lua
 
 **Data:** 2026-11-30
-**Status:** proposto
+**Status:** em andamento (implementado no navegador e no host nativo, opcional; medição no export do INFERNO pendente)
 **Decisão:** ADR-0789
 
 ## Decisão

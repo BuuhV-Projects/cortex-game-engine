@@ -1,7 +1,7 @@
 # SPEC-0790 - Canal de profundidade e cadeia de pós no host (e bloom sob demanda)
 
 **Data:** 2026-11-30
-**Status:** proposto
+**Status:** em andamento (implementado no navegador e no host nativo, opcional; medição no export do INFERNO pendente)
 **Decisão:** ADR-0789
 
 ## Contexto

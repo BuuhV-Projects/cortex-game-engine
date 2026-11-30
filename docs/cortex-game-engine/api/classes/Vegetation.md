@@ -6,7 +6,7 @@
 
 # Class: Vegetation
 
-Defined in: src/scene/Vegetation.ts:89
+Defined in: src/scene/Vegetation.ts:90
 
 **Vegetação instanciada** (SPEC-0077): espalha muitas cópias de um modelo (árvore,
 grama, arbusto…) numa única malha por geometria via InstancedMesh — aguenta
@@ -40,7 +40,7 @@ veg.writeInstances(0, cell) // só a faixa [0, cell.length/5) sobe
 
 > **new Vegetation**(`source`, `capacity?`): `Vegetation`
 
-Defined in: src/scene/Vegetation.ts:108
+Defined in: src/scene/Vegetation.ts:111
 
 `capacity` = máximo de instâncias (buffer pré-alocado). Default 8192.
 
@@ -64,7 +64,7 @@ Defined in: src/scene/Vegetation.ts:108
 
 > `readonly` **group**: `Group`\<`Object3DEventMap`\>
 
-Defined in: src/scene/Vegetation.ts:91
+Defined in: src/scene/Vegetation.ts:92
 
 Adicione à cena. Contém as InstancedMesh (uma por sub-malha do modelo).
 
@@ -76,7 +76,7 @@ Adicione à cena. Contém as InstancedMesh (uma por sub-malha do modelo).
 
 > **get** **count**(): `number`
 
-Defined in: src/scene/Vegetation.ts:165
+Defined in: src/scene/Vegetation.ts:200
 
 Número de instâncias espalhadas.
 
@@ -92,7 +92,7 @@ Número de instâncias espalhadas.
 
 > **get** **instanceData**(): `Readonly`\<`ArrayLike`\<`number`\>\>
 
-Defined in: src/scene/Vegetation.ts:173
+Defined in: src/scene/Vegetation.ts:208
 
 O armazenamento atual (`[x,y,z,rotY,scale]` por instância), **só leitura** e válido para as primeiras
 [count](#count) instâncias — sem a cópia de [getInstances](#getinstances) (SPEC-0675).
@@ -109,7 +109,7 @@ O armazenamento atual (`[x,y,z,rotY,scale]` por instância), **só leitura** e v
 
 > **get** **version**(): `number`
 
-Defined in: src/scene/Vegetation.ts:160
+Defined in: src/scene/Vegetation.ts:195
 
 Sobe a cada mudança das instâncias (ou da máscara de escondidas / do modelo): quem guarda uma cópia
 derivada delas — os troncos do [CharacterPhysicsSystem](CharacterPhysicsSystem.md) — só relê quando muda (SPEC-0674).
@@ -118,13 +118,29 @@ derivada delas — os troncos do [CharacterPhysicsSystem](CharacterPhysicsSystem
 
 `number`
 
+***
+
+### windOptions
+
+#### Get Signature
+
+> **get** **windOptions**(): `Readonly`\<[`VegetationWind`](../interfaces/VegetationWind.md)\> \| `null`
+
+Defined in: src/scene/Vegetation.ts:182
+
+O vento atual, ou `null` (desligado).
+
+##### Returns
+
+`Readonly`\<[`VegetationWind`](../interfaces/VegetationWind.md)\> \| `null`
+
 ## Methods
 
 ### add()
 
 > **add**(`x`, `y`, `z`, `rotY`, `scale`): `boolean`
 
-Defined in: src/scene/Vegetation.ts:264
+Defined in: src/scene/Vegetation.ts:299
 
 Adiciona uma instância. Retorna `false` se a capacidade estourou.
 
@@ -160,7 +176,7 @@ Adiciona uma instância. Retorna `false` se a capacidade estourou.
 
 > **adoptInstances**(`data`, `count?`): `void`
 
-Defined in: src/scene/Vegetation.ts:196
+Defined in: src/scene/Vegetation.ts:231
 
 Substitui todas as instâncias **sem copiar** (SPEC-0675): `data` vira o armazenamento. Quem chama não muta
 `data` sem avisar por [syncInstances](#syncinstances) (ou escrever por [writeInstances](#writeinstances)). Zera a máscara da estrada.
@@ -189,7 +205,7 @@ Instâncias válidas em `data` (default: todas que cabem); limitado à capacidad
 
 > **dispose**(): `void`
 
-Defined in: src/scene/Vegetation.ts:376
+Defined in: src/scene/Vegetation.ts:411
 
 Libera as geometrias/materiais das instâncias.
 
@@ -203,7 +219,7 @@ Libera as geometrias/materiais das instâncias.
 
 > **getInstances**(): `number`[]
 
-Defined in: src/scene/Vegetation.ts:256
+Defined in: src/scene/Vegetation.ts:291
 
 Instâncias atuais no formato plano serializável (`[x,y,z,rotY,scale]`).
 
@@ -217,7 +233,7 @@ Instâncias atuais no formato plano serializável (`[x,y,z,rotY,scale]`).
 
 > **instanceAt**(`i`): \{ `rotY`: `number`; `scale`: `number`; `x`: `number`; `y`: `number`; `z`: `number`; \} \| `null`
 
-Defined in: src/scene/Vegetation.ts:301
+Defined in: src/scene/Vegetation.ts:336
 
 Transform da instância `i` (`[x,y,z,rotY,scale]`), ou `null` se fora de faixa.
 
@@ -237,7 +253,7 @@ Transform da instância `i` (`[x,y,z,rotY,scale]`), ou `null` se fora de faixa.
 
 > **modelBounds**(`out`): `Box3`
 
-Defined in: src/scene/Vegetation.ts:320
+Defined in: src/scene/Vegetation.ts:355
 
 Bounding box do MODELO em escala 1 (união das sub-malhas) — p/ gizmos de seleção.
 
@@ -257,7 +273,7 @@ Bounding box do MODELO em escala 1 (união das sub-malhas) — p/ gizmos de sele
 
 > **removeAt**(`i`): `boolean`
 
-Defined in: src/scene/Vegetation.ts:309
+Defined in: src/scene/Vegetation.ts:344
 
 Remove a instância `i` (seleção individual no editor). Retorna `true` se removeu.
 
@@ -277,7 +293,7 @@ Remove a instância `i` (seleção individual no editor). Retorna `true` se remo
 
 > **removeNear**(`x`, `z`, `radius`): `number`
 
-Defined in: src/scene/Vegetation.ts:276
+Defined in: src/scene/Vegetation.ts:311
 
 Remove instâncias cujo XZ está dentro de `radius` de `(x,z)` (borracha do pincel).
 Retorna quantas removeu.
@@ -306,7 +322,7 @@ Retorna quantas removeu.
 
 > **setHidden**(`hidden`): `void`
 
-Defined in: src/scene/Vegetation.ts:249
+Defined in: src/scene/Vegetation.ts:284
 
 **Esconde instâncias** sem apagá-las (SPEC-0631 §3b: árvore no corredor da estrada).
 `hidden[i] = 1` desenha a instância `i` com escala 0 (some do desenho, da sombra e do
@@ -328,7 +344,7 @@ raycast); [getInstances](#getinstances) continua com todas. `null` mostra todas 
 
 > **setInstances**(`flat`): `void`
 
-Defined in: src/scene/Vegetation.ts:178
+Defined in: src/scene/Vegetation.ts:213
 
 Substitui todas as instâncias (ex.: restaurar do overlay) e atualiza as malhas. Copia `flat`.
 
@@ -348,7 +364,7 @@ Substitui todas as instâncias (ex.: restaurar do overlay) e atualiza as malhas.
 
 > **setSource**(`source`): `void`
 
-Defined in: src/scene/Vegetation.ts:146
+Defined in: src/scene/Vegetation.ts:149
 
 **Troca o modelo** mantendo o grupo (mesmo `Object3D` na cena) e as instâncias —
 descarta as InstancedMesh atuais, reconstrói a partir do `source` novo e
@@ -366,11 +382,40 @@ reaplica o espalhamento. Usado pelo editor pra trocar placeholder → `.glb` rea
 
 ***
 
+### setWind()
+
+> **setWind**(`wind`): `void`
+
+Defined in: src/scene/Vegetation.ts:170
+
+**Vento** (SPEC-0795, ADR-0794): a vegetação balança na direção das globais de `setWindGlobals`, com `strength`
+metros de amplitude no topo do modelo e curvatura `flex` (padrão 2). Desligado por padrão; `null` volta ao material
+do modelo. Liga clonando o material de cada sub-malha (o do GLB não é mexido); mudar a força depois não recompila.
+A esfera de culling ganha a folga da amplitude. Força negativa vira 0 e `flex` ≤ 0 volta ao padrão.
+
+#### Parameters
+
+##### wind
+
+[`VegetationWind`](../interfaces/VegetationWind.md) \| `null`
+
+#### Returns
+
+`void`
+
+#### Example
+
+```ts
+veg.setWind({ strength: 0.15, flex: 2 })
+```
+
+***
+
 ### syncInstances()
 
 > **syncInstances**(`first`, `count`): `void`
 
-Defined in: src/scene/Vegetation.ts:238
+Defined in: src/scene/Vegetation.ts:273
 
 Atualiza a faixa `[first, first+count)` depois que o chamador mutou o buffer adotado no lugar (SPEC-0675).
 Limitada ao total atual.
@@ -395,7 +440,7 @@ Limitada ao total atual.
 
 > **writeInstances**(`first`, `flat`, `count?`): `void`
 
-Defined in: src/scene/Vegetation.ts:214
+Defined in: src/scene/Vegetation.ts:249
 
 Escreve a faixa de instâncias `[first, first+count)` e atualiza **só ela** (SPEC-0675): matrizes, faixa de upload
 do `instanceMatrix` e a esfera de culling, que só cresce (encolhe na próxima escrita inteira). A faixa passando do
