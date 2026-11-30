@@ -55,9 +55,9 @@ export const RETRY_REASONS = new Set(['texture']);
  * Object/pipeline features: the core's, not the models' (see `models/NativeModel.ts`). Removed
  * from the classification before the model sees it; refused unless supported below.
  */
-export const CORE_FEATURES = new Set(['instanced', 'skinned', 'transparent', 'additive', 'noDepthWrite', 'noColorWrite', 'polygonOffset', 'renderOrder', 'doubleSide']);
+export const CORE_FEATURES = new Set(['instanced', 'skinned', 'transparent', 'additive', 'noDepthWrite', 'noColorWrite', 'polygonOffset', 'renderOrder', 'doubleSide', 'wind']);
 /** What the core draws today (R1.4, SPEC-0555: instancing, transparency, state). R1.5 adds skinning. */
-export const CORE_SUPPORTED = new Set(['doubleSide', 'instanced', 'transparent', 'additive', 'noDepthWrite', 'noColorWrite', 'polygonOffset', 'renderOrder', 'skinned']);
+export const CORE_SUPPORTED = new Set(['doubleSide', 'instanced', 'transparent', 'additive', 'noDepthWrite', 'noColorWrite', 'polygonOffset', 'renderOrder', 'skinned', 'wind']);
 /** `GPUColorWrite.NONE`: `colorWrite=false` writes depth only. */
 export const COLOR_WRITE_NONE = 0;
 /** Vertex semantics every model may read without declaring their type (`attributeTypes` is for the rest). */
@@ -277,6 +277,10 @@ export interface Inst extends NativeEntry {
   transparent: boolean;
   /** `receiveShadow` variant: samples the sun shadow (counted for `csmReceivers`, SPEC-0690). */
   receivesShadow: boolean;
+  /** Vento da engine (SPEC-0795): o bloco do objeto leva os parâmetros depois das matrizes. */
+  wind: boolean;
+  /** `windVersion()` cujos parâmetros estão no bloco; -1 = nunca escritos. */
+  windVersion: number;
 }
 
 /** Refused (object, material, geometry): checked again only when one of them changes. */

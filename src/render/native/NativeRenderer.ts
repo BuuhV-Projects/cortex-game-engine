@@ -36,12 +36,13 @@ import { setActiveShadowSource } from '../ShadowGeometrySource.js';
 import { NO_TARGET, RecipeTarget } from './NativeRecipeTarget.js';
 import { NativeMaterialStore } from './NativeMaterialStore.js';
 import { NativePipelineStore, type NativeLayouts } from './NativePipelineStore.js';
+import { drawParameters, objectBlockBytes, writeWindBlock } from './nativeInstanceData.js';
 import {
   BUFFER_COPY_DST, BUFFER_UNIFORM, BUILTIN_SEMANTICS, CORE_FEATURES, CORE_SUPPORTED, DEPTH_ONLY_QUERY,
   EARLY_REPORT_FRAME, FLOAT_BYTES, LESS_EQUAL_DEPTH, MAT3_COLUMNS, MAT4_FLOATS, MS_DIGITS, NO_FOG_FAR, NO_FOG_NEAR,
   NO_RECIPE, NO_TONE_MAPPING, NORMAL_BLENDING, OBJECT_SEMANTICS, OBJECT_SLOTS_PER_CHUNK, REPORT_FRAMES, REPORT_REASONS,
   RETRY_REASONS, ROW_FLOATS, SKIN_SEMANTICS, STAGE_FRAGMENT, STAGE_VERTEX, TINT_QUERY,
-  TRIANGLE_VERTICES, UNIFORM_ALIGN_BYTES, drawState, nativePrecompileRequested, nativeRendererModels,
+  UNIFORM_ALIGN_BYTES, drawState, nativePrecompileRequested, nativeRendererModels,
   type GeometryLike, type Gpu, type Inst, type RecipeRecord, type NativeRendererHost, type NativeRendererStats, type Refusal,
 } from './nativeRendererShared.js';
 
@@ -286,7 +287,8 @@ export class NativeRenderer implements NativeDrawer {
     const offset = (slot % OBJECT_SLOTS_PER_CHUNK) * UNIFORM_ALIGN_BYTES;
     const skin = skinned ? this._geometries.skinBuffer(object) : null;
     if (skinned && skin === null) return this._refuse(object, material, geometry, 'skeleton');
-    const objectEntry = { binding: 0, resource: { buffer: chunk, offset, size: OBJECT_FLOATS * FLOAT_BYTES } };
+    const wind = c.features.includes('wind');
+    const objectEntry = { binding: 0, resource: { buffer: chunk, offset, size: objectBlockBytes(wind) } };
     const group = this._device.createBindGroup(skin
       ? { layout: this._layouts.objectSkinned, entries: [objectEntry, { binding: 1, resource: { buffer: skin.buffer } }] }
       : { layout: this._layouts.object, entries: [objectEntry] });
@@ -307,6 +309,8 @@ export class NativeRenderer implements NativeDrawer {
       passes: state.culls.length,
       transparent: m.transparent === true,
       receivesShadow: c.features.includes('receiveShadow'),
+      wind,
+      windVersion: NO_VERSION,
     };
     this._byObject.set(object, inst);
     object.addEventListener('removed', () => {
@@ -344,7 +348,8 @@ export class NativeRenderer implements NativeDrawer {
       this._materials.refreshMaterial(inst.material, mat);
     }
     if (!this._geometries.refreshGeometry(inst.geometry, inst.geo) || (inst.extra !== null && !this._geometries.refreshSet(inst.extra))) return false;
-    this._drawParameters(inst);
+    drawParameters(inst);
+    if (inst.wind) writeWindBlock(this._device, inst);
     if (inst.skin) this._geometries.writeSkin(inst.object, inst.skin, this._frame);
     if (worldVersion > NO_VERSION && inst.worldVersion === worldVersion) return true;
     // The matrix read below is the one of this version (nothing writes it during the projection).
@@ -374,22 +379,6 @@ export class NativeRenderer implements NativeDrawer {
     this._device.queue.writeBuffer(inst.chunk, (inst.slot % OBJECT_SLOTS_PER_CHUNK) * UNIFORM_ALIGN_BYTES, this._objectScratch);
     this.stats.moved++;
     return true;
-  }
-
-  /** The three's `RenderObject.getDrawParameters`: drawRange clamped to the items; instances from the geometry's `instanceCount` or the object's `count`. */
-  private _drawParameters(inst: Inst): void {
-    const g = inst.geometry;
-    const items = inst.geo.indexSource ? inst.geo.indexSource.count : g.attributes['position']!.count;
-    const first = Math.max(g.drawRange.start, 0);
-    const count = Math.max(Math.min(g.drawRange.start + g.drawRange.count, items) - first, 0);
-    inst.first = first;
-    inst.count = count;
-    inst.triangles = count / TRIANGLE_VERTICES;
-    const instancedGeometry = g as GeometryLike & { isInstancedBufferGeometry?: boolean; instanceCount?: number };
-    const objectCount = (inst.object as Object3D & { count?: number }).count;
-    // Non-finite instanceCount (the three's Infinity default) draws nothing (SPEC-0555).
-    if (instancedGeometry.isInstancedBufferGeometry) inst.instances = Number.isFinite(instancedGeometry.instanceCount) ? instancedGeometry.instanceCount! : 0;
-    else inst.instances = objectCount !== undefined ? Math.max(0, objectCount) : 1;
   }
 
   private _allocSlot(): number {

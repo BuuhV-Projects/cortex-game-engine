@@ -16,6 +16,7 @@ import {
   type Material,
 } from 'three';
 import { writeInstanceMatrices, type VegetationSub } from './vegetationMatrices.js';
+import { applyWind, releaseWind, windMargin, type VegetationWind } from './VegetationWind.js';
 
 /**
  * Uma instância espalhada: posição (XZ no terreno, Y = chão), rotação em Y (radianos)
@@ -103,6 +104,8 @@ export class Vegetation {
   private hidden: Uint8Array | null = null;
   private readonly capacity: number;
   private _version = 0;
+  /** Vento ligado (SPEC-0795); `null` = desligado, o material é o do modelo. */
+  private wind: VegetationWind | null = null;
 
   /** `capacity` = máximo de instâncias (buffer pré-alocado). Default 8192. */
   constructor(source: Object3D, capacity = 8192) {
@@ -144,13 +147,45 @@ export class Vegetation {
    * reaplica o espalhamento. Usado pelo editor pra trocar placeholder → `.glb` real.
    */
   setSource(source: Object3D): void {
+    if (this.wind) releaseWind(this.subs);
     for (const { mesh } of this.subs) {
       this.group.remove(mesh);
       mesh.dispose();
     }
     this.subs.length = 0;
     this.buildFrom(source);
+    if (this.wind) applyWind(this.subs, this.wind, this.modelHeight());
     this.sync(); // reaplica as instâncias atuais no modelo novo
+  }
+
+  /**
+   * **Vento** (SPEC-0795, ADR-0794): a vegetação balança na direção das globais de `setWindGlobals`, com `strength`
+   * metros de amplitude no topo do modelo e curvatura `flex` (padrão 2). Desligado por padrão; `null` volta ao material
+   * do modelo. Liga clonando o material de cada sub-malha (o do GLB não é mexido); mudar a força depois não recompila.
+   * A esfera de culling ganha a folga da amplitude.
+   *
+   * @example
+   * veg.setWind({ strength: 0.15, flex: 2 })
+   */
+  setWind(wind: VegetationWind | null): void {
+    if (wind === null) {
+      if (this.wind) releaseWind(this.subs);
+      this.wind = null;
+    } else {
+      this.wind = { ...wind };
+      applyWind(this.subs, this.wind, this.modelHeight());
+    }
+    this.sync();
+  }
+
+  /** O vento atual, ou `null` (desligado). */
+  get windOptions(): Readonly<VegetationWind> | null {
+    return this.wind;
+  }
+
+  /** Topo do modelo em escala 1 (o `y` máximo das sub-malhas). */
+  private modelHeight(): number {
+    return this.modelBounds(new Box3()).max.y;
   }
 
   /**
@@ -359,7 +394,7 @@ export class Vegetation {
       // Único ponto (com a faixa) que escreve instanceMatrix/count: a esfera de culling segue as instâncias.
       if (mesh.boundingSphere) mesh.boundingSphere.makeEmpty();
     }
-    writeInstanceMatrices(this.subs, this.data, this.hidden, 0, n);
+    writeInstanceMatrices(this.subs, this.data, this.hidden, 0, n, windMargin(this.wind));
   }
 
   /** Reescreve as instâncias `[from, to)` e sobe só a faixa; a esfera cresce para cobri-las (SPEC-0675). */
@@ -369,11 +404,12 @@ export class Vegetation {
       mesh.count = this.instanceCount;
       addCoalescedRange(mesh.instanceMatrix, from * MATRIX_FLOATS, to * MATRIX_FLOATS);
     }
-    writeInstanceMatrices(this.subs, this.data, this.hidden, from, to - from);
+    writeInstanceMatrices(this.subs, this.data, this.hidden, from, to - from, windMargin(this.wind));
   }
 
   /** Libera as geometrias/materiais das instâncias. */
   dispose(): void {
+    if (this.wind) releaseWind(this.subs);
     for (const { mesh } of this.subs) mesh.dispose();
   }
 }

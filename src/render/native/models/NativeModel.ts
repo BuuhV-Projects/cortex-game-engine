@@ -23,6 +23,7 @@
  */
 import type { Material, Object3D } from 'three';
 import type { Classification } from '../RendererClassifier.js';
+import { windScalarWgsl } from '../windFormula.js';
 
 /**
  * Vertex attributes a model can read; locations follow the order the model returns.
@@ -38,6 +39,11 @@ export interface CoreVertexOptions {
   skinned?: boolean;
   /** WGSL types of the model's own attributes (a game WGSL's `attributeTypes`). */
   attributeTypes?: Readonly<Record<string, string>>;
+  /**
+   * Vento da engine (SPEC-0795), só com `instanced`: o bloco do objeto ganha `wind`/`windGlobals` (ver
+   * {@link OBJECT_WIND_AT}) e `nativeLocal` soma o deslocamento à posição já instanciada.
+   */
+  wind?: boolean;
 }
 
 export interface NativeModelDef {
@@ -80,6 +86,36 @@ export const VIEW_TIME_AT = 37;
 export const OBJECT_FLOATS = 28;
 /** Where the normal matrix rows start in the object block. */
 export const OBJECT_NORMAL_AT = 16;
+/**
+ * Vento (SPEC-0795): depois das matrizes, `wind` = (força, flex, yScale, yOffset) e `windGlobals` = (direção x, z,
+ * frequência, rajada) — os floats que só o bloco de um objeto com vento tem.
+ */
+export const OBJECT_WIND_AT = OBJECT_FLOATS;
+export const OBJECT_WIND_FLOATS = 8;
+
+/** Campos extras do `ObjectBlock` com vento. */
+const WIND_OBJECT_FIELDS = `  wind : vec4<f32>,
+  windGlobals : vec4<f32>,
+`;
+
+/** Deslocamento do vento no espaço da malha (depois da instância), da fórmula única (`windFormula.ts`). */
+function windWgsl(): string {
+  const scalar = windScalarWgsl({
+    y: 'vin.position.y',
+    yScale: 'object.wind.z',
+    yOffset: 'object.wind.w',
+    flex: 'object.wind.y',
+    index: 'f32(vin.instance)',
+    timeFrequency: '(view.time * object.windGlobals.z)',
+    gust: 'object.windGlobals.w',
+  });
+  return `
+/** Vento da engine (SPEC-0795): direção · força · escalar da fórmula única. */
+fn nativeWind(vin : VIn) -> vec3<f32> {
+  let amount = object.wind.x * ${scalar};
+  return vec3<f32>(object.windGlobals.x * amount, 0.0, object.windGlobals.y * amount);
+}`;
+}
 
 const WGSL_TYPE: Record<VertexSemantic, string> = {
   position: 'vec3<f32>',
@@ -110,14 +146,15 @@ export function coreWgsl(semantics: readonly string[], frameWgsl = '', core: Cor
   if (core.skinned) return skinnedCore(inputs, semantics.includes('normal'), frameWgsl);
   // The three's InstanceNode: position and normal in the LOCAL space, before (view * model); the
   // normal is divided by the squared column lengths (non-uniform instance scale).
+  const wind = core.instanced === true && core.wind === true;
   const instance = core.instanced
     ? `/** This vertex's instanceMatrix (InstancedMesh). */
 fn nativeInstanceMatrix(vin : VIn) -> mat4x4<f32> {
   return mat4x4<f32>(vin.instanceMatrix0, vin.instanceMatrix1, vin.instanceMatrix2, vin.instanceMatrix3);
-}`
+}${wind ? windWgsl() : ''}`
     : '';
   const local = core.instanced
-    ? 'return vec4<f32>((nativeInstanceMatrix(vin) * vec4<f32>(vin.position, 1.0)).xyz, 1.0);'
+    ? `return vec4<f32>((nativeInstanceMatrix(vin) * vec4<f32>(vin.position, 1.0)).xyz${wind ? ' + nativeWind(vin)' : ''}, 1.0);`
     : 'return vec4<f32>(vin.position, 1.0);';
   const localNormal = core.instanced
     ? `let im = nativeInstanceMatrix(vin);
@@ -130,7 +167,7 @@ fn nativeLocalNormal(vin : VIn) -> vec3<f32> {
   ${localNormal}
 }`
     : '';
-  return `${commonWgsl(inputs)}
+  return `${commonWgsl(inputs, wind ? WIND_OBJECT_FIELDS : '')}
 ${instance}
 
 /** Local position of the vertex (instance applied here). */
@@ -143,7 +180,7 @@ ${frameWgsl}
 }
 
 /** View block, object block, `VIn` and the model-matrix helpers (every variant). */
-function commonWgsl(inputs: string): string {
+function commonWgsl(inputs: string, objectFields = ''): string {
   return /* wgsl */ `
 struct View {
   projection : mat4x4<f32>,
@@ -159,7 +196,7 @@ struct View {
 struct ObjectBlock {
   model : mat4x4<f32>,
   normalMatrix : mat3x3<f32>,
-};
+${objectFields}};
 @group(3) @binding(0) var<uniform> object : ObjectBlock;
 
 struct VIn {

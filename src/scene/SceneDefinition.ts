@@ -227,6 +227,11 @@ const vegetationNode = z.object({
    * troncos). Default: liga pra árvores/modelos, desliga pra `kind: 'grass'`.
    */
   collide: z.boolean().optional(),
+  /**
+   * Vento (SPEC-0795): `strength` = amplitude em metros no topo do modelo, `flex` = curvatura (padrão 2). Omitido =
+   * sem vento (o material do modelo fica intocado). As globais (direção, frequência, rajada) vêm de `setWindGlobals`.
+   */
+  wind: z.object({ strength: z.number().nonnegative(), flex: z.number().positive().optional() }).optional(),
   id: z.string().min(1),
   transform: transformSchema,
 });

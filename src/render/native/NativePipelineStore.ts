@@ -32,14 +32,16 @@ export class NativePipelineStore {
   pipeline(inst: Inst, color: string, depth: string, samples: number, target: string, cull: string, frame: number): Gpu | null {
     const mat = inst.mat;
     const extraKey = inst.extra ? inst.extra.key : '';
-    const key = `${mat.model.name}|${mat.variant.join('+')}|${inst.geo.key}|${extraKey}|${inst.state.key}|${cull}|${mat.kinds}|${target}`;
+    // Vento (SPEC-0795) só acrescenta à chave quando ligado: sem ele, as chaves são as de antes.
+    const wind = inst.wind ? '|wind' : '';
+    const key = `${mat.model.name}|${mat.variant.join('+')}|${inst.geo.key}|${extraKey}|${inst.state.key}|${cull}|${mat.kinds}|${target}${wind}`;
     let pipeline = this._pipelines.get(key);
     if (pipeline) return pipeline;
     const start = performance.now();
-    const codeKey = `${mat.model.name}|${mat.variant.join('+')}${inst.instanced ? '|instanced' : ''}${inst.skin ? '|skinned' : ''}`;
+    const codeKey = `${mat.model.name}|${mat.variant.join('+')}${inst.instanced ? '|instanced' : ''}${inst.skin ? '|skinned' : ''}${wind}`;
     let module = this._modules.get(codeKey);
     if (!module) {
-      const core = { instanced: inst.instanced, skinned: inst.skin !== null, attributeTypes: mat.model.attributeTypes };
+      const core = { instanced: inst.instanced, skinned: inst.skin !== null, attributeTypes: mat.model.attributeTypes, wind: inst.wind };
       const code = coreWgsl(mat.model.attributes(mat.variant), this._frameWgsl, core) + mat.model.wgsl(mat.variant);
       module = this._device.createShaderModule({ label: `native.${codeKey}`, code });
       this._modules.set(codeKey, module);
