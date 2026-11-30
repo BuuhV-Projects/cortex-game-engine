@@ -17,6 +17,8 @@ export interface PreviewScriptOptions {
   animated: boolean
   /** Desenha os ossos por cima da malha translúcida. */
   skeleton: boolean
+  /** Vista `eye`: deslocamento da câmera a partir do olho, em metros, eixos do modelo [direita, cima, trás]. */
+  eyeOffset: readonly [number, number, number]
 }
 
 const py = (value: boolean): string => (value ? 'True' : 'False')
@@ -35,6 +37,11 @@ VIEWS = ${JSON.stringify(o.views)}
 SIZE = ${o.size}
 ANIMATED = ${py(o.animated)}
 SKELETON = ${py(o.skeleton)}
+# vista eye (SPEC-0798): deslocamento [direita, cima, tras] em metros nos eixos do modelo, e a abertura da camera
+EYE_OFFSET = ${JSON.stringify(o.eyeOffset)}
+EYE_FOV = 70.0
+# osso de olho: nome com 'eye', menos as malhas/ossos de pelicula e cilios
+EYE_SKIP = ('lash', 'occlusion', 'tear')
 MARGIN = 1.1
 # a camera so acompanha o personagem se ele anda mais que esta fracao do lado do quadro
 FOLLOW_MIN = 0.15
@@ -150,6 +157,32 @@ sc.camera = cam
 sun = bpy.data.objects.new('AS', bpy.data.lights.new('AS', 'SUN'))
 sc.collection.objects.link(sun)
 
+# vista eye (SPEC-0798): camera em perspectiva no olho, olhando para a frente do modelo (-Y), como a de primeira pessoa
+eye_cam = None
+eye_bones = []
+if 'eye' in VIEWS:
+    eye_data = bpy.data.cameras.new('AE')
+    eye_data.type = 'PERSP'
+    eye_data.angle = math.radians(EYE_FOV)
+    eye_data.clip_start = 0.01
+    eye_data.clip_end = extent * 50.0
+    eye_cam = bpy.data.objects.new('AE', eye_data)
+    sc.collection.objects.link(eye_cam)
+    eye_cam.rotation_euler = (QUARTER, 0.0, 2.0 * QUARTER)
+    eye_bones = [(a, pb) for a in armatures for pb in a.pose.bones
+                 if 'eye' in pb.name.lower() and not any(k in pb.name.lower() for k in EYE_SKIP)]
+    if not eye_bones:
+        eye_bones = [(a, pb) for a in armatures for pb in a.pose.bones if pb.name.lower().endswith('head')]
+    if not eye_bones:
+        raise SystemExit('ANIM_ERROR vista eye: o esqueleto nao tem osso de olho nem de cabeca')
+
+def eye_point():
+    """Ponto medio dos olhos no quadro atual, mais o deslocamento (modelo [direita, cima, tras] -> Blender)."""
+    bpy.context.view_layer.update()
+    p = sum((a.matrix_world @ pb.head for a, pb in eye_bones), mathutils.Vector()) / len(eye_bones)
+    # glTF: direita = -X, cima = +Y, tras = -Z; Blender (x, -z, y)
+    return p + mathutils.Vector((-EYE_OFFSET[0], EYE_OFFSET[2], EYE_OFFSET[1]))
+
 bone_material = bpy.data.materials.new('AB')
 bone_material.diffuse_color = (1.0, 0.05, 0.05, 1.0)
 overlay = []
@@ -190,13 +223,19 @@ def load(path):
 
 rows = []
 for view in VIEWS:
-    direction, turn = CAMERAS[view]
-    cam.rotation_euler = turn
+    eye = view == 'eye'
+    sc.camera = eye_cam if eye else cam
+    if not eye:
+        direction, turn = CAMERAS[view]
+        cam.rotation_euler = turn
     cells = []
     for i in range(FRAMES):
         f = frame_at[i]
-        cam.location = center + travel[i] + mathutils.Vector(direction) * extent * 4.0
         sc.frame_set(int(math.floor(f)), subframe=f - math.floor(f))
+        if eye:
+            eye_cam.location = eye_point()
+        else:
+            cam.location = center + travel[i] + mathutils.Vector(direction) * extent * 4.0
         if SKELETON:
             draw_bones()
         path = os.path.join(WORK, '%s_%02d.png' % (view, i))
