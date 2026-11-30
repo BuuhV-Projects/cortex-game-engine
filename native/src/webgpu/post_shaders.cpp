@@ -22,7 +22,7 @@ struct Post {
   fog : vec4f,          // altura-base, queda, g, opacidade máxima
   fogScatter : vec4f,   // rgb da dispersão
   shafts : vec4f,       // intensidade, decaimento, peso, amostras
-  shaftsColor : vec4f,  // rgb
+  shaftsColor : vec4f,  // rgb, teto da luminância na máscara (0 = sem teto)
   projection : mat4x4f,
 };
 
@@ -237,7 +237,7 @@ fn fsBlur(in : VOut) -> @location(0) vec4f {
 // astro + luminância HDR acima do limiar) e `fsRadial` (desfoque radial em
 // direção ao astro, GPU Gems 3, na conta do `radialBlur` do three). Constantes =
 // as de post_math.h (kSunDisc*, kShaftLumThreshold, kShaftHalo*, kShaftExposure); o céu
-// claro só conta no halo em volta do astro (SPEC-0801).
+// claro só conta no halo em volta do astro (SPEC-0801), com teto opcional em `pfx.shaftsColor.w` (SPEC-0803).
 const char* const kGodraysWgsl = R"WGSL(
 @group(0) @binding(0) var depthTex : texture_depth_2d;
 @group(0) @binding(1) var<uniform> pfx : Post;
@@ -267,10 +267,12 @@ fn vs(@builtin(vertex_index) i : u32) -> VOut {
   return out;
 }
 
-fn shaftMask(depth : f32, distanceToSun : f32, lum : f32) -> f32 {
+fn shaftMask(depth : f32, distanceToSun : f32, lum : f32, maxLum : f32) -> f32 {
   if (depth < SKY_DEPTH) { return 0.0; }
   let halo = 1.0 - smoothstep(SHAFT_HALO_INNER, SHAFT_HALO_OUTER, distanceToSun);
-  return 1.0 - smoothstep(SUN_DISC_INNER, SUN_DISC_OUTER, distanceToSun) + max(lum - SHAFT_LUM_THRESHOLD, 0.0) * halo;
+  let over = max(lum - SHAFT_LUM_THRESHOLD, 0.0);
+  let capped = select(over, min(over, maxLum), maxLum > 0.0);
+  return 1.0 - smoothstep(SUN_DISC_INNER, SUN_DISC_OUTER, distanceToSun) + capped * halo;
 }
 
 @fragment
@@ -278,7 +280,7 @@ fn fsMask(in : VOut) -> @location(0) vec4f {
   let size = vec2f(textureDimensions(depthTex));
   let toSun = (in.uv - pfx.sunUv.xy) * vec2f(size.x / size.y, 1.0);
   let lum = dot(textureSampleLevel(srcTex, samp, in.uv, 0.0).rgb, LUMA);
-  return vec4f(vec3f(shaftMask(sceneDepth(in.uv), length(toSun), lum)), 1.0);
+  return vec4f(vec3f(shaftMask(sceneDepth(in.uv), length(toSun), lum, pfx.shaftsColor.w)), 1.0);
 }
 
 @fragment
