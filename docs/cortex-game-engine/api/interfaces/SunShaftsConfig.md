@@ -60,6 +60,23 @@ Força dos raios somados na cor HDR; 0 desliga.
 
 ***
 
+### maxLuminance?
+
+> `optional` **maxLuminance?**: `number`
+
+Defined in: src/core/postfx/effects.ts:63
+
+Teto da luminância HDR do céu que entra na máscara, acima do limiar (SPEC-0803). Um sol de HDRI de dia passa
+de dezenas de milhares e lava a tela; de 2 a 8 segura o clarão. 0 = sem teto.
+
+#### Default
+
+```ts
+0
+```
+
+***
+
 ### samples?
 
 > `optional` **samples?**: `number`
