@@ -110,6 +110,24 @@ describe('retarget: pares e alinhamento', () => {
     expect(angleDeg(quatOf(clip, DST.arm))).toBeCloseTo(0, PRECISION)
   })
 
+  it('as falanges são alinhadas: o polegar com outro descanso aponta como o da origem (SPEC-0800)', () => {
+    const hand = (thumb: number[]): Parameters<typeof readRig>[0] => ({
+      asset: { version: '2.0' },
+      scene: 0,
+      scenes: [{ nodes: [0] }],
+      nodes: [
+        { name: 'Hips', children: [1] },
+        { name: 'RightHand', translation: [0, 1, 0], children: [2] },
+        { name: 'RightHandThumb1', translation: [0.02, 0, 0.02], children: [3] },
+        { name: 'RightHandThumb2', translation: thumb },
+      ],
+      skins: [{ joints: [0, 1, 2, 3] }],
+    })
+    const THUMB1 = 2
+    const { clip } = retargetClip(clipOf(still([0, 0, 0, 1], 1)), readRig(hand([0.03, 0, 0])), readRig(hand([0, 0, 0.03])))
+    expect(unit(rotateVec(worldOf(clip, 0, 1, THUMB1), [0, 0, 0.03]))).toEqual([1, 0, 0])
+  })
+
   it('recusa quando nenhum osso casa', () => {
     const other = readRig({ nodes: [{ name: 'Tail' }] })
     expect(() => retargetClip(REST, source(), other)).toThrow(/nenhum osso do destino/)
