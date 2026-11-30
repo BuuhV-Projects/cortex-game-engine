@@ -1,3 +1,16 @@
+# [1.15.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.14.0...v1.15.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **engine:** bind do SkinnedMesh segue o matrixWorld do espelho no export (SPEC-0782) ([996f416](https://github.com/BuuhV-Projects/cortex-game-engine/commit/996f416a2d26801a92db08ec3cbbfec7b3a5e1d2))
+
+
+### Features
+
+* **engine:** ajuste PBR por objeto e por cena, opt-in (SPEC-0781) ([92533b3](https://github.com/BuuhV-Projects/cortex-game-engine/commit/92533b3bacd196a6d32506053b199687db196356))
+* **engine:** host sem pânico por limite de binding, PointLight, aoMap e environment aproximado no renderer próprio (SPEC-0783/0784/0786/0787) ([a51d98c](https://github.com/BuuhV-Projects/cortex-game-engine/commit/a51d98c466a4926500ad40e7f756271f84c29cea))
+
 # [1.14.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.13.0...v1.14.0) (2026-11-29)
 
 
