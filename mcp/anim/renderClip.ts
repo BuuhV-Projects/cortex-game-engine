@@ -12,8 +12,10 @@ import type { Vec3 } from './quat.js'
  * por instante do clipe, ou só a pose de descanso. É o que o Claude olha para posicionar juntas e corrigir poses.
  */
 
-export type ClipView = 'front' | 'side' | 'back' | 'top'
-export const CLIP_VIEWS: readonly ClipView[] = ['front', 'side', 'back', 'top']
+export type ClipView = 'front' | 'side' | 'back' | 'top' | 'eye'
+export const CLIP_VIEWS: readonly ClipView[] = ['front', 'side', 'back', 'top', 'eye']
+/** Vistas ortográficas: as que têm medida no espaço do modelo. A `eye` é perspectiva, do olho (SPEC-0798). */
+export type OrthoView = Exclude<ClipView, 'eye'>
 
 export const DEFAULT_FRAMES = 6
 export const MIN_FRAMES = 2
@@ -31,6 +33,10 @@ export interface ClipSheetOptions {
   skeleton?: boolean
   /** Pasta do GLB original: as imagens externas dele (URI relativa) são achadas a partir dela. */
   baseDir?: string
+  /** Nós que não aparecem: nome exato ou prefixo terminado em `*` (SPEC-0798). */
+  hide?: readonly string[]
+  /** Vista `eye`: deslocamento da câmera a partir do olho, em metros, eixos do modelo [direita, cima, trás]. */
+  eyeOffset?: Vec3
   blenderBin: string
 }
 
@@ -54,8 +60,8 @@ export interface ClipSheet {
   times: number[]
   views: ClipView[]
   duration: number
-  /** O que cada vista enquadra, no espaço do modelo (na primeira coluna, se a câmera acompanha). */
-  extents: Record<ClipView, ViewExtent>
+  /** O que cada vista ortográfica enquadra, no espaço do modelo (na primeira coluna, se a câmera acompanha). */
+  extents: Partial<Record<OrthoView, ViewExtent>>
   /** Deslocamento da câmera por coluna quando ela acompanha o personagem; vazio se ficou parada. */
   travel: ColumnTravel[]
 }
@@ -117,6 +123,38 @@ export function soloClipGlb(glb: Uint8Array, name: string): Uint8Array {
   return buildGlb({ ...json, animations: [animations[index]] }, bin)
 }
 
+/** O nó casa com o padrão: nome exato, ou prefixo quando o padrão termina em `*`. */
+const matchesNode = (name: string, pattern: string): boolean =>
+  pattern.endsWith('*') ? name.startsWith(pattern.slice(0, -1)) : name === pattern
+
+/**
+ * Cópia do GLB sem a malha dos nós `patterns` e dos descendentes deles: a arma que o jogo não liga, a cabeça na frente
+ * da câmera do olho (SPEC-0798). Tira `mesh` e `skin` em vez de zerar a escala: malha com skin ignora o nó dela.
+ * @throws Error se um padrão não casa com nenhum nó.
+ */
+export function hideNodes(glb: Uint8Array, patterns: readonly string[]): Uint8Array {
+  if (!patterns.length) return glb
+  const { json, bin } = parseGlb(glb)
+  const nodes = (json.nodes ?? []) as Array<{ name?: string; mesh?: number; skin?: number; children?: number[] }>
+  const names = nodes.map((n, i) => n.name ?? `node_${i}`)
+  const unknown = patterns.filter((p) => !names.some((n) => matchesNode(n, p)))
+  if (unknown.length) throw new Error(`hide: nenhum nó casa com ${unknown.map((p) => `"${p}"`).join(', ')} (há: ${names.join(', ')})`)
+  const hidden = new Set<number>()
+  const stack = names.flatMap((n, i) => (patterns.some((p) => matchesNode(n, p)) ? [i] : []))
+  while (stack.length) {
+    const i = stack.pop()!
+    if (hidden.has(i)) continue
+    hidden.add(i)
+    stack.push(...(nodes[i]?.children ?? []))
+  }
+  const out = nodes.map((n, i) => {
+    if (!hidden.has(i)) return n
+    const { mesh: _mesh, skin: _skin, ...rest } = n
+    return rest
+  })
+  return buildGlb({ ...json, nodes: out }, bin)
+}
+
 /** Cópia do GLB sem animação: o que o Blender importa fica na pose de descanso. */
 export function restGlb(glb: Uint8Array): Uint8Array {
   const { json, bin } = parseGlb(glb)
@@ -137,7 +175,7 @@ export function clipDuration(glb: Uint8Array, name: string): number {
  * O que a vista enquadra no espaço do modelo (o do glTF), a partir do centro no Blender (Z cima, −Y frente) e do
  * lado da vista ortográfica. As direções seguem a câmera de cada vista do script (SPEC-0768).
  */
-export function viewExtent(view: ClipView, framing: Framing): ViewExtent {
+export function viewExtent(view: OrthoView, framing: Framing): ViewExtent {
   const half = framing.scale / 2
   // Blender (x, y, z) → glTF (x, z, −y)
   const [x, y, z] = [framing.center[0], framing.center[2], -framing.center[1]]
@@ -164,7 +202,8 @@ export async function renderClipSheet(glb: Uint8Array, clip: string | null, opts
   const views = [...(opts.views?.length ? opts.views : (['front', 'side'] as const))]
   const duration = clip === null ? 0 : clipDuration(glb, clip)
   const stripped = clip === null ? restGlb(glb) : soloClipGlb(glb, clip)
-  const source = opts.baseDir ? absoluteImages(stripped, opts.baseDir) : stripped
+  const shown = hideNodes(stripped, opts.hide ?? [])
+  const source = opts.baseDir ? absoluteImages(shown, opts.baseDir) : shown
   const work = await mkdtemp(join(tmpdir(), 'cortex_anim_'))
   try {
     const glbPath = join(work, 'clip.glb')
@@ -172,12 +211,13 @@ export async function renderClipSheet(glb: Uint8Array, clip: string | null, opts
     const framingPath = join(work, 'framing.json')
     const script = join(work, 'preview.py')
     await writeFile(glbPath, source)
-    await writeFile(script, buildPreviewScript({ glbPath, outPng, framingPath, workDir: work, frames, views, size: opts.size ?? DEFAULT_CELL_PX, animated: clip !== null, skeleton: opts.skeleton ?? false }), 'utf-8')
+    await writeFile(script, buildPreviewScript({ glbPath, outPng, framingPath, workDir: work, frames, views, size: opts.size ?? DEFAULT_CELL_PX, animated: clip !== null, skeleton: opts.skeleton ?? false, eyeOffset: opts.eyeOffset ?? [0, 0, 0] }), 'utf-8')
     await runBlender(opts.blenderBin, script)
     if (!existsSync(outPng) || !existsSync(framingPath)) throw new Error('o Blender rodou mas não gravou a folha de quadros')
     const framing = JSON.parse(await readFile(framingPath, 'utf-8')) as Framing
     const times = Array.from({ length: frames }, (_, i) => (frames > 1 ? (duration * i) / (frames - 1) : 0))
-    const extents = Object.fromEntries(views.map((v) => [v, viewExtent(v, framing)])) as Record<ClipView, ViewExtent>
+    const ortho = views.filter((v): v is OrthoView => v !== 'eye')
+    const extents = Object.fromEntries(ortho.map((v) => [v, viewExtent(v, framing)])) as Partial<Record<OrthoView, ViewExtent>>
     return { png: await readFile(outPng), times, views, duration, extents, travel: columnTravel(framing) }
   } finally {
     await rm(work, { recursive: true, force: true }).catch(() => undefined)

@@ -34,6 +34,8 @@ const BASE_PATHS = new Set(['rotation', 'translation', 'scale'])
 
 /** Quantos ossos sem par a resposta do retarget lista. */
 const MAX_UNPAIRED_SHOWN = 12
+/** Quantos nós o `hide` do anim_preview aceita (SPEC-0798). */
+const MAX_HIDDEN = 32
 
 /** Nome da folha da pose de descanso (sem clipe). */
 const REST_NAME = 'rest'
@@ -258,7 +260,10 @@ export const animPreviewTool = defineTool({
     'front e side) e uma coluna por instante do clipe, do início ao fim. Sem clip, mostra a pose de descanso (use para ' +
     'ver a malha antes de anim_rig). Câmera ortográfica fixa; a resposta diz, em metros no espaço do modelo, o que ' +
     'cada vista enquadra, para ler coordenadas na imagem. Na vista side o modelo olha para a esquerda. skeleton ' +
-    'desenha os ossos em vermelho por cima da malha translúcida (para conferir um rig). Grava em file (padrão ' +
+    'desenha os ossos em vermelho por cima da malha translúcida (para conferir um rig). hide esconde nós (a arma que o ' +
+    'jogo não liga, ex. weapon_rifle; prefixo com *, ex. head_*). A vista eye é a câmera de primeira pessoa: em ' +
+    'perspectiva, no meio dos olhos, olhando para a frente do modelo (eyeOffset desloca, como o jogo; junte hide head_*). ' +
+    'Grava em file (padrão ' +
     '.cortex/anim/<clipe>-<carimbo>.png) e devolve o caminho, os instantes e a imagem. Requer Blender.',
   scope: 'project',
   schema: {
@@ -266,11 +271,14 @@ export const animPreviewTool = defineTool({
     clip: z.string().min(1).optional().describe('Nome do clipe. Sem ele, a pose de descanso.'),
     skeleton: z.boolean().optional().describe('Desenha os ossos por cima da malha translúcida.'),
     frames: z.number().int().min(MIN_FRAMES).max(MAX_FRAMES).optional().describe(`Quantos instantes. Padrão ${DEFAULT_FRAMES}.`),
-    views: z.array(z.enum(CLIP_VIEWS as [string, ...string[]])).min(1).optional(),
+    views: z.array(z.enum(CLIP_VIEWS as [string, ...string[]])).min(1).optional().describe('Linhas da folha. eye = do olho do personagem, em perspectiva (sem medida).'),
+    hide: z.array(z.string().min(1)).max(MAX_HIDDEN).optional().describe('Nós que não aparecem: nome exato ou prefixo terminado em * (ex.: ["weapon_rifle", "head_*"]).'),
+    eyeOffset: z.tuple([z.number(), z.number(), z.number()]).optional().describe('Só com a vista eye: deslocamento da câmera a partir do olho, em metros, eixos do modelo [direita, cima, trás].'),
     size: z.number().int().min(MIN_CELL_PX).max(MAX_CELL_PX).optional().describe(`Lado de cada quadro em px. Padrão ${DEFAULT_CELL_PX}.`),
     file: z.string().optional().describe('Onde salvar o PNG (absoluto ou relativo ao projeto; precisa terminar em .png; fora de .cortex/ não sobrescreve um arquivo que já existe).'),
   },
-  handler: async ({ glb, clip, skeleton, frames, views, size, file }, ctx) => {
+  handler: async ({ glb, clip, skeleton, frames, views, size, file, hide, eyeOffset }, ctx) => {
+    if (eyeOffset && !views?.includes('eye')) throw new Error('eyeOffset só vale com a vista eye em views')
     const source = resolveGlb(glb, ctx)
     const out = file ? (isAbsolute(file) ? file : resolve(ctx.projectRoot, file)) : join(ctx.projectRoot, SHEET_DIR, `${(clip ?? REST_NAME).replace(/[^\w.-]/g, '_')}-${Date.now()}.png`)
     if (!isInside(ctx.projectRoot, out)) throw new Error(`"${file}" fica fora do projeto`)
@@ -278,12 +286,15 @@ export const animPreviewTool = defineTool({
     if (!out.toLowerCase().endsWith('.png')) throw new Error(`"${file}" precisa terminar em .png`)
     // fora de .cortex/ um .png que já existe pode ser textura do jogo: não é trocado pela folha
     if (existsSync(out) && !isInside(join(ctx.projectRoot, SCRATCH_DIR), out)) throw new Error(`"${file}" já existe: escolha outro nome ou grave em ${SCRATCH_DIR}/`)
-    const sheet = await renderClipSheet(await readGlb(source), clip ?? null, { frames, skeleton, baseDir: dirname(source), views: views as (typeof CLIP_VIEWS)[number][] | undefined, size, blenderBin: ctx.blenderBin })
+    const sheet = await renderClipSheet(await readGlb(source), clip ?? null, { frames, skeleton, baseDir: dirname(source), views: views as (typeof CLIP_VIEWS)[number][] | undefined, size, hide, eyeOffset, blenderBin: ctx.blenderBin })
     await mkdir(dirname(out), { recursive: true })
     await writeFile(out, sheet.png)
     const times = sheet.times.map((t) => t.toFixed(TIME_DECIMALS)).join(', ')
     const span = (s: AxisSpan): string => `${s.axis} de ${s.from.toFixed(TIME_DECIMALS)} a ${s.to.toFixed(TIME_DECIMALS)} m`
-    const framing = sheet.views.map((v) => `- ${v}: da esquerda para a direita, ${span(sheet.extents[v].horizontal)}; de baixo para cima, ${span(sheet.extents[v].vertical)}`)
+    const framing = sheet.views.map((v) => {
+      const e = v === 'eye' ? undefined : sheet.extents[v]
+      return e ? `- ${v}: da esquerda para a direita, ${span(e.horizontal)}; de baixo para cima, ${span(e.vertical)}` : `- ${v}: do olho, em perspectiva (sem medida)`
+    })
     const columns = clip ? `Colunas (s): ${times}. Duração ${sheet.duration.toFixed(TIME_DECIMALS)} s.` : 'Pose de descanso.'
     // o clipe anda: a câmera acompanhou, e o quanto ele andou só aparece aqui (SPEC-0773)
     const follow = sheet.travel.length
