@@ -114,6 +114,8 @@ export const VENDOR_TYPE_MODULES = {
     'pbrTuning',
     'materialDefaults',
     'OutdoorLighting',
+    'timeOfDayCurve',
+    'TimeOfDay',
     'OutlineCulling',
     'ShadowCasterCulling',
     'Water',

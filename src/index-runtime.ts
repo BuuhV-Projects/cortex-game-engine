@@ -157,6 +157,8 @@ export * from './scene/Materials.js';
 export * from './scene/pbrTuning.js';
 export * from './scene/materialDefaults.js';
 export * from './scene/OutdoorLighting.js';
+export * from './scene/timeOfDayCurve.js';
+export * from './scene/TimeOfDay.js';
 export * from './scene/Water.js';
 export * from './scene/Particles.js';
 export * from './scene/StaticMerge.js';
