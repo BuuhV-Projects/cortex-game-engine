@@ -55,8 +55,11 @@ constexpr float kShaftHaloOuter = 0.35f;
 /** Exposição do desfoque radial: a mesma do `radialBlur` do three (paridade com o navegador). */
 constexpr float kShaftExposure = 5.0f;
 
-/** Máscara dos raios: só céu; disco do astro + luminância acima do limiar no halo em volta dele. */
-float shaftMask(float depth, float distanceToSun, float luminance);
+/**
+ * Máscara dos raios: só céu; disco do astro + luminância acima do limiar no halo em volta dele. Com
+ * `maxLuminance` > 0 o termo da luminância para nesse teto (SPEC-0803); 0 = sem teto.
+ */
+float shaftMask(float depth, float distanceToSun, float luminance, float maxLuminance = 0.0f);
 
 /** Peso da amostra `i` do desfoque radial: `weight · decay^i` (GPU Gems 3). */
 float shaftSampleWeight(int i, float decay, float weight);
