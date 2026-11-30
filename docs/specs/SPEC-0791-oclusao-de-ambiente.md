@@ -25,8 +25,10 @@ three e não tinha o defeito). Duas causas no WGSL do host:
   reconstrói normal pela profundidade sem G-buffer).
 - **Viés fixo** (2,5% do raio). O erro da profundidade cresce com a distância, e longe o próprio chão passava do viés.
   Agora o viés é `AO_BIAS · raio + AO_DEPTH_BIAS · |z|`, com `AO_DEPTH_BIAS = 0,002` (2 mm por metro).
-- **Amostras fora da tela** (SPEC-0802): perto da câmera elas liam a profundidade presa na borda e contavam como
-  ocultas; uma faixa escura de chão andava com o jogador. Agora são ignoradas.
+- **Faixa perto da câmera e listras em 1080p** (SPEC-0802): a normal tinha um limiar fixo que falhava a menos de
+  ~4,6 m, o pixel de meia resolução lia a profundidade no canto de 4 texels, e amostras fora da tela contavam como
+  ocultas. Agora a normal não tem limiar, o centro e os vizinhos são lidos por texel inteiro e a amostra fora da tela
+  é ignorada.
 
 ## Teste
 
