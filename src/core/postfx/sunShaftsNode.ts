@@ -1,6 +1,7 @@
 /**
  * Raios de sol/lua no grafo TSL do navegador (SPEC-0793): a mesma máscara do host
- * (céu × disco do astro + luminância HDR acima do limiar no halo dele, SPEC-0801) numa textura, e o
+ * (céu × disco do astro + luminância HDR acima do limiar no halo dele, SPEC-0801, com teto opcional, SPEC-0803)
+ * numa textura, e o
  * `radialBlur` do three em direção ao astro projetado (`sunProjection.ts`). As
  * constantes são as do host (`post_math.h`), para a paridade.
  *
@@ -46,6 +47,8 @@ export interface SunShaftsUniforms {
   weight: { value: number };
   count: { value: number };
   color: { value: THREE.Color };
+  /** teto do termo da luminância na máscara; 0 = sem teto (SPEC-0803) */
+  maxLuminance: { value: number };
 }
 
 export function createSunShaftsUniforms(): SunShaftsUniforms {
@@ -57,6 +60,7 @@ export function createSunShaftsUniforms(): SunShaftsUniforms {
     weight: u(0),
     count: u(1),
     color: u(new THREE.Color(1, 1, 1)),
+    maxLuminance: u(0),
   } as unknown as SunShaftsUniforms;
 }
 
@@ -68,6 +72,7 @@ export function writeSunShaftsUniforms(u: SunShaftsUniforms, s: ResolvedSunShaft
   u.weight.value = s.weight;
   u.count.value = s.samples;
   u.color.value.copy(s.color);
+  u.maxLuminance.value = s.maxLuminance;
 }
 
 /** Nós dos raios: a textura da máscara (para o `dispose`) e o valor somável na cor HDR. */
@@ -85,7 +90,9 @@ export function sunShaftsNode(sceneColor: Node, depthNode: Node, u: SunShaftsUni
   const toSun: Node = t.screenUV.sub(n.center).mul(t.vec2(aspect, 1));
   const disc: Node = t.float(1).sub(t.smoothstep(SUN_DISC_INNER, SUN_DISC_OUTER, t.length(toSun)));
   const halo: Node = t.float(1).sub(t.smoothstep(SHAFT_HALO_INNER, SHAFT_HALO_OUTER, t.length(toSun)));
-  const bright: Node = t.max(t.luminance(sceneColor.rgb).sub(SHAFT_LUM_THRESHOLD), 0).mul(halo);
+  const over: Node = t.max(t.luminance(sceneColor.rgb).sub(SHAFT_LUM_THRESHOLD), 0);
+  const capped: Node = t.select(n.maxLuminance.greaterThan(0), t.min(over, n.maxLuminance), over);
+  const bright: Node = capped.mul(halo);
   const value: Node = t.select(depth.greaterThanEqual(SKY_DEPTH), disc.add(bright), t.float(0));
   const mask: Node = t.convertToTexture(t.vec4(t.vec3(value), 1));
   const blurred: Node = radialBlur(mask, {
