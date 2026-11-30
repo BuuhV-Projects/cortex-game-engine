@@ -1,3 +1,20 @@
+# [1.20.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.4...v1.20.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **scene:** hora travada aplica a neblina quando a Fog aparece (SPEC-0804) ([edf7a98](https://github.com/BuuhV-Projects/cortex-game-engine/commit/edf7a98b3fa1fd6a2795c32e3674dea459dc433d))
+
+
+### Features
+
+* **native:** shaftMask aceita o teto de luminância (SPEC-0803) ([98d0bcd](https://github.com/BuuhV-Projects/cortex-game-engine/commit/98d0bcd4b7c1d9b75c313c4ba28aafab22240101))
+* **native:** termo da luminância dos raios para no teto (SPEC-0803) ([fb0151d](https://github.com/BuuhV-Projects/cortex-game-engine/commit/fb0151d5ddcfcb1848534fd426f6d828868c581f))
+* **native:** WGSL dos raios lê o teto em pfx.shaftsColor.w (SPEC-0803) ([88a71b6](https://github.com/BuuhV-Projects/cortex-game-engine/commit/88a71b655234e59ec5b88c7b49e8187cc4f496cf))
+* **postfx:** máscara dos raios do navegador com o teto de luminância (SPEC-0803) ([9a11fa9](https://github.com/BuuhV-Projects/cortex-game-engine/commit/9a11fa9056b55490ebc7f1127f908351cc668a28))
+* **postfx:** sunShafts.maxLuminance, teto da luminância do céu nos raios (SPEC-0803) ([30d8258](https://github.com/BuuhV-Projects/cortex-game-engine/commit/30d8258ffa8360af227281d15a97aa660d2618d3))
+* **postfx:** teto dos raios no quarto float do bloco da cor (SPEC-0803) ([ecd60b5](https://github.com/BuuhV-Projects/cortex-game-engine/commit/ecd60b5d6cb132c5c233b4ebb27c4fb922a1a37d))
+
 ## [1.19.4](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.3...v1.19.4) (2026-11-30)
 
 
