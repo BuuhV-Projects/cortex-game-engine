@@ -140,11 +140,8 @@ jobs:
 
       - name: trail check
         # Base real do PR (a `main` ou a branch do PR de baixo, na pilha); no disparo manual, a `main`.
-        # Só avisa (TDR-0016): o check casa palavras com os learnings e não lê a justificativa do PR.
-        run: |
-          if ! trail check --base "origin/${{ github.base_ref || 'main' }}"; then
-            echo "::warning::trail check achou coincidências com learnings (veja o log): confira e, se for conflito real, corrija ou justifique na descrição do PR"
-          fi
+        # Conflito (✗) reprova e vira erro no arquivo; aviso (●) vira aviso e não reprova (TDR-0016).
+        run: node .github/scripts/trail-check.mjs "origin/${{ github.base_ref || 'main' }}"
 
   test:
     name: Tests (Vitest)
