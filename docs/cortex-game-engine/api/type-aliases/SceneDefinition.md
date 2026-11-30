@@ -8,6 +8,6 @@
 
 > **SceneDefinition** = `z.infer`\<*typeof* `sceneDefinitionSchema`\>
 
-Defined in: src/scene/SceneDefinition.ts:370
+Defined in: src/scene/SceneDefinition.ts:372
 
 Uma definição de cena (um arquivo).

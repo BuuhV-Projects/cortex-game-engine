@@ -1663,7 +1663,9 @@ Combine, e calibre pra casar com a referência:
   névoa = cor do céu dá profundidade; afasta o horizonte). Para **isentar** um
   objeto dela, `fog: false` no nó (ou `setFog(obj, false)`) — ver abaixo.
 - **Céu/ambiente realista** — `Skybox.fromHDRI(game.scene, 'assets/sky.hdr', { environmentIntensity })`
-  (ilumina a cena com o HDRI — muda tudo numa cena realista).
+  (ilumina a cena com o HDRI — muda tudo numa cena realista). No export nativo o environment manda a cena
+  inteira para o three em JS; `{ nativeApproximation: true }` (opt-in, SPEC-0786) desenha uma aproximação no
+  renderer próprio (difuso SH L1 no hemisfério + especular borrado) — bem mais rápido, sem o reflexo nítido.
 - **Céu desenhado (nuvens)** — no JSON: `"outdoorLighting": { ..., "skybox": "assets/sky/ceu-tropical.png" }`
   (panorama equiretangular 2:1 PNG/JPG/KTX2; só fundo, a luz segue o céu da cena;
   `"skyboxLighting": true` para ele também iluminar). Projeto novo já vem com

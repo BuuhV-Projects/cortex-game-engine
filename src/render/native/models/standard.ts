@@ -12,10 +12,14 @@
  * SPEC-0659: `specularF0` param (the Physical's `ior`/`specular*`, 0.04 otherwise), one sample of
  * the glTF metal/rough texture (`.z` metalness, `.y` roughness), the derivative TBN normal map
  * (`lambert.ts`) and vertex colors.
+ *
+ * SPEC-0787: `aoMap` (own variant: params and texture only in it). SPEC-0786 (opt-in): `envSpecular`,
+ * the environment specular read from the folded hemisphere, only while `environmentFoldActive()`.
  */
 import { ClampToEdgeWrapping, DataTexture, HalfFloatType, LinearFilter, RGFormat, type Material, type Object3D } from 'three';
 import type { NativeModelDef } from './NativeModel.js';
 import { PBR_TUNING_KEY, type PbrTuning } from '../../../scene/pbrTuning.js';
+import { environmentFoldActive } from '../frame/lights.js';
 import {
   LIT_PARAM_FLOATS, litAttributes, litOutputWgsl, litRefusalCounts, litSurfaceWgsl, litTextures, litVariant, litVertexWgsl, writeLitParams, writeUvTransform,
   type MapLike,
@@ -32,6 +36,15 @@ const NORMAL_TRANSFORM_AT = METAL_ROUGH_TRANSFORM_AT + MAT3_FLOATS;
 /** Lit params + metalness/roughness, specularF0, normalScale, metal/rough and normal uv transforms. */
 export const STANDARD_PARAM_FLOATS = NORMAL_TRANSFORM_AT + MAT3_FLOATS;
 const PARAM_FLOATS = STANDARD_PARAM_FLOATS;
+/** `aoMap` params after the standard ones (SPEC-0787): intensity row and uv transform. */
+const AO_INTENSITY_AT = STANDARD_PARAM_FLOATS;
+const AO_TRANSFORM_AT = AO_INTENSITY_AT + ROW_FLOATS;
+const STANDARD_MODEL_PARAM_FLOATS = AO_TRANSFORM_AT + MAT3_FLOATS;
+const AO_PARAMS_WGSL = `aoMapIntensity : f32,
+  aoMapTransform : mat3x3<f32>,`;
+/** The three's specular occlusion (`PhysicalLightingModel.ambientOcclusion`): `exp2(-16·roughness - 1)`. */
+const SPECULAR_OCCLUSION_ROUGHNESS = 16;
+const SPECULAR_OCCLUSION_BIAS = 1;
 /** `Params` fields after the lit ones, in the layout above (WGSL pads the vec3 and vec2 rows). */
 const STANDARD_PARAMS_WGSL = `metalness : f32,
   roughness : f32,
@@ -44,7 +57,7 @@ const RGB = 3;
 
 /** `specularIor` has no variant of its own: the F0 is a param (SPEC-0659). */
 export const STANDARD_ACCEPTED: readonly string[] = [
-  'map', 'emissiveMap', 'metalRoughMap', 'normalMap', 'vertexColors', 'instanceColor', 'fog', 'alpha', 'alphaTest', 'receiveShadow', 'specularIor',
+  'map', 'emissiveMap', 'metalRoughMap', 'normalMap', 'aoMap', 'vertexColors', 'instanceColor', 'fog', 'alpha', 'alphaTest', 'receiveShadow', 'specularIor',
 ];
 const ACCEPTED = STANDARD_ACCEPTED;
 /** three's TangentSpaceNormalMap. */
@@ -56,6 +69,8 @@ type StandardMaterial = Material & {
   metalnessMap?: MapLike | null;
   roughnessMap?: MapLike | null;
   normalMap?: MapLike | null;
+  aoMap?: MapLike | null;
+  aoMapIntensity?: number;
   normalMapType?: number;
   normalScale?: { x: number; y: number };
   flatShading?: boolean;
@@ -71,7 +86,7 @@ export function standardRefusal(object: Object3D, material: Material): string | 
   const m = material as StandardMaterial;
   if ((m.metalnessMap || m.roughnessMap) && m.metalnessMap !== m.roughnessMap) return 'metalRoughSplit';
   // o shader só lê `uv`: um glTF com `uv1` (Texture.channel = 1) amostraria nas coordenadas erradas
-  if ((m.metalnessMap?.channel ?? 0) !== 0 || (m.normalMap?.channel ?? 0) !== 0) return 'uvChannel';
+  if ((m.metalnessMap?.channel ?? 0) !== 0 || (m.normalMap?.channel ?? 0) !== 0 || (m.aoMap?.channel ?? 0) !== 0) return 'uvChannel';
   if (m.normalMap) {
     if (m.normalMapType !== TANGENT_SPACE_NORMAL_MAP) return 'normalMapType';
     if ((object as Object3D & { geometry?: { attributes: Record<string, unknown> } }).geometry?.attributes['tangent']) return 'tangent';
@@ -80,7 +95,7 @@ export function standardRefusal(object: Object3D, material: Material): string | 
   if (m.specularIntensityMap || m.specularColorMap) return 'specularMap';
   // Ajuste PBR (SPEC-0781): roughness/metalness/normalScale já são params e a anisotropia vem do
   // sampler do three; o host não desenha o reflexo do ambiente, então `envMapIntensity` ligado recusa.
-  // `aoMapIntensity` só age com `aoMap`, que o classificador já recusa.
+  // `aoMapIntensity` age com `aoMap` (SPEC-0787): é o `material.aoMapIntensity`, um param.
   if ((m.userData?.[PBR_TUNING_KEY] as PbrTuning | undefined)?.envMapIntensity !== undefined) return 'envMapIntensity';
   return null;
 }
@@ -102,7 +117,8 @@ export function writeSpecularF0(material: Material, out: Float32Array, at: numbe
 
 /** Model textures after the lit ones, in binding order (the DFG LUT is always last). */
 function extraTextures(variant: readonly string[], more: readonly string[] = []): string[] {
-  return [...(variant.includes('metalRoughMap') ? ['metalRough'] : []), ...(variant.includes('normalMap') ? ['normal'] : []), ...more, 'dfg'];
+  const has = (f: string): boolean => variant.includes(f);
+  return [...(has('metalRoughMap') ? ['metalRough'] : []), ...(has('normalMap') ? ['normal'] : []), ...(has('aoMap') ? ['ao'] : []), ...more, 'dfg'];
 }
 
 /** What a model built on `standard` adds (SPEC-0662): `Params` fields after the standard ones, textures bound before the DFG LUT, and the WGSL that sets `diffuse`. */
@@ -202,7 +218,7 @@ fn BRDF_GGX_Multiscatter(lightDirection : vec3<f32>, viewDirection : vec3<f32>, 
 
 export const standardModel: NativeModelDef = {
   name: 'standard',
-  paramFloats: PARAM_FLOATS,
+  paramFloats: STANDARD_MODEL_PARAM_FLOATS,
 
   variant(c, object: Object3D, material) {
     const why = standardRefusal(object, material);
@@ -211,20 +227,29 @@ export const standardModel: NativeModelDef = {
       litRefusalCounts.set(key, (litRefusalCounts.get(key) ?? 0) + 1);
       return null;
     }
-    return litVariant(c, material, ACCEPTED)?.filter((f) => f !== 'specularIor') ?? null;
+    const variant = litVariant(c, material, ACCEPTED)?.filter((f) => f !== 'specularIor') ?? null;
+    if (variant && environmentFoldActive()) variant.push('envSpecular');
+    return variant;
   },
 
   attributes: litAttributes,
 
   wgsl: (variant) => standardWgsl(variant),
 
-  writeParams: writeStandardParams,
+  writeParams(material, out) {
+    writeStandardParams(material, out);
+    const m = material as StandardMaterial;
+    out.fill(0, AO_INTENSITY_AT, STANDARD_MODEL_PARAM_FLOATS);
+    out[AO_INTENSITY_AT] = m.aoMapIntensity ?? 1;
+    writeUvTransform(out, AO_TRANSFORM_AT, m.aoMap ?? null);
+  },
 
   textures(material, variant) {
     const m = material as StandardMaterial;
     const out = litTextures(material, variant);
     if (variant.includes('metalRoughMap')) out.push(m.metalnessMap);
     if (variant.includes('normalMap')) out.push(m.normalMap);
+    if (variant.includes('aoMap')) out.push(m.aoMap);
     return [...out, dfgTexture()];
   },
 };
@@ -236,14 +261,17 @@ export function standardWgsl(variant: readonly string[], extras: StandardExtras 
   metalness = metalness * metalRough.z;
   roughnessFactor = roughnessFactor * metalRough.y;`
     : '';
-  return /* wgsl */ `${litVertexWgsl(variant, STANDARD_PARAMS_WGSL + (extras.params ?? ''), extraTextures(variant, extras.textures))}
+  const ao = variant.includes('aoMap');
+  const envSpecular = variant.includes('envSpecular');
+  const params = STANDARD_PARAMS_WGSL + (ao ? AO_PARAMS_WGSL : '') + (extras.params ?? '');
+  return /* wgsl */ `${litVertexWgsl(variant, params, extraTextures(variant, extras.textures))}
 ${BRDF_WGSL}
 @fragment
 fn fs(in : VOut, @builtin(front_facing) isFront : bool) -> @location(0) vec4<f32> {
 ${litSurfaceWgsl(variant, extras.diffuse, extras.normalSample)}
   var metalness = params.metalness;
   var roughnessFactor = params.roughness;
-  ${metalRough}${extras.surface ?? ''}
+  ${metalRough}${extras.surface ?? ''}${ao ? AO_SAMPLE_WGSL : ''}
   let normalDelta = max(abs(dpdx(normalGeometry)), abs(-dpdy(normalGeometry)));
   let roughness = min(max(roughnessFactor, MIN_ROUGHNESS) + max(max(normalDelta.x, normalDelta.y), normalDelta.z), 1.0);
   let specularColor = mix(params.specularF0, diffuse.xyz, metalness);
@@ -263,11 +291,31 @@ ${litSurfaceWgsl(variant, extras.diffuse, extras.normalSample)}
   }
   directDiffuse = directDiffuse + spotDiffuse;
   directSpecular = directSpecular + spotSpecular;
-  let indirectDiffuse = irradiance * (diffuseContribution * vec3<f32>(RECIPROCAL_PI));
-  let outgoingLight = (directDiffuse + indirectDiffuse) + directSpecular;
+  let indirectDiffuse = irradiance * (diffuseContribution * vec3<f32>(RECIPROCAL_PI))${ao ? ' * vec3<f32>(ambientOcclusion)' : ''};
+${envSpecular ? envSpecularWgsl(ao) : ''}  let outgoingLight = (directDiffuse + indirectDiffuse) + directSpecular${envSpecular ? ' + indirectSpecular' : ''};
 ${litOutputWgsl(variant)}
 }
 `;
+}
+
+/** The `aoMap` sample (MaterialNode: `(r - 1) · intensity + 1`); multiplies the indirect light. */
+const AO_SAMPLE_WGSL = /* wgsl */ `
+  let ambientOcclusion = ((textureSample(aoTexture, aoSampler, (params.aoMapTransform * vec3<f32>(in.uv, 1.0)).xy).x - 1.0) * params.aoMapIntensity) + 1.0;`;
+
+/**
+ * Environment specular approximated from the folded hemisphere (SPEC-0786): radiance in the
+ * reflected direction ≈ `irradiance(R) / π` (roughness 1), times the three's `EnvironmentBRDF`;
+ * with `aoMap`, the three's specular occlusion.
+ */
+function envSpecularWgsl(ao: boolean): string {
+  const occlusion = ao
+    ? `  let aoNV = clamp(dot(normal, viewDirection), 0.0, 1.0) + ambientOcclusion;
+  indirectSpecular = indirectSpecular * vec3<f32>(clamp(ambientOcclusion - (1.0 - pow(aoNV, exp2((-${SPECULAR_OCCLUSION_ROUGHNESS}.0 * roughness) - ${SPECULAR_OCCLUSION_BIAS}.0))), 0.0, 1.0));
+`
+    : '';
+  return /* wgsl */ `  let envDfg = nativeDfg(roughness, clamp(dot(normal, viewDirection), 0.0, 1.0));
+  var indirectSpecular = (nativeHemiIrradiance(reflect(-viewDirection, normal)) * vec3<f32>(RECIPROCAL_PI)) * ((specularColor * vec3<f32>(envDfg.x)) + vec3<f32>(envDfg.y));
+${occlusion}`;
 }
 
 /** Params of the `standard` model (the first STANDARD_PARAM_FLOATS floats of a model built on it). */

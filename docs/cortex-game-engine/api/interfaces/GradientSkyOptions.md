@@ -6,7 +6,7 @@
 
 # Interface: GradientSkyOptions
 
-Defined in: src/core/Skybox.ts:52
+Defined in: src/core/Skybox.ts:61
 
 Opções do [Skybox.fromGradient](../classes/Skybox.md#fromgradient) (céu gradiente procedural).
 
@@ -16,7 +16,7 @@ Opções do [Skybox.fromGradient](../classes/Skybox.md#fromgradient) (céu gradi
 
 > `optional` **bottom?**: `string` \| `number`
 
-Defined in: src/core/Skybox.ts:58
+Defined in: src/core/Skybox.ts:67
 
 Cor abaixo do horizonte (chão/IBL).
 
@@ -32,7 +32,7 @@ Cor abaixo do horizonte (chão/IBL).
 
 > `optional` **environmentIntensity?**: `number`
 
-Defined in: src/core/Skybox.ts:62
+Defined in: src/core/Skybox.ts:71
 
 Intensidade da luz que o céu lança (environment).
 
@@ -48,7 +48,7 @@ Intensidade da luz que o céu lança (environment).
 
 > `optional` **middle?**: `string` \| `number`
 
-Defined in: src/core/Skybox.ts:56
+Defined in: src/core/Skybox.ts:65
 
 Cor do horizonte (meio).
 
@@ -64,7 +64,7 @@ Cor do horizonte (meio).
 
 > `optional` **resolution?**: `number`
 
-Defined in: src/core/Skybox.ts:60
+Defined in: src/core/Skybox.ts:69
 
 Resolução vertical do gradiente.
 
@@ -80,7 +80,7 @@ Resolução vertical do gradiente.
 
 > `optional` **top?**: `string` \| `number`
 
-Defined in: src/core/Skybox.ts:54
+Defined in: src/core/Skybox.ts:63
 
 Cor do zênite (topo).
 

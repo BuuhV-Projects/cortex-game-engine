@@ -10,6 +10,8 @@
 #include "../napi/napi_util.h"
 #include <vector>
 
+#include "device_limits.h"
+#include "error_scope_stack.h"
 #include "internal.h"
 #include "pass_timing.h"
 
@@ -55,6 +57,14 @@ WGPUDevice acquireDevice(HostGpu* gpu, WGPUAdapter adapter) {
   if (adapterSupportsTimestamp(adapter)) features.push_back(WGPUFeatureName_TimestampQuery);
   desc.requiredFeatureCount = features.size();
   desc.requiredFeatures = features.data();
+  // Contagens de binding por estágio do adapter (SPEC-0783): o padrão (12
+  // uniform buffers) não cabe o material do three com hemisfério + ponto +
+  // spot + cascatas, e o pipeline inválido derrubava o host.
+  WGPULimits adapterLimits = WGPU_LIMITS_INIT;
+  WGPULimits required = WGPU_LIMITS_INIT;
+  if (wgpuAdapterGetLimits(adapter, &adapterLimits) == WGPUStatus_Success)
+    required = requiredBindingLimits(adapterLimits);
+  desc.requiredLimits = &required;
   WGPURequestDeviceCallbackInfo cb = WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT;
   cb.mode = WGPUCallbackMode_AllowProcessEvents;
   cb.userdata1 = &result;
@@ -71,6 +81,13 @@ WGPUDevice acquireDevice(HostGpu* gpu, WGPUAdapter adapter) {
   };
   wgpuAdapterRequestDevice(adapter, &desc, cb);
   while (!result.done) wgpuInstanceProcessEvents(gpu->instance);
+  if (result.device) {
+    WGPULimits got = WGPU_LIMITS_INIT;
+    wgpuDeviceGetLimits(result.device, &got);
+    core::appendPerfLog("device-limits: uniform/estagio=%u texturas=%u samplers=%u storage=%u",
+                        got.maxUniformBuffersPerShaderStage, got.maxSampledTexturesPerShaderStage,
+                        got.maxSamplersPerShaderStage, got.maxStorageBuffersPerShaderStage);
+  }
   return result.device;
 }
 
@@ -88,50 +105,36 @@ napi_value devicePushErrorScope(napi_env env, napi_callback_info info) {
   if (filter == "out-of-memory") errorFilter = WGPUErrorFilter_OutOfMemory;
   else if (filter == "internal") errorFilter = WGPUErrorFilter_Internal;
   wgpuDevicePushErrorScope(device, errorFilter);
+  hostErrorScopes().push(errorFilter == WGPUErrorFilter_Validation);
   return njs::undefined(env);
 }
-
-struct PopScopeResult {
-  bool done = false;
-  bool hasError = false;
-  std::string message;
-};
 
 napi_value devicePopErrorScope(napi_env env, napi_callback_info info) {
   size_t argc = 0;
   auto* device =
       static_cast<WGPUDevice>(njs::unwrapThis(env, info, &argc, nullptr));
-  HostGpu* gpu = gpuState();
-  if (!device || !gpu) return njs::undefined(env);
+  if (!device || !gpuState()) return njs::undefined(env);
 
-  PopScopeResult result;
-  WGPUPopErrorScopeCallbackInfo cb = WGPU_POP_ERROR_SCOPE_CALLBACK_INFO_INIT;
-  cb.mode = WGPUCallbackMode_AllowProcessEvents;
-  cb.userdata1 = &result;
-  cb.callback = [](WGPUPopErrorScopeStatus, WGPUErrorType type,
-                   WGPUStringView message, void* userdata1, void*) {
-    auto* r = static_cast<PopScopeResult*>(userdata1);
-    if (type != WGPUErrorType_NoError) {
-      r->hasError = true;
-      r->message.assign(message.data, message.length);
-    }
-    r->done = true;
-  };
-  wgpuDevicePopErrorScope(device, cb);
-  while (!result.done) wgpuInstanceProcessEvents(gpu->instance);
-  if (result.hasError) {
+  std::string message;
+  bool hasError = popErrorScopeSync(device, &message);
+  // Erro que o host engoliu num escopo próprio dentro deste (SPEC-0783).
+  std::string forwarded = hostErrorScopes().pop();
+  if (!hasError && !forwarded.empty()) {
+    hasError = true;
+    message = forwarded;
+  }
+  if (hasError) {
     // Também no stderr do host: o three engole/atrasa o log do escopo e
     // ficaríamos sem a causa real de pipelines inválidos.
-    std::fprintf(stderr, "[webgpu escopo] %s\n", result.message.c_str());
+    std::fprintf(stderr, "[webgpu escopo] %s\n", message.c_str());
   }
 
   napi_value out = nullptr;
-  if (result.hasError) {
+  if (hasError) {
     out = njs::makeObject(env);
-    napi_value message = nullptr;
-    napi_create_string_utf8(env, result.message.c_str(), NAPI_AUTO_LENGTH,
-                            &message);
-    napi_set_named_property(env, out, "message", message);
+    napi_value text = nullptr;
+    napi_create_string_utf8(env, message.c_str(), NAPI_AUTO_LENGTH, &text);
+    napi_set_named_property(env, out, "message", text);
   } else {
     napi_get_null(env, &out);
   }
@@ -139,6 +142,31 @@ napi_value devicePopErrorScope(napi_env env, napi_callback_info info) {
 }
 
 }  // namespace
+
+bool popErrorScopeSync(WGPUDevice device, std::string* message) {
+  struct PopScopeResult {
+    bool done = false;
+    bool hasError = false;
+    std::string message;
+  } result;
+  HostGpu* gpu = gpuState();
+  WGPUPopErrorScopeCallbackInfo cb = WGPU_POP_ERROR_SCOPE_CALLBACK_INFO_INIT;
+  cb.mode = WGPUCallbackMode_AllowProcessEvents;
+  cb.userdata1 = &result;
+  cb.callback = [](WGPUPopErrorScopeStatus, WGPUErrorType type,
+                   WGPUStringView text, void* userdata1, void*) {
+    auto* r = static_cast<PopScopeResult*>(userdata1);
+    if (type != WGPUErrorType_NoError) {
+      r->hasError = true;
+      r->message.assign(text.data, text.length);
+    }
+    r->done = true;
+  };
+  wgpuDevicePopErrorScope(device, cb);
+  while (!result.done) wgpuInstanceProcessEvents(gpu->instance);
+  if (result.hasError && message) *message = std::move(result.message);
+  return result.hasError;
+}
 
 napi_value makeDeviceObject(napi_env env, WGPUDevice device) {
   // device vive no HostGpu (o host libera no shutdown) — sem finalizer.

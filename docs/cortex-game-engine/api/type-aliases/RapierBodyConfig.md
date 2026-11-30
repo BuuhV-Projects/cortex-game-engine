@@ -8,6 +8,6 @@
 
 > **RapierBodyConfig** = `NonNullable`\<`z.infer`\<*typeof* `rapierBodySchema`\>\>
 
-Defined in: src/scene/SceneDefinition.ts:353
+Defined in: src/scene/SceneDefinition.ts:355
 
 Config de corpo Rapier (campo `rapierBody` dos nós; ver rapierBodySchema).

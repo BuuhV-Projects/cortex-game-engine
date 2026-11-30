@@ -86,6 +86,9 @@ add_executable(cortex_host
   src/webgpu/render_bundles.cpp
   src/webgpu/compute_pass.cpp
   src/webgpu/device.cpp
+  src/webgpu/device_limits.cpp
+  src/webgpu/error_scope_stack.cpp
+  src/webgpu/pipeline_fallback.cpp
   src/webgpu/enums.cpp
   src/webgpu/layouts.cpp
   src/webgpu/napi_frame_stats.cpp
@@ -381,6 +384,8 @@ add_executable(cortex_host_tests
   tests/relaunch_test.cpp
   tests/dx12_compiler_test.cpp
   tests/upload_budget_test.cpp
+  tests/device_limits_test.cpp
+  tests/error_scope_stack_test.cpp
   src/shims/font_registry.cpp
   src/shims/inflate.cpp
   src/shims/audio_decode.cpp
@@ -392,6 +397,8 @@ add_executable(cortex_host_tests
   src/physics/raycast/raycast_world.cpp
   src/webgpu/enums.cpp
   src/webgpu/underwater_params.cpp
+  src/webgpu/device_limits.cpp
+  src/webgpu/error_scope_stack.cpp
   src/webgpu/upload_budget.cpp
   src/core/crash_handler.cpp
   src/core/relaunch.cpp

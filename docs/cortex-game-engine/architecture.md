@@ -1597,11 +1597,21 @@ Substitui o `three` no desenho do export **por objeto**, a caminho de 0 recusas 
   que desvia pelo normal perturbado) e cor de vértice. Recusa mapas metal/rough diferentes,
   atributo `tangent`, `flatShading` e mapas de specular. O **terreno pintado** (`Terrain` → `buildTerrainSplatMaterial`) é desenhado pelo material do jogo `terrainSplat` (SPEC-0662): o `standard` com a cor difusa trocada pelo blend do splat (`standardWgsl(variant, extras)`); splat, camadas e tiling são lidos dos nós TSL guardados num `WeakMap`, nunca no `userData`. Os campos PBR opt-in da SPEC-0780 (normal, ARM, normalRough, rugosidade, anti-ladrilho) viram features da variante; sem eles o WGSL é o de antes, byte a byte. Recusas temporárias do `lambert` (emissivo não
   preto, instanciado, `receiveShadow`): ver o backlog do PRD-0466. O bloco
-  `frame/lights.ts` é um UBO por quadro com sol + hemisfério + até 8 spots (o que a `DynamicLighting`
+  `frame/lights.ts` é um UBO por quadro com sol + hemisfério + até 8 luzes pontuais (o que a `DynamicLighting`
   do `three` dá aos shaders). **Armadilha**: o `beginFrame` roda antes de o `three` coletar as luzes
   do quadro (`renderList.pushLight` na projeção), então o bloco varre a cena só quando a raiz muda e
-  filtra visibilidade/camadas por quadro; luz que os modelos não reproduzem (pontual, ambiente,
-  spot com sombra, `scene.environment`) faz os modelos recusarem (`lightsRefusal()`).
+  filtra visibilidade/camadas por quadro; luz que os modelos não reproduzem (ambiente, spot/ponto com
+  sombra, spots + pontos > 8, `scene.environment` sem dobra) faz os modelos recusarem (`lightsRefusal()`).
+  `PointLight` ocupa um slot de spot com cone aberto (`(-2, -1.5)`: o `smoothstep` dá 1 exato; mesma
+  atenuação do `PointLightDataNode`), sem mudar o WGSL (SPEC-0784). Luz com `intensity <= 0` não ocupa
+  slot nem recusa (o clarão do tiro). **Environment aproximado (opt-in, ADR-0785/SPEC-0786)**:
+  `Skybox.fromHDRI(..., { nativeApproximation: true })` calcula na carga a dobra SH L1 (eixo Y) do
+  equiretangular (`scene/NativeEnvironmentFold.ts`) e a grava no `userData['cortexNativeEnvironment']` da
+  textura do environment (a PMREM não tem pixels em CPU); o bloco soma `dobra × environmentIntensity` ao
+  hemisfério (cria um para cima se faltar) e o `standard` ganha a feature `envSpecular` (especular borrado
+  lido do hemisfério na direção refletida × `EnvironmentBRDF`). Sem a opção, nada muda. O `standard` também
+  desenha `aoMap` (SPEC-0787: canal R, `aoMapIntensity`, mesmo UV; multiplica só a luz indireta, com a
+  oclusão especular do three); o classificador só vira `aoMap` em feature quando o modelo é `standard`.
 - **`outdoorLighting` no host (ADR-0644, SPEC-0645)**: com `__cortexBloom` + `nativeRendererRequested()`, o preset
   não liga ACES no three (vai pro composite do host: `enableNativeToneMapping` em `core/nativePostFX.ts`, e o
   `Renderer.render` passa a desenhar na RT HDR e entregar ao `__cortexSceneHdr`, como o `PostFX` nativo) e soma

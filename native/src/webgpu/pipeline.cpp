@@ -8,6 +8,7 @@
 #include "../napi/napi_util.h"
 #include "enums.h"
 #include "internal.h"
+#include "pipeline_fallback.h"
 
 namespace webgpu {
 namespace {
@@ -292,7 +293,9 @@ napi_value deviceCreateRenderPipeline(napi_env env, napi_callback_info info) {
     desc.depthStencil = &depthStencil;
   parseMultisampleState(env, args[0], &desc);
 
-  WGPURenderPipeline pipeline = wgpuDeviceCreateRenderPipeline(device, &desc);
+  // Inválido (ex.: binding acima do limite) vira pipeline que não desenha, em vez
+  // de invalidar o encoder e derrubar o host no submit (SPEC-0783).
+  WGPURenderPipeline pipeline = createRenderPipelineOrSafe(device, desc);
   countCreatedPipeline();  // SPEC-0252: e a criacao, nao o setPipeline, que denuncia compilacao no frame
   return makePipelineObject(env, pipeline);
 }

@@ -8,4 +8,4 @@
 
 > **BackgroundNode** = `z.infer`\<*typeof* `backgroundNode`\>
 
-Defined in: src/scene/SceneDefinition.ts:366
+Defined in: src/scene/SceneDefinition.ts:368

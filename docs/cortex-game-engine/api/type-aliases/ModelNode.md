@@ -8,4 +8,4 @@
 
 > **ModelNode** = `z.infer`\<*typeof* `modelNode`\>
 
-Defined in: src/scene/SceneDefinition.ts:354
+Defined in: src/scene/SceneDefinition.ts:356
