@@ -25,6 +25,8 @@ three e não tinha o defeito). Duas causas no WGSL do host:
   reconstrói normal pela profundidade sem G-buffer).
 - **Viés fixo** (2,5% do raio). O erro da profundidade cresce com a distância, e longe o próprio chão passava do viés.
   Agora o viés é `AO_BIAS · raio + AO_DEPTH_BIAS · |z|`, com `AO_DEPTH_BIAS = 0,002` (2 mm por metro).
+- **Amostras fora da tela** (SPEC-0802): perto da câmera elas liam a profundidade presa na borda e contavam como
+  ocultas; uma faixa escura de chão andava com o jogador. Agora são ignoradas.
 
 ## Teste
 
