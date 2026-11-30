@@ -47,7 +47,18 @@ struct Consultas {
   AlphaClipPresence alphaClip;
   PositionFormatRefused positionRefused;
   void* userData;
+  WindPresence wind;
 };
+
+/**
+ * Deslocamento de vértice que o passe não reproduz: `positionNode` qualquer, ou o vento da engine
+ * (SPEC-0795) sem os parâmetros no host — nunca a sombra parada de uma árvore que balança.
+ */
+bool deslocamentoAusente(const SceneMirror& mirror, NodeIndex index, const Consultas& c) {
+  if (mirror.hasFlag(index, kNodePositionNode)) return true;
+  return mirror.hasFlag(index, kNodeWind) &&
+         (c.wind == nullptr || !c.wind(static_cast<int32_t>(index), c.userData));
+}
 
 /** Por que a geometria do caster não serve, ou {@link ShadowGateRefusal::kNone}. */
 ShadowGateRefusal motivoDaGeometria(const SceneMirror& mirror, NodeIndex index,
@@ -74,7 +85,7 @@ bool caiNoMotivo(const SceneMirror& mirror, NodeIndex index, ShadowGateRefusal r
       return instanciasAusentes(mirror, index, c.instances, userData);
     case ShadowGateRefusal::kMaterialArray: return mirror.hasFlag(index, kNodeMaterialArray);
     case ShadowGateRefusal::kAlphaClip: return recorteAusente(mirror, index, c.alphaClip, userData);
-    case ShadowGateRefusal::kPositionNode: return mirror.hasFlag(index, kNodePositionNode);
+    case ShadowGateRefusal::kPositionNode: return deslocamentoAusente(mirror, index, c);
     case ShadowGateRefusal::kGeometryMissing:
     case ShadowGateRefusal::kPositionNotFloat32x3:
       return motivoDaGeometria(mirror, index, c) == reason;
@@ -128,8 +139,8 @@ ShadowGateResult evaluateShadowPassGate(const SceneMirror& mirror,
                                         void* userData, InstancePresence instances,
                                         AlphaClipPresence alphaClip,
                                         std::vector<NodeIndex>* drawList,
-                                        PositionFormatRefused positionRefused) {
-  const Consultas consultas{presence, instances, alphaClip, positionRefused, userData};
+                                        PositionFormatRefused positionRefused, WindPresence wind) {
+  const Consultas consultas{presence, instances, alphaClip, positionRefused, userData, wind};
   ShadowGateResult r;
   r.totalCasters = static_cast<int32_t>(casters.size());
   if (drawList) {
@@ -173,7 +184,7 @@ ShadowGateResult evaluateShadowPassGate(const SceneMirror& mirror,
     if (recorteAusente(mirror, index, alphaClip, userData)) {
       refused = marcar(r, ShadowGateRefusal::kAlphaClip);
     }
-    if (mirror.hasFlag(index, kNodePositionNode)) {
+    if (deslocamentoAusente(mirror, index, consultas)) {
       refused = marcar(r, ShadowGateRefusal::kPositionNode);
     }
     const ShadowGateRefusal geometria = motivoDaGeometria(mirror, index, consultas);

@@ -276,6 +276,12 @@ enum NodeFlag : uint16_t {
   kNodeMainUnsupported = 1 << 12,
   /** Valor INICIAL de {@link kSyncFrustumCulled} (depois chega por frame). */
   kNodeMainFrustumCulled = 1 << 13,
+  /**
+   * Vento da engine (SPEC-0795): `InstancedMesh` cujo `positionNode` é a fórmula conhecida
+   * (`userData.cortexWind`), marcado no lugar de {@link kNodePositionNode}. O passe nativo o desenha
+   * com vento quando o host tem os parâmetros do nó; sem eles, o gate recusa como `position-node`.
+   */
+  kNodeWind = 1 << 14,
 };
 
 /** Bits de {@link SceneMirror::mainFrameFlags} — o estado do passe principal por frame. */

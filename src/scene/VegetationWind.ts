@@ -6,7 +6,9 @@
 import type { InstancedMesh, Material, Matrix4 } from 'three';
 import { float, fract, instanceIndex, max, positionGeometry, positionLocal, pow, sin, uniform, vec3 } from 'three/tsl';
 import { shaderTime } from '../render/native/ShaderClock.js';
-import { MAX_WIND_GUST, bumpWindVersion, windDirection, windFrequency, windGust } from '../render/native/WindGlobals.js';
+import {
+  MAX_WIND_GUST, bumpWindVersion, trackWindMaterial, windDirection, windFrequency, windGust,
+} from '../render/native/WindGlobals.js';
 import { WIND_MATERIAL_KEY, windScalar, type WindOps } from '../render/native/windFormula.js';
 
 /** Chave do `userData` que marca o material com vento e guarda os parâmetros dele ({@link WindMaterialParams}). */
@@ -91,6 +93,7 @@ export function windMaterial(original: Material, params: WindMaterialParams): Ma
   );
   material.userData[WIND_KEY] = { ...params };
   windState.set(material, { uniforms, original });
+  trackWindMaterial(1);
   return material;
 }
 
@@ -129,6 +132,7 @@ export function releaseWind(subs: readonly { mesh: InstancedMesh }[]): void {
     if (!state) continue;
     mesh.material = state.original;
     windState.delete(current);
+    trackWindMaterial(-1);
     current.dispose();
   }
   bumpWindVersion();

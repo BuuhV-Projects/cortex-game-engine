@@ -33,6 +33,18 @@ export const windFrequency = uniform(DEFAULT_WIND_FREQUENCY);
 export const windGust = uniform(DEFAULT_WIND_GUST);
 
 let version = 0;
+/** Materiais com vento vivos: zero = a sombra nativa não chama a ponte do vento (nenhuma chamada nova ao host). */
+let windMaterials = 0;
+
+/** Quantos materiais com vento existem agora. */
+export function windMaterialCount(): number {
+  return windMaterials;
+}
+
+/** Conta um material com vento criado (`+1`) ou liberado (`-1`). */
+export function trackWindMaterial(delta: number): void {
+  windMaterials = Math.max(0, windMaterials + delta);
+}
 
 /** Sobe a cada mudança das globais ou dos parâmetros de um nó: o renderer nativo reescreve o bloco de quem tem vento. */
 export function windVersion(): number {

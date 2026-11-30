@@ -1,7 +1,7 @@
 # SPEC-0795 - Vento na vegetação
 
 **Data:** 2026-11-30
-**Status:** aceito (navegador e passe principal nativo implementados; sombra nativa: ver a seção dela)
+**Status:** aceito (navegador, passe principal nativo e sombra nativa implementados; medição pendente)
 **Decisão:** ADR-0794
 
 ## Decisão
@@ -56,6 +56,9 @@
   variantes sem vento escrevem exatamente o de antes.
 - Variantes de pipeline instanciadas com vento (± recorte alfa), com o texto WGSL da fórmula colado
   (`SHADOW_WIND_INPUTS`); um teste confere que o texto colado é o que a fórmula gera.
+- Limite conhecido: a contagem de materiais com vento só desce no `setWind(null)`/`dispose` da `Vegetation`; uma
+  vegetação com vento descartada sem `dispose` mantém o sync mandando as globais por quadro (sem nó, sem desenho).
+- O espelho troca de geração (cena nova): o host limpa o store e o sync recomeça do zero.
 
 ## Teste
 

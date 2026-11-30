@@ -32,6 +32,7 @@
 #include "alpha_clip_store.h"
 #include "shadow_math.h"
 #include "shadow_pass_status.h"
+#include "wind_store.h"
 
 struct HostGpu;
 
@@ -71,6 +72,11 @@ struct ShadowDrawItem {
    * Com ele o caster vai para a variante com fragmento que descarta pela textura.
    */
   const AlphaClipEntry* alphaClip = nullptr;
+  /**
+   * Vento do nó (SPEC-0795), do `WindStore`; `nullptr` = sem vento. Só vale com `instanceBuffer`:
+   * o caster vai para a variante instanciada com vento.
+   */
+  const WindParams* wind = nullptr;
 };
 
 /**

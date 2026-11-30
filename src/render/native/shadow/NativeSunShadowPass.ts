@@ -28,6 +28,7 @@ import { activeSceneMirror } from '../../../core/NativeSceneMirror.js';
 import { CasterGeometryRegistry } from '../../CasterGeometryRegistry.js';
 import { shadowSourceFor } from '../../ShadowGeometrySource.js';
 import { ShadowAlphaClipSync } from '../../ShadowAlphaClipSync.js';
+import { ShadowWindSync } from '../../ShadowWindSync.js';
 import { parityFreezeSeconds } from '../../MainPassArm.js';
 import { queryFlagRequested } from '../../TransformOnlyRefresh.js';
 import { traceSunShadowDrawn, traceSunShadowHandedBack } from '../../../core/perfTrace/traceCounters.js';
@@ -91,6 +92,8 @@ export class NativeSunShadowPass {
   private readonly _registry = new CasterGeometryRegistry();
   /** Alpha-clip casters' texture + UV on the host (SPEC-0642). */
   private readonly _alphaClip = new ShadowAlphaClipSync();
+  /** Vento da vegetação (SPEC-0795): sem material com vento, nenhuma chamada. */
+  private readonly _wind = new ShadowWindSync();
   private readonly _viewProj = new Matrix4();
   private readonly _matrices = new Float64Array(PASS_MATRIX_FLOATS);
   /** This pass took an `autoUpdate` shadow over: it redraws every frame. */
@@ -155,6 +158,7 @@ export class NativeSunShadowPass {
     const source = shadowSourceFor(backend);
     this._registry.atualizar(scene, backend, mirror.drainNewGeometries(), source);
     this._alphaClip.sync(mirror, backend, source);
+    this._wind.sync(mirror);
     shadow.updateMatrices(light);
     const cam = shadow.camera;
     this._viewProj.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);

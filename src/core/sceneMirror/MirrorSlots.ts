@@ -120,6 +120,11 @@ export abstract class MirrorSlots implements MirrorSink, LayersSink {
     return this._recorteAlfa;
   }
 
+  /** `InstancedMesh` espelhados — de onde o `ShadowWindSync` lê quem tem vento (SPEC-0795). */
+  get instancedNodes(): ReadonlyMap<Object3D, unknown> {
+    return this._instanciados;
+  }
+
   /** Avisa quando um nó com recorte alfa sai do espelho (`removeSubtree`); devolve o `off`. */
   onAlphaClipRemoved(ouvinte: (objeto: Object3D) => void): () => void {
     this._ouvintesDoRecorte.add(ouvinte);

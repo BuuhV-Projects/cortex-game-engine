@@ -24,7 +24,9 @@ Alternativas:
 continua recusando `positionNode` comum), o núcleo WGSL ganha a feature `wind` (deslocamento no espaço local antes da
 instância, peso pela altura do vértice, fase pela translação da instância, tempo do `shaderTime`), e a sombra nativa
 ganha um flag no espelho e variantes de pipeline com o mesmo deslocamento, com os parâmetros nos floats de preenchimento
-do uniforme de 256 B do caster. Globais (direção, rajada) num bloco de quadro; amplitude por nó.
+do uniforme de 256 B do caster. Amplitude por nó. As globais (direção, frequência, rajada) não ganharam bloco de
+quadro: vão no bloco do objeto (passe principal) e no uniforme do caster (sombra), porque um bloco novo no grupo 1 ou
+um bloco de vista maior mudaria o WGSL e as chamadas de quem não usa vento (detalhes na SPEC-0795).
 
 ## Consequências
 

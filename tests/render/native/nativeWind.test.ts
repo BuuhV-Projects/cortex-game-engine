@@ -32,7 +32,7 @@ const WIND_OBJECT_BYTES = 144;
 
 function windMesh(): InstancedMesh {
   const material = new MeshStandardMaterial();
-  (material as MeshStandardMaterial & { positionNode: unknown }).positionNode = { isNode: true };
+  (material as unknown as { positionNode: unknown }).positionNode = { isNode: true };
   material.userData[WIND_MATERIAL_KEY] = { ...PARAMS };
   return new InstancedMesh(new BoxGeometry(), material, 3);
 }
@@ -99,7 +99,7 @@ describe('vento no passe principal nativo (SPEC-0795)', () => {
     expect(c.kind).toBe('covered');
     expect(c.kind === 'covered' && c.features).toContain('wind');
     const plain = new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial(), 1);
-    (plain.material as MeshStandardMaterial & { positionNode: unknown }).positionNode = { isNode: true };
+    (plain.material as unknown as { positionNode: unknown }).positionNode = { isNode: true };
     expect(classifyDrawable(plain, plain.material)).toEqual({ kind: 'refused', reason: 'node:positionNode' });
     const single = new Mesh(new BoxGeometry(), wind.material);
     expect(classifyDrawable(single, single.material)).toEqual({ kind: 'refused', reason: 'wind:notInstanced' });
