@@ -6,17 +6,14 @@ import {
   Matrix4,
   Vector3,
   Box3,
-  CylinderGeometry,
-  ConeGeometry,
-  PlaneGeometry,
-  MeshStandardMaterial,
-  DoubleSide,
-  Color,
   type BufferGeometry,
   type Material,
 } from 'three';
 import { writeInstanceMatrices, type VegetationSub } from './vegetationMatrices.js';
 import { applyWind, releaseWind, sanitizeWind, windMargin, type VegetationWind } from './VegetationWind.js';
+import {
+  VEGETATION_CULL_STEP, compactVisible, registerDistanceCull, sanitizeCull, unregisterDistanceCull, type VegetationCull,
+} from './vegetationCull.js';
 
 /**
  * Uma instância espalhada: posição (XZ no terreno, Y = chão), rotação em Y (radianos)
@@ -106,6 +103,12 @@ export class Vegetation {
   private _version = 0;
   /** Vento ligado (SPEC-0795); `null` = desligado, o material é o do modelo. */
   private wind: VegetationWind | null = null;
+  /** Corte por distância (SPEC-0806); `null` = desenha todas. */
+  private cull: Required<VegetationCull> | null = null;
+  /** Onde a câmera estava no último corte (`NaN` = ainda não veio posição: desenha todas). */
+  private cullX = Number.NaN;
+  private cullZ = Number.NaN;
+  private cullBuf: Float32Array | null = null;
 
   /** `capacity` = máximo de instâncias (buffer pré-alocado). Default 8192. */
   constructor(source: Object3D, capacity = 8192) {
@@ -395,10 +398,13 @@ export class Vegetation {
       if (mesh.boundingSphere) mesh.boundingSphere.makeEmpty();
     }
     writeInstanceMatrices(this.subs, this.data, this.hidden, 0, n, windMargin(this.wind));
+    // com corte ligado, a escrita inteira deu a esfera do conjunto; agora desenha só as próximas
+    if (this.cull && !Number.isNaN(this.cullX)) this.applyCull();
   }
 
   /** Reescreve as instâncias `[from, to)` e sobe só a faixa; a esfera cresce para cobri-las (SPEC-0675). */
   private syncRange(from: number, to: number): void {
+    if (this.cull && !Number.isNaN(this.cullX)) return this.sync(); // a compactação muda os índices
     this._version++; // escrita por faixa também muda as instâncias (SPEC-0674)
     for (const { mesh } of this.subs) {
       mesh.count = this.instanceCount;
@@ -407,44 +413,58 @@ export class Vegetation {
     writeInstanceMatrices(this.subs, this.data, this.hidden, from, to - from, windMargin(this.wind));
   }
 
+  /**
+   * **Corte por distância** (SPEC-0806, ADR-0805): só as instâncias a menos de `distance` m (XZ) da câmera são
+   * desenhadas, encolhendo na faixa `fade` antes da borda. A posição vem de {@link updateDistanceCull} (ou do
+   * `VegetationCullSystem`); antes dela, tudo é desenhado. `null` volta a desenhar todas. As instâncias não mudam.
+   *
+   * @example
+   * veg.setDistanceCull({ distance: 25, fade: 6 })
+   */
+  setDistanceCull(cull: VegetationCull | null): void {
+    this.cull = sanitizeCull(cull);
+    if (this.cull) registerDistanceCull(this);
+    else unregisterDistanceCull(this);
+    this.sync();
+  }
+
+  /** O corte atual, ou `null` (desenha todas). */
+  get distanceCull(): Readonly<VegetationCull> | null {
+    return this.cull;
+  }
+
+  /** Posição da câmera: refaz o corte se ela andou mais de {@link VEGETATION_CULL_STEP} desde o último. */
+  updateDistanceCull(x: number, _y: number, z: number): void {
+    if (!this.cull) return;
+    const dx = x - this.cullX;
+    const dz = z - this.cullZ;
+    if (dx * dx + dz * dz < VEGETATION_CULL_STEP * VEGETATION_CULL_STEP) return; // NaN cai fora: primeira vez refaz
+    this.cullX = x;
+    this.cullZ = z;
+    this.applyCull();
+  }
+
+  /** Desenha só as instâncias próximas (a esfera de frustum fica a do conjunto: a escrita só a cresce). */
+  private applyCull(): void {
+    const cull = this.cull!;
+    const need = this.instanceCount * FLOATS_PER_INSTANCE;
+    if (!this.cullBuf || this.cullBuf.length < need) this.cullBuf = new Float32Array(need);
+    const n = compactVisible(this.data, this.instanceCount, this.hidden, this.cullX, this.cullZ, cull, this.cullBuf);
+    for (const { mesh } of this.subs) {
+      mesh.count = n;
+      mesh.instanceMatrix.clearUpdateRanges();
+      if (n > 0) mesh.instanceMatrix.addUpdateRange(0, n * MATRIX_FLOATS);
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    writeInstanceMatrices(this.subs, this.cullBuf, null, 0, n, windMargin(this.wind));
+  }
+
   /** Libera as geometrias/materiais das instâncias. */
   dispose(): void {
+    unregisterDistanceCull(this);
     if (this.wind) releaseWind(this.subs);
     for (const { mesh } of this.subs) mesh.dispose();
   }
 }
 
-/**
- * Modelo **placeholder** procedural de vegetação (até ter `.glb` reais). `tree` = tronco
- * (cilindro marrom) + copa (cone verde); `grass` = dois quads cruzados verdes. Centrado
- * na base (Y=0 no chão) pra assentar no terreno. Troque por um `.glb` quando tiver arte.
- */
-export function makePlaceholderVegetation(kind: 'tree' | 'grass' = 'tree'): Object3D {
-  const root = new Group();
-  if (kind === 'grass') {
-    const mat = new MeshStandardMaterial({ color: new Color(0x5a8f3c), side: DoubleSide, roughness: 1, metalness: 0 });
-    const geo = new PlaneGeometry(0.8, 0.8);
-    for (let k = 0; k < 2; k++) {
-      const blade = new Mesh(geo, mat);
-      blade.position.y = 0.4;
-      blade.rotation.y = (k * Math.PI) / 2;
-      root.add(blade);
-    }
-    return root;
-  }
-  // Árvore: tronco + copa.
-  const trunk = new Mesh(
-    new CylinderGeometry(0.18, 0.26, 2, 8),
-    new MeshStandardMaterial({ color: new Color(0x6b4a2b), roughness: 1, metalness: 0 }),
-  );
-  trunk.position.y = 1;
-  trunk.castShadow = true;
-  const crown = new Mesh(
-    new ConeGeometry(1.3, 3, 9),
-    new MeshStandardMaterial({ color: new Color(0x3f7d3a), roughness: 1, metalness: 0 }),
-  );
-  crown.position.y = 3.2;
-  crown.castShadow = true;
-  root.add(trunk, crown);
-  return root;
-}
+export { makePlaceholderVegetation } from './vegetationPlaceholder.js';
