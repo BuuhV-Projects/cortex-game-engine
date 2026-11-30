@@ -1,0 +1,94 @@
+/**
+ * Corte por distância da vegetação (SPEC-0806, ADR-0805): a compactação das instâncias próximas da câmera e o registro
+ * das vegetações com corte ligado. Puro (sem three); a {@link Vegetation} escreve as matrizes do que sair daqui.
+ */
+
+/** Corte por distância de um nó de vegetação. */
+export interface VegetationCull {
+  /** Distância horizontal (m) da câmera até a instância a partir da qual ela some. */
+  distance: number;
+  /** Faixa (m) antes da borda em que a instância encolhe de 1 a 0. @default 0 (corte seco) */
+  fade?: number;
+}
+
+/** Quanto a câmera precisa andar (m) para a vegetação refazer o corte. */
+export const VEGETATION_CULL_STEP = 0.5;
+/** Números por instância no formato plano (`[x,y,z,rotY,scale]`). */
+const STRIDE = 5;
+const SCALE = 4;
+
+/** Corte válido (distância > 0 e finita; `fade` entre 0 e a distância) ou `null` (desligado). */
+export function sanitizeCull(cull: VegetationCull | null | undefined): Required<VegetationCull> | null {
+  if (!cull || !Number.isFinite(cull.distance) || cull.distance <= 0) return null;
+  const fade = Number.isFinite(cull.fade) ? Math.min(Math.max(cull.fade ?? 0, 0), cull.distance) : 0;
+  return { distance: cull.distance, fade };
+}
+
+/**
+ * Copia para `out`, na ordem original, as instâncias de `data` a menos de `cull.distance` (XZ) de `(x, z)`, com a
+ * escala multiplicada pelo encolhimento da borda; pula as escondidas (`hidden[i] = 1`). Devolve quantas copiou.
+ */
+export function compactVisible(
+  data: ArrayLike<number>,
+  count: number,
+  hidden: Uint8Array | null,
+  x: number,
+  z: number,
+  cull: Required<VegetationCull>,
+  out: Float32Array,
+): number {
+  const far2 = cull.distance * cull.distance;
+  const fadeStart = cull.distance - cull.fade;
+  let n = 0;
+  for (let i = 0; i < count; i++) {
+    if (hidden && hidden[i]) continue;
+    const b = i * STRIDE;
+    const dx = data[b]! - x;
+    const dz = data[b + 2]! - z;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= far2) continue;
+    let f = 1;
+    if (cull.fade > 0) {
+      const d = Math.sqrt(d2);
+      if (d > fadeStart) f = (cull.distance - d) / cull.fade;
+    }
+    if (f <= 0) continue;
+    const o = n * STRIDE;
+    for (let k = 0; k < STRIDE; k++) out[o + k] = data[b + k]!;
+    out[o + SCALE] = data[b + SCALE]! * f;
+    n++;
+  }
+  return n;
+}
+
+/** Quem recebe a posição da câmera (a {@link Vegetation} com corte ligado). */
+export interface DistanceCulled {
+  updateDistanceCull(x: number, y: number, z: number): void;
+}
+
+const culled = new Set<DistanceCulled>();
+
+/** Entra no registro (corte ligado). */
+export function registerDistanceCull(v: DistanceCulled): void {
+  culled.add(v);
+}
+
+/** Sai do registro (corte desligado ou `dispose`). */
+export function unregisterDistanceCull(v: DistanceCulled): void {
+  culled.delete(v);
+}
+
+/** Vegetações com corte ligado agora (para testes e diagnóstico). */
+export function distanceCulledCount(): number {
+  return culled.size;
+}
+
+/**
+ * Passa a posição da câmera a todas as vegetações com corte ligado. Custo zero sem nenhuma.
+ *
+ * @example
+ * updateVegetationCulls(camera.getWorldPosition(tmp))
+ */
+export function updateVegetationCulls(position: { x: number; y: number; z: number }): void {
+  for (const v of culled) v.updateDistanceCull(position.x, position.y, position.z);
+}
