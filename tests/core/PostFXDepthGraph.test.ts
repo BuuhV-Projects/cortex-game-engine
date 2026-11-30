@@ -79,7 +79,7 @@ import { PostFX, type PostFXOptions } from '../../src/core/PostFX.js';
 import { UnderwaterPass } from '../../src/core/UnderwaterPass.js';
 import { FakeRenderPipeline } from './underwaterTslMock.mjs';
 import { createHeightFogUniforms, writeHeightFogUniforms } from '../../src/core/postfx/heightFogNode.js';
-import { DepthEffects } from '../../src/core/postfx/effects.js';
+import { DepthEffects, applySunShafts } from '../../src/core/postfx/effects.js';
 import { createSunShaftsUniforms, writeSunShaftsUniforms } from '../../src/core/postfx/sunShaftsNode.js';
 
 const scene = new THREE.Scene();
@@ -157,8 +157,13 @@ describe('PostFX: grafo com efeitos de profundidade', () => {
     expect(u.center.value.toArray()).toEqual([0.3, 0.2]);
     expect(u.intensity.value).toBe(1);
     expect(u.count.value).toBe(48);
+    expect(u.maxLuminance.value).toBe(0);
     writeSunShaftsUniforms(u, fx.sunShafts!, { u: 0.5, v: 0.5, fade: 0 });
     expect(u.intensity.value).toBe(0);
+    // teto da luminância (SPEC-0803) acompanha o estado vivo
+    applySunShafts(fx.sunShafts!, { maxLuminance: 4 });
+    writeSunShaftsUniforms(u, fx.sunShafts!, { u: 0.5, v: 0.5, fade: 1 });
+    expect(u.maxLuminance.value).toBe(4);
   });
 
   it('uniforms da neblina seguem o estado vivo e a direção do astro', () => {
