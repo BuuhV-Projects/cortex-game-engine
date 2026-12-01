@@ -6,7 +6,7 @@ import type { ColorRepresentation, Material, Mesh } from 'three';
 import { createWaterSurfaceMaterial } from './WaterSurfaceMaterial.js';
 import { applyWaterFlow, type FlowPoint } from './waterFlow.js';
 import { NATIVE_MATERIAL_KEY } from '../render/native/RendererClassifier.js';
-import { WATER_SURFACE_MATERIAL } from '../render/native/models/waterSurface.js';
+import { WATER_FLOW_ATTRIBUTE, WATER_SURFACE_MATERIAL } from '../render/native/models/waterSurface.js';
 
 /** Material de água por objeto (data-driven; ver `WaterSurfaceOptions` para cada campo). */
 export interface WaterMaterialConfig {
@@ -51,7 +51,10 @@ export function buildWaterMaterial(config: WaterMaterialConfig): Material {
  */
 export function releaseWaterMesh(mesh: Mesh): void {
   const material = mesh.material as Material;
-  if (material?.userData?.[NATIVE_MATERIAL_KEY] === WATER_SURFACE_MATERIAL) delete mesh.userData[WATER_USER_DATA];
+  if (material?.userData?.[NATIVE_MATERIAL_KEY] !== WATER_SURFACE_MATERIAL) return;
+  delete mesh.userData[WATER_USER_DATA];
+  // o traçado só serve ao material da água: sem ele, o atributo é peso morto no buffer
+  if (mesh.geometry.getAttribute(WATER_FLOW_ATTRIBUTE)) mesh.geometry.deleteAttribute(WATER_FLOW_ATTRIBUTE);
 }
 
 /** Prepara a malha para a água: marca e, com traçado, grava a correnteza na geometria. */

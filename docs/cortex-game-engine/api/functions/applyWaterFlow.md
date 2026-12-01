@@ -8,9 +8,11 @@
 
 > **applyWaterFlow**(`geometry`, `path`): `void`
 
-Defined in: src/scene/waterFlow.ts:76
+Defined in: src/scene/waterFlow.ts:78
 
-Grava `waterFlow` na geometria (espaço local da malha) a partir do traçado `path`.
+Grava `waterFlow` na geometria (espaço local da malha) a partir do traçado `path`: uma vez, ao aplicar o material,
+nunca por quadro. Custo O(vértices × segmentos): a lâmina do rio (centenas de vértices, dezenas de segmentos) leva
+frações de ms. Para malha densa com traçado longo, indexar os segmentos numa grade XZ antes da projeção.
 
 ## Parameters
 

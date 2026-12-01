@@ -8,7 +8,7 @@
 
 > **prepareWaterMesh**(`mesh`, `config`): `void`
 
-Defined in: src/scene/waterMaterialConfig.ts:58
+Defined in: src/scene/waterMaterialConfig.ts:61
 
 Prepara a malha para a água: marca e, com traçado, grava a correnteza na geometria.
 

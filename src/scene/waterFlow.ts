@@ -68,7 +68,9 @@ function directionAt(segments: Segment[], k: number, along: number): [number, nu
 }
 
 /**
- * Grava `waterFlow` na geometria (espaço local da malha) a partir do traçado `path`.
+ * Grava `waterFlow` na geometria (espaço local da malha) a partir do traçado `path`: uma vez, ao aplicar o material,
+ * nunca por quadro. Custo O(vértices × segmentos): a lâmina do rio (centenas de vértices, dezenas de segmentos) leva
+ * frações de ms. Para malha densa com traçado longo, indexar os segmentos numa grade XZ antes da projeção.
  *
  * @param geometry - A malha da lâmina d'água.
  * @param path - Pontos [x, z] do eixo, da nascente para a foz (2 ou mais).
