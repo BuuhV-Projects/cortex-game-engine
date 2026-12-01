@@ -1003,13 +1003,14 @@ As instâncias não mudam (colisão, editor e estrada veem todas); a sombra segu
 ```
 ```ts
 import { VegetationCullSystem } from 'cortex-game-engine';
-game.world.addSystem(new VegetationCullSystem(game.camera)); // passa a posição da câmera a cada tick
+// passa a posição da câmera a cada tick; com a cena, liga sozinho o `cull` dos nós
+game.world.addSystem(new VegetationCullSystem(game.camera, game.scene.getThreeScene()));
 // ou seguindo a câmera que desenha o quadro (editor F2, inspeção):
 game.world.addSystem(new VegetationCullSystem(() => (game.inspect.active ? game.inspect.camera : game.renderCamera)));
 veg.setDistanceCull({ distance: 25, fade: 6 }); // ou por código; null desliga
 ```
 Catálogo: `VegetationCull`, `Vegetation.setDistanceCull`, `Vegetation.distanceCull`, `Vegetation.updateDistanceCull`,
-`updateVegetationCulls`, `VEGETATION_CULL_STEP` (0,5 m: a câmera anda isso antes de refazer), `VegetationCullSystem`.
+`updateVegetationCulls`, `applyVegetationCulls` (liga o `cull` dos nós montados), `VEGETATION_CULL_STEP` (0,5 m: a câmera anda isso antes de refazer), `VegetationCullSystem`.
 
 ### Vento na vegetação — SPEC-0795 / ADR-0794
 
