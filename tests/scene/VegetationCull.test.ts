@@ -3,7 +3,7 @@
  * encolhimento na borda; as instâncias em si não mudam.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { BoxGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import { BoxGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Raycaster, Vector3 } from 'three';
 import { Vegetation } from '../../src/scene/Vegetation.js';
 import { applyVegetationCulls, compactVisible, distanceCulledCount, sanitizeCull, updateVegetationCulls } from '../../src/scene/vegetationCull.js';
 import { VegetationCullSystem } from '../../src/systems/VegetationCullSystem.js';
@@ -72,6 +72,30 @@ describe('corte por distância da vegetação', () => {
     expect(mesh(veg).count).toBe(2);
     veg.setInstances([0, 0, 0, 0, 1, 5, 0, 0, 0, 1, 8, 0, 0, 0, 1, 40, 0, 0, 0, 1]);
     expect(mesh(veg).count).toBe(3);
+  });
+
+  it('escrita por faixa com corte não reescreve tudo: recompacta no próximo tick, mesmo parado', () => {
+    const veg = row(6);
+    veg.setDistanceCull({ distance: 15 });
+    veg.updateDistanceCull(0, 0, 0);
+    expect(mesh(veg).count).toBe(2);
+    veg.writeInstances(5, [5, 0, 0, 0, 1]); // a de x = 50 vem para x = 5
+    expect(mesh(veg).count).toBe(2);
+    veg.updateDistanceCull(0, 0, 0);
+    expect(mesh(veg).count).toBe(3);
+    expect(drawn(veg, 2).x).toBe(5);
+  });
+
+  it('o clique (raycast) devolve o índice da instância em data, não o desenhado', () => {
+    const veg = row(6);
+    veg.setDistanceCull({ distance: 15 });
+    veg.updateDistanceCull(40, 0, 0); // desenha x = 30, 40, 50 (índices 3, 4, 5) nas posições 0, 1, 2
+    veg.group.updateMatrixWorld(true);
+    const ray = new Raycaster(new Vector3(50, 5, 0), new Vector3(0, -1, 0));
+    expect(ray.intersectObject(veg.group, true)[0]?.instanceId).toBe(5);
+    veg.setDistanceCull(null);
+    veg.group.updateMatrixWorld(true);
+    expect(ray.intersectObject(veg.group, true)[0]?.instanceId).toBe(5);
   });
 
   it('null volta a desenhar todas e sai do registro', () => {
