@@ -995,7 +995,9 @@ quase nunca sai de vista.
 
 Mata densa sem LOD: só as instâncias a menos de `distance` m (XZ) da câmera são desenhadas, e as da faixa `fade` antes
 da borda encolhem até sumir. Opcional por nó; precisa do `VegetationCullSystem` no jogo (sem ele, desenha tudo).
-As instâncias não mudam (colisão, editor e estrada veem todas); a sombra segue o mesmo corte.
+As instâncias não mudam (colisão, editor e estrada veem todas); a sombra segue o mesmo corte. `near` é o raio interno:
+dois nós da mesma espécie (o completo com `distance: 60`, um low-poly com `near: 60, distance: 250`) fazem um LOD por
+distância sem a árvore crescer — use `fade` só em forração baixa (capim, samambaia), onde o encolhimento não aparece.
 
 ```jsonc
 { "type": "vegetation", "id": "capim", "model": "assets/vegetation/capim.glb", "kind": "grass",
