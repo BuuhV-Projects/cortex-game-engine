@@ -216,6 +216,8 @@ export class PostFX {
 
     const scenePass = pass(scene.getThreeScene(), camera);
     this._scenePass = scenePass;
+    // água de tela já pedida (SPEC-0812): a profundidade nasce copiável, sem recriar a textura depois do 1º render
+    if (sceneCopy.requested) this._copyableDepth();
     // Acumulador do grafo de nós TSL: dinâmico por natureza (o "tipo" do nó muda
     // a cada efeito). A tipagem estrita do TSL não cobre uma cadeia mutável, então
     // usamos `any` localmente — a API pública do PostFX continua tipada.

@@ -68,7 +68,7 @@ postfx.render();
 
 > **get** **bloom**(): `BloomNode` \| `null`
 
-Defined in: src/core/PostFX.ts:365
+Defined in: src/core/PostFX.ts:367
 
 Nó de bloom (ou `null` se desligado), pra ajuste em runtime:
 `postfx.bloom?.strength.value = 1.2`.
@@ -83,7 +83,7 @@ Nó de bloom (ou `null` se desligado), pra ajuste em runtime:
 
 > **dispose**(): `void`
 
-Defined in: src/core/PostFX.ts:383
+Defined in: src/core/PostFX.ts:385
 
 Libera os recursos GPU do pipeline.
 
@@ -97,7 +97,7 @@ Libera os recursos GPU do pipeline.
 
 > **render**(): `void`
 
-Defined in: src/core/PostFX.ts:284
+Defined in: src/core/PostFX.ts:286
 
 #### Returns
 
@@ -109,7 +109,7 @@ Defined in: src/core/PostFX.ts:284
 
 > **setAO**(`partial`): `void`
 
-Defined in: src/core/PostFX.ts:347
+Defined in: src/core/PostFX.ts:349
 
 Ajusta a oclusão de ambiente ao vivo. Sem `ao` no construtor, não faz nada.
 
@@ -129,7 +129,7 @@ Ajusta a oclusão de ambiente ao vivo. Sem `ao` no construtor, não faz nada.
 
 > **setExposure**(`exposure`): `void`
 
-Defined in: src/core/PostFX.ts:374
+Defined in: src/core/PostFX.ts:376
 
 Troca a exposição do tone mapping em runtime (ex.: `TimeOfDay`, SPEC-0796). No browser o `renderOutput`
 lê a `toneMappingExposure` do renderer a cada quadro; no host a exposição mora no composite do C++, então a
@@ -151,7 +151,7 @@ config é reenviada — só se mudou e só enquanto este `PostFX` é o dono do h
 
 > **setHeightFog**(`partial`): `void`
 
-Defined in: src/core/PostFX.ts:352
+Defined in: src/core/PostFX.ts:354
 
 Ajusta a neblina de altura ao vivo. Sem `heightFog` no construtor, não faz nada.
 
@@ -171,7 +171,7 @@ Ajusta a neblina de altura ao vivo. Sem `heightFog` no construtor, não faz nada
 
 > **setSunShafts**(`partial`): `void`
 
-Defined in: src/core/PostFX.ts:357
+Defined in: src/core/PostFX.ts:359
 
 Ajusta os raios de sol/lua ao vivo. Sem `sunShafts` no construtor, não faz nada.
 

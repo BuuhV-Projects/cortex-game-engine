@@ -45,7 +45,9 @@ não reflete nada: crie o material já com a opção. `shoreFade` não depende d
   antes de o material gravar o bind group: a cópia, no meio do passe, não pode recriar a textura.
 - `sceneCopy.requested`: vira `true` (`request()`) quando nasce o primeiro material com a variante de tela, e não volta.
   O PostFX lê isso para pedir profundidade copiável. Sem o pedido, faz a chamada de antes:
-  - no navegador, o `depthTexture` do `pass()` vai para `FloatType`;
+  - no navegador, o `depthTexture` do `pass()` vai para `FloatType`: na criação do PostFX, se a água veio antes, ou no
+    render seguinte, se a água nasceu depois. Nesse caso o three recria a textura, conferido na bancada, e a cópia
+    passa a valer a partir do quadro seguinte;
   - no export, `renderSceneHDRFrame(..., withDepth)` passa a criar a RT com Depth32Float (SPEC-0790).
 
 ### Disparo da cópia
