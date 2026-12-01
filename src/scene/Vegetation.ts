@@ -12,7 +12,7 @@ import {
 import { writeInstanceMatrices, type VegetationSub } from './vegetationMatrices.js';
 import { applyWind, releaseWind, sanitizeWind, windMargin, type VegetationWind } from './VegetationWind.js';
 import {
-  VEGETATION_CULL_STEP, compactVisible, registerDistanceCull, sanitizeCull, unregisterDistanceCull, type VegetationCull,
+  VEGETATION_CULL_STEP, bumpVegetationGeneration, compactVisible, registerDistanceCull, sanitizeCull, unregisterDistanceCull, type VegetationCull,
 } from './vegetationCull.js';
 
 /**
@@ -109,8 +109,9 @@ export class Vegetation {
   private cullX = Number.NaN;
   private cullZ = Number.NaN;
   private cullBuf: Float32Array | null = null;
-  /** Índice original de cada instância desenhada com o corte aplicado (`null` = desenho na ordem de `data`). */
+  /** Índice original de cada instância desenhada; vale só com `cullApplied` (buffer reaproveitado entre escritas). */
   private cullIdx: Uint32Array | null = null;
+  private cullApplied = false;
   /** Instâncias mudaram por faixa com o corte ligado: refaz a compactação no próximo `updateDistanceCull`. */
   private cullDirty = false;
 
@@ -118,6 +119,7 @@ export class Vegetation {
   constructor(source: Object3D, capacity = 8192) {
     this.capacity = Math.max(1, capacity);
     this.buildFrom(source);
+    bumpVegetationGeneration(); // o `VegetationCullSystem` com raiz reaplica o `cull` dos nós
   }
 
   /** (Re)constrói as {@link InstancedMesh} a partir do `source` (modelo .glb ou placeholder). */
@@ -147,7 +149,7 @@ export class Vegetation {
       inst.raycast = (raycaster, hits) => {
         const first = hits.length;
         InstancedMesh.prototype.raycast.call(inst, raycaster, hits);
-        const idx = this.cullIdx;
+        const idx = this.cullApplied ? this.cullIdx : null;
         if (!idx) return;
         for (let k = first; k < hits.length; k++) {
           const id = hits[k]!.instanceId;
@@ -413,7 +415,7 @@ export class Vegetation {
       if (mesh.boundingSphere) mesh.boundingSphere.makeEmpty();
     }
     writeInstanceMatrices(this.subs, this.data, this.hidden, 0, n, windMargin(this.wind));
-    this.cullIdx = null;
+    this.cullApplied = false;
     // com corte ligado, a escrita inteira deu a esfera do conjunto; agora desenha só as próximas
     if (this.cull && !Number.isNaN(this.cullX)) this.applyCull();
   }
@@ -473,6 +475,7 @@ export class Vegetation {
     if (!this.cullBuf || this.cullBuf.length < need) this.cullBuf = new Float32Array(need);
     if (!this.cullIdx || this.cullIdx.length < this.instanceCount) this.cullIdx = new Uint32Array(this.capacity);
     this.cullDirty = false;
+    this.cullApplied = true;
     const n = compactVisible(this.data, this.instanceCount, this.hidden, this.cullX, this.cullZ, cull, this.cullBuf, this.cullIdx);
     for (const { mesh } of this.subs) {
       mesh.count = n;
@@ -486,6 +489,7 @@ export class Vegetation {
   /** Libera as geometrias/materiais das instâncias. */
   dispose(): void {
     unregisterDistanceCull(this);
+    bumpVegetationGeneration();
     if (this.wind) releaseWind(this.subs);
     for (const { mesh } of this.subs) mesh.dispose();
   }
