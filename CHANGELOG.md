@@ -1,3 +1,18 @@
+# [1.22.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.21.0...v1.22.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* **agua:** direção da correnteza levada ao mundo pela matriz do objeto ([a0ff7bb](https://github.com/BuuhV-Projects/cortex-game-engine/commit/a0ff7bbc0a6354f200a16b971b779f3e4e615bdc))
+* **agua:** sair da água remove o atributo waterFlow; custo do traçado documentado ([6c18a1e](https://github.com/BuuhV-Projects/cortex-game-engine/commit/6c18a1e4a45ff6b5dfed39266f6cac855710ec15))
+* **agua:** traçado do rio numa cópia própria da geometria ([7003f3d](https://github.com/BuuhV-Projects/cortex-game-engine/commit/7003f3dc44223ec2cbfc8a9052f42273154deb92))
+* **agua:** trocar realisticWater por outro preset tira a marca cortexWater ([bcdaa69](https://github.com/BuuhV-Projects/cortex-game-engine/commit/bcdaa697a93d29726658242da2486b91a8293008))
+
+
+### Features
+
+* **agua:** água Gerstner opt-in para oceano e rio (SPEC-0808) ([e2b32ca](https://github.com/BuuhV-Projects/cortex-game-engine/commit/e2b32ca728c61deee63d4bdc597afb9c00f5abda))
+
 # [1.21.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.20.0...v1.21.0) (2026-12-01)
 
 
