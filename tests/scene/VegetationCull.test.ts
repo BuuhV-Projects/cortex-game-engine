@@ -98,6 +98,14 @@ describe('corte por distância da vegetação', () => {
     expect(ray.intersectObject(veg.group, true)[0]?.instanceId).toBe(5);
   });
 
+  it('near: só desenha a partir do raio interno, sem encolher (LOD com dois nós)', () => {
+    const veg = row(6);
+    veg.setDistanceCull({ distance: 45, near: 15, fade: 5 });
+    veg.updateDistanceCull(0, 0, 0);
+    expect(mesh(veg).count).toBe(3); // x = 20, 30, 40 (0 e 10 dentro do raio, 50 fora)
+    expect([0, 1].map((i) => drawn(veg, i))).toEqual([{ x: 20, s: 1 }, { x: 30, s: 1 }]);
+  });
+
   it('null volta a desenhar todas e sai do registro', () => {
     const veg = row(6);
     veg.setDistanceCull({ distance: 15 });
@@ -158,10 +166,11 @@ describe('corte por distância da vegetação', () => {
   it('valida o corte: distância inválida desliga; fade vai para 0..distância', () => {
     expect(sanitizeCull({ distance: 0 })).toBeNull();
     expect(sanitizeCull({ distance: Number.NaN })).toBeNull();
-    expect(sanitizeCull({ distance: 10, fade: -2 })).toEqual({ distance: 10, fade: 0 });
-    expect(sanitizeCull({ distance: 10, fade: 30 })).toEqual({ distance: 10, fade: 10 });
+    expect(sanitizeCull({ distance: 10, fade: -2 })).toEqual({ distance: 10, fade: 0, near: 0 });
+    expect(sanitizeCull({ distance: 10, fade: 30 })).toEqual({ distance: 10, fade: 10, near: 0 });
+    expect(sanitizeCull({ distance: 10, near: 40 })?.near).toBe(10);
     const out = new Float32Array(10);
-    expect(compactVisible([0, 0, 0, 0, 1, 3, 0, 4, 0, 1], 2, null, 0, 0, { distance: 5, fade: 0 }, out)).toBe(1); // (3,4) = 5 m: fora
+    expect(compactVisible([0, 0, 0, 0, 1, 3, 0, 4, 0, 1], 2, null, 0, 0, { distance: 5, fade: 0, near: 0 }, out)).toBe(1); // (3,4) = 5 m: fora
   });
 
   it('o campo cull do nó vegetation liga o corte (applyVegetationCulls e o sistema com a raiz)', async () => {
@@ -174,7 +183,7 @@ describe('corte por distância da vegetação', () => {
     made.push(veg);
     expect(veg.distanceCull).toBeNull(); // o buildScene não liga sozinho
     expect(applyVegetationCulls(root)).toBe(1);
-    expect(veg.distanceCull).toEqual({ distance: 20, fade: 4 });
+    expect(veg.distanceCull).toEqual({ distance: 20, fade: 4, near: 0 });
     expect(applyVegetationCulls(root)).toBe(0); // mesmo corte: não refaz
     veg.setDistanceCull(null);
     const cam = new PerspectiveCamera();
