@@ -1535,7 +1535,6 @@ async function makeVegetation(node: Extract<SceneNode, { type: 'vegetation' }>):
   }
   const veg = new Vegetation(source, node.capacity ?? 8192);
   if (node.instances && node.instances.length) veg.setInstances(node.instances);
-  if (node.cull) veg.setDistanceCull(node.cull); // SPEC-0806: o VegetationCullSystem passa a câmera
   const ud = veg.group.userData as Record<string, unknown>;
   ud['cortexVegetation'] = veg;
   ud['cortexVegetationKind'] = node.kind ?? (node.model ? 'model' : 'tree');
