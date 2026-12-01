@@ -3,7 +3,7 @@
  * encolhimento na borda; as instâncias em si não mudam.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { BoxGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Raycaster, Vector3 } from 'three';
+import { BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Raycaster, Vector3 } from 'three';
 import { Vegetation } from '../../src/scene/Vegetation.js';
 import { applyVegetationCulls, compactVisible, distanceCulledCount, sanitizeCull, updateVegetationCulls } from '../../src/scene/vegetationCull.js';
 import { VegetationCullSystem } from '../../src/systems/VegetationCullSystem.js';
@@ -104,6 +104,24 @@ describe('corte por distância da vegetação', () => {
     veg.updateDistanceCull(0, 0, 0);
     expect(mesh(veg).count).toBe(3); // x = 20, 30, 40 (0 e 10 dentro do raio, 50 fora)
     expect([0, 1].map((i) => drawn(veg, i))).toEqual([{ x: 20, s: 1 }, { x: 30, s: 1 }]);
+  });
+
+  it('o sistema com raiz liga o cull de vegetação nova mesmo aninhada num grupo', () => {
+    const root = new Group();
+    const sys = new VegetationCullSystem(new PerspectiveCamera(), root);
+    sys.update([], 1 / 60);
+    const veg = row(3);
+    Object.assign(veg.group.userData, { cortexVegetation: veg, cortexNodeDef: { cull: { distance: 12 } } });
+    const group = new Group();
+    group.add(veg.group);
+    root.add(group); // a contagem de filhos da raiz muda só por causa do grupo; um 2º no mesmo grupo não a mudaria
+    sys.update([], 1 / 60);
+    expect(veg.distanceCull?.distance).toBe(12);
+    const other = row(2);
+    Object.assign(other.group.userData, { cortexVegetation: other, cortexNodeDef: { cull: { distance: 8 } } });
+    group.add(other.group);
+    sys.update([], 1 / 60);
+    expect(other.distanceCull?.distance).toBe(8);
   });
 
   it('null volta a desenhar todas e sai do registro', () => {
