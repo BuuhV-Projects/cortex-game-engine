@@ -312,6 +312,7 @@ export class NativeSceneMirror extends MirrorSlots {
       this._indicePorObjeto.delete(objeto);
       this._instanciados.delete(objeto as NoDaCena);
       this._ventoNoBuild.delete(objeto);
+      this._aguaNoBuild.delete(objeto);
       this._skins.untrack(objeto);
       if (this._recorteAlfa.delete(objeto)) this._ouvintesDoRecorte.forEach((ouvinte) => ouvinte(objeto));
       this._nodes[slot] = undefined;
@@ -357,6 +358,7 @@ export class NativeSceneMirror extends MirrorSlots {
     this._skins.clear();
     this._recorteAlfa.clear();
     this._ventoNoBuild.clear();
+    this._aguaNoBuild.clear();
     this._liveCount = 0;
     this._qtdSujos = 0;
     this._installed = false;

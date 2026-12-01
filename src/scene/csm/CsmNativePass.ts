@@ -32,6 +32,7 @@ import { beginSection, endSection } from '../../render/RenderSections.js';
 import { shadowSourceFor } from '../../render/ShadowGeometrySource.js';
 import { ShadowAlphaClipSync } from '../../render/ShadowAlphaClipSync.js';
 import { ShadowWindSync } from '../../render/ShadowWindSync.js';
+import { ShadowWaterSync } from '../../render/ShadowWaterSync.js';
 import type { CsmCascadeReceiver, CsmReceiverState } from '../../render/native/frame/shadowCsm.js';
 import {
   SHADOW_DEPTH_TEXTURE_LABEL,
@@ -120,6 +121,8 @@ export class CsmNativePass {
   private readonly _alphaClip = new ShadowAlphaClipSync();
   /** Vento da vegetação (SPEC-0795): sem material com vento, nenhuma chamada. */
   private readonly _wind = new ShadowWindSync();
+  /** Água Gerstner na sombra (SPEC-0810). */
+  private readonly _water = new ShadowWaterSync();
   /** `viewProj` da cascata em DOUBLE (SPEC-0245, E4): `Float64Array`, nunca `Float32Array`. */
   private readonly _viewProj64 = new Float64Array(ELEMENTOS_DA_MATRIZ);
   private readonly _viewProj = new Matrix4();
@@ -173,6 +176,7 @@ export class CsmNativePass {
     try {
       this._alphaClip.sync(frame.mirror, backend, fonte);
       this._wind.sync(frame.mirror);
+      this._water.sync(frame.mirror);
     } finally {
       endSection(SECTION_ALPHA_CLIP);
     }

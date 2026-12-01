@@ -38,6 +38,7 @@
 #include "shims/draw_batch_shim.h"
 #include "shims/geometry_registry_shim.h"
 #include "shims/shadow_alpha_clip_shim.h"
+#include "shims/shadow_water_shim.h"
 #include "shims/shadow_wind_shim.h"
 #include "shims/perf_stats.h"
 #include "shims/perf_trace.h"
@@ -299,6 +300,7 @@ int main(int argc, char** argv) {
     shims::registerGeometryRegistry(js.env());  // geometria dos casters (SPEC-0245, E2)
     shims::registerShadowAlphaClip(js.env(), &gpu);  // recorte alfa da sombra (SPEC-0642)
     shims::registerShadowWind(js.env());  // vento da vegetação na sombra (SPEC-0795)
+    shims::registerShadowWater(js.env());  // água Gerstner na sombra (SPEC-0810)
     shims::registerPerfStats(js.env());
     shims::registerQuit(js.env());
     shims::registerRapier(js.env());

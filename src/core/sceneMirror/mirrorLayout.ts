@@ -10,6 +10,7 @@ import { authoredCastShadow } from '../../scene/ShadowCasterCulling.js';
 import { geometryId } from '../../render/GeometryDesc.js';
 import { mainPassNodeFlags, SYNC_FRUSTUM_CULLED, SYNC_MAIN_UNSUPPORTED } from '../../render/MainPassKind.js';
 import { WIND_MATERIAL_KEY } from '../../render/native/windFormula.js';
+import { waterSurfaceSource } from '../../render/native/models/waterSurface.js';
 import type { ObjetoEnganchado } from './mirrorHooks.js';
 
 /** Floats por nó na descrição inicial (ver `scene_mirror_shim.cpp`). */
@@ -46,6 +47,8 @@ export const FLAG_ALPHA_CLIP = 128;
 export const FLAG_POSITION_NODE = 256;
 /** Vento da engine num `InstancedMesh` (SPEC-0795): no lugar de {@link FLAG_POSITION_NODE} — ver `kNodeWind`. */
 export const FLAG_WIND = 16384;
+/** Água Gerstner (SPEC-0810): no lugar de {@link FLAG_POSITION_NODE} — ver `kNodeWater`. */
+export const FLAG_WATER = 32768;
 
 /** `geometryId` deste valor = nó sem geometria (ver `kNoGeometry`). */
 export const NO_GEOMETRY = -1;
@@ -176,7 +179,9 @@ export function flagsDoNo(objeto: NoDaCena, temEsfera: boolean): number {
   if (Array.isArray(objeto.material)) flags |= FLAG_MATERIAL_ARRAY;
   if (temRecorteAlfa(objeto.material)) flags |= FLAG_ALPHA_CLIP;
   // O vento da engine é o `positionNode` que o passe nativo reproduz (SPEC-0795); qualquer outro recusa.
+  // A água Gerstner também (SPEC-0810): o host desenha o mesmo Gerstner na sombra.
   if (temVento(objeto)) flags |= FLAG_WIND;
+  else if (temAgua(objeto)) flags |= FLAG_WATER;
   else if (temPositionNode(objeto.material)) flags |= FLAG_POSITION_NODE;
   // Passe principal (SPEC-0332): o ramo do `_projectObject` e o estado inicial
   // do que depois viaja por quadro.
@@ -304,6 +309,12 @@ export function temVento(objeto: NoDaCena): boolean {
   if (!objeto.isInstancedMesh || !material || Array.isArray(material)) return false;
   const vento = material.userData?.[WIND_MATERIAL_KEY];
   return typeof vento === 'object' && vento !== null;
+}
+
+/** Malha com um material só, da água Gerstner (`cortexWaterSurface`, SPEC-0810). */
+export function temAgua(objeto: NoDaCena): boolean {
+  const material = objeto.material;
+  return !!material && !Array.isArray(material) && waterSurfaceSource(material) !== undefined;
 }
 
 export const _posicaoManual = new Vector3();

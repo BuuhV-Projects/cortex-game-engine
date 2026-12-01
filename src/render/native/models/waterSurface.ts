@@ -27,6 +27,11 @@ export interface WaterSurfaceSource {
 
 const sources = new WeakMap<Material, WaterSurfaceSource>();
 
+/** As linhas de parâmetro de um material da água, ou `undefined` (não é água): o espelho e a sombra nativa leem daqui (SPEC-0810). */
+export function waterSurfaceSource(material: Material): WaterSurfaceSource | undefined {
+  return sources.get(material);
+}
+
 /** Liga um material da água às suas linhas de parâmetro (feito pelo `createWaterSurfaceMaterial`). */
 export function setWaterSurfaceSource(material: Material, source: WaterSurfaceSource): void {
   sources.set(material, source);

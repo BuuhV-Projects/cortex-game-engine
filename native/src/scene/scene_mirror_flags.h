@@ -188,9 +188,15 @@ enum NodeFlag : uint16_t {
   /**
    * Vento da engine (SPEC-0795): `InstancedMesh` cujo `positionNode` é a fórmula conhecida
    * (`userData.cortexWind`), marcado no lugar de {@link kNodePositionNode}. O passe nativo o desenha
-   * com vento quando o host tem os parâmetros do nó; sem eles, o gate recusa como `position-node`.
+   * com vento quando o host tem os parâmetros do nó; sem eles, o caster sai da lista (ADR-0809).
    */
   kNodeWind = 1 << 14,
+  /**
+   * Água Gerstner (SPEC-0810): malha com o material `cortexWaterSurface`, marcada no lugar de
+   * {@link kNodePositionNode}. O passe nativo a desenha com o Gerstner quando o host tem os parâmetros do
+   * nó; sem eles (ou instanciada / com recorte), o caster sai da lista. É o último bit livre das flags.
+   */
+  kNodeWater = 1 << 15,
 };
 
 /** Bits de {@link SceneMirror::mainFrameFlags} — o estado do passe principal por frame. */

@@ -6,6 +6,7 @@
 
 #include "../napi/napi_util.h"
 #include "../render/alpha_clip_store.h"
+#include "../render/water_store.h"
 #include "../render/wind_store.h"
 #include "scene_mirror_state.h"
 
@@ -123,6 +124,7 @@ napi_value jsBuild(napi_env env, napi_callback_info info) {
   s.instances.clear();
   render::alphaClipStore().clear();  // idem para o recorte alfa (SPEC-0642)
   render::windStore().clear();       // e para o vento (SPEC-0795)
+  render::waterStore().clear();      // e para a água (SPEC-0810)
   // Espaço para o pior caso: todos os nós mudando num frame — e pela
   // CAPACIDADE, não pelo tamanho de agora, porque este buffer também é externo
   // e o JS o segura desde o `install`. Redimensioná-lo depois realocaria a
@@ -271,6 +273,7 @@ napi_value jsRemoveNode(napi_env env, napi_callback_info info) {
     s.instances.eraseIf(saiuDoEspelho);
     render::alphaClipStore().eraseIf(saiuDoEspelho);
     render::windStore().eraseIf(saiuDoEspelho);
+    render::waterStore().eraseIf(saiuDoEspelho);
   }
   napi_create_double(env, static_cast<double>(saiu), &out);
   return out;

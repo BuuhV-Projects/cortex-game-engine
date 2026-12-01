@@ -32,6 +32,7 @@
 #include "alpha_clip_store.h"
 #include "shadow_math.h"
 #include "shadow_pass_status.h"
+#include "water_store.h"
 #include "wind_store.h"
 
 struct HostGpu;
@@ -77,6 +78,11 @@ struct ShadowDrawItem {
    * o caster vai para a variante instanciada com vento.
    */
   const WindParams* wind = nullptr;
+  /**
+   * Água do nó (SPEC-0810), do `WaterStore`; `nullptr` = não é água. Só malha comum sem recorte (o gate exclui o
+   * resto): o caster vai para a variante com o Gerstner no vértice.
+   */
+  const WaterParams* water = nullptr;
 };
 
 /**

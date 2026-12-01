@@ -63,8 +63,8 @@ struct PipelineEntry {
   bool alphaClip = false;
   uint32_t uvStride = 0;
   WGPURenderPipeline pipeline = nullptr;
-  /** Variante instanciada com vento (SPEC-0795). */
-  bool wind = false;
+  /** Deslocamento do vértice: vento instanciado (SPEC-0795) ou água (SPEC-0810). */
+  ShadowDisplacement desloc = ShadowDisplacement::kNone;
 };
 
 /** Recursos do passe, criados uma vez e reusados entre frames. */
@@ -172,7 +172,7 @@ bool garantirUniformes(HostGpu* gpu, Recursos& r, uint32_t necessarios) {
  */
 WGPURenderPipeline garantirPipeline(HostGpu* gpu, Recursos& r, WGPUTextureFormat profundidade,
                                     uint32_t stride, ShadowCull cull, bool instanced,
-                                    bool alphaClip, uint32_t uvStride, bool wind) {
+                                    bool alphaClip, uint32_t uvStride, ShadowDisplacement desloc) {
   if (r.formatoProfundidade != profundidade) {
     for (PipelineEntry& entrada : r.pipelines) {
       if (entrada.pipeline) wgpuRenderPipelineRelease(entrada.pipeline);
@@ -182,7 +182,7 @@ WGPURenderPipeline garantirPipeline(HostGpu* gpu, Recursos& r, WGPUTextureFormat
   }
   for (const PipelineEntry& entrada : r.pipelines) {
     if (entrada.stride == stride && entrada.cull == cull && entrada.instanced == instanced &&
-        entrada.alphaClip == alphaClip && entrada.uvStride == uvStride && entrada.wind == wind) {
+        entrada.alphaClip == alphaClip && entrada.uvStride == uvStride && entrada.desloc == desloc) {
       return entrada.pipeline;
     }
   }
@@ -200,7 +200,7 @@ WGPURenderPipeline garantirPipeline(HostGpu* gpu, Recursos& r, WGPUTextureFormat
   if (!layout) return nullptr;
 
   WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
-  const char* fonte = shadowShaderSource(instanced, alphaClip, wind);
+  const char* fonte = shadowShaderSource(instanced, alphaClip, desloc);
   wgsl.code = WGPUStringView{fonte, std::strlen(fonte)};
   WGPUShaderModuleDescriptor sd = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
   sd.nextInChain = &wgsl.chain;
@@ -281,7 +281,7 @@ WGPURenderPipeline garantirPipeline(HostGpu* gpu, Recursos& r, WGPUTextureFormat
   wgpuPipelineLayoutRelease(layout);
   if (!pipeline) return nullptr;
 
-  r.pipelines.push_back(PipelineEntry{stride, cull, instanced, alphaClip, uvStride, pipeline, wind});
+  r.pipelines.push_back(PipelineEntry{stride, cull, instanced, alphaClip, uvStride, pipeline, desloc});
   return pipeline;
 }
 
@@ -299,11 +299,18 @@ ShadowPassResult semDesenho(WGPUTexture alvo, uint32_t total, ShadowPassStatus s
   return ShadowPassResult{0, status};
 }
 
-/** Monta o uniforme do caster (matrizes, recorte, vento) no staging, no slot dele (uma escrita só, antes do 1º draw). */
+/** O deslocamento do caster: a água vale só sem instância (o gate exclui o resto); o vento, só com. */
+ShadowDisplacement deslocamento(const ShadowDrawItem& it) {
+  if (it.water && !it.instanceBuffer) return ShadowDisplacement::kWater;
+  return it.wind && it.instanceBuffer ? ShadowDisplacement::kWind : ShadowDisplacement::kNone;
+}
+
+/** Monta o uniforme do caster (matrizes, recorte, vento, água) no staging, no slot dele (uma escrita só, antes do 1º draw). */
 void montarUniforme(Recursos& r, const Pronto& p, const double viewProjection[16], const double* projection,
                     const double* view) {
+  const bool agua = deslocamento(*p.item) == ShadowDisplacement::kWater;
   composeShadowUniform(r.staging.at(p.slot), viewProjection, projection, view, p.item->model, p.item->alphaClip,
-                       p.item->wind, &windStore().globals());
+                       p.item->wind, &windStore().globals(), agua ? p.item->water : nullptr, waterStore().time());
 }
 
 /** Manda os uniformes montados da cascata numa `wgpuQueueWriteBuffer` só (slots 0..n-1 contíguos). */
@@ -322,7 +329,7 @@ bool mesmoPipeline(const Pronto& a, const Pronto& b) {
   return a.geometria->vertexStride == b.geometria->vertexStride && x.cullMode == y.cullMode &&
          (x.instanceBuffer != nullptr) == (y.instanceBuffer != nullptr) &&
          (x.alphaClip != nullptr) == (y.alphaClip != nullptr) && uvX == uvY &&
-         (x.wind != nullptr) == (y.wind != nullptr);
+         deslocamento(x) == deslocamento(y);
 }
 
 /** Grava o draw de um caster no pass aberto; troca de pipeline só quando muda. */
@@ -422,7 +429,7 @@ ShadowPassResult drawShadowCasters(HostGpu* gpu, WGPUTexture alvoProfundidade,
       return x.instanceBuffer == nullptr;
     }
     if ((x.alphaClip != nullptr) != (y.alphaClip != nullptr)) return x.alphaClip == nullptr;
-    if ((x.wind != nullptr) != (y.wind != nullptr)) return x.wind == nullptr;
+    if (deslocamento(x) != deslocamento(y)) return deslocamento(x) < deslocamento(y);
     if (x.alphaClip && x.alphaClip->uvStride != y.alphaClip->uvStride) {
       return x.alphaClip->uvStride < y.alphaClip->uvStride;
     }
@@ -440,7 +447,7 @@ ShadowPassResult drawShadowCasters(HostGpu* gpu, WGPUTexture alvoProfundidade,
     const ShadowDrawItem& it = *p.item;
     p.pipeline = garantirPipeline(gpu, r, formatoProf, p.geometria->vertexStride, it.cullMode,
                                   it.instanceBuffer != nullptr, it.alphaClip != nullptr,
-                                  it.alphaClip ? it.alphaClip->uvStride : 0, it.wind != nullptr);
+                                  it.alphaClip ? it.alphaClip->uvStride : 0, deslocamento(it));
     if (!p.pipeline) return semDesenho(alvoProfundidade, total, ShadowPassStatus::kNotReady);
     chave = &p;
   }

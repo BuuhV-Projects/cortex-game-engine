@@ -48,16 +48,33 @@ struct Consultas {
   PositionFormatRefused positionRefused;
   void* userData;
   WindPresence wind;
+  WaterPresence water;
 };
 
+/** Pergunta ao host pelo nó; sem consulta, a resposta é "não tem". */
+bool hostTem(bool (*consulta)(int32_t, void*), NodeIndex index, void* userData) {
+  return consulta != nullptr && consulta(static_cast<int32_t>(index), userData);
+}
+
 /**
- * Deslocamento de vértice que o passe não reproduz: `positionNode` qualquer, ou o vento da engine
- * (SPEC-0795) sem os parâmetros no host — nunca a sombra parada de uma árvore que balança.
+ * Deslocamento de vértice que o passe não reproduz: `positionNode` qualquer, o vento da engine (SPEC-0795) sem os
+ * parâmetros no host, ou a água (SPEC-0810) sem os parâmetros — ou num nó instanciado / com recorte, que a variante
+ * da água não desenha. Nunca a sombra parada de uma árvore que balança.
  */
 bool deslocamentoAusente(const SceneMirror& mirror, NodeIndex index, const Consultas& c) {
   if (mirror.hasFlag(index, kNodePositionNode)) return true;
-  return mirror.hasFlag(index, kNodeWind) &&
-         (c.wind == nullptr || !c.wind(static_cast<int32_t>(index), c.userData));
+  if (mirror.hasFlag(index, kNodeWind) && !hostTem(c.wind, index, c.userData)) return true;
+  if (!mirror.hasFlag(index, kNodeWater)) return false;
+  return !hostTem(c.water, index, c.userData) || mirror.hasFlag(index, kNodeInstanced) ||
+         mirror.hasFlag(index, kNodeAlphaClip);
+}
+
+/**
+ * O caster fica fora do passe nativo, sem recusar: skinado (SPEC-0690, ADR-0691) ou com deslocamento que o host não
+ * reproduz (SPEC-0810, ADR-0809). Recusar por um deles devolveria o passe da cena INTEIRA ao `three`.
+ */
+bool excludedFromShadowPass(const SceneMirror& mirror, NodeIndex index, const Consultas& c) {
+  return mirror.hasFlag(index, kNodeSkinned) || deslocamentoAusente(mirror, index, c);
 }
 
 /** Por que a geometria do caster não serve, ou {@link ShadowGateRefusal::kNone}. */
@@ -79,13 +96,12 @@ bool caiNoMotivo(const SceneMirror& mirror, NodeIndex index, ShadowGateRefusal r
                  const Consultas& c) {
   void* userData = c.userData;
   // O excluído não está na lista do desenho, então não é ofensor de nada.
-  if (excludedFromShadowPass(mirror, index)) return false;
+  if (excludedFromShadowPass(mirror, index, c)) return false;
   switch (reason) {
     case ShadowGateRefusal::kInstancedCaster:
       return instanciasAusentes(mirror, index, c.instances, userData);
     case ShadowGateRefusal::kMaterialArray: return mirror.hasFlag(index, kNodeMaterialArray);
     case ShadowGateRefusal::kAlphaClip: return recorteAusente(mirror, index, c.alphaClip, userData);
-    case ShadowGateRefusal::kPositionNode: return deslocamentoAusente(mirror, index, c);
     case ShadowGateRefusal::kGeometryMissing:
     case ShadowGateRefusal::kPositionNotFloat32x3:
       return motivoDaGeometria(mirror, index, c) == reason;
@@ -112,10 +128,6 @@ int32_t primeiroOfensor(const SceneMirror& mirror, const std::vector<NodeIndex>&
 
 }  // namespace
 
-bool excludedFromShadowPass(const SceneMirror& mirror, NodeIndex index) {
-  return mirror.hasFlag(index, kNodeSkinned);
-}
-
 const char* shadowGateRefusalName(ShadowGateRefusal reason) {
   switch (reason) {
     case ShadowGateRefusal::kNone: return "aceito";
@@ -139,8 +151,9 @@ ShadowGateResult evaluateShadowPassGate(const SceneMirror& mirror,
                                         void* userData, InstancePresence instances,
                                         AlphaClipPresence alphaClip,
                                         std::vector<NodeIndex>* drawList,
-                                        PositionFormatRefused positionRefused, WindPresence wind) {
-  const Consultas consultas{presence, instances, alphaClip, positionRefused, userData, wind};
+                                        PositionFormatRefused positionRefused, WindPresence wind,
+                                        WaterPresence water) {
+  const Consultas consultas{presence, instances, alphaClip, positionRefused, userData, wind, water};
   ShadowGateResult r;
   r.totalCasters = static_cast<int32_t>(casters.size());
   if (drawList) {
@@ -166,10 +179,10 @@ ShadowGateResult evaluateShadowPassGate(const SceneMirror& mirror,
 
   // --- Um caster de cada vez ----------------------------------------------
   for (const NodeIndex index : casters) {
-    // Skinado sai da lista ANTES dos outros motivos (SPEC-0690, ADR-0691): o
-    // player está sempre na cascata 0, e recusar por ele tiraria a CSM nativa
-    // inteira. Ele não é desenhado, então nada mais dele é julgado.
-    if (excludedFromShadowPass(mirror, index)) {
+    // Skinado e deslocamento sem suporte saem da lista ANTES dos outros motivos (SPEC-0690, SPEC-0810): recusar
+    // por um deles tiraria a CSM nativa inteira (o player está sempre na cascata 0; um rio derrubou o INFERNO de
+    // 75 para 12 fps). Ele não é desenhado, então nada mais dele é julgado.
+    if (excludedFromShadowPass(mirror, index, consultas)) {
       r.excludedCasters += 1;
       continue;
     }
@@ -183,9 +196,6 @@ ShadowGateResult evaluateShadowPassGate(const SceneMirror& mirror,
     }
     if (recorteAusente(mirror, index, alphaClip, userData)) {
       refused = marcar(r, ShadowGateRefusal::kAlphaClip);
-    }
-    if (deslocamentoAusente(mirror, index, consultas)) {
-      refused = marcar(r, ShadowGateRefusal::kPositionNode);
     }
     const ShadowGateRefusal geometria = motivoDaGeometria(mirror, index, consultas);
     if (geometria != ShadowGateRefusal::kNone) refused = marcar(r, geometria);
