@@ -1,3 +1,39 @@
+# [1.21.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.20.0...v1.21.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* **core:** aquecimento da carga desenha a vegetação com corte por distância inteira ([60c2e4b](https://github.com/BuuhV-Projects/cortex-game-engine/commit/60c2e4b755c75a4b13f99e9622e54fc27ed58a14))
+* **scene:** clique do editor e escrita por faixa com o corte da vegetação ligado ([19216cb](https://github.com/BuuhV-Projects/cortex-game-engine/commit/19216cbda942f6eb44e6c5100a5a06f6cb940023))
+* **systems:** corte reaplicado a vegetação nova aninhada em grupo ([f7e7431](https://github.com/BuuhV-Projects/cortex-game-engine/commit/f7e7431481279bae236e2b49c6a6ca675ef262e4))
+
+
+### Features
+
+* **api:** exporta applyVegetationCulls (SPEC-0806) ([80012b3](https://github.com/BuuhV-Projects/cortex-game-engine/commit/80012b312fe8654061fb3fd0c656a65abea60af2))
+* **api:** exporta o corte por distância da vegetação (SPEC-0806) ([5ccf74b](https://github.com/BuuhV-Projects/cortex-game-engine/commit/5ccf74b797f0e006cc49afb6b081a340d9e2fb98))
+* **scene:** applyVegetationCulls liga o cull dos nós montados (SPEC-0806) ([c2262f8](https://github.com/BuuhV-Projects/cortex-game-engine/commit/c2262f843c1d5c17331c35c5158ec4a119a698a9))
+* **scene:** buildScene liga o corte por distância do nó vegetation (SPEC-0806) ([15984ab](https://github.com/BuuhV-Projects/cortex-game-engine/commit/15984ab6efc8bd0535b514a3f5f7c5f85e6a827c))
+* **scene:** campo cull no nó vegetation (SPEC-0806) ([366ef0d](https://github.com/BuuhV-Projects/cortex-game-engine/commit/366ef0de7f079f3a79310fb6c0b37ed32d291b56))
+* **scene:** campo near no cull do nó vegetation ([c8e837c](https://github.com/BuuhV-Projects/cortex-game-engine/commit/c8e837c73f13489bfe93d1caddeffaea1069eb02))
+* **scene:** compactação e registro do corte por distância da vegetação (SPEC-0806) ([5825acf](https://github.com/BuuhV-Projects/cortex-game-engine/commit/5825acfc4bc53c110eec5c0e01a06f9d68109331))
+* **scene:** compactVisible devolve o índice original de cada instância desenhada ([a2aa04c](https://github.com/BuuhV-Projects/cortex-game-engine/commit/a2aa04cb6020afae3693beea562285d91f134d18))
+* **scene:** corte da vegetação ganha raio interno (near) e revelação para o aquecimento ([cba5f59](https://github.com/BuuhV-Projects/cortex-game-engine/commit/cba5f59c17add22ffa81bf361ac2e5f6acb7e0f6))
+* **scene:** geração das vegetações para reaplicar o corte dos nós ([4946f16](https://github.com/BuuhV-Projects/cortex-game-engine/commit/4946f16bc63b3cbc288c2a27ce12f1d63d5d7aaf))
+* **scene:** Vegetation.setDistanceCull e updateDistanceCull (SPEC-0806) ([fb1d7d6](https://github.com/BuuhV-Projects/cortex-game-engine/commit/fb1d7d653c0f323d6f3c971df59d6b573d1077fa))
+* **systems:** VegetationCullSystem com profileLabel e raiz da cena (SPEC-0806) ([b697c4f](https://github.com/BuuhV-Projects/cortex-game-engine/commit/b697c4f06ac467e1122a742a962693fa94da37cb))
+* **systems:** VegetationCullSystem passa a câmera ao corte da vegetação (SPEC-0806) ([40ed64d](https://github.com/BuuhV-Projects/cortex-game-engine/commit/40ed64d9103ed0f74b0d927dd4986a3226b66350))
+
+
+### Performance Improvements
+
+* **scene:** reaproveita o mapa de índices do corte e avisa nascimento e descarte ([484237f](https://github.com/BuuhV-Projects/cortex-game-engine/commit/484237f701ce4996006f0abbe32ea9be97ed9fff))
+
+
+### Reverts
+
+* **scene:** o corte da vegetação não passa pelo SceneBuilder (1.573 linhas) ([cb4af93](https://github.com/BuuhV-Projects/cortex-game-engine/commit/cb4af932a7517b3e38049f8ef9619f66e0121d77))
+
 # [1.20.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.19.4...v1.20.0) (2026-11-30)
 
 
