@@ -103,6 +103,7 @@ add_executable(cortex_host
   src/webgpu/render_parity_capture.cpp
   src/render/geometry_registry.cpp
   src/render/shadow_pass.cpp
+  src/render/shadow_pass_pipeline.cpp
   src/render/shadow_pass_status.cpp
   src/render/shadow_pass_target.cpp
   src/render/shadow_pass_uniforms.cpp

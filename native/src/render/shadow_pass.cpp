@@ -6,7 +6,7 @@
 #include "geometry_registry.h"
 #include "instance_buffer_store.h"
 #include "shadow_math.h"
-#include "shadow_pass_shaders.h"
+#include "shadow_pass_pipeline.h"
 #include "shadow_pass_target.h"
 #include "shadow_pass_timing.h"
 #include "shadow_pass_uniforms.h"
@@ -22,29 +22,6 @@ namespace {
 
 /** Slots pré-alocados; cresce conforme a cena pedir. */
 constexpr uint32_t kSlotsIniciais = 256;
-/** Passo padrão quando a geometria é densa (3 floats de posição). */
-constexpr uint64_t kVertexStridePadrao = 3 * sizeof(float);
-/** Uma amostra: o shadow map do `three` não é multiamostrado. */
-constexpr uint32_t kAmostras = 1;
-/** Colunas da matriz de instância = atributos `vec4f` por instância. */
-constexpr uint32_t kInstanceColumns = 4;
-/** Bytes de uma coluna (`vec4f`). */
-constexpr uint64_t kInstanceColumnBytes = 4 * sizeof(float);
-/** Primeiro `@location` das colunas (o 0 é a posição). */
-constexpr uint32_t kInstanceFirstLocation = 1;
-/** Buffers de vértice do pipeline: posição; posição + matrizes por instância. */
-constexpr uint32_t kVertexBuffersSimples = 1;
-constexpr uint32_t kVertexBuffersInstanciados = 2;
-/** Slot do buffer de matrizes por instância no `setVertexBuffer`. */
-constexpr uint32_t kInstanceBufferSlot = 1;
-/** `@location` do UV no recorte alfa (SPEC-0642), depois das colunas da instância. */
-constexpr uint32_t kUvLocation = 5;
-/** Grupos do pipeline: só o uniforme; uniforme + textura/sampler do recorte. */
-constexpr uint32_t kGruposSimples = 1;
-constexpr uint32_t kGruposComRecorte = 2;
-/** Grupo da textura do recorte no `setBindGroup`. */
-constexpr uint32_t kGrupoRecorte = 1;
-
 /**
  * Um pipeline já compilado, com a chave que o distingue.
  *
@@ -55,16 +32,8 @@ constexpr uint32_t kGrupoRecorte = 1;
  * não serve.
  */
 struct PipelineEntry {
-  uint32_t stride = 0;
-  ShadowCull cull = ShadowCull::kFront;
-  /** Variante com a matriz por instância (SPEC-0289). */
-  bool instanced = false;
-  /** Variante com recorte alfa (SPEC-0642) e o passo do buffer de UV dela. */
-  bool alphaClip = false;
-  uint32_t uvStride = 0;
+  ShadowPipelineKey key;
   WGPURenderPipeline pipeline = nullptr;
-  /** Deslocamento do vértice: vento instanciado (SPEC-0795) ou água (SPEC-0810). */
-  ShadowDisplacement desloc = ShadowDisplacement::kNone;
 };
 
 /** Recursos do passe, criados uma vez e reusados entre frames. */
@@ -84,16 +53,6 @@ struct Recursos {
   /** Uniformes da cascata em montagem, mandados numa escrita só (reaproveitado entre chamadas). */
   ShadowUniformStaging staging;
 };
-
-/** Tradução do enum puro (testável sem wgpu) para o do WebGPU. */
-WGPUCullMode paraWgpu(ShadowCull cull) {
-  switch (cull) {
-    case ShadowCull::kBack: return WGPUCullMode_Back;
-    case ShadowCull::kFront: return WGPUCullMode_Front;
-    case ShadowCull::kNone: return WGPUCullMode_None;
-  }
-  return WGPUCullMode_None;
-}
 
 Recursos& recursos() {
   static Recursos instancia;
@@ -171,8 +130,7 @@ bool garantirUniformes(HostGpu* gpu, Recursos& r, uint32_t necessarios) {
  * validação — que no wgpu aborta o processo, sem exceção (medido no M5).
  */
 WGPURenderPipeline garantirPipeline(HostGpu* gpu, Recursos& r, WGPUTextureFormat profundidade,
-                                    uint32_t stride, ShadowCull cull, bool instanced,
-                                    bool alphaClip, uint32_t uvStride, ShadowDisplacement desloc) {
+                                    const ShadowPipelineKey& key) {
   if (r.formatoProfundidade != profundidade) {
     for (PipelineEntry& entrada : r.pipelines) {
       if (entrada.pipeline) wgpuRenderPipelineRelease(entrada.pipeline);
@@ -181,107 +139,12 @@ WGPURenderPipeline garantirPipeline(HostGpu* gpu, Recursos& r, WGPUTextureFormat
     r.formatoProfundidade = profundidade;
   }
   for (const PipelineEntry& entrada : r.pipelines) {
-    if (entrada.stride == stride && entrada.cull == cull && entrada.instanced == instanced &&
-        entrada.alphaClip == alphaClip && entrada.uvStride == uvStride && entrada.desloc == desloc) {
-      return entrada.pipeline;
-    }
+    if (entrada.key == key) return entrada.pipeline;
   }
   if (!garantirBindGroupLayout(gpu, r)) return nullptr;
-  WGPUBindGroupLayout grupos[kGruposComRecorte] = {r.bindGroupLayout, nullptr};
-  if (alphaClip) {
-    grupos[kGrupoRecorte] = alphaClipStore().layout(gpu);
-    if (!grupos[kGrupoRecorte]) return nullptr;
-  }
-
-  WGPUPipelineLayoutDescriptor pld = WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT;
-  pld.bindGroupLayoutCount = alphaClip ? kGruposComRecorte : kGruposSimples;
-  pld.bindGroupLayouts = grupos;
-  WGPUPipelineLayout layout = wgpuDeviceCreatePipelineLayout(gpu->device, &pld);
-  if (!layout) return nullptr;
-
-  WGPUShaderSourceWGSL wgsl = WGPU_SHADER_SOURCE_WGSL_INIT;
-  const char* fonte = shadowShaderSource(instanced, alphaClip, desloc);
-  wgsl.code = WGPUStringView{fonte, std::strlen(fonte)};
-  WGPUShaderModuleDescriptor sd = WGPU_SHADER_MODULE_DESCRIPTOR_INIT;
-  sd.nextInChain = &wgsl.chain;
-  WGPUShaderModule modulo = wgpuDeviceCreateShaderModule(gpu->device, &sd);
-  if (!modulo) {
-    wgpuPipelineLayoutRelease(layout);
-    return nullptr;
-  }
-
-  WGPUVertexAttribute atributo = WGPU_VERTEX_ATTRIBUTE_INIT;
-  atributo.format = WGPUVertexFormat_Float32x3;
-  atributo.offset = 0;
-  atributo.shaderLocation = 0;
-
-  WGPUVertexBufferLayout vbl = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
-  vbl.arrayStride = stride != 0 ? stride : kVertexStridePadrao;
-  vbl.stepMode = WGPUVertexStepMode_Vertex;
-  vbl.attributeCount = 1;
-  vbl.attributes = &atributo;
-
-  WGPUVertexAttribute colunas[kInstanceColumns];
-  for (uint32_t c = 0; c < kInstanceColumns; ++c) {
-    colunas[c] = WGPU_VERTEX_ATTRIBUTE_INIT;
-    colunas[c].format = WGPUVertexFormat_Float32x4;
-    colunas[c].offset = c * kInstanceColumnBytes;
-    colunas[c].shaderLocation = kInstanceFirstLocation + c;
-  }
-  WGPUVertexBufferLayout layouts[kVertexBuffersInstanciados + 1] = {
-      vbl, WGPU_VERTEX_BUFFER_LAYOUT_INIT, WGPU_VERTEX_BUFFER_LAYOUT_INIT};
-  layouts[kInstanceBufferSlot].arrayStride = kInstanceStrideBytes;
-  layouts[kInstanceBufferSlot].stepMode = WGPUVertexStepMode_Instance;
-  layouts[kInstanceBufferSlot].attributeCount = kInstanceColumns;
-  layouts[kInstanceBufferSlot].attributes = colunas;
-  // UV do recorte (SPEC-0642): buffer próprio, depois da posição e das instâncias.
-  // O deslocamento do UV no bloco vai no `setVertexBuffer`, então o atributo fica em 0.
-  WGPUVertexAttribute atributoUv = WGPU_VERTEX_ATTRIBUTE_INIT;
-  atributoUv.format = WGPUVertexFormat_Float32x2;
-  atributoUv.shaderLocation = kUvLocation;
-  uint32_t buffers = instanced ? kVertexBuffersInstanciados : kVertexBuffersSimples;
-  if (alphaClip) {
-    layouts[buffers].arrayStride = uvStride;
-    layouts[buffers].stepMode = WGPUVertexStepMode_Vertex;
-    layouts[buffers].attributeCount = 1;
-    layouts[buffers].attributes = &atributoUv;
-    ++buffers;
-  }
-
-  WGPUDepthStencilState ds = WGPU_DEPTH_STENCIL_STATE_INIT;
-  ds.format = profundidade;
-  ds.depthWriteEnabled = WGPUOptionalBool_True;
-  ds.depthCompare = WGPUCompareFunction_Less;
-
-  WGPURenderPipelineDescriptor pd = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT;
-  pd.layout = layout;
-  pd.vertex.module = modulo;
-  pd.vertex.entryPoint = WGPUStringView{"vs", 2};
-  pd.vertex.bufferCount = buffers;
-  pd.vertex.buffers = layouts;
-  pd.primitive.topology = WGPUPrimitiveTopology_TriangleList;
-  pd.primitive.frontFace = WGPUFrontFace_CCW;
-  // Vem do MATERIAL, já com a inversão do `three` aplicada no JS (ver
-  // `shadowCullMode`): `Front` para um caster `FrontSide` (o caso comum, em
-  // que a profundidade tem de vir da face de trás, senão dá acne e
-  // peter-panning), `Back` para `BackSide` e `None` para `DoubleSide`, que o
-  // `three` desenha sem culling nenhum.
-  pd.primitive.cullMode = paraWgpu(cull);
-  // Depth-only: sem fragmento, salvo o recorte alfa, que só descarta (sem alvo de cor).
-  WGPUFragmentState fragmento = WGPU_FRAGMENT_STATE_INIT;
-  fragmento.module = modulo;
-  fragmento.entryPoint = WGPUStringView{"fs", 2};
-  fragmento.targetCount = 0;
-  pd.fragment = alphaClip ? &fragmento : nullptr;
-  pd.depthStencil = &ds;
-  pd.multisample.count = kAmostras;
-
-  WGPURenderPipeline pipeline = wgpuDeviceCreateRenderPipeline(gpu->device, &pd);
-  wgpuShaderModuleRelease(modulo);
-  wgpuPipelineLayoutRelease(layout);
+  WGPURenderPipeline pipeline = createShadowPipeline(gpu, profundidade, r.bindGroupLayout, key);
   if (!pipeline) return nullptr;
-
-  r.pipelines.push_back(PipelineEntry{stride, cull, instanced, alphaClip, uvStride, pipeline, desloc});
+  r.pipelines.push_back(PipelineEntry{key, pipeline});
   return pipeline;
 }
 
@@ -320,16 +183,11 @@ void mandarUniformes(HostGpu* gpu, Recursos& r) {
   r.staging.reset();
 }
 
-/** Os dois casters caem no mesmo pipeline (passo, cull, instância, recorte e passo do UV)? */
-bool mesmoPipeline(const Pronto& a, const Pronto& b) {
-  const ShadowDrawItem& x = *a.item;
-  const ShadowDrawItem& y = *b.item;
-  const uint32_t uvX = x.alphaClip ? x.alphaClip->uvStride : 0;
-  const uint32_t uvY = y.alphaClip ? y.alphaClip->uvStride : 0;
-  return a.geometria->vertexStride == b.geometria->vertexStride && x.cullMode == y.cullMode &&
-         (x.instanceBuffer != nullptr) == (y.instanceBuffer != nullptr) &&
-         (x.alphaClip != nullptr) == (y.alphaClip != nullptr) && uvX == uvY &&
-         deslocamento(x) == deslocamento(y);
+/** A chave do pipeline do caster (passo, cull, instância, recorte e passo do UV, deslocamento). */
+ShadowPipelineKey chaveDe(const Pronto& p) {
+  const ShadowDrawItem& it = *p.item;
+  return ShadowPipelineKey{p.geometria->vertexStride, it.cullMode, it.instanceBuffer != nullptr,
+                           it.alphaClip != nullptr, it.alphaClip ? it.alphaClip->uvStride : 0, deslocamento(it)};
 }
 
 /** Grava o draw de um caster no pass aberto; troca de pipeline só quando muda. */
@@ -440,14 +298,11 @@ ShadowPassResult drawShadowCasters(HostGpu* gpu, WGPUTexture alvoProfundidade,
   // mapa com parte dos casters, que é sombra faltando. Falhou, nada é submetido.
   const Pronto* chave = nullptr;
   for (Pronto& p : prontos) {
-    if (chave && mesmoPipeline(*chave, p)) {
+    if (chave && chaveDe(*chave) == chaveDe(p)) {
       p.pipeline = chave->pipeline;
       continue;
     }
-    const ShadowDrawItem& it = *p.item;
-    p.pipeline = garantirPipeline(gpu, r, formatoProf, p.geometria->vertexStride, it.cullMode,
-                                  it.instanceBuffer != nullptr, it.alphaClip != nullptr,
-                                  it.alphaClip ? it.alphaClip->uvStride : 0, deslocamento(it));
+    p.pipeline = garantirPipeline(gpu, r, formatoProf, chaveDe(p));
     if (!p.pipeline) return semDesenho(alvoProfundidade, total, ShadowPassStatus::kNotReady);
     chave = &p;
   }
