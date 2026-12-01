@@ -35,6 +35,8 @@ export interface WaterMaterialConfig {
   reflection?: number;
   /** Refração do fundo (SPEC-0812); 0 = desligado. */
   refraction?: number;
+  /** Transição da margem: espessura (m) em que a superfície nasce (SPEC-0812 §Margem); 0 = desligado. */
+  shoreFade?: number;
   /** Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz. */
   flow?: FlowPoint[];
 }

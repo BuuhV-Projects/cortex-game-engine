@@ -257,6 +257,21 @@ Subdivisões por lado (a onda é por vértice). Default `200`.
 
 ***
 
+### shoreFade?
+
+> `optional` **shoreFade?**: `number`
+
+Defined in: src/scene/WaterSurfaceMaterial.ts:92
+
+Transição da margem (SPEC-0812 §Margem): espessura (m) em que reflexo, brilho e opacidade nascem aos poucos, e a
+borda vira chão molhado em vez de uma linha. 0 = desligado (o padrão). Não precisa de PostFX.
+
+#### Inherited from
+
+[`WaterSurfaceOptions`](WaterSurfaceOptions.md).[`shoreFade`](WaterSurfaceOptions.md#shorefade)
+
+***
+
 ### shoreWidth?
 
 > `optional` **shoreWidth?**: `number`

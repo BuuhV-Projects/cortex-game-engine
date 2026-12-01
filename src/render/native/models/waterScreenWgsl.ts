@@ -120,7 +120,7 @@ const SCREEN_PARAMS = (depth: WaterDepthType): string =>
  */
 export function waterShadeScreenWgsl(depth: WaterDepthType): string {
   let s = swapOnce(WATER_SHADE_WGSL, 'fn waterShade(', 'fn waterShadeScreen(');
-  s = swapOnce(s, 'horizon: vec4<f32>) -> vec4<f32> {', `horizon: vec4<f32>, ${SCREEN_PARAMS(depth)}) -> vec4<f32> {`);
+  s = swapOnce(s, 'shoreFade: f32) -> vec4<f32> {', `shoreFade: f32, ${SCREEN_PARAMS(depth)}) -> vec4<f32> {`);
   s = swapOnce(
     s,
     '  let skyCol = mix(horizon.rgb, sky.rgb, sqrt(abs(R.y)));\n',

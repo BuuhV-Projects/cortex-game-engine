@@ -201,6 +201,8 @@ export const materialSchema = z
       // Reflexo da cena e refração do fundo (SPEC-0812): 0 = desligado, o padrão.
       reflection: z.number().min(0).max(1).optional(),
       refraction: z.number().min(0).optional(),
+      // Transição da margem (SPEC-0812 §Margem): espessura (m) em que a superfície nasce; 0 = desligado.
+      shoreFade: z.number().min(0).optional(),
       // Traçado do rio (SPEC-0808): [x, z] no espaço local da malha, da nascente para a foz.
       flow: z.array(z.tuple([z.number(), z.number()])).min(2).optional(),
     }),

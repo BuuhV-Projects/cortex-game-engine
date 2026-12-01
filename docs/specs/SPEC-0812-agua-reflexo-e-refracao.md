@@ -20,6 +20,7 @@ Em `WaterSurfaceOptions` e no `material: { type: 'realisticWater' }` do nó (`Wa
 |---|---|---|---|
 | `reflection` | 0–1 | `0` | Peso do reflexo da cena sobre o gradiente do céu. |
 | `refraction` | ≥ 0 | `0` | Força da distorção do fundo (fração da altura da tela por metro de água, dividida pela distância). Com > 0, a espessura vem da profundidade real. |
+| `shoreFade` | ≥ 0 (m) | `0` | Transição da margem (§Margem): espessura em que a superfície nasce. Vale nas duas variantes, sem PostFX. |
 
 Qualquer um > 0 liga a **variante de tela** do material. Com os dois em 0 ou ausentes, o material é o de antes: mesmo
 WGSL, sem cópia, sem binding a mais.
@@ -73,6 +74,19 @@ profundidade válida, 0).
    - `alpha = 1`.
    Sem profundidade válida (`screen.z` = 0), não há composição nem espessura real: vale o blend por alfa de antes.
 
+### Margem (`shoreFade`)
+
+Sem a transição, na margem a espessura vai a zero, `tAvg` vai a 1 e sobra `alpha = fres` com a cor do céu. Mesmo 2–4 %
+de céu claro sobre chão escuro dão um degrau, que termina exatamente na aresta da malha. Com `shoreFade` > 0:
+
+- `edge = smoothstep(0, shoreFade, thickness)`, com 1 quando `shoreFade` = 0 (a água de antes);
+- `fres`, o brilho do sol (`glint`) e o SSS são multiplicados por `edge`. Na borda, `fres` = 0, então o alfa vai a 0
+  sozinho e, com refração, o fundo passa inteiro. A espuma fica de fora, para não sumir na margem;
+- vale no `waterShade` (padrão) e no `waterShadeScreen`. Com refração, `thickness` é a espessura real, então a fusão
+  acompanha a linha d'água de verdade.
+
+O valor vai no `w` da linha `screen` (o bloco não cresce).
+
 ### Export nativo
 
 - Variante `screen` no `cortexWaterSurface`: duas texturas a mais no grupo 2 (cor filtrável e profundidade
@@ -83,8 +97,9 @@ profundidade válida, 0).
 
 ## Consequências
 
-- Sem a opção, nada muda. Os testes conferem: `WATER_SHADE_WGSL` intacto, módulo nativo padrão sem textura de cena,
-  e nenhum pedido de cópia nem de profundidade float.
+- Sem as opções, nada muda. Os testes conferem: no `WATER_SHADE_WGSL`, a margem é `select(1.0, …, shoreFade > 0.0)` e
+  só multiplica fresnel, brilho e SSS; o módulo nativo padrão não tem textura de cena; e não há pedido de cópia nem de
+  profundidade float.
 - Com a opção, o custo fica no pixel da água, mais uma cópia de cor e uma de profundidade por quadro. Medição abaixo.
 - Limites (ADR-0811): fora da tela vale o gradiente; exige PostFX; só câmera perspectiva e profundidade padrão; uma
   cópia por quadro.
@@ -92,7 +107,7 @@ profundidade válida, 0).
 
 ## Teste
 
-- `tests/scene/waterScreen.test.ts`: variante só com a opção; padrão intacto; trocas aplicadas; pedido de cópia.
+- `tests/scene/waterScreen.test.ts`: variante só com a opção; margem opt-in; trocas aplicadas; pedido de cópia.
 - `tests/render/sceneCopy.test.ts`: uma cópia por quadro; profundidade só com alvo float; validade.
 - `tests/render/renderServerSceneCopy.test.ts`: o RenderServer despeja o trecho e captura antes da entrada marcada.
 

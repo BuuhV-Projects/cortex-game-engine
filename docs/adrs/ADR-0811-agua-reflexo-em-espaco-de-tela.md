@@ -33,8 +33,9 @@ Opção 3. Um WGSL só serve às duas rotas, como o `waterShade` (fonte única e
   - **Export**: a entrada nativa da água pede a cópia (`sceneCopy`), e o RenderServer fecha o trecho do lote, chama a
     cópia e segue no passe novo. O lote já lê o `currentPass` a cada trecho.
 - **Variante, não código novo**: `waterShadeScreen` sai do `WATER_SHADE_WGSL` por troca de três trechos com âncoras
-  conferidas (gradiente → reflexo, espessura → profundidade real, composição → refração). O texto da variante padrão
-  fica idêntico, o que prova que, sem a opção, a imagem não muda.
+  conferidas (gradiente → reflexo, espessura → profundidade real, composição → refração). A variante padrão só ganha
+  a transição da margem (`shoreFade`, SPEC-0812 §Margem), que com 0 multiplica por exatamente 1: sem as opções, a
+  imagem não muda.
 - **Opt-in**: `reflection` e `refraction` (0 = desligado, o padrão). Sem nenhuma água com a opção, nada muda: nem cópia,
   nem formato de profundidade, nem binding.
 - **Profundidade copiável**: o `depth24plus` não pode ser copiado no WebGPU. Com a opção ligada, o alvo da cena passa a

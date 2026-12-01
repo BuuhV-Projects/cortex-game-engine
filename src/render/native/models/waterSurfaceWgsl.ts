@@ -128,9 +128,10 @@ export const WATER_DETAIL_PAIR_WGSL = /* wgsl */ `fn waterDetailPair(p: vec2<f32
 /**
  * Sombreamento completo (SPEC-0808 §Sombreamento): devolve `vec4(rgb, alfa)` para blend normal. `wave` = (Jacobiano,
  * altura da onda); `flow` = (direção XZ do traçado, posição na seção) ou zero; `shore` = margem 0–1; as linhas `vec4`
- * são as da tabela da SPEC.
+ * são as da tabela da SPEC. `shoreFade` (SPEC-0812 §Margem): espessura (m) em que a superfície nasce na margem; 0 = a
+ * água de antes.
  */
-export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: vec3<f32>, baseNormal: vec3<f32>, wave: vec2<f32>, flow: vec3<f32>, shore: f32, t: f32, body: vec4<f32>, deep: vec4<f32>, foamRow: vec4<f32>, wind: vec4<f32>, look: vec4<f32>, sun: vec4<f32>, sunColor: vec4<f32>, sky: vec4<f32>, horizon: vec4<f32>) -> vec4<f32> {
+export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: vec3<f32>, baseNormal: vec3<f32>, wave: vec2<f32>, flow: vec3<f32>, shore: f32, t: f32, body: vec4<f32>, deep: vec4<f32>, foamRow: vec4<f32>, wind: vec4<f32>, look: vec4<f32>, sun: vec4<f32>, sunColor: vec4<f32>, sky: vec4<f32>, horizon: vec4<f32>, shoreFade: f32) -> vec4<f32> {
   let L = normalize(sun.xyz);
   let toCam = cam - pos;
   let dist = max(length(toCam), 0.0001);
@@ -159,8 +160,10 @@ export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: v
   if (dot(N, V) < 0.0) { N = -N; }
   let R = reflect(-V, N);
   let skyCol = mix(horizon.rgb, sky.rgb, sqrt(abs(R.y)));
-  let fres = 0.02 + 0.98 * pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 5.0);
   let thickness = body.w * (1.0 - clamp(shore, 0.0, 1.0));
+  // a superfície nasce aos poucos na margem: sem isso o resto de reflexo acaba seco na aresta da malha (0 = edge 1)
+  let edge = select(1.0, smoothstep(0.0, shoreFade, thickness), shoreFade > 0.0);
+  let fres = (0.02 + 0.98 * pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0), 5.0)) * edge;
   let T = exp(-(vec3<f32>(0.45, 0.09, 0.04) / max(deep.w, 0.01)) * thickness);
   // o blend só escurece o fundo por um escalar: o canal mais absorvido (vermelho) tinge o fundo com a cor da água
   let tAvg = min(T.x, min(T.y, T.z));
@@ -172,10 +175,10 @@ export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: v
   let dd = nh * nh * (a2 - 1.0) + 1.0;
   let D = a2 / (3.14159265 * dd * dd);
   let fh = 0.02 + 0.98 * pow(clamp(1.0 - max(dot(H, V), 0.0), 0.0, 1.0), 5.0);
-  let glint = sunColor.rgb * D * fh * max(dot(N, L), 0.0) * 3.0 * sunElev;
+  let glint = sunColor.rgb * D * fh * max(dot(N, L), 0.0) * 3.0 * sunElev * edge;
   let back = pow(max(dot(V, -L), 0.0), 4.0);
   let crest = smoothstep(0.4, 1.8, wave.y) * max(N.y, 0.0);
-  let sss = body.rgb * 0.8 * back * crest * sunElev * look.z;
+  let sss = body.rgb * 0.8 * back * crest * sunElev * look.z * edge;
   var rgb = waterCol * (1.0 - tAvg) * (1.0 - fres) + skyCol * fres + glint + sss;
   var alpha = 1.0 - tAvg * (1.0 - fres);
   let breakE = 1.0 - smoothstep(-0.2, 0.2, wave.x);
@@ -201,7 +204,7 @@ export const WATER_WGSL = [
 
 /**
  * Linhas `vec4` dos parâmetros (SPEC-0808, tabela), na ordem do bloco do material nativo. `screen` = (reflection,
- * refraction, profundidade válida, 0) só é lida pela variante de tela (SPEC-0812).
+ * refraction, profundidade válida, shoreFade) (SPEC-0812): as três primeiras só a variante de tela lê.
  */
 export const WATER_ROWS = [
   'body', 'deep', 'foam', 'wind', 'look', 'waves', 'shape', 'sun', 'sunColor', 'sky', 'horizon', 'shoreBounds', 'screen',

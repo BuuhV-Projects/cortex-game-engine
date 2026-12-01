@@ -1266,6 +1266,8 @@ crista e margem). A espessura da água vem da geometria; com `refraction`, da pr
   Funcionam em espaço de tela, sobre uma cópia de cor e profundidade dos opacos tirada uma vez por quadro, sem draw
   extra. O que está fora da tela não é refletido (ali vale o gradiente). **Exige PostFX** (`game.setPostFX`): sem o
   alvo da cena, a água desenha como sem a opção.
+- **Transição da margem:** `shoreFade` (m de espessura, 0 = desligado) faz reflexo, brilho e opacidade nascerem aos
+  poucos na margem, e a borda da malha vira chão molhado em vez de uma linha. Não precisa de PostFX.
 - **Sol e céu:** `setWaterLighting({ sunDirection, sunColor, sunIntensity, skyColor, horizonColor })` vale para todas
   as águas; chame ao mudar a hora.
 - Baixo nível: `createWaterSurfaceMaterial(options)` → `{ material, rows, setShoreline }` (`rows.*.value` muda ao vivo

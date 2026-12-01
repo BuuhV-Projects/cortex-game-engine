@@ -8,6 +8,6 @@
 
 > `const` **WATER\_MAX\_WAVES**: `32` = `32`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:91
+Defined in: src/scene/WaterSurfaceMaterial.ts:96
 
 Máximo de ondas da soma Gerstner.

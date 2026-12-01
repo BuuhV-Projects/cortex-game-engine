@@ -85,6 +85,11 @@ export interface WaterSurfaceOptions {
    * Refração do fundo (distorção pela normal; a espessura passa a ser a real). 0 = desligado (o padrão). Exige PostFX.
    */
   refraction?: number;
+  /**
+   * Transição da margem (SPEC-0812 §Margem): espessura (m) em que reflexo, brilho e opacidade nascem aos poucos, e a
+   * borda vira chão molhado em vez de uma linha. 0 = desligado (o padrão). Não precisa de PostFX.
+   */
+  shoreFade?: number;
 }
 
 /** Máximo de ondas da soma Gerstner. */
@@ -250,7 +255,7 @@ function materialRows(o: WaterSurfaceOptions): Record<Exclude<WaterRow, 'sun' | 
     waves: new Vector4(count, FULL_TURN / (o.waveLength ?? d.waveLength), height, o.choppy ?? d.choppy),
     shape: new Vector4(DIRECTION_SPREAD, FREQUENCY_MULTIPLIER, AMPLITUDE_MULTIPLIER, o.waveSpeed ?? d.waveSpeed),
     shoreBounds: new Vector4(0, 0, 1, 1),
-    screen: new Vector4(o.reflection ?? 0, o.refraction ?? 0, 0, 0),
+    screen: new Vector4(o.reflection ?? 0, o.refraction ?? 0, 0, o.shoreFade ?? 0),
   };
 }
 
@@ -290,7 +295,7 @@ export function createWaterSurfaceMaterial(options: WaterSurfaceOptions = {}): W
   const shadeIn = {
     pos: worldPos, cam: cameraPosition, baseNormal: normalFold.xyz.normalize(), wave: vec2(normalFold.w, height), flow,
     shore: shoreAmount, t: shaderTime, body: rows.body, deep: rows.deep, foamRow: rows.foam, wind: rows.wind,
-    look: rows.look, sun: rows.sun, sunColor: rows.sunColor, sky: rows.sky, horizon: rows.horizon,
+    look: rows.look, sun: rows.sun, sunColor: rows.sunColor, sky: rows.sky, horizon: rows.horizon, shoreFade: rows.screen.w,
   };
   // variante de tela só com a opção (SPEC-0812): sem ela, o `waterShade` de sempre, sem cópia da cena
   const screen = (options.reflection ?? 0) > 0 || (options.refraction ?? 0) > 0;

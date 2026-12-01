@@ -1,8 +1,8 @@
 // Bancada da água Gerstner (SPEC-0808): uma ilha com relevo, um rio em curva com o canal escavado (a lâmina em seções
 // de 2 m, como o `riverMesh` do INFERNO) e o oceano em volta. `?view=river` aproxima a câmera do rio; `?view=shore`
 // mostra a margem do mar; `?water=0` esconde as duas águas (o braço sem água do A/B de desempenho). `?screen=1` liga o
-// reflexo da cena e a refração (SPEC-0812), com PostFX e troncos na margem para refletir. A água é a mesma no navegador
-// e no export nativo.
+// reflexo da cena e a refração (SPEC-0812), com PostFX e troncos na margem para refletir; `?shoreFade=0.3` liga a
+// transição da margem (SPEC-0812 §Margem). A água é a mesma no navegador e no export nativo.
 // o bundler do export nativo exige cada import numa linha só
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Fog, Game, HemisphereLight, Mesh, MeshStandardMaterial, PlaneGeometry, PostFX, RealisticWater, applyMaterial, setWaterLighting } from '../../src/index-runtime.js';
 
@@ -150,7 +150,8 @@ game.maxFps = 0;
 const params = new URLSearchParams(location.search);
 const showWater = params.get('water') !== '0';
 const screen = params.get('screen') === '1';
-const screenOptions = screen ? { reflection: SCREEN_REFLECTION, refraction: SCREEN_REFRACTION } : {};
+const shoreFade = Number(params.get('shoreFade') ?? 0);
+const screenOptions = { shoreFade, ...(screen ? { reflection: SCREEN_REFLECTION, refraction: SCREEN_REFRACTION } : {}) };
 const three = game.scene.getThreeScene();
 three.background = new Color(0xa9c8e8);
 three.fog = new Fog(0xa9c8e8, 250, 900);

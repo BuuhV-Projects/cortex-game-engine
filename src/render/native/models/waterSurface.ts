@@ -63,7 +63,8 @@ ${waterScreenWgsl('texture_depth_2d')}
 `;
 
 /** A chamada do sombreamento: o `waterShade` de sempre ou, com `screen`, o que lê a cópia da cena. */
-const SHADE_ARGS = 'params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon';
+const SHADE_ARGS =
+  'params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon, params.screen.w';
 const SHADE_CALL = `waterShade(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
     ${SHADE_ARGS})`;
 const SHADE_SCREEN_CALL = `waterShadeScreen(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,

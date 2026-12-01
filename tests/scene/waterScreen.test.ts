@@ -1,16 +1,13 @@
 /**
- * Água que reflete a cena e refrata o fundo (SPEC-0812): opt-in. Sem a opção, o `waterShade` é byte a byte o de antes,
- * o módulo nativo não lê a cópia da cena e nada pede cópia nem profundidade float. Com a opção, a variante `screen`.
+ * Água que reflete a cena e refrata o fundo (SPEC-0812): opt-in. Sem a opção, o `waterShade` só ganha a margem
+ * (`shoreFade` 0 = multiplicar por 1), o módulo nativo não lê a cópia da cena e nada pede cópia nem profundidade float.
+ * Com a opção, a variante `screen`.
  */
-import { createHash } from 'node:crypto';
 import { describe, it, expect, vi } from 'vitest';
 import { Mesh, PlaneGeometry, type Material } from 'three';
 import { WATER_SHADE_WGSL } from '../../src/render/native/models/waterSurfaceWgsl.js';
 import { waterShadeScreenWgsl, waterScreenWgsl } from '../../src/render/native/models/waterScreenWgsl.js';
 import { parseSceneDefinition } from '../../src/scene/SceneDefinition.js';
-
-/** sha256 do `WATER_SHADE_WGSL` da main antes da SPEC-0812: o sombreamento padrão não pode mudar. */
-const SHADE_BEFORE = 'c19b476c69adf4eadb6a4e38273daaa25f36134588add76f9002fcf9aaaf4916';
 
 /** Módulos frescos: o pedido de cópia é de processo (vira `true` e não volta). */
 async function fresh() {
@@ -27,8 +24,11 @@ function variantOf(model: Awaited<ReturnType<typeof fresh>>['waterSurfaceModel']
 }
 
 describe('água sem a opção: a de antes (SPEC-0812)', () => {
-  it('o waterShade é o mesmo texto de antes', () => {
-    expect(createHash('sha256').update(WATER_SHADE_WGSL).digest('hex')).toBe(SHADE_BEFORE);
+  it('a margem é opt-in: shoreFade 0 dá edge 1, e só fresnel, brilho e SSS são multiplicados (a espuma fica de fora)', () => {
+    expect(WATER_SHADE_WGSL).toContain('let edge = select(1.0, smoothstep(0.0, shoreFade, thickness), shoreFade > 0.0);');
+    expect(WATER_SHADE_WGSL.match(/\* edge;/g)).toHaveLength(3);
+    expect(WATER_SHADE_WGSL).toContain('0.0, 1.0), 5.0)) * edge;');
+    expect(WATER_SHADE_WGSL).not.toMatch(/foam[^\n]*\* edge/);
   });
 
   it('o material padrão não pede a cópia e o módulo nativo não lê a cena', async () => {
@@ -43,6 +43,8 @@ describe('água sem a opção: a de antes (SPEC-0812)', () => {
     expect(code).not.toContain('sceneColorTexture');
     expect(code).not.toContain('waterShadeScreen');
     expect(code).toContain('waterShade(in.world, cam');
+    // a margem vale também sem a variante de tela (sem PostFX)
+    expect(code).toContain('params.horizon, params.screen.w)');
   });
 });
 
@@ -58,17 +60,17 @@ describe('água com reflexo e refração (SPEC-0812)', () => {
     expect(waterSurfaceModel.textures(material, variant)).toEqual([expect.anything(), sceneCopy.color, sceneCopy.depth]);
     const code = waterSurfaceModel.wgsl(variant);
     expect(code).toContain('var sceneDepthTexture : texture_depth_2d');
-    expect(code).toContain('in.clip.xy, view.view, view.projection, sceneColorTexture, sceneDepthTexture, params.screen');
+    expect(code).toContain('params.screen.w, in.clip.xy, view.view, view.projection, sceneColorTexture, sceneDepthTexture, params.screen');
   });
 
-  it('só a refração já basta para a variante; a validade da cópia vai no z da linha screen', async () => {
+  it('só a refração já basta para a variante; a validade da cópia vai no z e o shoreFade no w da linha screen', async () => {
     const { createWaterSurfaceMaterial, sceneCopy, waterSurfaceModel } = await fresh();
-    const { material } = createWaterSurfaceMaterial({ refraction: 0.05 });
+    const { material } = createWaterSurfaceMaterial({ refraction: 0.05, shoreFade: 0.15 });
     sceneCopy.depthValid.value = 1;
     const out = new Float32Array(waterSurfaceModel.paramFloats);
     waterSurfaceModel.writeParams(material, out);
     const at = (out.length / 4 - 1) * 4;
-    expect([...out.slice(at, at + 4)].map((v) => Number(v.toFixed(3)))).toEqual([0, 0.05, 1, 0]);
+    expect([...out.slice(at, at + 4)].map((v) => Number(v.toFixed(3)))).toEqual([0, 0.05, 1, 0.15]);
   });
 
   it('a variante de tela troca os três trechos do waterShade', () => {
@@ -97,8 +99,8 @@ describe('água com reflexo e refração (SPEC-0812)', () => {
     const def = parseSceneDefinition({
       version: 1,
       nodes: [{ type: 'mesh', id: 'rio', positions: [[0, 0, 0], [1, 0, 0], [1, 0, 1]], faces: [[0, 1, 2]],
-        material: { type: 'realisticWater', reflection: 0.7, refraction: 0.03 } }],
+        material: { type: 'realisticWater', reflection: 0.7, refraction: 0.03, shoreFade: 0.2 } }],
     });
-    expect(def!.nodes[0]).toMatchObject({ material: { type: 'realisticWater', reflection: 0.7, refraction: 0.03 } });
+    expect(def!.nodes[0]).toMatchObject({ material: { type: 'realisticWater', reflection: 0.7, refraction: 0.03, shoreFade: 0.2 } });
   });
 });
