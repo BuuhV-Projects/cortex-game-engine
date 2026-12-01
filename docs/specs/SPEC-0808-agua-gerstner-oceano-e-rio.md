@@ -105,7 +105,8 @@ Campos: os de `createWaterSurfaceMaterial` em JSON (cores em `color`/`deepColor`
   `{ type: 'standard' }` (ou `clearMaterial`) devolve o original e tira a marca.
 - Com `flow`, cada vértice recebe `waterFlow = (dirX, dirZ, a)`: `dir` = tangente do segmento mais perto (a média dos
   dois na junta), `a` = distância com sinal ao traçado dividida pela maior distância entre os vértices cuja projeção cai
-  a até 4 m (a meia largura local); `a` vai de −1 a 1. A margem do rio é `a²`.
+  a até 4 m (a meia largura local); `a` vai de −1 a 1. A margem do rio é `a²`. O traçado e o atributo são do espaço
+  local da malha; o vértice leva a direção ao mundo pela matriz do objeto (nó do rio com rotação ou escala funciona).
 
 ### Export nativo (`cortexWaterSurface`, `src/render/native/models/waterSurface.ts`)
 

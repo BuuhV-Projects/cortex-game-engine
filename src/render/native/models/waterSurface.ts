@@ -39,6 +39,10 @@ function hasFlow(object: Object3D): boolean {
   return (object as Mesh).geometry?.getAttribute?.(WATER_FLOW_ATTRIBUTE) !== undefined;
 }
 
+/** A direção do traçado é do espaço local da malha; o vértice a leva ao mundo (nó do rio com rotação). */
+const FLOW_TO_WORLD_WGSL =
+  'out.flow = vec3<f32>((nativeModel(vin) * vec4<f32>(vin.waterFlow.x, 0.0, vin.waterFlow.y, 0.0)).xz, vin.waterFlow.z);';
+
 /** O módulo WGSL de uma variante (`fog`, `flow`). */
 function waterModuleWgsl(variant: readonly string[]): string {
   const flow = variant.includes('flow');
@@ -76,7 +80,7 @@ fn vs(vin : VIn) -> VOut {
   out.normal = nf.xyz;
   out.wave = vec2<f32>(nf.w, disp.y);
   out.positionViewZ = viewPos.z;
-  ${flow ? 'out.flow = vin.waterFlow;' : ''}
+  ${flow ? FLOW_TO_WORLD_WGSL : ''}
   return out;
 }
 

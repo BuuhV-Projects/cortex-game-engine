@@ -54,7 +54,7 @@ describe('água Gerstner no nativo (SPEC-0808)', () => {
     expect(variant).toContain('flow');
     expect(waterSurfaceModel.attributes(variant)).toEqual(['position', WATER_FLOW_ATTRIBUTE]);
     expect(waterSurfaceModel.attributeTypes?.[WATER_FLOW_ATTRIBUTE]).toBe('vec3<f32>');
-    expect(waterSurfaceModel.wgsl(variant)).toContain('out.flow = vin.waterFlow;');
+    expect(waterSurfaceModel.wgsl(variant)).toContain('nativeModel(vin) * vec4<f32>(vin.waterFlow.x, 0.0, vin.waterFlow.y, 0.0)');
   });
 
   it('recusa feature que não desenha e material que não é da água', () => {

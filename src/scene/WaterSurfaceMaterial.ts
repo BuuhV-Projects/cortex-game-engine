@@ -239,7 +239,11 @@ export function createWaterSurfaceMaterial(options: WaterSurfaceOptions = {}): W
   const height: Node = vertexStage(disp.y);
 
   const mask: Node = shore.sample(worldPos.xz.sub(rows.shoreBounds.xy).div(rows.shoreBounds.zw)).x;
-  const flow: Node = options.flow ? attribute(WATER_FLOW_ATTRIBUTE, 'vec3') : vec3(0, 0, 0);
+  // a direção do traçado é do espaço local da malha; o sombreamento é no mundo (nó do rio com rotação)
+  const localFlow: Node = attribute(WATER_FLOW_ATTRIBUTE, 'vec3');
+  const flow: Node = options.flow
+    ? vertexStage(vec3(modelWorldMatrix.mul(vec4(localFlow.x, 0, localFlow.y, 0)).xz, localFlow.z))
+    : vec3(0, 0, 0);
   const shoreAmount = options.flow ? max(mask, flow.z.mul(flow.z)) : mask;
   const shaded = shadeFn({
     pos: worldPos, cam: cameraPosition, baseNormal: normalFold.xyz.normalize(), wave: vec2(normalFold.w, height), flow,
