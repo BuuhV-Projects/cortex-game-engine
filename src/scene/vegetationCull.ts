@@ -29,6 +29,7 @@ export function sanitizeCull(cull: VegetationCull | null | undefined): Required<
 /**
  * Copia para `out`, na ordem original, as instâncias de `data` a menos de `cull.distance` (XZ) de `(x, z)`, com a
  * escala multiplicada pelo encolhimento da borda; pula as escondidas (`hidden[i] = 1`). Devolve quantas copiou.
+ * `outIndex` (opcional) recebe o índice original de cada copiada: a `n`-ésima desenhada é a `outIndex[n]` de `data`.
  */
 export function compactVisible(
   data: ArrayLike<number>,
@@ -38,6 +39,7 @@ export function compactVisible(
   z: number,
   cull: Required<VegetationCull>,
   out: Float32Array,
+  outIndex: Uint32Array | null = null,
 ): number {
   const far2 = cull.distance * cull.distance;
   const fadeStart = cull.distance - cull.fade;
@@ -58,6 +60,7 @@ export function compactVisible(
     const o = n * STRIDE;
     for (let k = 0; k < STRIDE; k++) out[o + k] = data[b + k]!;
     out[o + SCALE] = data[b + SCALE]! * f;
+    if (outIndex) outIndex[n] = i;
     n++;
   }
   return n;
