@@ -108,6 +108,12 @@ Campos: os de `createWaterSurfaceMaterial` em JSON (cores em `color`/`deepColor`
   dois na junta), `a` = distância com sinal ao traçado dividida pela maior distância entre os vértices cuja projeção cai
   a até 4 m (a meia largura local); `a` vai de −1 a 1. A margem do rio é `a²`. O traçado e o atributo são do espaço
   local da malha; o vértice leva a direção ao mundo pela matriz do objeto (nó do rio com rotação ou escala funciona).
+- A água não projeta sombra: `applyMaterial` põe `castShadow = false` em cada malha (guarda o valor anterior em
+  `userData.cortexWaterCastShadow`) e o devolve quando a malha deixa de ser água (outro preset, `standard` ou
+  `clearMaterial`). Motivo: o material desloca o vértice (`positionNode`) e o passe de sombra em C++ do host não desenha
+  caster com `positionNode`; um só caster assim devolve o passe inteiro ao three em JS a cada quadro. No INFERNO (rio de
+  270 triângulos, nó com `castShadow` como todo nó da cena), isso levou o export de 75 para 12 fps (154 → 445 draws,
+  5,5 → 21,3 M triângulos, `[shadowPass] DEVOLVEU ao three … motivo=position-node`). A malha continua recebendo sombra.
 
 ### Export nativo (`cortexWaterSurface`, `src/render/native/models/waterSurface.ts`)
 
@@ -125,7 +131,8 @@ Gerstner no mundo (`object.model`) e o `fs` chama o mesmo `waterShade`.
   direitas, 0 no eixo).
 - `tests/scene/realisticWater.test.ts`: o `RealisticWater` usa o material novo, segue a câmera em passos de célula,
   marca `cortexWater` e liga a máscara; o `Water` simples e cartoon continuam com o material de antes;
-  `applyMaterial({ type: 'realisticWater' })` troca, marca e `standard` desfaz; o schema aceita o traçado.
+  `applyMaterial({ type: 'realisticWater' })` troca, marca e `standard` desfaz; a água não projeta sombra e o
+  `castShadow` de antes volta ao sair dela; o `RealisticWater` também não projeta; o schema aceita o traçado.
 - Exemplo visual: `examples/gerstner-water` (oceano em volta de uma ilha e um rio em curva com o traçado).
 
 ## Consequências

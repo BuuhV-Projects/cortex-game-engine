@@ -19,7 +19,7 @@ import { clearToonGradients, isSharedGradient, sharedGradient } from './toonGrad
 import { forgetModelLook, isModelHotReloadEnabled, recordModelLook } from './modelHotRegistry.js';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import { modelWorldMatrix, normalLocal, positionLocal, vec4 } from 'three/tsl';
-import { buildWaterMaterial, prepareWaterMesh, releaseWaterMesh, WATER_USER_DATA, type WaterMaterialConfig } from './waterMaterialConfig.js';
+import { buildWaterMaterial, prepareWaterMesh, releaseWaterMesh, type WaterMaterialConfig } from './waterMaterialConfig.js';
 
 /**
  * **Sistema de materiais por objeto** (SPEC-0058). Troca o material dos meshes de
@@ -344,10 +344,10 @@ export function clearMaterial(object: Object3D): void {
   eachMesh(object, (mesh) => {
     const orig = mesh.userData?.[CACHE] as Material | Material[] | undefined;
     if (orig === undefined) return;
+    releaseWaterMesh(mesh);
     disposePreset(mesh.material, orig);
     mesh.material = orig;
     delete mesh.userData[CACHE];
-    delete mesh.userData[WATER_USER_DATA];
   });
   object.userData[FLAG] = 'standard';
   object.userData.cortexMaterialConfig = { type: 'standard' };
