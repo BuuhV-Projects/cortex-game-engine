@@ -100,6 +100,7 @@
 - [UiWidget](classes/UiWidget.md)
 - [UnderwaterPass](classes/UnderwaterPass.md)
 - [Vegetation](classes/Vegetation.md)
+- [VegetationCullSystem](classes/VegetationCullSystem.md)
 - [Vehicle](classes/Vehicle.md)
 - [VehicleAnimatorComponent](classes/VehicleAnimatorComponent.md)
 - [VehicleArcadeSystem](classes/VehicleArcadeSystem.md)
@@ -293,6 +294,7 @@
 - [ValidateSceneOptions](interfaces/ValidateSceneOptions.md)
 - [Vec2XZ](interfaces/Vec2XZ.md)
 - [Vec3Like](interfaces/Vec3Like.md)
+- [VegetationCull](interfaces/VegetationCull.md)
 - [VegetationInstance](interfaces/VegetationInstance.md)
 - [VegetationWind](interfaces/VegetationWind.md)
 - [VehicleAnimatorOptions](interfaces/VehicleAnimatorOptions.md)
@@ -473,6 +475,7 @@
 - [UI\_FONT\_FAMILY](variables/UI_FONT_FAMILY.md)
 - [UI\_REFERENCE\_HEIGHT](variables/UI_REFERENCE_HEIGHT.md)
 - [UNDERWATER\_DEFAULTS](variables/UNDERWATER_DEFAULTS.md)
+- [VEGETATION\_CULL\_STEP](variables/VEGETATION_CULL_STEP.md)
 - [VEHICLE\_ANIM\_STATES](variables/VEHICLE_ANIM_STATES.md)
 
 ## Functions
@@ -718,6 +721,7 @@
 - [underwaterRippleOffset](functions/underwaterRippleOffset.md)
 - [underwaterSample](functions/underwaterSample.md)
 - [unregisterScript](functions/unregisterScript.md)
+- [updateVegetationCulls](functions/updateVegetationCulls.md)
 - [validateAutopilotProfile](functions/validateAutopilotProfile.md)
 - [validateScene](functions/validateScene.md)
 - [validateVehicleAssets](functions/validateVehicleAssets.md)

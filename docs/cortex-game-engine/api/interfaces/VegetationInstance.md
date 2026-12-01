@@ -6,7 +6,7 @@
 
 # Interface: VegetationInstance
 
-Defined in: src/scene/Vegetation.ts:26
+Defined in: src/scene/Vegetation.ts:23
 
 Uma instância espalhada: posição (XZ no terreno, Y = chão), rotação em Y (radianos)
 e escala uniforme. Serializável como 5 números (`x,y,z,rotY,scale`) — compacto pra
@@ -18,7 +18,7 @@ milhares de instâncias no overlay.
 
 > **rotY**: `number`
 
-Defined in: src/scene/Vegetation.ts:30
+Defined in: src/scene/Vegetation.ts:27
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: src/scene/Vegetation.ts:30
 
 > **scale**: `number`
 
-Defined in: src/scene/Vegetation.ts:31
+Defined in: src/scene/Vegetation.ts:28
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: src/scene/Vegetation.ts:31
 
 > **x**: `number`
 
-Defined in: src/scene/Vegetation.ts:27
+Defined in: src/scene/Vegetation.ts:24
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: src/scene/Vegetation.ts:27
 
 > **y**: `number`
 
-Defined in: src/scene/Vegetation.ts:28
+Defined in: src/scene/Vegetation.ts:25
 
 ***
 
@@ -50,4 +50,4 @@ Defined in: src/scene/Vegetation.ts:28
 
 > **z**: `number`
 
-Defined in: src/scene/Vegetation.ts:29
+Defined in: src/scene/Vegetation.ts:26

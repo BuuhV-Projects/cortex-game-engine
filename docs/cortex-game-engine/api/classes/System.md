@@ -41,6 +41,7 @@ class MovementSystem extends System {
 - [`PhysicsSystem`](PhysicsSystem.md)
 - [`ScriptHostSystem`](ScriptHostSystem.md)
 - [`Object3DSyncSystem`](Object3DSyncSystem.md)
+- [`VegetationCullSystem`](VegetationCullSystem.md)
 - [`ThirdPersonCameraSystem`](ThirdPersonCameraSystem.md)
 - [`FirstPersonCameraSystem`](FirstPersonCameraSystem.md)
 - [`PlatformerPhysicsSystem`](PlatformerPhysicsSystem.md)

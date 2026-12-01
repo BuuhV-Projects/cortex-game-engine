@@ -8,6 +8,6 @@
 
 > **MeshNode** = `z.infer`\<*typeof* `meshNode`\>
 
-Defined in: src/scene/SceneDefinition.ts:359
+Defined in: src/scene/SceneDefinition.ts:364
 
 Nó de malha de blockout editável (ver meshNode; SPEC-0071).

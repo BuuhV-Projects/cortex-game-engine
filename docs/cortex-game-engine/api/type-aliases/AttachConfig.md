@@ -8,6 +8,6 @@
 
 > **AttachConfig** = `NonNullable`\<`z.infer`\<*typeof* `attachSchema`\>\>
 
-Defined in: src/scene/SceneDefinition.ts:349
+Defined in: src/scene/SceneDefinition.ts:354
 
 Config de encaixe por socket (campo `attach` dos nós; ver attachSchema; ADR-0053).
