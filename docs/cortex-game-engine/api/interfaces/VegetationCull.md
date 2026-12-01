@@ -6,7 +6,7 @@
 
 # Interface: VegetationCull
 
-Defined in: src/scene/vegetationCull.ts:7
+Defined in: src/scene/vegetationCull.ts:9
 
 Corte por distância de um nó de vegetação.
 
@@ -16,7 +16,7 @@ Corte por distância de um nó de vegetação.
 
 > **distance**: `number`
 
-Defined in: src/scene/vegetationCull.ts:9
+Defined in: src/scene/vegetationCull.ts:11
 
 Distância horizontal (m) da câmera até a instância a partir da qual ela some.
 
@@ -26,7 +26,7 @@ Distância horizontal (m) da câmera até a instância a partir da qual ela some
 
 > `optional` **fade?**: `number`
 
-Defined in: src/scene/vegetationCull.ts:11
+Defined in: src/scene/vegetationCull.ts:13
 
 Faixa (m) antes da borda em que a instância encolhe de 1 a 0.
 

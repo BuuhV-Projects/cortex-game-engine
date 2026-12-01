@@ -6,19 +6,20 @@
 
 # Class: VegetationCullSystem
 
-Defined in: src/systems/VegetationCullSystem.ts:18
+Defined in: src/systems/VegetationCullSystem.ts:19
 
 **Corte por distância da vegetação** (SPEC-0806, ADR-0805): a cada tick passa a posição de mundo da câmera às
 vegetações com corte ligado (campo `cull` do nó `vegetation` ou `Vegetation.setDistanceCull`). Opcional: sem este
 sistema a vegetação com corte desenha tudo, como antes. Custo zero quando nenhuma tem corte.
 
 Aceita a câmera ou uma função que a devolve a cada tick: assim o corte segue a câmera que desenha o quadro (a do
-editor no F2, a de inspeção numa captura).
+editor no F2, a de inspeção numa captura). Com `root` (a cena), liga sozinho o `cull` dos nós `vegetation` montados
+pelo `buildScene` — e de novo quando a cena ganha ou perde filhos.
 
 ## Example
 
 ```ts
-game.world.addSystem(new VegetationCullSystem(game.camera))
+game.world.addSystem(new VegetationCullSystem(game.camera, game.scene.getThreeScene()))
 game.world.addSystem(new VegetationCullSystem(() => (game.inspect.active ? game.inspect.camera : game.renderCamera)))
 ```
 
@@ -30,9 +31,9 @@ game.world.addSystem(new VegetationCullSystem(() => (game.inspect.active ? game.
 
 ### Constructor
 
-> **new VegetationCullSystem**(`camera`): `VegetationCullSystem`
+> **new VegetationCullSystem**(`camera`, `root?`): `VegetationCullSystem`
 
-Defined in: src/systems/VegetationCullSystem.ts:23
+Defined in: src/systems/VegetationCullSystem.ts:30
 
 #### Parameters
 
@@ -41,6 +42,12 @@ Defined in: src/systems/VegetationCullSystem.ts:23
 `Camera` \| (() => `Camera`)
 
 A câmera de onde se mede a distância, ou uma função que a devolve a cada tick.
+
+##### root?
+
+`Object3D`\<`Object3DEventMap`\> \| `null`
+
+Opcional: a cena; os nós `vegetation` com `cull` dentro dela são ligados automaticamente.
 
 #### Returns
 
@@ -107,17 +114,17 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 ***
 
-### profileLabel?
+### profileLabel
 
-> `readonly` `optional` **profileLabel?**: `string`
+> `readonly` **profileLabel**: `"VegetationCullSystem"` = `'VegetationCullSystem'`
 
-Defined in: src/ecs/System.ts:58
+Defined in: src/systems/VegetationCullSystem.ts:21
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 `DBe`… — por isso todo sistema da engine declara o seu (SPEC-0671).
 
-#### Inherited from
+#### Overrides
 
 [`System`](System.md).[`profileLabel`](System.md#profilelabel)
 
@@ -127,7 +134,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: `never`[] = `[]`
 
-Defined in: src/systems/VegetationCullSystem.ts:19
+Defined in: src/systems/VegetationCullSystem.ts:20
 
 Construtores dos componentes que este sistema requer.
 
@@ -174,7 +181,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > **update**(`_entities`, `_deltaTime`): `void`
 
-Defined in: src/systems/VegetationCullSystem.ts:27
+Defined in: src/systems/VegetationCullSystem.ts:37
 
 Executa a lógica do sistema para o frame/passo atual.
 

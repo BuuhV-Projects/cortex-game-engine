@@ -1978,7 +1978,8 @@ troncos). Default: liga pra árvores/modelos, desliga pra `kind: 'grass'`.
 \{ `distance`: `number`; `fade?`: `number`; \} = `...`
 
 Corte por distância por instância (SPEC-0806): só desenha as instâncias a menos de `distance` m (XZ) da câmera,
-encolhendo na faixa `fade` antes da borda. Precisa do `VegetationCullSystem` no jogo. Omitido = desenha todas.
+encolhendo na faixa `fade` antes da borda. Ligado pelo `VegetationCullSystem(câmera, cena)` (ou por
+`applyVegetationCulls(cena)`). Omitido = desenha todas.
 
 ##### cull.distance
 

@@ -8,6 +8,6 @@
 
 > **VegetationNode** = `z.infer`\<*typeof* `vegetationNode`\>
 
-Defined in: src/scene/SceneDefinition.ts:367
+Defined in: src/scene/SceneDefinition.ts:368
 
 Nó de vegetação instanciada (ver vegetationNode; SPEC-0077).

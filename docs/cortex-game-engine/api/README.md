@@ -487,6 +487,7 @@
 - [applyRoad](functions/applyRoad.md)
 - [applyScriptFields](functions/applyScriptFields.md)
 - [applyUnderwaterColor](functions/applyUnderwaterColor.md)
+- [applyVegetationCulls](functions/applyVegetationCulls.md)
 - [attachToSeat](functions/attachToSeat.md)
 - [authoredCastShadow](functions/authoredCastShadow.md)
 - [autoDetectSceneFileWriter](functions/autoDetectSceneFileWriter.md)

@@ -8,6 +8,6 @@
 
 > **AnimationConfig** = `NonNullable`\<`z.infer`\<*typeof* `animationSchema`\>\>
 
-Defined in: src/scene/SceneDefinition.ts:356
+Defined in: src/scene/SceneDefinition.ts:357
 
 Config de animação (campo `animation` dos nós; ver animationSchema).

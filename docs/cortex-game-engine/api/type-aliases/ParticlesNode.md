@@ -8,4 +8,4 @@
 
 > **ParticlesNode** = `z.infer`\<*typeof* `particlesNode`\>
 
-Defined in: src/scene/SceneDefinition.ts:372
+Defined in: src/scene/SceneDefinition.ts:373

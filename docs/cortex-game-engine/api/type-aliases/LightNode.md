@@ -8,4 +8,4 @@
 
 > **LightNode** = `z.infer`\<*typeof* `lightNode`\>
 
-Defined in: src/scene/SceneDefinition.ts:368
+Defined in: src/scene/SceneDefinition.ts:369

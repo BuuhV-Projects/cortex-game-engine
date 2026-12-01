@@ -8,6 +8,6 @@
 
 > `const` **VEGETATION\_CULL\_STEP**: `0.5` = `0.5`
 
-Defined in: src/scene/vegetationCull.ts:15
+Defined in: src/scene/vegetationCull.ts:17
 
 Quanto a câmera precisa andar (m) para a vegetação refazer o corte.
