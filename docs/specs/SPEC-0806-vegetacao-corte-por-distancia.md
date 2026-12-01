@@ -23,7 +23,9 @@ Ver ADR-0805: sem LOD nem corte por instância, a densidade de uma mata fica pre
 - `VegetationCullSystem(camera | () => camera)`: sistema ECS que chama `updateVegetationCulls` com a posição de mundo
   da câmera a cada tick. Com função, segue a câmera que desenha o quadro (editor, inspeção). O jogo o adiciona; sem ele
   nada é cortado.
-- Nó `vegetation` ganha `cull?: { distance, fade? }`; o `buildScene` chama `setDistanceCull`.
+- Nó `vegetation` ganha `cull?: { distance, fade? }`. O `buildScene` não muda (o `SceneBuilder.ts` passa de 1.500
+  linhas e não é tocado): `applyVegetationCulls(raiz)` lê o `cull` da definição que ele já guarda em
+  `userData.cortexNodeDef` e liga o corte; o `VegetationCullSystem(câmera, raiz)` faz isso sozinho quando a cena muda.
 
 ### Comportamento
 
@@ -41,7 +43,7 @@ Ver ADR-0805: sem LOD nem corte por instância, a densidade de uma mata fica pre
 `tests/scene/VegetationCull.test.ts`: sem corte nada muda; com corte só as próximas são desenhadas e na ordem original;
 o encolhimento na faixa; a câmera parada (< 0,5 m) não refaz; `setInstances` com corte recompacta; `null` volta a todas;
 esfera do conjunto inteiro; instância escondida pela estrada não volta; registro e `dispose`; o sistema chama a
-atualização com a posição da câmera; o nó `cull` do `buildScene` liga o corte.
+atualização com a posição da câmera; o nó `cull` liga o corte por `applyVegetationCulls` e pelo sistema com a raiz.
 
 ## Validação
 
