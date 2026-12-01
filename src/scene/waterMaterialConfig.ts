@@ -57,8 +57,19 @@ export function releaseWaterMesh(mesh: Mesh): void {
   if (mesh.geometry.getAttribute(WATER_FLOW_ATTRIBUTE)) mesh.geometry.deleteAttribute(WATER_FLOW_ATTRIBUTE);
 }
 
-/** Prepara a malha para a água: marca e, com traçado, grava a correnteza na geometria. */
+/** Marca da geometria que a água copiou para si (o atributo do traçado não vaza para outros clones). */
+const OWN_GEOMETRY = 'cortexWaterGeometry';
+
+/**
+ * Prepara a malha para a água: marca e, com traçado, grava a correnteza numa cópia própria da geometria (a do `.glb`
+ * pode ser compartilhada pelo cache entre clones; uma cópia por malha, reaproveitada ao reaplicar).
+ */
 export function prepareWaterMesh(mesh: Mesh, config: WaterMaterialConfig): void {
   mesh.userData[WATER_USER_DATA] = true;
-  if ((config.flow?.length ?? 0) >= MIN_FLOW_POINTS) applyWaterFlow(mesh.geometry, config.flow!);
+  if ((config.flow?.length ?? 0) < MIN_FLOW_POINTS) return;
+  if (!mesh.geometry.userData[OWN_GEOMETRY]) {
+    mesh.geometry = mesh.geometry.clone();
+    mesh.geometry.userData[OWN_GEOMETRY] = true;
+  }
+  applyWaterFlow(mesh.geometry, config.flow!);
 }

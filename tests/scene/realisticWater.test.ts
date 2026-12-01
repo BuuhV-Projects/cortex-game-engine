@@ -55,6 +55,18 @@ describe("material: { type: 'realisticWater' } (SPEC-0808 §Rio)", () => {
     expect(mesh.geometry.getAttribute(WATER_FLOW_ATTRIBUTE)).toBeDefined();
   });
 
+  it('o traçado vai numa cópia da geometria: clones que a compartilham não recebem o atributo', () => {
+    const shared = new BoxGeometry(4, 0.1, 20);
+    const river = new Mesh(shared, new MeshStandardMaterial());
+    const other = new Mesh(shared, new MeshStandardMaterial());
+    applyMaterial(river, { type: 'realisticWater', flow: [[0, -10], [0, 10]] });
+    expect(river.geometry).not.toBe(shared);
+    expect(other.geometry.getAttribute(WATER_FLOW_ATTRIBUTE)).toBeUndefined();
+    const own = river.geometry;
+    applyMaterial(river, { type: 'realisticWater', flow: [[0, 10], [0, -10]] });
+    expect(river.geometry).toBe(own);
+  });
+
   it('standard devolve o material original e tira a marca', () => {
     const original = new MeshStandardMaterial();
     const mesh = new Mesh(new BoxGeometry(), original);
