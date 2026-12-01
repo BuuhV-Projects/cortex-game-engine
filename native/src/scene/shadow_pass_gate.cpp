@@ -16,13 +16,14 @@ bool marcar(ShadowGateResult& r, ShadowGateRefusal reason) {
  * A lista é percorrida inteira por caster (não para no primeiro): um objeto
  * instanciado sem lote que também tem recorte alfa ausente aparece nas duas
  * contagens, e é isso que permite ler do log se tirar uma condição bastaria
- * para o gate aceitar. O skinado não entra aqui (SPEC-0690): é excluído antes
- * de qualquer motivo e só conta em `excludedCasters`.
+ * para o gate aceitar. O skinado (SPEC-0690) e o deslocamento sem suporte
+ * (`positionNode`, SPEC-0810) não entram aqui: são excluídos antes de qualquer
+ * motivo e só contam em `excludedCasters`.
  */
 const ShadowGateRefusal kPerCasterOrder[] = {
     ShadowGateRefusal::kInstancedCaster, ShadowGateRefusal::kMaterialArray,
-    ShadowGateRefusal::kAlphaClip,       ShadowGateRefusal::kPositionNode,
-    ShadowGateRefusal::kGeometryMissing, ShadowGateRefusal::kPositionNotFloat32x3,
+    ShadowGateRefusal::kAlphaClip,       ShadowGateRefusal::kGeometryMissing,
+    ShadowGateRefusal::kPositionNotFloat32x3,
     ShadowGateRefusal::kUnsupportedSide,
 };
 
