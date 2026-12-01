@@ -32,13 +32,13 @@ WGSL, sem cópia, sem binding a mais.
   `texture_depth_multisampled_2d`, e no host, que roda em modo de compatibilidade, `texture_2d<f32>` (a leitura pega o
   canal `x`). O parâmetro do `wgslFn` é escolhido no build do nó (`depthTypeFor`) pela mesma regra; se não bater, o
   naga recusa o shader. O modelo nativo declara o próprio binding (`texture_depth_2d`).
-- `capture(renderer)`: no máximo uma vez por quadro (`renderer.info.frame`). Só copia com um alvo de render cuja
-  profundidade é `FloatType`. Copia a cor sempre que há alvo e a profundidade quando ela é copiável, e grava a validade
-  em `depthValid`, que vai para o shader em `screen.z`.
+- `capture(renderer)`: no máximo uma vez por render (`renderer.info.frame`). Só copia com um alvo de render cuja
+  profundidade é `FloatType`, e então copia cor e profundidade. Sem esse alvo, não copia nada. Grava a validade em
+  `depthValid` (1 ou 0), que vai para o shader em `screen.z`.
 - `prepare(renderer)`: dimensiona e aloca as duas texturas no tamanho do alvo corrente. O export chama no `beginFrame`,
   antes de o material gravar o bind group: a cópia, no meio do passe, não pode recriar a textura.
-- `sceneCopyRequested()`: vira `true` quando nasce o primeiro material com a variante de tela, e não volta. O PostFX lê
-  isso para pedir profundidade copiável:
+- `sceneCopy.requested`: vira `true` (`request()`) quando nasce o primeiro material com a variante de tela, e não volta.
+  O PostFX lê isso para pedir profundidade copiável. Sem o pedido, faz a chamada de antes:
   - no navegador, o `depthTexture` do `pass()` vai para `FloatType`;
   - no export, `renderSceneHDRFrame(..., withDepth)` passa a criar a RT com Depth32Float (SPEC-0790).
 
@@ -50,7 +50,7 @@ WGSL, sem cópia, sem binding a mais.
   RenderServer despeja o trecho acumulado, chama `native.captureScene(renderer)` e segue. O próximo trecho lê o
   `currentPass` novo, que o three reabre com `load`.
 
-### Shader (`waterSurfaceWgsl.ts`)
+### Shader (`waterScreenWgsl.ts`)
 
 `waterShadeScreen` é o `WATER_SHADE_WGSL` com três trocas, cada uma com âncora conferida na carga do módulo. Recebe a
 mais: `frag` (pixel do fragmento), `viewM`, `proj`, `sceneColor`, `sceneDepth` e `screen` = (reflection, refraction,
@@ -63,7 +63,7 @@ profundidade válida, 0).
    - Cada passo é comparado com a profundidade copiada. É acerto quando a cena está à frente do raio por menos que
      uma espessura que cresce com a distância (0,3 m + 3 % da distância).
    - Raio que termina sobre o céu (profundidade 1) pega a cor do céu copiado.
-   - Fade na borda da tela e pelo número de passos. Raio para baixo, ou que sai da tela sem acerto, usa o gradiente.
+   - Fade na borda da tela. Raio para baixo, ou que sai da tela sem acerto e sem céu, usa o gradiente.
 2. **Espessura**: com `refraction` > 0 e profundidade válida, `thickness = min(espessura da margem, comprimento do raio
    dentro da água)`. O comprimento vem da diferença de profundidade entre a lâmina e o fundo, levada ao raio de visão.
    É o que dissolve a borda.
@@ -71,7 +71,7 @@ profundidade válida, 0).
    está à frente da lâmina não entra: volta para o pixel sem deslocamento. A composição é feita no shader:
    - `rgb += fundo · T · (1 − fresnel)`, com transmissão por canal;
    - `alpha = 1`.
-   Sem profundidade válida, o fundo é o pixel sem deslocamento, o que equivale ao blend de antes.
+   Sem profundidade válida (`screen.z` = 0), não há composição nem espessura real: vale o blend por alfa de antes.
 
 ### Export nativo
 

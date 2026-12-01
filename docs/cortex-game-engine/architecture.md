@@ -292,12 +292,19 @@ senão o **editor do Studio** não resolve o tipo (runtime funciona, IntelliSens
   `RealisticWater` (oceano) e `material: { type: 'realisticWater' }` nos nós (rio) usam o `WaterSurfaceMaterial` (`MeshBasicNodeMaterial` transparente). A matemática é UM WGSL
   (`src/render/native/models/waterSurfaceWgsl.ts`): o TSL chama as funções por `wgslFn` e o modelo nativo
   `cortexWaterSurface` (registrado por `registerNativeMaterial`) as concatena — Studio e export desenham o mesmo. Os
-  parâmetros são 12 linhas `vec4` (uniforms TSL num `WeakMap`); sol e céu são globais (`setWaterLighting`). O rio lê o
+  parâmetros são 13 linhas `vec4` (uniforms TSL num `WeakMap`); sol e céu são globais (`setWaterLighting`). O rio lê o
   atributo `waterFlow` (`waterFlow.ts`: direção do traçado e posição na seção) e anda por *flow map* de duas fases. A
-  espessura vem da geometria (perfil do rio, máscara do `WaterShoreline` no oceano), não da profundidade da cena; SSR e
-  refração com deslocamento esperam um passe de cor/profundidade no host, que é a próxima fase (diretriz do ADR-0807:
-  paridade com o WaterThreeJS, em C++ no host quando faltar, mesmo com custo). **Armadilha:** `forceWebGL` não roda o
-  material (`wgslFn`). O tempo é o `shaderTime` (relógio do jogo = `view.time` do nativo).
+  espessura vem da geometria (perfil do rio, máscara do `WaterShoreline` no oceano). **Reflexo da cena e refração
+  (ADR-0811 / SPEC-0812, opt-in `reflection`/`refraction`):** `waterShadeScreen` (`waterScreenWgsl.ts`) sai do
+  `waterShade` por troca de trechos com âncora; lê a **cópia da cena** (`src/render/SceneCopy.ts`: cor + Depth32Float dos
+  opacos), tirada uma vez por render pelo `copyFramebufferToTexture` do three antes da primeira água — no navegador pelo
+  `updateBefore` de um `TextureNode`, no export pelo RenderServer, que despeja o lote e chama `captureScene` antes da
+  entrada nativa com `sceneCopy` (o three reabre o passe com `load`; o lote lê o `currentPass` a cada trecho). Exige
+  profundidade copiável: com o pedido, o PostFX põe o `pass()` em `FloatType` (navegador) e a RT HDR com Depth32Float
+  (host). **Armadilha:** o three declara a profundidade copiada conforme o alvo (MSAA) e, no host, em modo de
+  compatibilidade como `texture_2d<f32>`: o tipo do parâmetro do `wgslFn` é escolhido no build (`depthTypeFor`), senão o
+  naga recusa o shader. **Armadilha:** `forceWebGL` não roda o material (`wgslFn`). O tempo é o `shaderTime` (relógio do
+  jogo = `view.time` do nativo).
   O detalhe das normais usa ruído suave atenuado pela distância (SPEC-0284):
   senoides curtas e regulares produziam faixas repetidas de brilho no mar aberto.
 - **Estrada por spline (`RoadBuild.ts` + `src/road/`, ADR-0630 / SPEC-0631)** — nó `road`
