@@ -1,0 +1,75 @@
+/**
+ * `material: { type: 'realisticWater' }` num nó (módulo `RealisticWater`) (SPEC-0808 §Rio): a malha do nó vira uma superfície de água Gerstner. Com
+ * `flow` (o traçado do rio), a correnteza segue o traçado e a margem fica rasa e com espuma.
+ */
+import type { ColorRepresentation, Material, Mesh } from 'three';
+import { createWaterSurfaceMaterial } from './WaterSurfaceMaterial.js';
+import { applyWaterFlow, type FlowPoint } from './waterFlow.js';
+import { NATIVE_MATERIAL_KEY } from '../render/native/RendererClassifier.js';
+import { WATER_FLOW_ATTRIBUTE, WATER_SURFACE_MATERIAL } from '../render/native/models/waterSurface.js';
+
+/** Material de água por objeto (data-driven; ver `WaterSurfaceOptions` para cada campo). */
+export interface WaterMaterialConfig {
+  type: 'realisticWater';
+  color?: ColorRepresentation;
+  deepColor?: ColorRepresentation;
+  foamColor?: ColorRepresentation;
+  /** Profundidade no eixo do rio (m). */
+  depth?: number;
+  clarity?: number;
+  foam?: number;
+  waveHeight?: number;
+  waveLength?: number;
+  waveCount?: number;
+  choppy?: number;
+  waveSpeed?: number;
+  windDirection?: [number, number];
+  /** Velocidade da correnteza (m/s), no sentido do traçado. */
+  flowSpeed?: number;
+  detailScale?: number;
+  detailStrength?: number;
+  roughness?: number;
+  /** Flocos de espuma levados pela correnteza (0–1). */
+  flowFoam?: number;
+  /** Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz. */
+  flow?: FlowPoint[];
+}
+
+/** Marca de `userData` das malhas de água (fora da fusão estática e do chão do personagem). */
+export const WATER_USER_DATA = 'cortexWater';
+const MIN_FLOW_POINTS = 2;
+
+/** O material da água de um config (um por aplicação, compartilhado pelas malhas do objeto). */
+export function buildWaterMaterial(config: WaterMaterialConfig): Material {
+  const { type: _type, flow, ...surface } = config;
+  return createWaterSurfaceMaterial({ ...surface, flow: (flow?.length ?? 0) >= MIN_FLOW_POINTS }).material;
+}
+
+/**
+ * A malha deixa de ser água (outro preset no lugar do `realisticWater`): tira a marca, senão ela seguiria fora da fusão
+ * estática e do chão do personagem. Só age se o material que sai é o da água (o `Water` tem a marca por outro motivo).
+ */
+export function releaseWaterMesh(mesh: Mesh): void {
+  const material = mesh.material as Material;
+  if (material?.userData?.[NATIVE_MATERIAL_KEY] !== WATER_SURFACE_MATERIAL) return;
+  delete mesh.userData[WATER_USER_DATA];
+  // o traçado só serve ao material da água: sem ele, o atributo é peso morto no buffer
+  if (mesh.geometry.getAttribute(WATER_FLOW_ATTRIBUTE)) mesh.geometry.deleteAttribute(WATER_FLOW_ATTRIBUTE);
+}
+
+/** Marca da geometria que a água copiou para si (o atributo do traçado não vaza para outros clones). */
+const OWN_GEOMETRY = 'cortexWaterGeometry';
+
+/**
+ * Prepara a malha para a água: marca e, com traçado, grava a correnteza numa cópia própria da geometria (a do `.glb`
+ * pode ser compartilhada pelo cache entre clones; uma cópia por malha, reaproveitada ao reaplicar).
+ */
+export function prepareWaterMesh(mesh: Mesh, config: WaterMaterialConfig): void {
+  mesh.userData[WATER_USER_DATA] = true;
+  if ((config.flow?.length ?? 0) < MIN_FLOW_POINTS) return;
+  if (!mesh.geometry.userData[OWN_GEOMETRY]) {
+    mesh.geometry = mesh.geometry.clone();
+    mesh.geometry.userData[OWN_GEOMETRY] = true;
+  }
+  applyWaterFlow(mesh.geometry, config.flow!);
+}

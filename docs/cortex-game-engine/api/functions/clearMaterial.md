@@ -8,7 +8,7 @@
 
 > **clearMaterial**(`object`): `void`
 
-Defined in: src/scene/Materials.ts:335
+Defined in: src/scene/Materials.ts:342
 
 Restaura o material original cacheado (desfaz o swap).
 
