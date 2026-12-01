@@ -13,19 +13,12 @@ import {
 import { Scene } from '../core/Scene.js';
 import { AssetLoader } from '../core/AssetLoader.js';
 import { CartoonWaterMaterial, CARTOON_WATER_DEFAULTS } from './CartoonWaterMaterial.js';
-import { createWaterSurfaceMaterial, type WaterSurface, type WaterSurfaceOptions } from './WaterSurfaceMaterial.js';
-import { createShorelineMask } from './WaterShoreline.js';
 import { debug } from '../core/debug.js';
 
 /** Opções de {@link Water}. Todas opcionais — os defaults dão uma água cartoon. */
 export interface WaterOptions {
-  /**
-   * `simple` preserva o material original; `cartoon` ativa ondas e espuma na GPU; `ocean` é a água Gerstner com
-   * transmissão, reflexo do céu, brilho do sol e espuma (ADR-0807, SPEC-0808), igual no Studio e no export nativo.
-   */
-  style?: 'simple' | 'cartoon' | 'ocean';
-  /** Ajustes finos do modo `ocean` (cores, profundidade, nº de ondas…); os campos comuns acima têm precedência. */
-  surface?: WaterSurfaceOptions;
+  /** `simple` preserva o material original; `cartoon` ativa ondas e espuma na GPU. */
+  style?: 'simple' | 'cartoon';
   /** Amplitude máxima das ondas em metros, de 0 a 2. Default `0.18`. */
   waveHeight?: number;
   /** Comprimento da onda principal em metros, maior que zero. Default `16`. */
@@ -112,13 +105,8 @@ export class Water {
   /** O `Mesh` do plano de água, já adicionado à cena. */
   readonly mesh: Mesh;
 
-  private readonly material: MeshStandardMaterial | CartoonWaterMaterial['material'] | WaterSurface['material'];
+  private readonly material: MeshStandardMaterial | CartoonWaterMaterial['material'];
   private readonly cartoon: CartoonWaterMaterial | null;
-  /** A superfície Gerstner do modo `ocean` (`null` nos outros modos). */
-  readonly surface: WaterSurface | null;
-  /** Lado de uma célula da grade: o oceano segue a câmera em passos dela (vértices presos ao mundo). */
-  private readonly cell: number;
-  private readonly shoreWidth: number;
   private readonly shorelineRoot: Object3D;
   private map: Texture | null = null;
   private readonly flowX: number;
@@ -152,9 +140,7 @@ export class Water {
     // color = parte escura da água; emissive + emissiveMap = ADICIONA branco
     // onde a textura de cáusticas é clara (áreas brilhantes "acendem" a água).
     this.cartoon = options.style === 'cartoon' ? new CartoonWaterMaterial(options) : null;
-    this.surface = options.style === 'ocean' ? createWaterSurfaceMaterial(oceanSurfaceOptions(options)) : null;
-    this.shoreWidth = options.foamWidth ?? OCEAN_DEFAULTS.shoreWidth;
-    this.material = this.cartoon?.material ?? this.surface?.material ?? new MeshStandardMaterial({
+    this.material = this.cartoon?.material ?? new MeshStandardMaterial({
       color: new Color(color),
       emissive: new Color(0xffffff),
       emissiveIntensity: causticsUrl ? causticsIntensity : 0,
@@ -162,18 +148,13 @@ export class Water {
       metalness,
     });
 
-    const waved = this.cartoon !== null || this.surface !== null;
-    const segments = this.cartoon ? options.segments ?? CARTOON_WATER_DEFAULTS.segments
-      : this.surface ? options.segments ?? OCEAN_DEFAULTS.segments : 1;
-    this.cell = size / segments;
+    const segments = this.cartoon ? options.segments ?? CARTOON_WATER_DEFAULTS.segments : 1;
     const geometry = new PlaneGeometry(size, size, segments, segments);
-    if (waved) geometry.rotateX(-Math.PI / 2);
+    if (this.cartoon) geometry.rotateX(-Math.PI / 2);
     this.mesh = new Mesh(geometry, this.material);
-    if (!waved) this.mesh.rotation.x = -Math.PI / 2;
-    if (waved) {
-      // a soma Gerstner tem amplitude total A/(1 − ampMul) < 6·A; a do cartoon é a própria altura
-      const height = this.surface ? (options.waveHeight ?? OCEAN_DEFAULTS.waveHeight) * OCEAN_BOUNDS_FACTOR
-        : options.waveHeight ?? CARTOON_WATER_DEFAULTS.waveHeight;
+    if (!this.cartoon) this.mesh.rotation.x = -Math.PI / 2;
+    if (this.cartoon) {
+      const height = options.waveHeight ?? CARTOON_WATER_DEFAULTS.waveHeight;
       geometry.computeBoundingBox();
       geometry.computeBoundingSphere();
       geometry.boundingBox!.min.y -= height;
@@ -188,7 +169,7 @@ export class Water {
     this.mesh.userData['cortexWater'] = true;
     scene.add(this.mesh);
 
-    if (causticsUrl && !this.cartoon && !this.surface) {
+    if (causticsUrl && !this.cartoon) {
       // Carrega as cáusticas em segundo plano; aplica como emissiveMap quando
       // pronta — não bloqueia o resto do setup da cena.
       new AssetLoader()
@@ -197,9 +178,8 @@ export class Water {
           tex.wrapS = RepeatWrapping;
           tex.wrapT = RepeatWrapping;
           tex.repeat.set(repeat, repeat);
-          const standard = this.material as MeshStandardMaterial;
-          standard.emissiveMap = tex;
-          standard.needsUpdate = true;
+          this.material.emissiveMap = tex;
+          this.material.needsUpdate = true;
           this.map = tex;
         })
         .catch((err) => debug('water', 'Cáusticas não carregaram:', err));
@@ -216,10 +196,8 @@ export class Water {
     // Mar "infinito": re-centra o plano no XZ da câmera a cada frame, então a borda
     // quadrada fica sempre a `size / 2` da câmera e some atrás do fog. O Y não muda.
     if (this.camera) {
-      // o oceano anda em passos de célula: a onda é calculada no mundo, e o vértice não pode escorregar
-      const step = this.surface ? this.cell : 0;
-      this.mesh.position.x = step > 0 ? Math.round(this.camera.position.x / step) * step : this.camera.position.x;
-      this.mesh.position.z = step > 0 ? Math.round(this.camera.position.z / step) * step : this.camera.position.z;
+      this.mesh.position.x = this.camera.position.x;
+      this.mesh.position.z = this.camera.position.z;
     }
     this.cartoon?.update(deltaSeconds);
     if (!this.map) return;
@@ -257,7 +235,6 @@ export class Water {
    */
   refreshShoreline(): void {
     this.cartoon?.refreshShoreline(this.shorelineRoot, this.mesh.position.y);
-    if (this.surface) this.surface.setShoreline(createShorelineMask(this.shorelineRoot, this.mesh.position.y, this.shoreWidth));
   }
 
   /** Remove a superfície e libera a geometria, o material e a textura carregada. */
@@ -268,22 +245,4 @@ export class Water {
     else this.material.dispose();
     this.map?.dispose();
   }
-}
-
-/** Padrões do modo `ocean` (SPEC-0808): mar calmo com ondas longas. */
-const OCEAN_DEFAULTS = { waveHeight: 0.7, waveLength: 120, segments: 128, depth: 30, shoreWidth: 4 } as const;
-/** Folga do volume de recorte: a soma das amplitudes Gerstner fica abaixo de 6× a maior. */
-const OCEAN_BOUNDS_FACTOR = 6;
-
-/** Opções da superfície do oceano a partir das do nó `water`. */
-function oceanSurfaceOptions(o: WaterOptions): WaterSurfaceOptions {
-  return {
-    depth: OCEAN_DEFAULTS.depth,
-    ...o.surface,
-    waveHeight: o.waveHeight ?? o.surface?.waveHeight ?? OCEAN_DEFAULTS.waveHeight,
-    waveLength: o.waveLength ?? o.surface?.waveLength ?? OCEAN_DEFAULTS.waveLength,
-    ...(o.waveSpeed !== undefined ? { waveSpeed: o.waveSpeed } : {}),
-    ...(o.foamStrength !== undefined ? { foam: o.foamStrength } : {}),
-    ...(o.color !== undefined ? { color: o.color } : {}),
-  };
 }

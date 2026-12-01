@@ -1244,21 +1244,20 @@ const water = new Water(scene, {
 water.update(deltaTime / 1000)
 ```
 
-### Água Gerstner: oceano e rio (ADR-0807, SPEC-0808)
+### `RealisticWater`: oceano e rio Gerstner (ADR-0807, SPEC-0808)
 
-Opt-in, igual no Studio e no export nativo (o mesmo WGSL roda nos dois: no navegador por `wgslFn`, no export pelo
+Módulo novo, ao lado do `Water` (que segue igual). Opt-in, igual no Studio e no export nativo (o mesmo WGSL roda nos dois: no navegador por `wgslFn`, no export pelo
 modelo nativo `cortexWaterSurface`). Ondas Gerstner por vértice, normais de detalhe rolando, reflexo do céu com Fresnel,
 brilho do sol GGX, transmissão com absorção (raso claro, fundo escuro, o fundo real aparece no raso) e espuma (quebra,
 crista e margem). A espessura da água vem da geometria, não do buffer de profundidade: sem SSR nem refração com
 deslocamento nesta versão.
 
-- **Oceano:** `new Water(scene, { style: 'ocean', size, segments, y, camera, waveHeight, waveLength, waveSpeed,
-  foamStrength, color, foamWidth, surface })`. Segue a câmera em passos de célula; `refreshShoreline()` (o `buildScene`
-  já chama) liga a máscara do contorno: raso e espuma na costa. `surface` recebe as opções finas abaixo. No
-  `level.json`: `{ "type": "water", "id": "mar", "style": "ocean", "size": 1600, "segments": 200 }`.
-- **Rio:** `material: { type: 'water', depth, flow: [[x, z], …], flowSpeed, color, deepColor }` num nó `mesh` (ou
+- **Oceano:** `new RealisticWater(scene, { camera, size, segments, y, follow, shoreWidth, …opções })`. Segue a câmera
+  em passos de célula (`update()` no loop); `refreshShoreline()` depois de montar o cenário liga a máscara do contorno:
+  raso e espuma na costa. Por enquanto só em código (sem nó próprio no `level.json`).
+- **Rio:** `material: { type: 'realisticWater', depth, flow: [[x, z], …], flowSpeed, color, deepColor }` num nó `mesh` (ou
   `model`). `flow` é o traçado (espaço local da malha, da nascente para a foz): a correnteza segue o traçado e a margem
-  fica rasa. Em código: `applyMaterial(mesh, { type: 'water', … })`.
+  fica rasa. Em código: `applyMaterial(mesh, { type: 'realisticWater', … })`.
 - **Opções** (`WaterSurfaceOptions` / campos do material): `color` (raso), `deepColor`, `depth` (m), `clarity`,
   `foamColor`, `foam` (0–1), `waveHeight` (m; 0 = sem ondas, o padrão do rio), `waveLength`, `waveCount` (0–32),
   `choppy`, `waveSpeed`, `windDirection`, `flowSpeed` (m/s), `detailScale`, `detailStrength`, `roughness`, `flowFoam`
@@ -1271,11 +1270,11 @@ deslocamento nesta versão.
   (`?view=river|shore`, `?water=0`).
 
 ```ts
-import { Water, applyMaterial, setWaterLighting } from 'cortex-game-engine'
+import { RealisticWater, applyMaterial, setWaterLighting } from 'cortex-game-engine'
 
-const sea = new Water(scene, { style: 'ocean', size: 1600, segments: 200, camera: game.camera, waveHeight: 0.45 })
+const sea = new RealisticWater(scene, { camera: game.camera, waveHeight: 0.45 })
 sea.refreshShoreline()
-applyMaterial(riverMesh, { type: 'water', depth: 1.2, flow: [[31, -78], [16, -64], [5, -47]], flowSpeed: 1 })
+applyMaterial(riverMesh, { type: 'realisticWater', depth: 1.2, flow: [[31, -78], [16, -64], [5, -47]], flowSpeed: 1 })
 setWaterLighting({ sunDirection: [sun.position.x, sun.position.y, sun.position.z] })
 game.onUpdate((dt) => sea.update(dt))
 ```

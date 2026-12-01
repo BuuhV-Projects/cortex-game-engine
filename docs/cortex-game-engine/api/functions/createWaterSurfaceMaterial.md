@@ -8,7 +8,7 @@
 
 > **createWaterSurfaceMaterial**(`options?`): [`WaterSurface`](../interfaces/WaterSurface.md)
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:214
+Defined in: src/scene/WaterSurfaceMaterial.ts:221
 
 Monta a água: `MeshBasicNodeMaterial` transparente com as ondas no vértice e o sombreamento no fragmento.
 

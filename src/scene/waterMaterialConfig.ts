@@ -1,5 +1,5 @@
 /**
- * `material: { type: 'water' }` num nó (SPEC-0808 §Rio): a malha do nó vira uma superfície de água Gerstner. Com
+ * `material: { type: 'realisticWater' }` num nó (módulo `RealisticWater`) (SPEC-0808 §Rio): a malha do nó vira uma superfície de água Gerstner. Com
  * `flow` (o traçado do rio), a correnteza segue o traçado e a margem fica rasa e com espuma.
  */
 import type { ColorRepresentation, Material, Mesh } from 'three';
@@ -8,7 +8,7 @@ import { applyWaterFlow, type FlowPoint } from './waterFlow.js';
 
 /** Material de água por objeto (data-driven; ver `WaterSurfaceOptions` para cada campo). */
 export interface WaterMaterialConfig {
-  type: 'water';
+  type: 'realisticWater';
   color?: ColorRepresentation;
   deepColor?: ColorRepresentation;
   foamColor?: ColorRepresentation;

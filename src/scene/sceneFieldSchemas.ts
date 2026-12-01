@@ -180,7 +180,7 @@ export const materialSchema = z
       outlineColor: colorSchema.optional(),
     }),
     z.object({
-      type: z.literal('water'),
+      type: z.literal('realisticWater'),
       color: colorSchema.optional(),
       deepColor: colorSchema.optional(),
       foamColor: colorSchema.optional(),

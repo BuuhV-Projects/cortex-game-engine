@@ -6,7 +6,7 @@
 
 # Class: Water
 
-Defined in: src/scene/Water.ts:111
+Defined in: src/scene/Water.ts:104
 
 Água simples (experimental) pra cenários de ilhas/plataforma: um plano
 horizontal grande com material PBR cartoon e, opcionalmente, uma textura de
@@ -43,7 +43,7 @@ const sea = new Water(scene, { y: -6, camera: game.camera, causticsUrl: '…' })
 
 > **new Water**(`scene`, `options?`): `Water`
 
-Defined in: src/scene/Water.ts:132
+Defined in: src/scene/Water.ts:120
 
 #### Parameters
 
@@ -65,19 +65,9 @@ Defined in: src/scene/Water.ts:132
 
 > `readonly` **mesh**: `Mesh`
 
-Defined in: src/scene/Water.ts:113
+Defined in: src/scene/Water.ts:106
 
 O `Mesh` do plano de água, já adicionado à cena.
-
-***
-
-### surface
-
-> `readonly` **surface**: [`WaterSurface`](../interfaces/WaterSurface.md) \| `null`
-
-Defined in: src/scene/Water.ts:118
-
-A superfície Gerstner do modo `ocean` (`null` nos outros modos).
 
 ## Methods
 
@@ -85,7 +75,7 @@ A superfície Gerstner do modo `ocean` (`null` nos outros modos).
 
 > **addRipple**(`position`, `strength?`): `boolean`
 
-Defined in: src/scene/Water.ts:247
+Defined in: src/scene/Water.ts:225
 
 Cria uma ondulação local em coordenadas do mundo, sem alocar malhas.
 O pool guarda até oito impactos; um novo substitui o mais antigo.
@@ -118,7 +108,7 @@ O pool guarda até oito impactos; um novo substitui o mais antigo.
 
 > **dispose**(): `void`
 
-Defined in: src/scene/Water.ts:264
+Defined in: src/scene/Water.ts:241
 
 Remove a superfície e libera a geometria, o material e a textura carregada.
 
@@ -132,7 +122,7 @@ Remove a superfície e libera a geometria, o material e a textura carregada.
 
 > **refreshShoreline**(): `void`
 
-Defined in: src/scene/Water.ts:258
+Defined in: src/scene/Water.ts:236
 
 Reconstrói a máscara de espuma onde a geometria visível cruza o nível médio.
 Chame após carregar ou mover terreno; `buildScene` chama no carregamento.
@@ -148,7 +138,7 @@ Não acompanha objetos móveis automaticamente. No modo simples não faz nada.
 
 > **update**(`deltaSeconds`): `void`
 
-Defined in: src/scene/Water.ts:215
+Defined in: src/scene/Water.ts:195
 
 Atualiza ondas, perturbações ou cáusticas e acompanha a câmera configurada.
 Chame uma vez por quadro passando o delta em **segundos** (`deltaTime / 1000`).

@@ -37,7 +37,7 @@ import { buildWaterMaterial, prepareWaterMesh, WATER_USER_DATA, type WaterMateri
  *   borda de silhueta.
  * - `toon` — `MeshToonMaterial` (cel-shading em bandas) + contorno opcional
  *   (inverted-hull).
- * - `water` — superfície de água Gerstner (SPEC-0808): um material novo para todas as
+ * - `realisticWater` — superfície de água Gerstner (SPEC-0808): um material novo para todas as
  *   malhas do objeto, com correnteza pelo traçado `flow` (rio).
  *
  * O preset `custom` (GLSL próprio) é tratado à parte (fase S2).
@@ -313,7 +313,7 @@ export function applyMaterial(object: Object3D, config: MaterialConfig): void {
   clearOutline(object);
 
   const cfg: MaterialConfig = tuning ? { type: 'standard', ...tuning } : config;
-  const water = cfg.type === 'water' ? buildWaterMaterial(cfg) : null;
+  const water = cfg.type === 'realisticWater' ? buildWaterMaterial(cfg) : null;
   eachMesh(object, (mesh) => {
     const previous = mesh.userData?.[CACHE] !== undefined ? mesh.material : undefined;
     cacheOriginal(mesh);

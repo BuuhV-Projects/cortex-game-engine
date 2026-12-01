@@ -1,4 +1,4 @@
-# ADR-0807 - Água realista (Gerstner) com um WGSL só para o navegador e o export nativo
+# ADR-0807 - Água realista (`RealisticWater`) com um WGSL só para o navegador e o export nativo
 
 **Data:** 2026-12-01
 **Status:** aceito
@@ -57,12 +57,30 @@ Alternativa 3, com estas escolhas para a primeira versão:
 - **Ondas Gerstner por vértice** (soma procedural, direção e fase por hash do índice, dispersão de água profunda), com
   normal analítica e Jacobiano para a espuma de quebra. O plano do oceano segue a câmera em passos de uma célula, para
   os vértices ficarem presos ao mundo.
-- **Opt-in:** `Water` com `style: 'ocean'` e `material: { type: 'water' }` nos nós. Sem isso, nada muda.
+- **Módulo próprio, `RealisticWater`** (decisão do dono, 01/12/2026: "vamos criar compatibilidade com a água atual,
+  então vai ser um módulo novo de água que podemos chamar de RealisticWater"). O oceano é a classe `RealisticWater`, e
+  o rio é `material: { type: 'realisticWater' }` num nó. O `Water` (simples e cartoon) e o `CartoonWaterMaterial`
+  ficam com a mesma API e o mesmo comportamento. Quem quer a água nova escolhe o módulo novo; sem ele, nada muda.
 
-Fica para depois (exige o passe no host ou não foi pedido agora): SSR, refração com deslocamento de UV, absorção por
-canal do fundo, espessura pela profundidade real (margem automática em qualquer geometria), vista de baixo (janela de
-Snell), sombras de nuvem, espuma de contato com corpos, consulta de altura na CPU (flutuação), cáusticas e
-volumétricos.
+### Diretriz: paridade visual com o WaterThreeJS, em C++ no host quando faltar
+
+Decisão do dono (01/12/2026): "se não der pra levar ao render nativo do jeito que tá a gente vai construir no nativo os
+recursos em c++ e mesmo que dê mais custo de performance, também vai ser construído no nativo em c++". O critério do
+`RealisticWater` deixa de ser "o que cabe no renderer nativo atual" e passa a ser **paridade visual com o
+WaterThreeJS**. O que o renderer próprio não oferece vira recurso novo do host em C++, mesmo que custe desempenho.
+
+A primeira versão (este registro) entrega o que já cabe sem passe novo, e não é o teto da água. As fases seguintes são
+recursos do host, cada uma com SPEC própria que referencia este ADR:
+
+1. **Cópia de cor e profundidade da cena antes dos transparentes** (C++, `native/`): a base das fases seguintes. No
+   navegador, o equivalente é o `viewportSharedTexture`/`viewportDepthTexture` do TSL, com o mesmo WGSL.
+2. **Refração com deslocamento de UV e espessura pela profundidade real**: a margem e o raso passam a valer em qualquer
+   geometria, sem a máscara da CPU, e a absorção vira por canal no fundo, sem o escalar do blend.
+3. **SSR** (marcha de 32 passos na cor e profundidade copiadas), com o céu analítico de reserva.
+4. **Vista de baixo** (janela de Snell, `DoubleSide`), sombras de nuvem, espuma de contato e consulta de altura na CPU.
+
+O custo de cada fase é medido no export (validar-performance) e registrado na SPEC dela. Ele não decide se a fase
+entra.
 
 ## Consequências
 
@@ -75,5 +93,6 @@ volumétricos.
 - Sem a profundidade real, a margem do oceano depende da máscara (o contorno no nível médio). Objetos que se movem não
   mudam a máscara.
 - Um rio precisa do traçado (`flow`) para ter correnteza; sem ele, a água anda na direção do vento.
-- Ao ligar o passe de cor e profundidade no host (v2), as mesmas funções ganham as entradas de cena; a API dos nós não
-  muda.
+- Ao ligar o passe de cor e profundidade no host (fase 1 da diretriz), as mesmas funções ganham as entradas de cena; a
+  API do `RealisticWater` e do material não muda.
+- O `Water`/`CartoonWaterMaterial` não recebem nada disto: a compatibilidade é por separação de módulo.

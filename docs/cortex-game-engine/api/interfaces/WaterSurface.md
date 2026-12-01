@@ -6,7 +6,7 @@
 
 # Interface: WaterSurface
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:178
+Defined in: src/scene/WaterSurfaceMaterial.ts:185
 
 Um material da água montado.
 
@@ -16,7 +16,7 @@ Um material da água montado.
 
 > **material**: `MeshBasicNodeMaterial`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:179
+Defined in: src/scene/WaterSurfaceMaterial.ts:186
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: src/scene/WaterSurfaceMaterial.ts:179
 
 > **rows**: `Record`\<`WaterRow`, `RowUniform`\>
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:181
+Defined in: src/scene/WaterSurfaceMaterial.ts:188
 
 As linhas de parâmetro (SPEC-0808, tabela): mudar `.value` muda a água ao vivo, no navegador e no export.
 
@@ -34,7 +34,7 @@ As linhas de parâmetro (SPEC-0808, tabela): mudar `.value` muda a água ao vivo
 
 > **setShoreline**(`mask`): `void`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:183
+Defined in: src/scene/WaterSurfaceMaterial.ts:190
 
 Liga a máscara de margem (`createShorelineMask`): espuma e água rasa no contorno.
 

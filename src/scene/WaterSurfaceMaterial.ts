@@ -1,5 +1,5 @@
 /**
- * Material da água Gerstner (ADR-0807, SPEC-0808): oceano e rio, iguais no Studio e no export. O TSL só liga as
+ * Material da água realista (`RealisticWater`, ADR-0807, SPEC-0808): oceano e rio, iguais no Studio e no export. O TSL só liga as
  * entradas (posição, câmera, relógio do jogo, atributo do traçado, máscara de margem); a matemática toda é o WGSL de
  * `waterSurfaceWgsl.ts`, chamado por `wgslFn`, o mesmo que o modelo nativo `cortexWaterSurface` usa.
  */

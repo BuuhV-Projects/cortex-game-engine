@@ -3,7 +3,7 @@
 // mostra a margem do mar; `?water=0` esconde as duas águas (o braço sem água do A/B de desempenho). A água é a mesma no
 // navegador e no export nativo.
 // o bundler do export nativo exige cada import numa linha só
-import { BufferAttribute, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, Fog, Game, HemisphereLight, Mesh, MeshStandardMaterial, PlaneGeometry, Water, applyMaterial, setWaterLighting } from '../../src/index-runtime.js';
+import { BufferAttribute, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, Fog, Game, HemisphereLight, Mesh, MeshStandardMaterial, PlaneGeometry, RealisticWater, applyMaterial, setWaterLighting } from '../../src/index-runtime.js';
 
 /** Eixo do rio [x, z], da nascente para a foz. */
 const RIVER_PATH: [number, number][] = [[-34, -30], [-20, -16], [-8, -10], [4, 4], [10, 20], [22, 34]];
@@ -131,13 +131,13 @@ setWaterLighting({ sunDirection: SUN_POSITION, sunColor: 0xfff1dc, skyColor: 0x4
 game.scene.add(buildTerrain());
 const river = buildRiver();
 game.scene.add(river);
-// o mesmo caminho do nó `mesh` com `material: { type: 'water', flow }` no level.json
-applyMaterial(river, { type: 'water', depth: RIVER_DEPTH, flow: RIVER_PATH, flowSpeed: 1.1, color: 0x5fae9c, deepColor: 0x1d3b33 });
+// o mesmo caminho do nó `mesh` com `material: { type: 'realisticWater', flow }` no level.json
+applyMaterial(river, { type: 'realisticWater', depth: RIVER_DEPTH, flow: RIVER_PATH, flowSpeed: 1.1, color: 0x5fae9c, deepColor: 0x1d3b33 });
 
 const view = VIEWS[params.get('view') ?? 'ocean'] ?? VIEWS.ocean!;
 game.camera.position.set(...view.position);
 game.camera.lookAt(...view.target);
-const ocean = new Water(game.scene, { style: 'ocean', size: 1600, segments: 200, y: 0, camera: game.camera, waveHeight: 0.45 });
+const ocean = new RealisticWater(game.scene, { camera: game.camera, waveHeight: 0.45 });
 ocean.refreshShoreline();
 river.visible = showWater;
 ocean.mesh.visible = showWater;

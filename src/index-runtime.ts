@@ -161,7 +161,8 @@ export * from './scene/OutdoorLighting.js';
 export * from './scene/timeOfDayCurve.js';
 export * from './scene/TimeOfDay.js';
 export * from './scene/Water.js';
-// Água Gerstner (ADR-0807, SPEC-0808): oceano (`Water` style `ocean`) e rio (`material: { type: 'water' }`).
+// Água realista (ADR-0807, SPEC-0808): oceano `RealisticWater` e rio (`material: { type: 'realisticWater' }`).
+export * from './scene/RealisticWater.js';
 export * from './scene/WaterSurfaceMaterial.js';
 export * from './scene/waterFlow.js';
 export * from './scene/waterMaterialConfig.js';

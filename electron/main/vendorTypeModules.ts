@@ -125,6 +125,7 @@ export const VENDOR_TYPE_MODULES = {
     'CartoonWaterMaterial',
     'WaterRipples',
     'WaterShoreline',
+    'RealisticWater',
     'WaterSurfaceMaterial',
     'waterFlow',
     'waterMaterialConfig',

@@ -1,4 +1,4 @@
-# SPEC-0808 - Água Gerstner: oceano e rio (opt-in, navegador e export nativo)
+# SPEC-0808 - `RealisticWater`: oceano e rio Gerstner (opt-in, navegador e export nativo)
 
 **Data:** 2026-12-01
 **Status:** aceito
@@ -6,6 +6,11 @@
 Decisão e alternativas: ADR-0807. Referência: WaterThreeJS (MIT), `src/Ocean.js` e `src/shaders/common.js`.
 
 ## Contexto
+
+Módulo novo `RealisticWater`, ao lado do `Water` (simples/cartoon) e do `CartoonWaterMaterial`, que seguem com a
+mesma API e o mesmo comportamento (decisão do dono; ADR-0807). Esta SPEC é a primeira versão; a paridade completa com
+o WaterThreeJS (cópia de cor/profundidade no host em C++, refração, SSR, vista de baixo) é a diretriz do ADR-0807, em
+fases com SPEC própria.
 
 O jogo quer água reconhecível como a da referência no oceano em volta da ilha e no riacho que segue um traçado, com
 o mesmo resultado no Studio e no export nativo. A água atual (`Water` simples/cartoon) não tem transmissão nem
@@ -69,8 +74,8 @@ de volta ao espaço local por `modelWorldMatrixInverse`; normal, Jacobiano, altu
 nativo). O material é marcado `userData.nativeMaterial = 'cortexWaterSurface'` e a malha `userData.cortexWater`
 (fora da fusão estática e do chão do personagem).
 
-`createWaterSurfaceMaterial(options)` devolve `{ material, uniforms, setShoreline(mask) }`. Opções (todas opcionais):
-`color` (raso, `0x21908c`), `deepColor` (`0x02101b`), `depth` (m, padrão 6), `clarity` (1), `foamColor`, `foam` (0–1,
+`createWaterSurfaceMaterial(options)` devolve `{ material, rows, setShoreline(mask) }`. Opções (todas opcionais):
+`color` (raso, `0x66c6c4`), `deepColor` (`0x053248`), `depth` (m, padrão 6), `clarity` (1), `foamColor`, `foam` (0–1,
 padrão 1), `waveHeight` (amplitude da maior onda, m, padrão 0 = sem ondas), `waveLength` (m, 60), `waveCount` (0–32,
 16), `choppy` (0,5), `waveSpeed` (1), `windDirection` (`[1, 0,55]`), `flowSpeed` (m/s, 0,6), `detailScale` (0,3),
 `detailStrength` (0,14), `roughness` (0,08), `flow` (`true` = lê o atributo `waterFlow`), `flowFoam` (0–1). Com `flow`,
@@ -79,16 +84,18 @@ correnteza é que mostram o movimento.
 
 `setWaterLighting({ sunDirection, sunColor, skyColor, horizonColor })` muda os uniforms globais (todas as águas).
 
-### Oceano (`Water` com `style: 'ocean'`)
+### Oceano (`RealisticWater`, `src/scene/RealisticWater.ts`)
 
-- `PlaneGeometry(size, size, segments, segments)` deitado; o plano segue a câmera em passos de `size/segments` (vértices
-  presos ao mundo). Padrões do oceano: `waveHeight` 0,7, `waveLength` 120, `segments` 128.
-- `refreshShoreline()` (o `buildScene` já chama) calcula a máscara de margem e a liga ao material: espessura menor e
-  espuma no contorno da ilha.
-- `waveHeight`, `waveLength`, `waveSpeed`, `foamStrength` (→ `foam`), `color`, `segments`, `size`, `y`, `follow` do
-  nó `water` valem no oceano. `style: 'ocean'` entra no schema do nó.
+- `new RealisticWater(scene, options)`: as opções da superfície mais `size` (1600), `segments` (200), `y` (0),
+  `camera`, `follow` (true) e `shoreWidth` (4 m). Padrões do oceano: `waveHeight` 0,7, `waveLength` 120, `depth` 30.
+- `PlaneGeometry` deitado; `update()` leva o plano à câmera em passos de `size/segments` (vértices presos ao mundo).
+- `refreshShoreline()` calcula a máscara de margem (`createShorelineMask`) e a liga ao material: espessura menor e
+  espuma no contorno da ilha. `dispose()` libera geometria e material.
+- A malha tem `userData.cortexWater` (fora da fusão e do chão do personagem), como o `Water`.
+- Nó próprio no `level.json`: não nesta versão (exige o `SceneBuilder`, que passa de 500 linhas e teria de ser dividido
+  na mesma mudança); o jogo cria o oceano em código.
 
-### Rio (`material: { type: 'water' }` num nó)
+### Rio (`material: { type: 'realisticWater' }` num nó)
 
 Campos: os de `createWaterSurfaceMaterial` em JSON (cores em `color`/`deepColor`/`foamColor`), mais
 `flow: [[x, z], …]` (traçado, no espaço local da malha, da nascente para a foz).
@@ -113,14 +120,14 @@ Gerstner no mundo (`object.model`) e o `fs` chama o mesmo `waterShade`.
   os uniforms; recusa feature desconhecida.
 - `tests/scene/waterFlow.test.ts`: num traçado reto e num em L, direção e `a` (−1 nas bordas esquerdas, +1 nas
   direitas, 0 no eixo).
-- `tests/scene/waterOcean.test.ts`: `style: 'ocean'` usa o material novo, segue a câmera em passos de célula e marca
-  `cortexWater`; os estilos `simple` e `cartoon` continuam com o material de antes (opt-in);
-  `applyMaterial({ type: 'water' })` troca, marca e `standard` desfaz.
+- `tests/scene/realisticWater.test.ts`: o `RealisticWater` usa o material novo, segue a câmera em passos de célula,
+  marca `cortexWater` e liga a máscara; o `Water` simples e cartoon continuam com o material de antes;
+  `applyMaterial({ type: 'realisticWater' })` troca, marca e `standard` desfaz; o schema aceita o traçado.
 - Exemplo visual: `examples/gerstner-water` (oceano em volta de uma ilha e um rio em curva com o traçado).
 
 ## Consequências
 
-- Opt-in: sem `style: 'ocean'` nem `type: 'water'`, nenhuma cena muda.
+- Opt-in: sem `RealisticWater` nem `type: 'realisticWater'`, nenhuma cena muda; `Water` e `CartoonWaterMaterial` ficam iguais.
 - O que fica para a v2 está no ADR-0807 (SSR, refração com deslocamento, profundidade real, vista de baixo).
 
 ## Medição (export nativo de `examples/gerstner-water`, 2026-12-01)

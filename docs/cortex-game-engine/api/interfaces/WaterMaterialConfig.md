@@ -126,7 +126,7 @@ Defined in: src/scene/waterMaterialConfig.ts:29
 
 ### type
 
-> **type**: `"water"`
+> **type**: `"realisticWater"`
 
 Defined in: src/scene/waterMaterialConfig.ts:11
 
