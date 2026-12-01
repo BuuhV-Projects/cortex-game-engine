@@ -82,6 +82,8 @@ export interface NativeEntry {
   readonly passes?: number;
   /** In the three's transparent list (`material.transparent`): `reversePainterSortStable` order. */
   readonly transparent?: boolean;
+  /** Reads the scene copy (water with reflection/refraction, SPEC-0812): the list captures it before this entry. */
+  readonly sceneCopy?: boolean;
 }
 
 /**
@@ -97,6 +99,8 @@ export interface NativeDrawer {
   beginList?(renderContext: unknown): void;
   /** Recipe id of one pass for the render context's target formats; -1 = the three draws it at its place. */
   recipeFor(entry: NativeEntry, renderContext: unknown, pass?: number): number;
+  /** Copies the scene color and depth (SPEC-0812), mid pass, before an entry with `sceneCopy`. Optional. */
+  captureScene?(renderer: unknown): void;
 }
 
 /** What is cached per instance: the command and what the emission checks. */

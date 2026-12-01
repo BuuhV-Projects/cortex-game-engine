@@ -199,8 +199,13 @@ export const WATER_WGSL = [
   WATER_DETAIL_WGSL, WATER_DETAIL_PAIR_WGSL, WATER_SHADE_WGSL,
 ].join('\n\n');
 
-/** Linhas `vec4` dos parâmetros (SPEC-0808, tabela), na ordem do bloco do material nativo. */
-export const WATER_ROWS = ['body', 'deep', 'foam', 'wind', 'look', 'waves', 'shape', 'sun', 'sunColor', 'sky', 'horizon', 'shoreBounds'] as const;
+/**
+ * Linhas `vec4` dos parâmetros (SPEC-0808, tabela), na ordem do bloco do material nativo. `screen` = (reflection,
+ * refraction, profundidade válida, 0) só é lida pela variante de tela (SPEC-0812).
+ */
+export const WATER_ROWS = [
+  'body', 'deep', 'foam', 'wind', 'look', 'waves', 'shape', 'sun', 'sunColor', 'sky', 'horizon', 'shoreBounds', 'screen',
+] as const;
 export type WaterRow = (typeof WATER_ROWS)[number];
 /** Floats por linha (std140). */
 export const WATER_ROW_FLOATS = 4;

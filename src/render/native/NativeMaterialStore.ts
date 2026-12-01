@@ -8,6 +8,7 @@ import type { NativeModelDef } from './models/NativeModel.js';
 import {
   BUFFER_COPY_DST,
   BUFFER_UNIFORM,
+  DEPTH,
   FILTERABLE,
   FLOAT_BYTES,
   FLOAT_TYPE,
@@ -23,9 +24,16 @@ import {
   type NativeRendererStats,
 } from './nativeRendererShared.js';
 
+/** Kind of a group-2 texture: depth (the water's scene copy), unfilterable float (`textureLoad` data) or filterable. */
+function textureKind(texture: unknown): string {
+  const t = texture as { type?: number; isDepthTexture?: boolean };
+  if (t.isDepthTexture) return DEPTH;
+  return t.type === FLOAT_TYPE ? UNFILTERABLE : FILTERABLE;
+}
+
 export class NativeMaterialStore {
   private readonly _mats = new WeakMap<Material, MatState>();
-  /** Group-2 layouts by texture kinds (`f`/`u` per texture). */
+  /** Group-2 layouts by texture kinds (`f`/`u`/`d` per texture). */
   private readonly _layouts = new Map<string, Gpu>();
 
   constructor(
@@ -68,10 +76,11 @@ export class NativeMaterialStore {
     } else {
       // Like the three's bindings, only a moved `texture.version` reaches the upload (updateSampler
       // builds a string key per call). A render target's GPU texture is recreated on resize without a
-      // version bump, so it is checked every frame (SPEC-0585 1a).
+      // version bump, so it is checked every frame (SPEC-0585 1a); so is the scene copy of the water (SPEC-0812).
       for (let i = 0; i < mat.textures.length; i++) {
-        const tex = mat.textures[i] as { version: number; isRenderTargetTexture?: boolean };
-        if (tex.version === mat.textureVersions[i] && !tex.isRenderTargetTexture) continue;
+        const tex = mat.textures[i] as { version: number; isRenderTargetTexture?: boolean; isDepthTexture?: boolean; isFramebufferTexture?: boolean };
+        const resizable = tex.isRenderTargetTexture || tex.isDepthTexture || tex.isFramebufferTexture;
+        if (tex.version === mat.textureVersions[i] && !resizable) continue;
         if (this._gpuTexture(tex) !== mat.gpuTextures[i]) {
           this._bindMaterial(mat);
           break;
@@ -116,22 +125,23 @@ export class NativeMaterialStore {
       mat.textureVersions[i] = (tex as { version: number }).version;
       entries.push({ binding: 1 + 2 * i, resource: sampler }, { binding: 2 + 2 * i, resource: gpu.createView() });
     }
-    mat.kinds = mat.textures.map((t) => ((t as { type?: number }).type === FLOAT_TYPE ? UNFILTERABLE : FILTERABLE)).join('');
+    mat.kinds = mat.textures.map(textureKind).join('');
     mat.group = this._device.createBindGroup({ layout: this.layout(mat.kinds), entries });
     mat.generation++;
     return true;
   }
 
-  /** Group-2 layout for these texture kinds (`f`/`u` per texture), visible in both stages. */
+  /** Group-2 layout for these texture kinds (`f`/`u`/`d` per texture), visible in both stages. */
   layout(kinds: string): Gpu {
     let layout = this._layouts.get(kinds);
     if (!layout) {
       const entries: unknown[] = [{ binding: 0, visibility: STAGE_VERTEX | STAGE_FRAGMENT, buffer: { type: 'uniform' } }];
       for (let i = 0; i < kinds.length; i++) {
-        const unfilterable = kinds[i] === UNFILTERABLE;
+        const filterable = kinds[i] === FILTERABLE;
+        const sampleType = filterable ? 'float' : kinds[i] === DEPTH ? 'depth' : 'unfilterable-float';
         entries.push(
-          { binding: 1 + 2 * i, visibility: STAGE_VERTEX | STAGE_FRAGMENT, sampler: { type: unfilterable ? 'non-filtering' : 'filtering' } },
-          { binding: 2 + 2 * i, visibility: STAGE_VERTEX | STAGE_FRAGMENT, texture: { sampleType: unfilterable ? 'unfilterable-float' : 'float' } },
+          { binding: 1 + 2 * i, visibility: STAGE_VERTEX | STAGE_FRAGMENT, sampler: { type: filterable ? 'filtering' : 'non-filtering' } },
+          { binding: 2 + 2 * i, visibility: STAGE_VERTEX | STAGE_FRAGMENT, texture: { sampleType } },
         );
       }
       layout = this._device.createBindGroupLayout({ label: `native.material.${kinds}`, entries });

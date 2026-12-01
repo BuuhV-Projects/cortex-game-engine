@@ -33,6 +33,7 @@ import { OBJECT_FLOATS, OBJECT_NORMAL_AT, VIEW_FLOATS, VIEW_TIME_AT, type Native
 import { NativeGeometryStore } from './NativeGeometryStore.js';
 import { NativeShadowSource } from './NativeShadowSource.js';
 import { setActiveShadowSource } from '../ShadowGeometrySource.js';
+import { sceneCopy, type SceneCopyRenderer } from '../SceneCopy.js';
 import { NO_TARGET, RecipeTarget } from './NativeRecipeTarget.js';
 import { NativeMaterialStore } from './NativeMaterialStore.js';
 import { NativePipelineStore, type NativeLayouts } from './NativePipelineStore.js';
@@ -157,6 +158,8 @@ export class NativeRenderer implements NativeDrawer {
     }
     v[VIEW_TIME_AT] = shaderTime.value;
     this._device.queue.writeBuffer(this._viewBuffer, 0, v);
+    // a cópia da água de tela no tamanho do alvo ANTES de o material gravar o bind group (SPEC-0812)
+    if (sceneCopy.requested) sceneCopy.prepare(this._host as unknown as SceneCopyRenderer);
     for (let i = 0; i < this._blocks.length; i++) this._blocks[i]!.update(scene, camera);
     this._refreshFrameGroup();
     if (this._frame % REPORT_FRAMES === 0 || this._frame === EARLY_REPORT_FRAME) this._report();
@@ -214,6 +217,11 @@ export class NativeRenderer implements NativeDrawer {
     inst.recipes.set(target, recipe);
     this.stats.recipes++;
     return this._remember(inst, pass, recipe);
+  }
+
+  /** Copia cor e profundidade da cena antes da primeira água de tela (SPEC-0812). */
+  captureScene(renderer: unknown): void {
+    sceneCopy.capture(renderer as SceneCopyRenderer);
   }
 
   /** Guarda a receita devolvida no atalho do passe (SPEC-0685). */
@@ -308,6 +316,7 @@ export class NativeRenderer implements NativeDrawer {
       instances: 1,
       passes: state.culls.length,
       transparent: m.transparent === true,
+      sceneCopy: model.sceneCopy?.(variant) === true,
       receivesShadow: c.features.includes('receiveShadow'),
       wind,
       windVersion: NO_VERSION,

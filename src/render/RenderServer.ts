@@ -359,8 +359,14 @@ export class RenderServer {
         r._currentRenderObjectFunction?.call(r, o, this._scene, this._camera, o.geometry, this._mats[i], null, this._lights, this._clips[i], null);
         this.stats.fallback++;
       } else {
-        if (runStart < 0) runStart = k;
         const nat = this._nat[i];
+        if (nat?.sceneCopy) {
+          triangles = this._flushRun(r, runStart, runCount, triangles);
+          runStart = -1;
+          runCount = 0;
+          this._native?.captureScene?.(r); // a água de tela lê a cópia da cena, tirada aqui (SPEC-0812)
+        }
+        if (runStart < 0) runStart = k;
         if (nat) {
           const draws = nat.passes ?? 1;
           runCount += draws;

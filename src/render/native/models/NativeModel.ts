@@ -76,6 +76,8 @@ export interface NativeModelDef {
    * bound `unfilterable-float` with a `non-filtering` sampler: read it with `textureLoad`.
    */
   textures(material: Material, variant: readonly string[]): readonly unknown[];
+  /** The variant reads the scene copy (SPEC-0812): the list captures it before the draw. Absent = no. */
+  sceneCopy?(variant: readonly string[]): boolean;
 }
 
 /** Floats of the view block (two mat4 + vec3 + 3 floats, padded to a 16-byte multiple). */

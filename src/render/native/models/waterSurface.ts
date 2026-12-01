@@ -9,6 +9,8 @@
 import type { Material, Mesh, Object3D, Texture } from 'three';
 import type { NativeModelDef } from './NativeModel.js';
 import { WATER_PARAM_FLOATS, WATER_ROWS, WATER_ROW_FLOATS, WATER_WGSL, type WaterRow } from './waterSurfaceWgsl.js';
+import { waterScreenWgsl } from './waterScreenWgsl.js';
+import { sceneCopy } from '../../SceneCopy.js';
 
 /** `userData.nativeMaterial` da água. */
 export const WATER_SURFACE_MATERIAL = 'cortexWaterSurface';
@@ -23,6 +25,8 @@ export interface WaterSurfaceSource {
   rows: Readonly<Record<WaterRow, Vec4Value>>;
   /** A máscara de margem (1×1 preta sem máscara). */
   shore: { value: Texture | null };
+  /** Variante de tela (reflexo/refração, SPEC-0812): lê a cópia da cena. */
+  screen?: boolean;
 }
 
 const sources = new WeakMap<Material, WaterSurfaceSource>();
@@ -48,10 +52,28 @@ function hasFlow(object: Object3D): boolean {
 const FLOW_TO_WORLD_WGSL =
   'out.flow = vec3<f32>((nativeModel(vin) * vec4<f32>(vin.waterFlow.x, 0.0, vin.waterFlow.y, 0.0)).xz, vin.waterFlow.z);';
 
-/** O módulo WGSL de uma variante (`fog`, `flow`). */
+/** Onde o `z` da linha `screen` (profundidade válida, SPEC-0812) cai no bloco. */
+const SCREEN_VALID_AT = WATER_ROWS.indexOf('screen') * WATER_ROW_FLOATS + 2;
+
+/** Bindings da cópia da cena (variante `screen`, SPEC-0812): depois do par da margem; os samplers ficam sem uso. */
+const SCREEN_BINDINGS_WGSL = `
+@group(2) @binding(4) var sceneColorTexture : texture_2d<f32>;
+@group(2) @binding(6) var sceneDepthTexture : texture_depth_2d;
+${waterScreenWgsl('texture_depth_2d')}
+`;
+
+/** A chamada do sombreamento: o `waterShade` de sempre ou, com `screen`, o que lê a cópia da cena. */
+const SHADE_ARGS = 'params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon';
+const SHADE_CALL = `waterShade(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
+    ${SHADE_ARGS})`;
+const SHADE_SCREEN_CALL = `waterShadeScreen(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
+    ${SHADE_ARGS}, in.clip.xy, view.view, view.projection, sceneColorTexture, sceneDepthTexture, params.screen)`;
+
+/** O módulo WGSL de uma variante (`fog`, `flow`, `screen`). */
 function waterModuleWgsl(variant: readonly string[]): string {
   const flow = variant.includes('flow');
   const fog = variant.includes('fog');
+  const screen = variant.includes('screen');
   const rows = WATER_ROWS.map((r) => `  ${r} : vec4<f32>,`).join('\n');
   return `
 struct Params {
@@ -62,7 +84,7 @@ ${rows}
 @group(2) @binding(2) var shoreTexture : texture_2d<f32>;
 
 ${WATER_WGSL}
-
+${screen ? SCREEN_BINDINGS_WGSL : ''}
 struct VOut {
   @builtin(position) clip : vec4<f32>,
   @location(0) world : vec3<f32>,
@@ -97,8 +119,7 @@ fn fs(in : VOut) -> @location(0) vec4<f32> {
   ${flow ? 'let flow = in.flow;\n  let shore = max(mask, flow.z * flow.z);' : 'let flow = vec3<f32>(0.0, 0.0, 0.0);\n  let shore = mask;'}
   let invView = transpose(mat3x3<f32>(view.view[0].xyz, view.view[1].xyz, view.view[2].xyz));
   let cam = -(invView * view.view[3].xyz);
-  var color = waterShade(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
-    params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon);
+  var color = ${screen ? SHADE_SCREEN_CALL : SHADE_CALL};
   ${fog ? 'color = vec4<f32>(mix(color.xyz, view.fogColor, smoothstep(view.fogNear, view.fogFar, -in.positionViewZ)), color.w);' : ''}
   ${variant.includes('alpha') ? '' : 'color.w = 1.0;'}
   return color;
@@ -116,8 +137,11 @@ export const waterSurfaceModel: NativeModelDef = {
     for (const f of c.features) if (!ACCEPTED.has(f)) return null;
     const out = ['fog', 'alpha'].filter((f) => c.features.includes(f));
     if (hasFlow(object)) out.push('flow');
+    if (sources.get(material)?.screen) out.push('screen');
     return out;
   },
+
+  sceneCopy: (variant) => variant.includes('screen'),
 
   attributes(variant) {
     return variant.includes('flow') ? ['position', WATER_FLOW_ATTRIBUTE] : ['position'];
@@ -126,7 +150,8 @@ export const waterSurfaceModel: NativeModelDef = {
   wgsl: waterModuleWgsl,
 
   writeParams(material, out) {
-    const rows = sources.get(material)?.rows;
+    const source = sources.get(material);
+    const rows = source?.rows;
     if (!rows) return;
     WATER_ROWS.forEach((name, i) => {
       const v = rows[name].value;
@@ -136,9 +161,12 @@ export const waterSurfaceModel: NativeModelDef = {
       out[at + 2] = v.z;
       out[at + 3] = v.w;
     });
+    // a validade da cópia é da captura do quadro anterior (a captura vem depois desta escrita)
+    if (source.screen) out[SCREEN_VALID_AT] = sceneCopy.depthValid.value;
   },
 
-  textures(material) {
-    return [sources.get(material)?.shore.value ?? null];
+  textures(material, variant) {
+    const shore = sources.get(material)?.shore.value ?? null;
+    return variant.includes('screen') ? [shore, sceneCopy.color, sceneCopy.depth] : [shore];
   },
 };
