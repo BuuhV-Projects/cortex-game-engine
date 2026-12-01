@@ -109,6 +109,10 @@ export class Vegetation {
   private cullX = Number.NaN;
   private cullZ = Number.NaN;
   private cullBuf: Float32Array | null = null;
+  /** Índice original de cada instância desenhada com o corte aplicado (`null` = desenho na ordem de `data`). */
+  private cullIdx: Uint32Array | null = null;
+  /** Instâncias mudaram por faixa com o corte ligado: refaz a compactação no próximo `updateDistanceCull`. */
+  private cullDirty = false;
 
   /** `capacity` = máximo de instâncias (buffer pré-alocado). Default 8192. */
   constructor(source: Object3D, capacity = 8192) {
@@ -139,6 +143,17 @@ export class Vegetation {
       // não há custo de raycast de floresta no chão. `cortexVegetationSub` a mantém
       // fora dos raycasts da física.
       (inst.userData as Record<string, unknown>)['cortexVegetationSub'] = true;
+      // Com o corte, o `instanceMatrix` é compactado: o clique do editor devolve o índice em `data`, não o desenhado.
+      inst.raycast = (raycaster, hits) => {
+        const first = hits.length;
+        InstancedMesh.prototype.raycast.call(inst, raycaster, hits);
+        const idx = this.cullIdx;
+        if (!idx) return;
+        for (let k = first; k < hits.length; k++) {
+          const id = hits[k]!.instanceId;
+          if (id != null) hits[k]!.instanceId = idx[id]!;
+        }
+      };
       this.subs.push({ mesh: inst, local });
       this.group.add(inst);
     });
@@ -398,13 +413,19 @@ export class Vegetation {
       if (mesh.boundingSphere) mesh.boundingSphere.makeEmpty();
     }
     writeInstanceMatrices(this.subs, this.data, this.hidden, 0, n, windMargin(this.wind));
+    this.cullIdx = null;
     // com corte ligado, a escrita inteira deu a esfera do conjunto; agora desenha só as próximas
     if (this.cull && !Number.isNaN(this.cullX)) this.applyCull();
   }
 
   /** Reescreve as instâncias `[from, to)` e sobe só a faixa; a esfera cresce para cobri-las (SPEC-0675). */
   private syncRange(from: number, to: number): void {
-    if (this.cull && !Number.isNaN(this.cullX)) return this.sync(); // a compactação muda os índices
+    if (this.cull && !Number.isNaN(this.cullX)) {
+      // a compactação muda os índices: em vez de reescrever tudo a cada faixa, recompacta uma vez no próximo tick
+      this._version++;
+      this.cullDirty = true;
+      return;
+    }
     this._version++; // escrita por faixa também muda as instâncias (SPEC-0674)
     for (const { mesh } of this.subs) {
       mesh.count = this.instanceCount;
@@ -438,7 +459,8 @@ export class Vegetation {
     if (!this.cull) return;
     const dx = x - this.cullX;
     const dz = z - this.cullZ;
-    if (dx * dx + dz * dz < VEGETATION_CULL_STEP * VEGETATION_CULL_STEP) return; // NaN cai fora: primeira vez refaz
+    // NaN cai fora: a primeira vez refaz; instâncias mudadas por faixa (`cullDirty`) refazem mesmo parado
+    if (!this.cullDirty && dx * dx + dz * dz < VEGETATION_CULL_STEP * VEGETATION_CULL_STEP) return;
     this.cullX = x;
     this.cullZ = z;
     this.applyCull();
@@ -449,7 +471,9 @@ export class Vegetation {
     const cull = this.cull!;
     const need = this.instanceCount * FLOATS_PER_INSTANCE;
     if (!this.cullBuf || this.cullBuf.length < need) this.cullBuf = new Float32Array(need);
-    const n = compactVisible(this.data, this.instanceCount, this.hidden, this.cullX, this.cullZ, cull, this.cullBuf);
+    if (!this.cullIdx || this.cullIdx.length < this.instanceCount) this.cullIdx = new Uint32Array(this.capacity);
+    this.cullDirty = false;
+    const n = compactVisible(this.data, this.instanceCount, this.hidden, this.cullX, this.cullZ, cull, this.cullBuf, this.cullIdx);
     for (const { mesh } of this.subs) {
       mesh.count = n;
       mesh.instanceMatrix.clearUpdateRanges();
