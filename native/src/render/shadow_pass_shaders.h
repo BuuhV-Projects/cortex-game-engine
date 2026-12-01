@@ -1,10 +1,12 @@
 // WGSL do passe de sombra nativo (SPEC-0245, SPEC-0289, SPEC-0642).
 //
 // Quatro variantes: (malha comum | `InstancedMesh`) × (depth-only | recorte alfa), mais as duas
-// instanciadas com vento (SPEC-0795).
+// instanciadas com vento (SPEC-0795) e a da água Gerstner (SPEC-0810).
 // Todas leem o MESMO uniforme por caster (os 256 bytes do slot, ver
 // `ShadowCasterUniforms` em `shadow_pass.cpp`); as depth-only só usam as matrizes.
 #pragma once
+
+#include <cstdint>
 
 namespace render {
 
@@ -157,13 +159,78 @@ fn vs(@location(0) position : vec3f,
 }
 )WGSL";
 
-/** O WGSL da variante: (malha comum | instanciada | instanciada com vento) × (depth-only | recorte). */
-inline const char* shadowShaderSource(bool instanced, bool alphaClip, bool wind) {
+/**
+ * Uniforme por caster da variante da ÁGUA (SPEC-0810): o mesmo slot de 256 bytes, com as colunas do `uvTransform`
+ * lidas como `vec4f`: `waves`, `shape` e `extra` = (dirX, dirZ, tempo, 0). As matrizes vêm separadas em float
+ * nas duas rotas (no CSM, `view` = identidade e `projection` = viewProj): o Gerstner precisa de `M·p` no mundo.
+ */
+#define CORTEX_SHADOW_WATER_UNIFORMS_WGSL R"WGSL(
+struct Uniformes {
+  model : mat4x4f,
+  view : mat4x4f,
+  projection : mat4x4f,
+  waves : vec4f,
+  shape : vec4f,
+  extra : vec4f,
+  alphaTest : f32,
+};
+@group(0) @binding(0) var<uniform> u : Uniformes;
+)WGSL"
+
+/**
+ * Água Gerstner (SPEC-0810), depth-only: o `waterHash` e o `waterGerstner` são cópias LITERAIS da fonte única
+ * (`src/render/native/models/waterSurfaceWgsl.ts`; `tests/render/shadowWater.test.ts` confere a cópia). O vértice
+ * repete o do modelo `cortexWaterSurface`: repouso no mundo + deslocamento.
+ */
+inline const char* kShaderSombraAgua = CORTEX_SHADOW_WATER_UNIFORMS_WGSL R"WGSL(
+fn waterHash(q: vec2<f32>) -> f32 {
+  var p = fract(q * vec2<f32>(123.34, 456.21));
+  p = p + dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+fn waterGerstner(p: vec2<f32>, t: f32, wind: vec4<f32>, waves: vec4<f32>, shape: vec4<f32>) -> vec3<f32> {
+  var disp = vec3<f32>(0.0, 0.0, 0.0);
+  let base = atan2(wind.y, wind.x);
+  var freq = waves.y;
+  var amp = waves.z;
+  let count = i32(waves.x);
+  for (var i = 0; i < count; i = i + 1) {
+    let fi = f32(i);
+    let angle = base + (waterHash(vec2<f32>(fi, 1.7)) * 2.0 - 1.0) * shape.x;
+    let d = vec2<f32>(cos(angle), sin(angle));
+    let q = waves.w / max(freq * amp * waves.x, 0.001);
+    let arg = freq * dot(d, p) + t * sqrt(9.81 * freq) * shape.w + waterHash(vec2<f32>(fi, 9.1)) * 6.2831853;
+    let c = cos(arg);
+    disp = disp + vec3<f32>(q * amp * d.x * c, amp * sin(arg), q * amp * d.y * c);
+    freq = freq * shape.y;
+    amp = amp * shape.z;
+  }
+  return disp;
+}
+
+@vertex
+fn vs(@location(0) position : vec3f) -> @builtin(position) vec4f {
+  let rest = (u.model * vec4f(position, 1.0)).xyz;
+  let world = rest + waterGerstner(rest.xz, u.extra.z, vec4f(u.extra.xy, 0.0, 0.0), u.waves, u.shape);
+  return u.projection * (u.view * vec4f(world, 1.0));
+}
+)WGSL";
+
+/** Deslocamento de vértice do caster: nenhum, vento da vegetação (SPEC-0795) ou água Gerstner (SPEC-0810). */
+enum class ShadowDisplacement : uint8_t { kNone = 0, kWind = 1, kWater = 2 };
+
+/** O WGSL da variante: (malha comum | instanciada | instanciada com vento | água) × (depth-only | recorte). */
+inline const char* shadowShaderSource(bool instanced, bool alphaClip, ShadowDisplacement desloc) {
+  // a água só existe como malha comum depth-only: o gate exclui a instanciada e a com recorte
+  if (desloc == ShadowDisplacement::kWater) return kShaderSombraAgua;
+  const bool wind = desloc == ShadowDisplacement::kWind;
   if (instanced && wind) return alphaClip ? kShaderSombraInstanciadaVentoRecorte : kShaderSombraInstanciadaVento;
   if (alphaClip) return instanced ? kShaderSombraInstanciadaRecorte : kShaderSombraRecorte;
   return instanced ? kShaderSombraInstanciada : kShaderSombra;
 }
 
+#undef CORTEX_SHADOW_WATER_UNIFORMS_WGSL
 #undef CORTEX_SHADOW_WIND_FN_WGSL
 #undef CORTEX_SHADOW_WIND_UNIFORMS_WGSL
 #undef CORTEX_SHADOW_ALPHA_CLIP_FS_WGSL

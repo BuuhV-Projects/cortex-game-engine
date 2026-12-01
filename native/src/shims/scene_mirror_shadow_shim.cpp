@@ -9,6 +9,7 @@
 
 #include "../napi/napi_util.h"
 #include "../render/alpha_clip_store.h"
+#include "../render/water_store.h"
 #include "../render/wind_store.h"
 #include "../render/geometry_registry.h"
 #include "../render/shadow_pass_status.h"
@@ -91,6 +92,11 @@ bool ventoPresente(int32_t node, void*) {
   return render::windStore().find(node) != nullptr;
 }
 
+/** O host tem a água deste nó (SPEC-0810)? */
+bool aguaPresente(int32_t node, void*) {
+  return render::waterStore().find(node) != nullptr;
+}
+
 /**
  * Monta a lista do desenho a partir dos casters que o gate deixou seguir.
  *
@@ -138,6 +144,8 @@ uint32_t montarItens(MirrorState& s) {
       item.wind = render::windStore().find(static_cast<int32_t>(index));
     }
     item.alphaClip = recorte;
+    // Água (SPEC-0810): o gate já excluiu a que não tem parâmetros ou é instanciada / com recorte.
+    if (s.mirror.hasFlag(index, scene::kNodeWater)) item.water = render::waterStore().find(static_cast<int32_t>(index));
     s.shadowItems.push_back(item);
   }
   return descartados;
@@ -250,7 +258,8 @@ napi_value jsDrawShadowPass(napi_env env, napi_callback_info info) {
   cronometro.mark(render::ShadowPhase::kEnumerate);
   const scene::ShadowGateResult veredito = scene::evaluateShadowPassGate(
       s.mirror, s.shadowCasters.casters(), frame, geometriaRegistrada, nullptr,
-      instanciasPresentes, recortePresente, &s.shadowDrawList, posicaoRecusada, ventoPresente);
+      instanciasPresentes, recortePresente, &s.shadowDrawList, posicaoRecusada, ventoPresente,
+      aguaPresente);
   cronometro.mark(render::ShadowPhase::kGate);
 
   auto* out = static_cast<double*>(outData);

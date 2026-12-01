@@ -226,7 +226,23 @@ void testShadowGateRecusaRecorteAlfaEPositionNode() {
   // O `three` COPIA alphaTest/alphaMap e positionNode para o material do passe
   // de sombra, entao a silhueta dele nao e a da geometria crua.
   casterComBitRecusa(scene::kNodeAlphaClip, ShadowGateRefusal::kAlphaClip);
-  casterComBitRecusa(scene::kNodePositionNode, ShadowGateRefusal::kPositionNode);
+  // `positionNode` NÃO recusa mais (SPEC-0810, ADR-0809): só ele sai da lista, entre dois casters bons.
+  std::vector<NodeDesc> nos{casterAceito(), casterAceito(), casterAceito()};
+  nos[1].flags = static_cast<uint16_t>(nos[1].flags | scene::kNodePositionNode);
+  SceneMirror espelho;
+  CHECK(espelho.build(nos));
+  const auto planos = planosAmplos();
+  espelho.updateAndCull(identidade, planos.data());
+  ShadowCasterEnumerator enumerador;
+  enumerador.enumerate(espelho, ShadowCasterParams{}, planos.data());
+  std::vector<NodeIndex> lista;
+  const ShadowGateResult r = scene::evaluateShadowPassGate(espelho, enumerador.casters(), frameLimpo(nos.size()),
+                                                           presencaFalsa, nullptr, nullptr, nullptr, &lista);
+  CHECK(r.accepted);
+  CHECK(r.counts[static_cast<size_t>(ShadowGateRefusal::kPositionNode)] == 0);
+  CHECK(r.excludedCasters == 1);
+  CHECK(lista.size() == 2);
+  CHECK(lista[0] == 0 && lista[1] == 2);
 }
 
 void testShadowGateRecusaGeometriaAusenteDoRegistro() {

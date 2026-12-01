@@ -1,7 +1,7 @@
 // Testes do vento da vegetação no passe de sombra nativo (SPEC-0795).
 //
-// Três garantias: o gate não recusa o nó com vento quando o host tem os parâmetros dele (e recusa
-// quando não tem — nunca a sombra parada de uma árvore que balança); o uniforme do caster sem vento
+// Três garantias: o gate não recusa o nó com vento quando o host tem os parâmetros dele (e o tira da
+// lista quando não tem — nunca a sombra parada de uma árvore que balança, ADR-0809); o uniforme do caster sem vento
 // é byte a byte o de antes; e com vento os parâmetros caem nos floats que o recorte não lê.
 #include <cstring>
 #include <vector>
@@ -87,12 +87,14 @@ namespace tests {
 void testShadowGateVentoComParametrosAceitaSemRecusa() {
   // Com os parâmetros no host, o nó com vento passa (não é mais `position-node`).
   CHECK(avaliar(scene::kNodeWind, ventoPresente).accepted);
-  // Sem a consulta (ou sem os parâmetros), recusa como o `positionNode` de antes.
+  // Sem a consulta (ou sem os parâmetros), o nó sai da lista sem recusar a cascata (SPEC-0810, ADR-0809).
   const scene::ShadowGateResult sem = avaliar(scene::kNodeWind, nullptr);
-  CHECK(!sem.accepted);
-  CHECK(sem.reason == ShadowGateRefusal::kPositionNode);
-  // `positionNode` comum segue recusando mesmo com a consulta do vento.
-  CHECK(avaliar(scene::kNodePositionNode, ventoPresente).reason == ShadowGateRefusal::kPositionNode);
+  CHECK(sem.accepted);
+  CHECK(sem.excludedCasters == 1);
+  // `positionNode` comum também sai, mesmo com a consulta do vento.
+  const scene::ShadowGateResult outro = avaliar(scene::kNodePositionNode, ventoPresente);
+  CHECK(outro.accepted);
+  CHECK(outro.excludedCasters == 1);
   // Sem nenhuma das duas flags, o vento não muda nada.
   CHECK(avaliar(0, nullptr).accepted);
 }

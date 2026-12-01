@@ -19,12 +19,41 @@ void escreverVento(ShadowCasterUniforms& u, const WindParams& v, const WindGloba
   u.padding[kWindGustPadding] = g.gust;
 }
 
+/** A água nas colunas do `uvTransform` e as matrizes em float, na ordem do `three` (SPEC-0810). */
+void escreverAgua(ShadowCasterUniforms& u, const double viewProjection[16], const double* projection, const double* view,
+                  const double model[16], const WaterParams& a, float tempo) {
+  // Sem `projection`/`view` (CSM), o par vira (viewProj, identidade): o shader compõe `P·(V·(M·p + gerstner))`.
+  const double* p = projection ? projection : viewProjection;
+  const double* v = view;
+  for (int i = 0; i < kShadowMatrixElements; i++) {
+    const bool diagonal = i % (kShadowMatrixSide + 1) == 0;
+    u.matrices.model[i] = static_cast<float>(model[i]);
+    u.matrices.view[i] = v ? static_cast<float>(v[i]) : (diagonal ? 1.0f : 0.0f);
+    u.matrices.projection[i] = static_cast<float>(p[i]);
+  }
+  float* waves = u.uvTransform + kWaterWavesColumn * kUvColumnFloats;
+  float* shape = u.uvTransform + kWaterShapeColumn * kUvColumnFloats;
+  float* extra = u.uvTransform + kWaterExtraColumn * kUvColumnFloats;
+  for (int i = 0; i < kWaterRowFloats; i++) {
+    waves[i] = a.waves[i];
+    shape[i] = a.shape[i];
+  }
+  extra[0] = a.dirX;
+  extra[1] = a.dirZ;
+  extra[kWaterTimeRow] = tempo;
+}
+
 }  // namespace
 
 void composeShadowUniform(ShadowCasterUniforms& u, const double viewProjection[16], const double* projection,
                           const double* view, const double model[16], const AlphaClipEntry* recorte,
-                          const WindParams* vento, const WindGlobals* globais) {
+                          const WindParams* vento, const WindGlobals* globais, const WaterParams* agua,
+                          float tempoAgua) {
   u = {};
+  if (agua) {
+    escreverAgua(u, viewProjection, projection, view, model, *agua, tempoAgua);
+    return;
+  }
   shadowCasterMatrices(viewProjection, projection, view, model, u.matrices);
   u.alphaTest = recorte ? recorte->alphaTest : 0.0f;
   for (uint32_t c = 0; c < kUvColumns; ++c) {

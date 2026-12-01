@@ -13,6 +13,7 @@
 
 #include "alpha_clip_table.h"
 #include "shadow_math.h"
+#include "water_store.h"
 #include "wind_store.h"
 
 namespace render {
@@ -53,13 +54,22 @@ struct ShadowCasterUniforms {
 static_assert(sizeof(ShadowCasterUniforms) == kUniformSlotAlign,
               "o uniforme do caster tem de casar com o struct do WGSL");
 
+/** Onde a água (SPEC-0810) mora: as três colunas do `uvTransform` = `waves`, `shape` e (dirX, dirZ, tempo, 0). */
+constexpr uint32_t kWaterWavesColumn = 0;
+constexpr uint32_t kWaterShapeColumn = 1;
+constexpr uint32_t kWaterExtraColumn = 2;
+constexpr uint32_t kWaterTimeRow = 2;
+
 /**
  * Monta o uniforme de um caster: matrizes da cascata × `model`, o recorte, se houver, e o vento
  * (SPEC-0795), se houver — `vento` sem `globais` não escreve nada. Sem vento, o uniforme é o de antes.
+ * Com `agua` (SPEC-0810), as colunas do `uvTransform` levam a água e as matrizes vão separadas em float nas duas
+ * rotas: no CSM (`projection`/`view` nulos), `model`, identidade e `viewProjection`.
  */
 void composeShadowUniform(ShadowCasterUniforms& u, const double viewProjection[16], const double* projection,
                           const double* view, const double model[16], const AlphaClipEntry* recorte,
-                          const WindParams* vento = nullptr, const WindGlobals* globais = nullptr);
+                          const WindParams* vento = nullptr, const WindGlobals* globais = nullptr,
+                          const WaterParams* agua = nullptr, float tempoAgua = 0.0f);
 
 /** Os uniformes de uma cascata, montados por slot e mandados numa escrita só. */
 class ShadowUniformStaging {

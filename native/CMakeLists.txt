@@ -46,6 +46,7 @@ add_executable(cortex_host
   src/shims/geometry_registry_shim.cpp
   src/shims/shadow_alpha_clip_shim.cpp
   src/shims/shadow_wind_shim.cpp
+  src/shims/shadow_water_shim.cpp
   src/shims/audio.cpp
   src/shims/audio_voices.cpp
   src/shims/audio_decode.cpp
@@ -102,6 +103,7 @@ add_executable(cortex_host
   src/webgpu/render_parity_capture.cpp
   src/render/geometry_registry.cpp
   src/render/shadow_pass.cpp
+  src/render/shadow_pass_pipeline.cpp
   src/render/shadow_pass_status.cpp
   src/render/shadow_pass_target.cpp
   src/render/shadow_pass_uniforms.cpp
@@ -109,6 +111,7 @@ add_executable(cortex_host
   src/render/alpha_clip_store.cpp
   src/render/alpha_clip_table.cpp
   src/render/wind_store.cpp
+  src/render/water_store.cpp
   src/render/buffer_ref.cpp
   src/scene/scene_mirror.cpp
   src/scene/shadow_caster_enumerator.cpp
@@ -374,6 +377,7 @@ add_executable(cortex_host_tests
   tests/shadow_pass_status_test.cpp
   tests/shadow_pass_uniforms_test.cpp
   tests/shadow_wind_test.cpp
+  tests/shadow_water_test.cpp
   tests/shadow_math_test.cpp
   tests/pipeline_cache_test.cpp
   tests/geometry_registry_test.cpp
@@ -438,6 +442,7 @@ add_executable(cortex_host_tests
   src/render/geometry_registry.cpp
   src/render/alpha_clip_table.cpp
   src/render/wind_store.cpp
+  src/render/water_store.cpp
   src/canvas2d/blit.cpp
 )
 target_include_directories(cortex_host_tests PRIVATE

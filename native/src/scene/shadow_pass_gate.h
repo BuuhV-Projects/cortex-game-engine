@@ -69,7 +69,11 @@ enum class ShadowGateRefusal : uint8_t {
   kMaterialArray,
   /** `alphaTest > 0` ou `alphaMap`: o `three` copia o recorte para o passe de sombra. */
   kAlphaClip,
-  /** `positionNode`: deslocamento de vértice que o passe depth-only não reproduz. */
+  /**
+   * `positionNode`: deslocamento de vértice que o passe depth-only não reproduz. Desde a SPEC-0810 (ADR-0809) ele
+   * NÃO recusa mais: o caster sai da lista e conta em {@link ShadowGateResult::excludedCasters}, como o skinado. O
+   * valor fica no enum porque o JS indexa os motivos pela posição.
+   */
   kPositionNode,
   /** A geometria do caster não está no `GeometryRegistry` — não há o que desenhar. */
   kGeometryMissing,
@@ -153,6 +157,12 @@ using AlphaClipPresence = bool (*)(int32_t node, void* userData);
  */
 using WindPresence = bool (*)(int32_t node, void* userData);
 
+/**
+ * O host tem os parâmetros da água deste nó (SPEC-0810)? `nullptr` = não há a quem perguntar, e todo caster marcado
+ * com {@link kNodeWater} sai da lista.
+ */
+using WaterPresence = bool (*)(int32_t node, void* userData);
+
 /** Veredito do gate, com o que basta para explicá-lo no log. */
 struct ShadowGateResult {
   bool accepted = false;
@@ -173,8 +183,8 @@ struct ShadowGateResult {
   /** Casters avaliados, incluindo os excluídos. */
   int32_t totalCasters = 0;
   /**
-   * Casters skinados tirados da lista do desenho (SPEC-0690): não recusam a
-   * cascata, só não projetam sombra no passe nativo.
+   * Casters tirados da lista do desenho: skinados (SPEC-0690) e com deslocamento de vértice que o host não
+   * reproduz (SPEC-0810). Não recusam a cascata, só não projetam sombra no passe nativo.
    */
   int32_t excludedCasters = 0;
   /**
@@ -187,9 +197,6 @@ struct ShadowGateResult {
    */
   int32_t firstOffender = -1;
 };
-
-/** O caster fica fora do passe nativo, sem recusar (SPEC-0690: skinado)? */
-bool excludedFromShadowPass(const SceneMirror& mirror, NodeIndex index);
 
 /**
  * Decide se o passe nativo pode assumir o frame.
@@ -205,6 +212,7 @@ bool excludedFromShadowPass(const SceneMirror& mirror, NodeIndex index);
  *                  os excluídos), na ordem do enumerador; é limpa antes
  * @param positionRefused consulta ao formato recusado (ver {@link PositionFormatRefused})
  * @param wind      consulta ao vento do host (ver {@link WindPresence})
+ * @param water     consulta à água do host (ver {@link WaterPresence})
  */
 ShadowGateResult evaluateShadowPassGate(const SceneMirror& mirror,
                                         const std::vector<NodeIndex>& casters,
@@ -213,7 +221,7 @@ ShadowGateResult evaluateShadowPassGate(const SceneMirror& mirror,
                                         AlphaClipPresence alphaClip = nullptr,
                                         std::vector<NodeIndex>* drawList = nullptr,
                                         PositionFormatRefused positionRefused = nullptr,
-                                        WindPresence wind = nullptr);
+                                        WindPresence wind = nullptr, WaterPresence water = nullptr);
 
 /** Nome do motivo, para o relato por log sair legível sem depurador. */
 const char* shadowGateRefusalName(ShadowGateRefusal reason);
