@@ -1,3 +1,10 @@
+# [1.23.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.22.1...v1.23.0) (2026-12-01)
+
+
+### Features
+
+* **sombra:** passe nativo desenha a água Gerstner e exclui o caster com deslocamento sem suporte ([e657994](https://github.com/BuuhV-Projects/cortex-game-engine/commit/e657994080071d407b4a5053be7a76b0d0500cc8))
+
 ## [1.22.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.22.0...v1.22.1) (2026-12-01)
 
 
