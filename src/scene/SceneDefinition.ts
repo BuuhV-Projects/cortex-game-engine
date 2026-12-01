@@ -229,10 +229,11 @@ const vegetationNode = z.object({
   collide: z.boolean().optional(),
   /**
    * Corte por distância por instância (SPEC-0806): só desenha as instâncias a menos de `distance` m (XZ) da câmera,
-   * encolhendo na faixa `fade` antes da borda. Ligado pelo `VegetationCullSystem(câmera, cena)` (ou por
+   * encolhendo na faixa `fade` antes da borda; `near` (raio interno) só desenha a partir dele, para um nó low-poly de
+   * longe trocar com o completo sem encolher. Ligado pelo `VegetationCullSystem(câmera, cena)` (ou por
    * `applyVegetationCulls(cena)`). Omitido = desenha todas.
    */
-  cull: z.object({ distance: z.number(), fade: z.number().optional() }).optional(),
+  cull: z.object({ distance: z.number(), fade: z.number().optional(), near: z.number().optional() }).optional(),
   id: z.string().min(1),
   transform: transformSchema,
 });
