@@ -62,6 +62,26 @@ readonly `string`[]
 
 ***
 
+### sceneCopy()?
+
+> `optional` **sceneCopy**(`variant`): `boolean`
+
+Defined in: src/render/native/models/NativeModel.ts:80
+
+The variant reads the scene copy (SPEC-0812): the list captures it before the draw. Absent = no.
+
+#### Parameters
+
+##### variant
+
+readonly `string`[]
+
+#### Returns
+
+`boolean`
+
+***
+
 ### textures()
 
 > **textures**(`material`, `variant`): readonly `unknown`[]

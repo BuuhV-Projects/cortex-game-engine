@@ -6,7 +6,7 @@
 
 # Interface: VignetteConfig
 
-Defined in: src/core/PostFX.ts:58
+Defined in: src/core/PostFX.ts:59
 
 Ajustes da vinheta (escurecimento das bordas).
 
@@ -16,7 +16,7 @@ Ajustes da vinheta (escurecimento das bordas).
 
 > `optional` **inner?**: `number`
 
-Defined in: src/core/PostFX.ts:62
+Defined in: src/core/PostFX.ts:63
 
 Raio (em UV de tela, do centro) onde a vinheta começa.
 
@@ -32,7 +32,7 @@ Raio (em UV de tela, do centro) onde a vinheta começa.
 
 > `optional` **intensity?**: `number`
 
-Defined in: src/core/PostFX.ts:60
+Defined in: src/core/PostFX.ts:61
 
 Força do escurecimento [0..1].
 
@@ -48,7 +48,7 @@ Força do escurecimento [0..1].
 
 > `optional` **outer?**: `number`
 
-Defined in: src/core/PostFX.ts:64
+Defined in: src/core/PostFX.ts:65
 
 Raio onde a vinheta fica no máximo.
 

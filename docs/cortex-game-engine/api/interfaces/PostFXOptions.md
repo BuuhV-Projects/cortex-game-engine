@@ -6,7 +6,7 @@
 
 # Interface: PostFXOptions
 
-Defined in: src/core/PostFX.ts:67
+Defined in: src/core/PostFX.ts:68
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: src/core/PostFX.ts:67
 
 > `optional` **ao?**: [`AOConfig`](AOConfig.md)
 
-Defined in: src/core/PostFX.ts:95
+Defined in: src/core/PostFX.ts:96
 
 Oclusão de ambiente pela profundidade (SPEC-0791). Desligada sem o campo;
 `setAO` ajusta ao vivo (`intensity` 0 desliga sem recompilar).
@@ -25,7 +25,7 @@ Oclusão de ambiente pela profundidade (SPEC-0791). Desligada sem o campo;
 
 > `optional` **bloom?**: `boolean` \| [`BloomConfig`](BloomConfig.md)
 
-Defined in: src/core/PostFX.ts:69
+Defined in: src/core/PostFX.ts:70
 
 Liga o bloom. `true` usa defaults; objeto ajusta os parâmetros.
 
@@ -41,7 +41,7 @@ false
 
 > `optional` **exposure?**: `number`
 
-Defined in: src/core/PostFX.ts:80
+Defined in: src/core/PostFX.ts:81
 
 Exposição do tone mapping. Quando omitido, mantém a do renderer.
 
@@ -51,7 +51,7 @@ Exposição do tone mapping. Quando omitido, mantém a do renderer.
 
 > `optional` **fxaa?**: `boolean`
 
-Defined in: src/core/PostFX.ts:73
+Defined in: src/core/PostFX.ts:74
 
 Liga o FXAA (anti-aliasing de pós-processamento).
 
@@ -67,7 +67,7 @@ false
 
 > `optional` **heightFog?**: [`HeightFogConfig`](HeightFogConfig.md)
 
-Defined in: src/core/PostFX.ts:100
+Defined in: src/core/PostFX.ts:101
 
 Neblina de altura com dispersão do sol/lua (SPEC-0792). Desligada sem o campo;
 `setHeightFog` ajusta ao vivo. Convive com a `scene.fog` linear.
@@ -78,7 +78,7 @@ Neblina de altura com dispersão do sol/lua (SPEC-0792). Desligada sem o campo;
 
 > `optional` **sunShafts?**: [`SunShaftsConfig`](SunShaftsConfig.md)
 
-Defined in: src/core/PostFX.ts:105
+Defined in: src/core/PostFX.ts:106
 
 Raios de sol/lua em tela (SPEC-0793). Desligados sem o campo; `setSunShafts`
 ajusta ao vivo. A direção do astro sai da `source` a cada quadro.
@@ -89,7 +89,7 @@ ajusta ao vivo. A direção do astro sai da `source` a cada quadro.
 
 > `optional` **toneMapping?**: `ToneMapping`
 
-Defined in: src/core/PostFX.ts:78
+Defined in: src/core/PostFX.ts:79
 
 Tone mapping aplicado na saída (ex.: `THREE.ACESFilmicToneMapping`,
 `THREE.AgXToneMapping`). Quando omitido, mantém o do renderer.
@@ -100,7 +100,7 @@ Tone mapping aplicado na saída (ex.: `THREE.ACESFilmicToneMapping`,
 
 > `optional` **underwater?**: `boolean`
 
-Defined in: src/core/PostFX.ts:90
+Defined in: src/core/PostFX.ts:91
 
 Monta no grafo o efeito embaixo d'água de `renderer.setUnderwater` (SPEC-0726).
 Só vale no navegador: no host o efeito é sempre do composite do C++, com ou sem
@@ -122,7 +122,7 @@ true
 
 > `optional` **vignette?**: `boolean` \| [`VignetteConfig`](VignetteConfig.md)
 
-Defined in: src/core/PostFX.ts:71
+Defined in: src/core/PostFX.ts:72
 
 Liga a vinheta. `true` usa defaults; objeto ajusta os parâmetros.
 

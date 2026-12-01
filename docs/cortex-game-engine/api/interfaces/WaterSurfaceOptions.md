@@ -6,7 +6,7 @@
 
 # Interface: WaterSurfaceOptions
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:37
+Defined in: src/scene/WaterSurfaceMaterial.ts:42
 
 Opções da superfície (todas opcionais; SPEC-0808).
 
@@ -20,7 +20,7 @@ Opções da superfície (todas opcionais; SPEC-0808).
 
 > `optional` **choppy?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:57
+Defined in: src/scene/WaterSurfaceMaterial.ts:62
 
 Agudez das cristas, de 0 a 1.
 
@@ -30,7 +30,7 @@ Agudez das cristas, de 0 a 1.
 
 > `optional` **clarity?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:45
+Defined in: src/scene/WaterSurfaceMaterial.ts:50
 
 Transparência: maior = enxerga mais fundo (divide a absorção).
 
@@ -40,7 +40,7 @@ Transparência: maior = enxerga mais fundo (divide a absorção).
 
 > `optional` **color?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:39
+Defined in: src/scene/WaterSurfaceMaterial.ts:44
 
 Cor da água rasa (vista sobre o fundo claro).
 
@@ -50,7 +50,7 @@ Cor da água rasa (vista sobre o fundo claro).
 
 > `optional` **deepColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:41
+Defined in: src/scene/WaterSurfaceMaterial.ts:46
 
 Cor da água funda.
 
@@ -60,7 +60,7 @@ Cor da água funda.
 
 > `optional` **depth?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:43
+Defined in: src/scene/WaterSurfaceMaterial.ts:48
 
 Profundidade da coluna d'água no meio do rio ou no mar aberto (m).
 
@@ -70,7 +70,7 @@ Profundidade da coluna d'água no meio do rio ou no mar aberto (m).
 
 > `optional` **detailScale?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:65
+Defined in: src/scene/WaterSurfaceMaterial.ts:70
 
 Escala do detalhe (ondulação fina): maior = ondulação menor.
 
@@ -80,7 +80,7 @@ Escala do detalhe (ondulação fina): maior = ondulação menor.
 
 > `optional` **detailStrength?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:67
+Defined in: src/scene/WaterSurfaceMaterial.ts:72
 
 Força do detalhe na normal.
 
@@ -90,7 +90,7 @@ Força do detalhe na normal.
 
 > `optional` **flow?**: `boolean`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:73
+Defined in: src/scene/WaterSurfaceMaterial.ts:78
 
 `true` = lê o atributo `waterFlow` da geometria (rio com traçado, ver `applyWaterFlow`).
 
@@ -100,7 +100,7 @@ Defined in: src/scene/WaterSurfaceMaterial.ts:73
 
 > `optional` **flowFoam?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:71
+Defined in: src/scene/WaterSurfaceMaterial.ts:76
 
 Flocos de espuma levados pela correnteza (só com `flow`), de 0 a 1.
 
@@ -110,7 +110,7 @@ Flocos de espuma levados pela correnteza (só com `flow`), de 0 a 1.
 
 > `optional` **flowSpeed?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:63
+Defined in: src/scene/WaterSurfaceMaterial.ts:68
 
 Velocidade da correnteza (m/s): o detalhe anda no sentido do traçado (rio) ou do vento (mar).
 
@@ -120,7 +120,7 @@ Velocidade da correnteza (m/s): o detalhe anda no sentido do traçado (rio) ou d
 
 > `optional` **foam?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:49
+Defined in: src/scene/WaterSurfaceMaterial.ts:54
 
 Quantidade de espuma, de 0 a 1.
 
@@ -130,9 +130,30 @@ Quantidade de espuma, de 0 a 1.
 
 > `optional` **foamColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:47
+Defined in: src/scene/WaterSurfaceMaterial.ts:52
 
 Cor da espuma.
+
+***
+
+### reflection?
+
+> `optional` **reflection?**: `number`
+
+Defined in: src/scene/WaterSurfaceMaterial.ts:83
+
+Reflexo da cena sobre o gradiente do céu, de 0 a 1 (SPEC-0812). 0 = desligado (o padrão). Exige PostFX: sem o alvo
+da cena, a água desenha como sem a opção.
+
+***
+
+### refraction?
+
+> `optional` **refraction?**: `number`
+
+Defined in: src/scene/WaterSurfaceMaterial.ts:87
+
+Refração do fundo (distorção pela normal; a espessura passa a ser a real). 0 = desligado (o padrão). Exige PostFX.
 
 ***
 
@@ -140,7 +161,7 @@ Cor da espuma.
 
 > `optional` **roughness?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:69
+Defined in: src/scene/WaterSurfaceMaterial.ts:74
 
 Rugosidade do brilho do sol (tamanho do reflexo).
 
@@ -150,7 +171,7 @@ Rugosidade do brilho do sol (tamanho do reflexo).
 
 > `optional` **waveCount?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:55
+Defined in: src/scene/WaterSurfaceMaterial.ts:60
 
 Ondas somadas, de 0 a [WATER\_MAX\_WAVES](../variables/WATER_MAX_WAVES.md).
 
@@ -160,7 +181,7 @@ Ondas somadas, de 0 a [WATER\_MAX\_WAVES](../variables/WATER_MAX_WAVES.md).
 
 > `optional` **waveHeight?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:51
+Defined in: src/scene/WaterSurfaceMaterial.ts:56
 
 Amplitude da maior onda (m). 0 = sem ondas (o padrão, bom para rio).
 
@@ -170,7 +191,7 @@ Amplitude da maior onda (m). 0 = sem ondas (o padrão, bom para rio).
 
 > `optional` **waveLength?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:53
+Defined in: src/scene/WaterSurfaceMaterial.ts:58
 
 Comprimento da maior onda (m).
 
@@ -180,7 +201,7 @@ Comprimento da maior onda (m).
 
 > `optional` **waveSpeed?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:59
+Defined in: src/scene/WaterSurfaceMaterial.ts:64
 
 Multiplicador da velocidade das ondas.
 
@@ -190,6 +211,6 @@ Multiplicador da velocidade das ondas.
 
 > `optional` **windDirection?**: \[`number`, `number`\]
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:61
+Defined in: src/scene/WaterSurfaceMaterial.ts:66
 
 Direção do vento no plano XZ (as ondas e o detalhe do mar andam por ela).

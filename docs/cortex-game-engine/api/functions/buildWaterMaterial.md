@@ -8,7 +8,7 @@
 
 > **buildWaterMaterial**(`config`): `Material`
 
-Defined in: src/scene/waterMaterialConfig.ts:43
+Defined in: src/scene/waterMaterialConfig.ts:49
 
 O material da água de um config (um por aplicação, compartilhado pelas malhas do objeto).
 

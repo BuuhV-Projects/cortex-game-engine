@@ -74,7 +74,7 @@ Defined in: src/scene/waterMaterialConfig.ts:30
 
 > `optional` **flow?**: [`FlowPoint`](../type-aliases/FlowPoint.md)[]
 
-Defined in: src/scene/waterMaterialConfig.ts:35
+Defined in: src/scene/waterMaterialConfig.ts:39
 
 Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz.
 
@@ -113,6 +113,26 @@ Defined in: src/scene/waterMaterialConfig.ts:20
 > `optional` **foamColor?**: `ColorRepresentation`
 
 Defined in: src/scene/waterMaterialConfig.ts:16
+
+***
+
+### reflection?
+
+> `optional` **reflection?**: `number`
+
+Defined in: src/scene/waterMaterialConfig.ts:35
+
+Reflexo da cena (0–1, SPEC-0812); 0 = desligado.
+
+***
+
+### refraction?
+
+> `optional` **refraction?**: `number`
+
+Defined in: src/scene/waterMaterialConfig.ts:37
+
+Refração do fundo (SPEC-0812); 0 = desligado.
 
 ***
 
