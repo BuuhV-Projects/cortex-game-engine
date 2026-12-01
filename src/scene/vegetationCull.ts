@@ -11,6 +11,12 @@ export interface VegetationCull {
   distance: number;
   /** Faixa (m) antes da borda em que a instância encolhe de 1 a 0. @default 0 (corte seco) */
   fade?: number;
+  /**
+   * Raio interno (m): só desenha a partir desta distância, sem encolher. Com dois nós da mesma espécie — o modelo
+   * completo com `distance: D` e um low-poly com `near: D` — a troca é seca, um LOD sem árvore crescendo.
+   * @default 0
+   */
+  near?: number;
 }
 
 /** Quanto a câmera precisa andar (m) para a vegetação refazer o corte. */
@@ -19,15 +25,15 @@ export const VEGETATION_CULL_STEP = 0.5;
 const STRIDE = 5;
 const SCALE = 4;
 
-/** Corte válido (distância > 0 e finita; `fade` entre 0 e a distância) ou `null` (desligado). */
+/** Corte válido (distância > 0 e finita; `fade` e `near` entre 0 e a distância) ou `null` (desligado). */
 export function sanitizeCull(cull: VegetationCull | null | undefined): Required<VegetationCull> | null {
   if (!cull || !Number.isFinite(cull.distance) || cull.distance <= 0) return null;
-  const fade = Number.isFinite(cull.fade) ? Math.min(Math.max(cull.fade ?? 0, 0), cull.distance) : 0;
-  return { distance: cull.distance, fade };
+  const clamp = (v: number | undefined): number => (Number.isFinite(v) ? Math.min(Math.max(v ?? 0, 0), cull.distance) : 0);
+  return { distance: cull.distance, fade: clamp(cull.fade), near: clamp(cull.near) };
 }
 
 /**
- * Copia para `out`, na ordem original, as instâncias de `data` a menos de `cull.distance` (XZ) de `(x, z)`, com a
+ * Copia para `out`, na ordem original, as instâncias de `data` entre `cull.near` e `cull.distance` (XZ) de `(x, z)`, com a
  * escala multiplicada pelo encolhimento da borda; pula as escondidas (`hidden[i] = 1`). Devolve quantas copiou.
  * `outIndex` (opcional) recebe o índice original de cada copiada: a `n`-ésima desenhada é a `outIndex[n]` de `data`.
  */
@@ -42,6 +48,7 @@ export function compactVisible(
   outIndex: Uint32Array | null = null,
 ): number {
   const far2 = cull.distance * cull.distance;
+  const near2 = cull.near * cull.near;
   const fadeStart = cull.distance - cull.fade;
   let n = 0;
   for (let i = 0; i < count; i++) {
@@ -50,7 +57,7 @@ export function compactVisible(
     const dx = data[b]! - x;
     const dz = data[b + 2]! - z;
     const d2 = dx * dx + dz * dz;
-    if (d2 >= far2) continue;
+    if (d2 >= far2 || d2 < near2) continue;
     let f = 1;
     if (cull.fade > 0) {
       const d = Math.sqrt(d2);
@@ -69,6 +76,8 @@ export function compactVisible(
 /** Quem recebe a posição da câmera (a {@link Vegetation} com corte ligado). */
 export interface DistanceCulled {
   updateDistanceCull(x: number, y: number, z: number): void;
+  setDistanceCull(cull: VegetationCull | null): void;
+  readonly distanceCull: Readonly<VegetationCull> | null;
 }
 
 const culled = new Set<DistanceCulled>();
@@ -98,6 +107,19 @@ export function updateVegetationCulls(position: { x: number; y: number; z: numbe
   for (const v of culled) v.updateDistanceCull(position.x, position.y, position.z);
 }
 
+/**
+ * Desenha TODAS as instâncias das vegetações com corte ligado até a função devolvida religar o corte. Para o quadro
+ * de aquecimento da tela de carregamento (`revealForWarmup`): a sub-malha cortada fica com `count = 0` longe da câmera
+ * e o render a pula, então os pipelines e as texturas da mata só nasciam quando o jogador chegava perto.
+ */
+export function revealCulledVegetation(): () => void {
+  const saved = [...culled].map((v) => [v, v.distanceCull] as const);
+  for (const [v] of saved) v.setDistanceCull(null);
+  return () => {
+    for (const [v, cull] of saved) v.setDistanceCull(cull);
+  };
+}
+
 /** O que a vegetação montada pelo `buildScene` expõe para o corte (o controlador e a definição do nó). */
 interface CullTarget {
   setDistanceCull(cull: VegetationCull | null): void;
@@ -120,7 +142,7 @@ export function applyVegetationCulls(root: Object3D): number {
     const cull = (ud['cortexNodeDef'] as { cull?: VegetationCull } | undefined)?.cull;
     if (!veg || !cull) return;
     const now = veg.distanceCull;
-    if (now && now.distance === cull.distance && (now.fade ?? 0) === (cull.fade ?? 0)) return;
+    if (now && now.distance === cull.distance && (now.fade ?? 0) === (cull.fade ?? 0) && (now.near ?? 0) === (cull.near ?? 0)) return;
     veg.setDistanceCull(cull);
     n++;
   });
