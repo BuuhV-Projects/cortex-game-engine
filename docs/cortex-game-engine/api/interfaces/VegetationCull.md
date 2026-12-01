@@ -35,3 +35,20 @@ Faixa (m) antes da borda em que a instância encolhe de 1 a 0.
 ```ts
 0 (corte seco)
 ```
+
+***
+
+### near?
+
+> `optional` **near?**: `number`
+
+Defined in: src/scene/vegetationCull.ts:19
+
+Raio interno (m): só desenha a partir desta distância, sem encolher. Com dois nós da mesma espécie — o modelo
+completo com `distance: D` e um low-poly com `near: D` — a troca é seca, um LOD sem árvore crescendo.
+
+#### Default
+
+```ts
+0
+```

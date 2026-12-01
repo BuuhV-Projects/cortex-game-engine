@@ -8,4 +8,4 @@
 
 > **WaterNode** = `z.infer`\<*typeof* `waterNode`\>
 
-Defined in: src/scene/SceneDefinition.ts:370
+Defined in: src/scene/SceneDefinition.ts:371
