@@ -19,7 +19,7 @@ import { clearToonGradients, isSharedGradient, sharedGradient } from './toonGrad
 import { forgetModelLook, isModelHotReloadEnabled, recordModelLook } from './modelHotRegistry.js';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import { modelWorldMatrix, normalLocal, positionLocal, vec4 } from 'three/tsl';
-import { buildWaterMaterial, prepareWaterMesh, WATER_USER_DATA, type WaterMaterialConfig } from './waterMaterialConfig.js';
+import { buildWaterMaterial, prepareWaterMesh, releaseWaterMesh, WATER_USER_DATA, type WaterMaterialConfig } from './waterMaterialConfig.js';
 
 /**
  * **Sistema de materiais por objeto** (SPEC-0058). Troca o material dos meshes de
@@ -323,6 +323,7 @@ export function applyMaterial(object: Object3D, config: MaterialConfig): void {
     // Preset COMPARTILHADO por (material de origem × config) — ver `presetFor`.
     // O ajuste PBR só vale pra Standard/Physical: os outros materiais ficam intactos.
     const build = (orig: Material): Material => (tuning && !isPbrTunable(orig) ? orig : presetFor(orig, cfg));
+    if (!water) releaseWaterMesh(mesh);
     mesh.material = water ?? (Array.isArray(source) ? source.map(build) : build(source));
     if (water) prepareWaterMesh(mesh, cfg as WaterMaterialConfig);
     if (previous) disposePreset(previous, source);

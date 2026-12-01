@@ -676,6 +676,7 @@
 - [registerScripts](functions/registerScripts.md)
 - [releaseKtx2DataAfterUpload](functions/releaseKtx2DataAfterUpload.md)
 - [releaseKtx2TexturesAfterUpload](functions/releaseKtx2TexturesAfterUpload.md)
+- [releaseWaterMesh](functions/releaseWaterMesh.md)
 - [resetAchievementsCache](functions/resetAchievementsCache.md)
 - [resetFrameBudget](functions/resetFrameBudget.md)
 - [resetGamePlatformCache](functions/resetGamePlatformCache.md)

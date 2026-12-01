@@ -6,7 +6,7 @@
 
 # Interface: WaterMaterialConfig
 
-Defined in: src/scene/waterMaterialConfig.ts:10
+Defined in: src/scene/waterMaterialConfig.ts:12
 
 Material de água por objeto (data-driven; ver `WaterSurfaceOptions` para cada campo).
 
@@ -16,7 +16,7 @@ Material de água por objeto (data-driven; ver `WaterSurfaceOptions` para cada c
 
 > `optional` **choppy?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:22
+Defined in: src/scene/waterMaterialConfig.ts:24
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: src/scene/waterMaterialConfig.ts:22
 
 > `optional` **clarity?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:17
+Defined in: src/scene/waterMaterialConfig.ts:19
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: src/scene/waterMaterialConfig.ts:17
 
 > `optional` **color?**: `ColorRepresentation`
 
-Defined in: src/scene/waterMaterialConfig.ts:12
+Defined in: src/scene/waterMaterialConfig.ts:14
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: src/scene/waterMaterialConfig.ts:12
 
 > `optional` **deepColor?**: `ColorRepresentation`
 
-Defined in: src/scene/waterMaterialConfig.ts:13
+Defined in: src/scene/waterMaterialConfig.ts:15
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: src/scene/waterMaterialConfig.ts:13
 
 > `optional` **depth?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:16
+Defined in: src/scene/waterMaterialConfig.ts:18
 
 Profundidade no eixo do rio (m).
 
@@ -58,7 +58,7 @@ Profundidade no eixo do rio (m).
 
 > `optional` **detailScale?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:27
+Defined in: src/scene/waterMaterialConfig.ts:29
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: src/scene/waterMaterialConfig.ts:27
 
 > `optional` **detailStrength?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:28
+Defined in: src/scene/waterMaterialConfig.ts:30
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: src/scene/waterMaterialConfig.ts:28
 
 > `optional` **flow?**: [`FlowPoint`](../type-aliases/FlowPoint.md)[]
 
-Defined in: src/scene/waterMaterialConfig.ts:33
+Defined in: src/scene/waterMaterialConfig.ts:35
 
 Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz.
 
@@ -84,7 +84,7 @@ Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz.
 
 > `optional` **flowFoam?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:31
+Defined in: src/scene/waterMaterialConfig.ts:33
 
 Flocos de espuma levados pela correnteza (0–1).
 
@@ -94,7 +94,7 @@ Flocos de espuma levados pela correnteza (0–1).
 
 > `optional` **flowSpeed?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:26
+Defined in: src/scene/waterMaterialConfig.ts:28
 
 Velocidade da correnteza (m/s), no sentido do traçado.
 
@@ -104,7 +104,7 @@ Velocidade da correnteza (m/s), no sentido do traçado.
 
 > `optional` **foam?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:18
+Defined in: src/scene/waterMaterialConfig.ts:20
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: src/scene/waterMaterialConfig.ts:18
 
 > `optional` **foamColor?**: `ColorRepresentation`
 
-Defined in: src/scene/waterMaterialConfig.ts:14
+Defined in: src/scene/waterMaterialConfig.ts:16
 
 ***
 
@@ -120,7 +120,7 @@ Defined in: src/scene/waterMaterialConfig.ts:14
 
 > `optional` **roughness?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:29
+Defined in: src/scene/waterMaterialConfig.ts:31
 
 ***
 
@@ -128,7 +128,7 @@ Defined in: src/scene/waterMaterialConfig.ts:29
 
 > **type**: `"realisticWater"`
 
-Defined in: src/scene/waterMaterialConfig.ts:11
+Defined in: src/scene/waterMaterialConfig.ts:13
 
 ***
 
@@ -136,7 +136,7 @@ Defined in: src/scene/waterMaterialConfig.ts:11
 
 > `optional` **waveCount?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:21
+Defined in: src/scene/waterMaterialConfig.ts:23
 
 ***
 
@@ -144,7 +144,7 @@ Defined in: src/scene/waterMaterialConfig.ts:21
 
 > `optional` **waveHeight?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:19
+Defined in: src/scene/waterMaterialConfig.ts:21
 
 ***
 
@@ -152,7 +152,7 @@ Defined in: src/scene/waterMaterialConfig.ts:19
 
 > `optional` **waveLength?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:20
+Defined in: src/scene/waterMaterialConfig.ts:22
 
 ***
 
@@ -160,7 +160,7 @@ Defined in: src/scene/waterMaterialConfig.ts:20
 
 > `optional` **waveSpeed?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:23
+Defined in: src/scene/waterMaterialConfig.ts:25
 
 ***
 
@@ -168,4 +168,4 @@ Defined in: src/scene/waterMaterialConfig.ts:23
 
 > `optional` **windDirection?**: \[`number`, `number`\]
 
-Defined in: src/scene/waterMaterialConfig.ts:24
+Defined in: src/scene/waterMaterialConfig.ts:26

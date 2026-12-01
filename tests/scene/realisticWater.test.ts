@@ -64,6 +64,14 @@ describe("material: { type: 'realisticWater' } (SPEC-0808 §Rio)", () => {
     expect(mesh.userData['cortexWater']).toBeUndefined();
   });
 
+  it('outro preset no lugar da água tira a marca (volta à fusão e ao chão)', () => {
+    const mesh = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    applyMaterial(mesh, { type: 'realisticWater' });
+    applyMaterial(mesh, { type: 'toon' });
+    expect(mesh.userData['cortexWater']).toBeUndefined();
+    expect((mesh.material as MeshStandardMaterial).userData[NATIVE_MATERIAL_KEY]).toBeUndefined();
+  });
+
   it('o schema do material aceita a água com traçado', () => {
     const def = parseSceneDefinition({
       version: 1,

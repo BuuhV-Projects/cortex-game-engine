@@ -5,6 +5,8 @@
 import type { ColorRepresentation, Material, Mesh } from 'three';
 import { createWaterSurfaceMaterial } from './WaterSurfaceMaterial.js';
 import { applyWaterFlow, type FlowPoint } from './waterFlow.js';
+import { NATIVE_MATERIAL_KEY } from '../render/native/RendererClassifier.js';
+import { WATER_SURFACE_MATERIAL } from '../render/native/models/waterSurface.js';
 
 /** Material de água por objeto (data-driven; ver `WaterSurfaceOptions` para cada campo). */
 export interface WaterMaterialConfig {
@@ -41,6 +43,15 @@ const MIN_FLOW_POINTS = 2;
 export function buildWaterMaterial(config: WaterMaterialConfig): Material {
   const { type: _type, flow, ...surface } = config;
   return createWaterSurfaceMaterial({ ...surface, flow: (flow?.length ?? 0) >= MIN_FLOW_POINTS }).material;
+}
+
+/**
+ * A malha deixa de ser água (outro preset no lugar do `realisticWater`): tira a marca, senão ela seguiria fora da fusão
+ * estática e do chão do personagem. Só age se o material que sai é o da água (o `Water` tem a marca por outro motivo).
+ */
+export function releaseWaterMesh(mesh: Mesh): void {
+  const material = mesh.material as Material;
+  if (material?.userData?.[NATIVE_MATERIAL_KEY] === WATER_SURFACE_MATERIAL) delete mesh.userData[WATER_USER_DATA];
 }
 
 /** Prepara a malha para a água: marca e, com traçado, grava a correnteza na geometria. */
