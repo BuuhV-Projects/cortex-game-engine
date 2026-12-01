@@ -81,6 +81,18 @@ export interface DistanceCulled {
 }
 
 const culled = new Set<DistanceCulled>();
+/** Muda quando uma vegetação nasce ou é descartada: o `VegetationCullSystem` com raiz reaplica o `cull` dos nós. */
+let generation = 0;
+
+/** Avisa que uma vegetação nasceu ou foi descartada (chamado pela {@link Vegetation}). */
+export function bumpVegetationGeneration(): void {
+  generation++;
+}
+
+/** Geração atual das vegetações (muda a cada criação ou descarte). */
+export function vegetationGeneration(): number {
+  return generation;
+}
 
 /** Entra no registro (corte ligado). */
 export function registerDistanceCull(v: DistanceCulled): void {
