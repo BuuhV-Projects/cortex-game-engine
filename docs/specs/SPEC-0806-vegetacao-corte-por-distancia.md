@@ -33,8 +33,13 @@ Ver ADR-0805: sem LOD nem corte por instância, a densidade de uma mata fica pre
 - Com posição: as instâncias com distância < `distance` (e não escondidas pela estrada, SPEC-0631) vão, na ordem
   original, para o começo de um buffer de trabalho, com escala × `f`, `f = min(1, (distance − d) / fade)`; `f ≤ 0` sai.
   As matrizes delas são escritas nas sub-malhas e `count` = visíveis. O `instanceData` não muda.
-- `setInstances`, `adoptInstances`, `writeInstances`, `syncInstances`, `setHidden`, `setWind`, `setSource` e as edições
-  do editor reescrevem tudo (como antes) e, com corte ligado e posição conhecida, recompactam em seguida.
+- `setInstances`, `adoptInstances`, `syncInstances`, `setHidden`, `setWind`, `setSource` e as edições do editor
+  reescrevem tudo (como antes) e, com corte ligado e posição conhecida, recompactam em seguida.
+- `writeInstances` (escrita por faixa, SPEC-0675) com corte ligado não reescreve nada: marca o corte como sujo e a
+  compactação é refeita uma vez no próximo `updateDistanceCull`, mesmo com a câmera parada. Escrever N células custa
+  O(faixa) cada, mais uma compactação O(N) no tick seguinte.
+- O raycast das sub-malhas devolve em `instanceId` o índice em `data`, não a posição no buffer compactado: o clique,
+  a seleção e o Delete do editor agem na instância certa com o corte ligado.
 - A esfera de frustum é a do conjunto inteiro (calculada na escrita completa); a compactação só a cresce.
 - `version` não muda ao compactar (as instâncias são as mesmas): os troncos do personagem não relêem.
 
