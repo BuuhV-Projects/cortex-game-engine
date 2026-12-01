@@ -6,9 +6,11 @@
  * quadro. Isto revela a árvore inteira para UM render e devolve como desfazer.
  */
 import type { Object3D } from 'three';
+import { revealCulledVegetation } from '../scene/vegetationCull.js';
 
 /**
- * Força `visible = true` e `frustumCulled = false` em `root` e descendentes.
+ * Força `visible = true` e `frustumCulled = false` em `root` e descendentes, e desliga o corte por distância da
+ * vegetação (SPEC-0806).
  *
  * @returns função que devolve cada objeto ao estado anterior. Chame num
  *   `finally`: sem restaurar, a cena inteira ficaria visível e sem culling.
@@ -20,7 +22,10 @@ export function revealForWarmup(root: Object3D): () => void {
     object.visible = true;
     object.frustumCulled = false;
   });
+  // vegetação com corte por distância (SPEC-0806): desenha todas as instâncias neste quadro
+  const restoreVegetation = revealCulledVegetation();
   return () => {
+    restoreVegetation();
     for (const [object, visible, frustumCulled] of saved) {
       object.visible = visible;
       object.frustumCulled = frustumCulled;
