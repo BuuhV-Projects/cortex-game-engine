@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { BoxGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { Vegetation } from '../../src/scene/Vegetation.js';
-import { compactVisible, distanceCulledCount, sanitizeCull, updateVegetationCulls } from '../../src/scene/vegetationCull.js';
+import { applyVegetationCulls, compactVisible, distanceCulledCount, sanitizeCull, updateVegetationCulls } from '../../src/scene/vegetationCull.js';
 import { VegetationCullSystem } from '../../src/systems/VegetationCullSystem.js';
 import { Scene } from '../../src/core/Scene.js';
 import { buildScene } from '../../src/scene/SceneBuilder.js';
@@ -140,15 +140,22 @@ describe('corte por distância da vegetação', () => {
     expect(compactVisible([0, 0, 0, 0, 1, 3, 0, 4, 0, 1], 2, null, 0, 0, { distance: 5, fade: 0 }, out)).toBe(1); // (3,4) = 5 m: fora
   });
 
-  it('o campo cull do nó vegetation liga o corte no buildScene', async () => {
+  it('o campo cull do nó vegetation liga o corte (applyVegetationCulls e o sistema com a raiz)', async () => {
     const scene = new Scene();
     const def = { version: 1, nodes: [{ type: 'vegetation', id: 'mata', kind: 'grass', instances: [0, 0, 0, 0, 1, 30, 0, 0, 0, 1], cull: { distance: 20, fade: 4 } }] };
     await buildScene(scene, [def as unknown as SceneDefinition]);
-    const group = scene.getThreeScene().getObjectByName('mata') ?? scene.getThreeScene().children.find((c) => c.userData['cortexVegetation']);
-    const veg = group!.userData['cortexVegetation'] as Vegetation;
+    const root = scene.getThreeScene();
+    const group = root.getObjectByName('mata')!;
+    const veg = group.userData['cortexVegetation'] as Vegetation;
     made.push(veg);
+    expect(veg.distanceCull).toBeNull(); // o buildScene não liga sozinho
+    expect(applyVegetationCulls(root)).toBe(1);
     expect(veg.distanceCull).toEqual({ distance: 20, fade: 4 });
-    veg.updateDistanceCull(0, 0, 0);
+    expect(applyVegetationCulls(root)).toBe(0); // mesmo corte: não refaz
+    veg.setDistanceCull(null);
+    const cam = new PerspectiveCamera();
+    cam.updateMatrixWorld();
+    new VegetationCullSystem(cam, root).update([], 1 / 60); // o sistema com a raiz liga e já corta
     expect(mesh(veg).count).toBe(1);
   });
 });
