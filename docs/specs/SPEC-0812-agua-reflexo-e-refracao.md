@@ -1,0 +1,101 @@
+# SPEC-0812 - Água que reflete a cena e refrata o fundo (opt-in)
+
+**Data:** 2026-12-01
+**Status:** aceito
+
+Decisão da técnica: ADR-0811. Base: SPEC-0808 (a água Gerstner) e SPEC-0810 (sombra nativa da água).
+
+## Contexto
+
+A `RealisticWater` reflete um gradiente de duas cores e mistura o fundo por alfa. O rio do INFERNO precisa refletir
+troncos, copas e o céu real, mostrar o leito distorcido e dissolver a borda onde a água fica rasa.
+
+## Decisão
+
+### Opções
+
+Em `WaterSurfaceOptions` e no `material: { type: 'realisticWater' }` do nó (`WaterMaterialConfig` e schema da cena):
+
+| Campo | Faixa | Padrão | Efeito |
+|---|---|---|---|
+| `reflection` | 0–1 | `0` | Peso do reflexo da cena sobre o gradiente do céu. |
+| `refraction` | ≥ 0 | `0` | Força da distorção do fundo (fração da altura da tela por metro de água, dividida pela distância). Com > 0, a espessura vem da profundidade real. |
+
+Qualquer um > 0 liga a **variante de tela** do material. Com os dois em 0 ou ausentes, o material é o de antes: mesmo
+WGSL, sem cópia, sem binding a mais.
+
+### Cópia da cena (`src/render/SceneCopy.ts`)
+
+- Duas texturas da engine: `color` (`FramebufferTexture`, com o tipo do alvo) e `depth` (`DepthTexture` em `FloatType`,
+  Depth32Float; herda o MSAA do alvo, como a do three).
+- O tipo WGSL com que o three declara a profundidade varia: `texture_depth_2d`, com MSAA
+  `texture_depth_multisampled_2d`, e no host, que roda em modo de compatibilidade, `texture_2d<f32>` (a leitura pega o
+  canal `x`). O parâmetro do `wgslFn` é escolhido no build do nó (`depthTypeFor`) pela mesma regra; se não bater, o
+  naga recusa o shader. O modelo nativo declara o próprio binding (`texture_depth_2d`).
+- `capture(renderer)`: no máximo uma vez por quadro (`renderer.info.frame`). Só copia com um alvo de render cuja
+  profundidade é `FloatType`. Copia a cor sempre que há alvo e a profundidade quando ela é copiável, e grava a validade
+  em `depthValid`, que vai para o shader em `screen.z`.
+- `prepare(renderer)`: dimensiona e aloca as duas texturas no tamanho do alvo corrente. O export chama no `beginFrame`,
+  antes de o material gravar o bind group: a cópia, no meio do passe, não pode recriar a textura.
+- `sceneCopyRequested()`: vira `true` quando nasce o primeiro material com a variante de tela, e não volta. O PostFX lê
+  isso para pedir profundidade copiável:
+  - no navegador, o `depthTexture` do `pass()` vai para `FloatType`;
+  - no export, `renderSceneHDRFrame(..., withDepth)` passa a criar a RT com Depth32Float (SPEC-0790).
+
+### Disparo da cópia
+
+- **Navegador**: o material usa `sceneCopyTexture(…)`, um `TextureNode` com `updateBeforeType = RENDER` que chama
+  `capture` quando o three vai desenhar a água.
+- **Export**: a variante `screen` do modelo `cortexWaterSurface` marca a entrada com `sceneCopy`. No `_emitUntil`, o
+  RenderServer despeja o trecho acumulado, chama `native.captureScene(renderer)` e segue. O próximo trecho lê o
+  `currentPass` novo, que o three reabre com `load`.
+
+### Shader (`waterSurfaceWgsl.ts`)
+
+`waterShadeScreen` é o `WATER_SHADE_WGSL` com três trocas, cada uma com âncora conferida na carga do módulo. Recebe a
+mais: `frag` (pixel do fragmento), `viewM`, `proj`, `sceneColor`, `sceneDepth` e `screen` = (reflection, refraction,
+profundidade válida, 0).
+
+1. **Reflexo**: `skyCol = mix(gradiente, ssr.rgb, ssr.a)`.
+   - `waterSceneReflect` projeta o raio refletido (até 200 m) e o marcha em 48 passos **uniformes na tela**, com a
+     profundidade do raio interpolada em perspectiva (1/w). Assim cada passo anda alguns pixels e um tronco fino não
+     escapa entre dois passos, o que acontecia com o passo crescente no espaço do mundo.
+   - Cada passo é comparado com a profundidade copiada. É acerto quando a cena está à frente do raio por menos que
+     uma espessura que cresce com a distância (0,3 m + 3 % da distância).
+   - Raio que termina sobre o céu (profundidade 1) pega a cor do céu copiado.
+   - Fade na borda da tela e pelo número de passos. Raio para baixo, ou que sai da tela sem acerto, usa o gradiente.
+2. **Espessura**: com `refraction` > 0 e profundidade válida, `thickness = min(espessura da margem, comprimento do raio
+   dentro da água)`. O comprimento vem da diferença de profundidade entre a lâmina e o fundo, levada ao raio de visão.
+   É o que dissolve a borda.
+3. **Composição**: com `refraction` > 0, a cor do fundo vem da cópia, deslocada pela normal no plano da tela. O que
+   está à frente da lâmina não entra: volta para o pixel sem deslocamento. A composição é feita no shader:
+   - `rgb += fundo · T · (1 − fresnel)`, com transmissão por canal;
+   - `alpha = 1`.
+   Sem profundidade válida, o fundo é o pixel sem deslocamento, o que equivale ao blend de antes.
+
+### Export nativo
+
+- Variante `screen` no `cortexWaterSurface`: duas texturas a mais no grupo 2 (cor filtrável e profundidade
+  `sampleType: 'depth'`), e o `fs` chama `waterShadeScreen` com `in.clip.xy`, `view.view` e `view.projection`.
+- O `NativeMaterialStore` ganha o tipo `d` (profundidade, sampler `non-filtering`) e confere todo quadro a textura da
+  GPU de `DepthTexture`/`FramebufferTexture`, como já faz com textura de RT.
+- O bloco de parâmetros ganha a linha `screen`. O padrão não a lê.
+
+## Consequências
+
+- Sem a opção, nada muda. Os testes conferem: `WATER_SHADE_WGSL` intacto, módulo nativo padrão sem textura de cena,
+  e nenhum pedido de cópia nem de profundidade float.
+- Com a opção, o custo fica no pixel da água, mais uma cópia de cor e uma de profundidade por quadro. Medição abaixo.
+- Limites (ADR-0811): fora da tela vale o gradiente; exige PostFX; só câmera perspectiva e profundidade padrão; uma
+  cópia por quadro.
+- Fica para depois: céu e horizonte por material (hoje `setWaterLighting` é global).
+
+## Teste
+
+- `tests/scene/waterScreen.test.ts`: variante só com a opção; padrão intacto; trocas aplicadas; pedido de cópia.
+- `tests/render/sceneCopy.test.ts`: uma cópia por quadro; profundidade só com alvo float; validade.
+- `tests/render/renderServerSceneCopy.test.ts`: o RenderServer despeja o trecho e captura antes da entrada marcada.
+
+## Medição
+
+Export do INFERNO (`inferno-wt-riacho`), passarela em (5,8; 20; −45,3), olhando rio acima. Ver a tabela no PR.
