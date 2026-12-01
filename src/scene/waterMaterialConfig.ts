@@ -38,6 +38,8 @@ export interface WaterMaterialConfig {
 /** Marca de `userData` das malhas de água (fora da fusão estática e do chão do personagem). */
 export const WATER_USER_DATA = 'cortexWater';
 const MIN_FLOW_POINTS = 2;
+/** `userData` com o `castShadow` da malha antes de virar água. */
+const CAST_SHADOW = 'cortexWaterCastShadow';
 
 /** O material da água de um config (um por aplicação, compartilhado pelas malhas do objeto). */
 export function buildWaterMaterial(config: WaterMaterialConfig): Material {
@@ -53,6 +55,10 @@ export function releaseWaterMesh(mesh: Mesh): void {
   const material = mesh.material as Material;
   if (material?.userData?.[NATIVE_MATERIAL_KEY] !== WATER_SURFACE_MATERIAL) return;
   delete mesh.userData[WATER_USER_DATA];
+  if (CAST_SHADOW in mesh.userData) {
+    mesh.castShadow = mesh.userData[CAST_SHADOW] === true;
+    delete mesh.userData[CAST_SHADOW];
+  }
   // o traçado só serve ao material da água: sem ele, o atributo é peso morto no buffer
   if (mesh.geometry.getAttribute(WATER_FLOW_ATTRIBUTE)) mesh.geometry.deleteAttribute(WATER_FLOW_ATTRIBUTE);
 }
@@ -66,6 +72,10 @@ const OWN_GEOMETRY = 'cortexWaterGeometry';
  */
 export function prepareWaterMesh(mesh: Mesh, config: WaterMaterialConfig): void {
   mesh.userData[WATER_USER_DATA] = true;
+  // a água não projeta sombra: o passe de sombra em C++ não desenha o vértice deslocado e devolveria o passe INTEIRO
+  // ao three em JS a cada quadro (SPEC-0808 §Rio). O valor de antes volta no `releaseWaterMesh`.
+  if (!(CAST_SHADOW in mesh.userData)) mesh.userData[CAST_SHADOW] = mesh.castShadow;
+  mesh.castShadow = false;
   if ((config.flow?.length ?? 0) < MIN_FLOW_POINTS) return;
   if (!mesh.geometry.userData[OWN_GEOMETRY]) {
     mesh.geometry = mesh.geometry.clone();

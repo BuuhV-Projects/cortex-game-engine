@@ -19,6 +19,7 @@ describe('RealisticWater (SPEC-0808)', () => {
     expect(sea.mesh.material).toBe(sea.surface.material);
     expect(sea.surface.material.userData[NATIVE_MATERIAL_KEY]).toBe(WATER_SURFACE_MATERIAL);
     expect(sea.mesh.userData['cortexWater']).toBe(true);
+    expect(sea.mesh.castShadow).toBe(false);
     expect(sea.surface.rows.waves.value.z).toBeCloseTo(0.7);
     expect(sea.surface.rows.body.value.w).toBe(30);
   });
@@ -65,6 +66,21 @@ describe("material: { type: 'realisticWater' } (SPEC-0808 §Rio)", () => {
     const own = river.geometry;
     applyMaterial(river, { type: 'realisticWater', flow: [[0, 10], [0, -10]] });
     expect(river.geometry).toBe(own);
+  });
+
+  it('a água não projeta sombra e devolve o castShadow de antes ao sair (preset, standard, reaplicar)', () => {
+    const mesh = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    mesh.castShadow = true;
+    applyMaterial(mesh, { type: 'realisticWater', flow: [[0, -1], [0, 1]] });
+    expect(mesh.castShadow).toBe(false);
+    applyMaterial(mesh, { type: 'realisticWater', depth: 2 });
+    expect(mesh.castShadow).toBe(false);
+    applyMaterial(mesh, { type: 'toon' });
+    expect(mesh.castShadow).toBe(true);
+    applyMaterial(mesh, { type: 'realisticWater' });
+    applyMaterial(mesh, { type: 'standard' });
+    expect(mesh.castShadow).toBe(true);
+    expect(mesh.userData['cortexWaterCastShadow']).toBeUndefined();
   });
 
   it('standard devolve o material original e tira a marca', () => {

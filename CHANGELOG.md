@@ -1,3 +1,10 @@
+## [1.22.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.22.0...v1.22.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **agua:** a água não projeta sombra (passe de sombra nativo devolvido ao three) ([a8dc090](https://github.com/BuuhV-Projects/cortex-game-engine/commit/a8dc0901357691abbc6e95ebd2dff5e64f5efa4f))
+
 # [1.22.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.21.0...v1.22.0) (2026-12-01)
 
 
