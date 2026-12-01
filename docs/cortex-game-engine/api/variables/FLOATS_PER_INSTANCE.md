@@ -8,6 +8,6 @@
 
 > `const` **FLOATS\_PER\_INSTANCE**: `5` = `5`
 
-Defined in: src/scene/Vegetation.ts:35
+Defined in: src/scene/Vegetation.ts:32
 
 Campos por instância no formato plano serializável (`[x,y,z,rotY,scale]`).

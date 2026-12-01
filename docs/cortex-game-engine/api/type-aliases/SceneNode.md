@@ -8,6 +8,6 @@
 
 > **SceneNode** = `z.infer`\<*typeof* `sceneNodeSchema`\>
 
-Defined in: src/scene/SceneDefinition.ts:370
+Defined in: src/scene/SceneDefinition.ts:377
 
 Um nó da cena (união discriminada por `type`).

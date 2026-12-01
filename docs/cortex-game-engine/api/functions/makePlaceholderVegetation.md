@@ -8,7 +8,7 @@
 
 > **makePlaceholderVegetation**(`kind?`): `Object3D`
 
-Defined in: src/scene/Vegetation.ts:422
+Defined in: src/scene/vegetationPlaceholder.ts:12
 
 Modelo **placeholder** procedural de vegetação (até ter `.glb` reais). `tree` = tronco
 (cilindro marrom) + copa (cone verde); `grass` = dois quads cruzados verdes. Centrado

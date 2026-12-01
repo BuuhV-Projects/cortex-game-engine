@@ -73,6 +73,7 @@ export const VENDOR_TYPE_MODULES = {
   ],
   systems: [
     'Object3DSyncSystem',
+    'VegetationCullSystem',
     'ThirdPersonCameraSystem',
     'FirstPersonCameraSystem',
     'TopDownMovementSystem',
@@ -133,6 +134,8 @@ export const VENDOR_TYPE_MODULES = {
     'EngineSound',
     'Vegetation',
     'VegetationWind',
+    'vegetationCull',
+    'vegetationPlaceholder',
     'VehicleSetup',
     'VehicleDriver',
     'Kit',

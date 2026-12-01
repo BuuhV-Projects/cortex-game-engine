@@ -8,6 +8,6 @@
 
 > **CharacterConfig** = `NonNullable`\<`z.infer`\<*typeof* `characterSchema`\>\>
 
-Defined in: src/scene/SceneDefinition.ts:353
+Defined in: src/scene/SceneDefinition.ts:360
 
 Config de Character (campo `character` dos nós; ver characterSchema).

@@ -991,6 +991,29 @@ das suas instâncias reais. Em mapa grande, divida a vegetação em **vários n�
 (ex.: blocos de ~120 m) e limite `camera.far` com névoa — um nó único do mapa inteiro
 quase nunca sai de vista.
 
+### Corte por distância na vegetação — SPEC-0806 / ADR-0805
+
+Mata densa sem LOD: só as instâncias a menos de `distance` m (XZ) da câmera são desenhadas, e as da faixa `fade` antes
+da borda encolhem até sumir. Opcional por nó; precisa do `VegetationCullSystem` no jogo (sem ele, desenha tudo).
+As instâncias não mudam (colisão, editor e estrada veem todas); a sombra segue o mesmo corte. `near` é o raio interno:
+dois nós da mesma espécie (o completo com `distance: 60`, um low-poly com `near: 60, distance: 250`) fazem um LOD por
+distância sem a árvore crescer — use `fade` só em forração baixa (capim, samambaia), onde o encolhimento não aparece.
+
+```jsonc
+{ "type": "vegetation", "id": "capim", "model": "assets/vegetation/capim.glb", "kind": "grass",
+  "instances": [ ... ], "cull": { "distance": 18, "fade": 5 } }
+```
+```ts
+import { VegetationCullSystem } from 'cortex-game-engine';
+// passa a posição da câmera a cada tick; com a cena, liga sozinho o `cull` dos nós
+game.world.addSystem(new VegetationCullSystem(game.camera, game.scene.getThreeScene()));
+// ou seguindo a câmera que desenha o quadro (editor F2, inspeção):
+game.world.addSystem(new VegetationCullSystem(() => (game.inspect.active ? game.inspect.camera : game.renderCamera)));
+veg.setDistanceCull({ distance: 25, fade: 6 }); // ou por código; null desliga
+```
+Catálogo: `VegetationCull`, `Vegetation.setDistanceCull`, `Vegetation.distanceCull`, `Vegetation.updateDistanceCull`,
+`updateVegetationCulls`, `applyVegetationCulls` (liga o `cull` dos nós montados), `VEGETATION_CULL_STEP` (0,5 m: a câmera anda isso antes de refazer), `VegetationCullSystem`.
+
 ### Vento na vegetação — SPEC-0795 / ADR-0794
 
 ```ts

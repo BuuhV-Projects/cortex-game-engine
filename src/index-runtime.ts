@@ -87,6 +87,7 @@ export * from './physics/VehicleLean.js';
 // ─── Sistemas genéricos ────────────────────────────────────────────────────────
 export * from './systems/ScriptHostSystem.js';
 export * from './systems/Object3DSyncSystem.js';
+export * from './systems/VegetationCullSystem.js';
 export * from './systems/ThirdPersonCameraSystem.js';
 export * from './systems/FirstPersonCameraSystem.js';
 export * from './systems/PlatformerPhysicsSystem.js';
@@ -169,6 +170,7 @@ export * from './scene/Route.js';
 export * from './ui/DebugHud.js';
 export * from './scene/Terrain.js';
 export * from './scene/Vegetation.js';
+export { VEGETATION_CULL_STEP, applyVegetationCulls, updateVegetationCulls, type VegetationCull } from './scene/vegetationCull.js';
 export * from './scene/Sprite.js';
 export * from './scene/Spritesheet.js';
 export * from './scene/Tilemap.js';

@@ -4,7 +4,8 @@
  * nasceram escondidos ou sem culling de propósito (efeitos, chama do escape).
  */
 import { describe, it, expect } from 'vitest';
-import { DirectionalLight, Group, Mesh, Scene } from 'three';
+import { BoxGeometry, DirectionalLight, Group, InstancedMesh, Mesh, MeshBasicMaterial, Scene } from 'three';
+import { Vegetation } from '../../src/scene/Vegetation.js';
 import { drawWithParallelPipelines, revealForWarmup, withoutShadowCasters } from '../../src/core/WarmupFrame.js';
 
 function tree() {
@@ -40,6 +41,23 @@ describe('revealForWarmup', () => {
     expect(flame.frustumCulled).toBe(false); // não vira true na volta
     expect(parent.visible).toBe(false);
     expect(child.visible).toBe(true);
+  });
+
+  it('desenha toda a vegetação com corte por distância e religa o corte na volta (SPEC-0806)', () => {
+    const scene = new Scene();
+    const veg = new Vegetation(new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial()));
+    veg.setInstances([0, 0, 0, 0, 1, 100, 0, 0, 0, 1, 200, 0, 0, 0, 1]);
+    veg.setDistanceCull({ distance: 50 });
+    veg.updateDistanceCull(0, 0, 0);
+    scene.add(veg.group);
+    const mesh = veg.group.children[0] as InstancedMesh;
+    expect(mesh.count).toBe(1);
+    const restore = revealForWarmup(scene);
+    expect(mesh.count).toBe(3);
+    restore();
+    expect(mesh.count).toBe(1);
+    expect(veg.distanceCull?.distance).toBe(50);
+    veg.dispose();
   });
 });
 
