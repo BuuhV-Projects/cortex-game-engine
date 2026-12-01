@@ -68,12 +68,15 @@ Sem nó de água no espelho, retorna antes de qualquer chamada.
 
 ## Teste
 
-- `native/tests/shadow_pass_gate_test.cpp` (harness):
-  - um caster `positionNode` no meio de outros dois não recusa; sai da `drawList` e conta 1 em `excludedCasters`;
-  - água com parâmetros entra na lista, e sem parâmetros é excluída;
-  - vento sem parâmetros é excluído.
-- `native/tests/shadow_pass_uniforms_test.cpp`: o uniforme da água leva as linhas e o tempo nas colunas certas e as
-  matrizes em float, também na rota do CSM.
+- `native/tests/shadow_pass_gate_test.cpp` (harness): um caster `positionNode` no meio de outros dois não recusa; ele
+  sai da `drawList` e conta 1 em `excludedCasters`.
+- `native/tests/shadow_wind_test.cpp`: vento sem parâmetros é excluído.
+- `native/tests/shadow_water_test.cpp`:
+  - `testShadowGateAguaComParametrosDesenhaSemParametrosSai`: água com parâmetros entra na lista; sem parâmetros ou
+    instanciada, é excluída;
+  - `testShadowUniformAguaNasColunasEMatrizesEmFloat`: o uniforme da água leva as linhas e o tempo nas colunas certas
+    e as matrizes em float, também na rota do CSM;
+  - `testWaterStoreGuardaEsqueceELapide`: o store guarda, esquece e poda.
 - `tests/render/shadowWater.test.ts`:
   - o header contém o `waterHash` e o `waterGerstner` da fonte única;
   - a flag `FLAG_WATER` sai para a malha da água;
