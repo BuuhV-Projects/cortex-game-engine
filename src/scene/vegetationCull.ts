@@ -1,7 +1,9 @@
 /**
- * Corte por distância da vegetação (SPEC-0806, ADR-0805): a compactação das instâncias próximas da câmera e o registro
- * das vegetações com corte ligado. Puro (sem three); a {@link Vegetation} escreve as matrizes do que sair daqui.
+ * Corte por distância da vegetação (SPEC-0806, ADR-0805): a compactação das instâncias próximas da câmera, o registro
+ * das vegetações com corte ligado e a leitura do campo `cull` dos nós montados pelo `buildScene`. A {@link Vegetation}
+ * escreve as matrizes do que sair daqui.
  */
+import type { Object3D } from 'three';
 
 /** Corte por distância de um nó de vegetação. */
 export interface VegetationCull {
@@ -91,4 +93,33 @@ export function distanceCulledCount(): number {
  */
 export function updateVegetationCulls(position: { x: number; y: number; z: number }): void {
   for (const v of culled) v.updateDistanceCull(position.x, position.y, position.z);
+}
+
+/** O que a vegetação montada pelo `buildScene` expõe para o corte (o controlador e a definição do nó). */
+interface CullTarget {
+  setDistanceCull(cull: VegetationCull | null): void;
+  readonly distanceCull: Readonly<VegetationCull> | null;
+}
+
+/**
+ * Liga o corte das vegetações montadas pelo `buildScene` dentro de `root` cujo nó traz `cull` (o `buildScene` guarda o
+ * nó em `userData.cortexNodeDef` e o controlador em `userData.cortexVegetation`). Não mexe em quem já tem o mesmo corte
+ * nem em vegetação sem `cull` no nó. Devolve quantas ligou.
+ *
+ * @example
+ * applyVegetationCulls(game.scene.getThreeScene())
+ */
+export function applyVegetationCulls(root: Object3D): number {
+  let n = 0;
+  root.traverse((o) => {
+    const ud = o.userData as Record<string, unknown>;
+    const veg = ud['cortexVegetation'] as CullTarget | undefined;
+    const cull = (ud['cortexNodeDef'] as { cull?: VegetationCull } | undefined)?.cull;
+    if (!veg || !cull) return;
+    const now = veg.distanceCull;
+    if (now && now.distance === cull.distance && (now.fade ?? 0) === (cull.fade ?? 0)) return;
+    veg.setDistanceCull(cull);
+    n++;
+  });
+  return n;
 }
