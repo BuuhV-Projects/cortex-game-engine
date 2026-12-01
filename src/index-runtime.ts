@@ -170,7 +170,7 @@ export * from './scene/Route.js';
 export * from './ui/DebugHud.js';
 export * from './scene/Terrain.js';
 export * from './scene/Vegetation.js';
-export { VEGETATION_CULL_STEP, updateVegetationCulls, type VegetationCull } from './scene/vegetationCull.js';
+export { VEGETATION_CULL_STEP, applyVegetationCulls, updateVegetationCulls, type VegetationCull } from './scene/vegetationCull.js';
 export * from './scene/Sprite.js';
 export * from './scene/Spritesheet.js';
 export * from './scene/Tilemap.js';
