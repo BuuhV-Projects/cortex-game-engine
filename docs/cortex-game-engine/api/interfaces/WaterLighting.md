@@ -6,7 +6,7 @@
 
 # Interface: WaterLighting
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:149
+Defined in: src/scene/WaterSurfaceMaterial.ts:151
 
 Luz que a água reflete (vale para todas as águas da cena).
 
@@ -16,7 +16,7 @@ Luz que a água reflete (vale para todas as águas da cena).
 
 > `optional` **horizonColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:159
+Defined in: src/scene/WaterSurfaceMaterial.ts:161
 
 Cor do céu no horizonte.
 
@@ -26,7 +26,7 @@ Cor do céu no horizonte.
 
 > `optional` **skyColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:157
+Defined in: src/scene/WaterSurfaceMaterial.ts:159
 
 Cor do céu no zênite.
 
@@ -36,7 +36,7 @@ Cor do céu no zênite.
 
 > `optional` **sunColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:153
+Defined in: src/scene/WaterSurfaceMaterial.ts:155
 
 Cor do sol.
 
@@ -46,7 +46,7 @@ Cor do sol.
 
 > `optional` **sunDirection?**: \[`number`, `number`, `number`\]
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:151
+Defined in: src/scene/WaterSurfaceMaterial.ts:153
 
 Direção PARA o sol (não precisa estar normalizada).
 
@@ -56,6 +56,6 @@ Direção PARA o sol (não precisa estar normalizada).
 
 > `optional` **sunIntensity?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:155
+Defined in: src/scene/WaterSurfaceMaterial.ts:157
 
 Multiplica a cor do sol (brilho).

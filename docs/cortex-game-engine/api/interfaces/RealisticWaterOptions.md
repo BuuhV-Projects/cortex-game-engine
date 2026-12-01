@@ -208,10 +208,12 @@ Seguir a câmera (requer `camera`). Default `true`.
 
 > `optional` **reflection?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:83
+Defined in: src/scene/WaterSurfaceMaterial.ts:85
 
 Reflexo da cena sobre o gradiente do céu, de 0 a 1 (SPEC-0812). 0 = desligado (o padrão). Exige PostFX: sem o alvo
-da cena, a água desenha como sem a opção.
+da cena, a água desenha como sem a opção. Com `reflection` ou `refraction` > 0 ao criar, o material nasce com a
+variante de tela; mudar `rows.screen.value` depois ajusta a força, mas não liga a variante num material criado sem
+ela.
 
 #### Inherited from
 
@@ -223,7 +225,7 @@ da cena, a água desenha como sem a opção.
 
 > `optional` **refraction?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:87
+Defined in: src/scene/WaterSurfaceMaterial.ts:89
 
 Refração do fundo (distorção pela normal; a espessura passa a ser a real). 0 = desligado (o padrão). Exige PostFX.
 
@@ -261,7 +263,7 @@ Subdivisões por lado (a onda é por vértice). Default `200`.
 
 > `optional` **shoreFade?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:92
+Defined in: src/scene/WaterSurfaceMaterial.ts:94
 
 Transição da margem (SPEC-0812 §Margem): espessura (m) em que reflexo, brilho e opacidade nascem aos poucos, e a
 borda vira chão molhado em vez de uma linha. 0 = desligado (o padrão). Não precisa de PostFX.

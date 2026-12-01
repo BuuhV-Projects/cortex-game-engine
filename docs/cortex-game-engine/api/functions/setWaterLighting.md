@@ -8,7 +8,7 @@
 
 > **setWaterLighting**(`options`): `void`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:168
+Defined in: src/scene/WaterSurfaceMaterial.ts:170
 
 Muda o sol e o céu que toda água reflete. Chame ao mudar a hora do dia; os campos ausentes ficam como estão.
 

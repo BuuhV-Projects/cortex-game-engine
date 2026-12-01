@@ -25,6 +25,11 @@ Em `WaterSurfaceOptions` e no `material: { type: 'realisticWater' }` do nó (`Wa
 Qualquer um > 0 liga a **variante de tela** do material. Com os dois em 0 ou ausentes, o material é o de antes: mesmo
 WGSL, sem cópia, sem binding a mais.
 
+A variante é escolhida **quando o material nasce**. Depois disso, `rows.screen.value` muda força e margem ao vivo, mas
+não liga nem desliga a variante. Pelo nó (`material` no `level.json`, Inspector), cada mudança de config recria o
+material, então ali isso não aparece. Em código, `createWaterSurfaceMaterial` com 0 e depois `rows.screen.value.x = 0.8`
+não reflete nada: crie o material já com a opção. `shoreFade` não depende da variante e muda ao vivo.
+
 ### Cópia da cena (`src/render/SceneCopy.ts`)
 
 - Duas texturas da engine: `color` (`FramebufferTexture`, com o tipo do alvo) e `depth` (`DepthTexture` em `FloatType`,
@@ -108,8 +113,13 @@ O valor vai no `w` da linha `screen` (o bloco não cresce).
 ## Teste
 
 - `tests/scene/waterScreen.test.ts`: variante só com a opção; margem opt-in; trocas aplicadas; pedido de cópia.
-- `tests/render/sceneCopy.test.ts`: uma cópia por quadro; profundidade só com alvo float; validade.
-- `tests/render/renderServerSceneCopy.test.ts`: o RenderServer despeja o trecho e captura antes da entrada marcada.
+- `tests/render/sceneCopy.test.ts`: uma cópia por render; profundidade só com alvo float; validade; `prepare`.
+- `tests/render/RenderServer.test.ts`: o RenderServer despeja o trecho e captura antes da entrada marcada.
+- Manual (sem cobertura automática, depende do three e do device): bancada `examples/gerstner-water?screen=1&view=low`.
+  - No navegador com `antialias` (MSAA), a profundidade copiada sai multisampled, `depthValid` = 1, e não há erro no
+    console.
+  - No export nativo, a cópia sai com a RT HDR em Depth32Float, e o three em modo de compatibilidade passa no naga.
+  - No INFERNO, pelo modelo nativo, sem erro no log.
 
 ## Medição
 

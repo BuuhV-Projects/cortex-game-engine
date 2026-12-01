@@ -78,7 +78,9 @@ export interface WaterSurfaceOptions {
   flow?: boolean;
   /**
    * Reflexo da cena sobre o gradiente do céu, de 0 a 1 (SPEC-0812). 0 = desligado (o padrão). Exige PostFX: sem o alvo
-   * da cena, a água desenha como sem a opção.
+   * da cena, a água desenha como sem a opção. Com `reflection` ou `refraction` > 0 ao criar, o material nasce com a
+   * variante de tela; mudar `rows.screen.value` depois ajusta a força, mas não liga a variante num material criado sem
+   * ela.
    */
   reflection?: number;
   /**

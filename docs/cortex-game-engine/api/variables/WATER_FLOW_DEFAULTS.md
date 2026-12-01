@@ -8,7 +8,7 @@
 
 > `const` **WATER\_FLOW\_DEFAULTS**: `object`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:119
+Defined in: src/scene/WaterSurfaceMaterial.ts:121
 
 Com `flow` (rio), o que muda no padrão: ondulação mais forte e flocos na correnteza mostram o sentido da água.
 
