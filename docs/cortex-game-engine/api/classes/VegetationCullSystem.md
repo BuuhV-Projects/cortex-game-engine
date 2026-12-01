@@ -14,7 +14,7 @@ sistema a vegetação com corte desenha tudo, como antes. Custo zero quando nenh
 
 Aceita a câmera ou uma função que a devolve a cada tick: assim o corte segue a câmera que desenha o quadro (a do
 editor no F2, a de inspeção numa captura). Com `root` (a cena), liga sozinho o `cull` dos nós `vegetation` montados
-pelo `buildScene` — e de novo quando a cena ganha ou perde filhos.
+pelo `buildScene` — e de novo quando uma vegetação nasce ou é descartada.
 
 ## Example
 

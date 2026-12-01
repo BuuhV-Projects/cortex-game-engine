@@ -161,6 +161,10 @@ export * from './scene/OutdoorLighting.js';
 export * from './scene/timeOfDayCurve.js';
 export * from './scene/TimeOfDay.js';
 export * from './scene/Water.js';
+// Água Gerstner (ADR-0807, SPEC-0808): oceano (`Water` style `ocean`) e rio (`material: { type: 'water' }`).
+export * from './scene/WaterSurfaceMaterial.js';
+export * from './scene/waterFlow.js';
+export * from './scene/waterMaterialConfig.js';
 export * from './scene/Particles.js';
 export * from './scene/StaticMerge.js';
 export * from './scene/ShadowCasterCulling.js';

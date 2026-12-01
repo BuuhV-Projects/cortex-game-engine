@@ -125,6 +125,9 @@ export const VENDOR_TYPE_MODULES = {
     'CartoonWaterMaterial',
     'WaterRipples',
     'WaterShoreline',
+    'WaterSurfaceMaterial',
+    'waterFlow',
+    'waterMaterialConfig',
     'Particles',
     'Terrain',
     'Sprite',
@@ -168,5 +171,5 @@ export const VENDOR_TYPE_MODULES = {
   road: ['RoadSpline', 'RoadMesh', 'RoadGrade', 'roadFields', 'RoadCorridor'],
   // WGSL do jogo no renderer nativo (SPEC-0565): registro, relógio e o contrato do modelo.
   'render/native': ['GameMaterials', 'ShaderClock', 'WindGlobals', 'RendererClassifier'],
-  'render/native/models': ['NativeModel'],
+  'render/native/models': ['NativeModel', 'waterSurface', 'waterSurfaceWgsl'],
 } as const

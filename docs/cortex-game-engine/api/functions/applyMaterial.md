@@ -8,7 +8,7 @@
 
 > **applyMaterial**(`object`, `config`): `void`
 
-Defined in: src/scene/Materials.ts:300
+Defined in: src/scene/Materials.ts:304
 
 Aplica um [MaterialConfig](../type-aliases/MaterialConfig.md) a um objeto (e descendentes). Swap não-destrutivo:
 o material original fica cacheado e volta com `{ type: 'standard' }`.

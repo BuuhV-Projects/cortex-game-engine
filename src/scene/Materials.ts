@@ -19,6 +19,7 @@ import { clearToonGradients, isSharedGradient, sharedGradient } from './toonGrad
 import { forgetModelLook, isModelHotReloadEnabled, recordModelLook } from './modelHotRegistry.js';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import { modelWorldMatrix, normalLocal, positionLocal, vec4 } from 'three/tsl';
+import { buildWaterMaterial, prepareWaterMesh, WATER_USER_DATA, type WaterMaterialConfig } from './waterMaterialConfig.js';
 
 /**
  * **Sistema de materiais por objeto** (SPEC-0058). Troca o material dos meshes de
@@ -36,6 +37,8 @@ import { modelWorldMatrix, normalLocal, positionLocal, vec4 } from 'three/tsl';
  *   borda de silhueta.
  * - `toon` — `MeshToonMaterial` (cel-shading em bandas) + contorno opcional
  *   (inverted-hull).
+ * - `water` — superfície de água Gerstner (SPEC-0808): um material novo para todas as
+ *   malhas do objeto, com correnteza pelo traçado `flow` (rio).
  *
  * O preset `custom` (GLSL próprio) é tratado à parte (fase S2).
  */
@@ -46,6 +49,7 @@ export type CullMode = 'back' | 'front' | 'none';
 /** Configuração de material por objeto (data-driven; vai no nó da cena/overlay). */
 export type MaterialConfig =
   | ({ type: 'standard' } & PbrTuning)
+  | WaterMaterialConfig
   | {
       type: 'unlit';
       /** Tint multiplicado na textura (`_Color`). Default branco. */
@@ -309,6 +313,7 @@ export function applyMaterial(object: Object3D, config: MaterialConfig): void {
   clearOutline(object);
 
   const cfg: MaterialConfig = tuning ? { type: 'standard', ...tuning } : config;
+  const water = cfg.type === 'water' ? buildWaterMaterial(cfg) : null;
   eachMesh(object, (mesh) => {
     const previous = mesh.userData?.[CACHE] !== undefined ? mesh.material : undefined;
     cacheOriginal(mesh);
@@ -318,7 +323,8 @@ export function applyMaterial(object: Object3D, config: MaterialConfig): void {
     // Preset COMPARTILHADO por (material de origem × config) — ver `presetFor`.
     // O ajuste PBR só vale pra Standard/Physical: os outros materiais ficam intactos.
     const build = (orig: Material): Material => (tuning && !isPbrTunable(orig) ? orig : presetFor(orig, cfg));
-    mesh.material = Array.isArray(source) ? source.map(build) : build(source);
+    mesh.material = water ?? (Array.isArray(source) ? source.map(build) : build(source));
+    if (water) prepareWaterMesh(mesh, cfg as WaterMaterialConfig);
     if (previous) disposePreset(previous, source);
   });
 
@@ -340,6 +346,7 @@ export function clearMaterial(object: Object3D): void {
     disposePreset(mesh.material, orig);
     mesh.material = orig;
     delete mesh.userData[CACHE];
+    delete mesh.userData[WATER_USER_DATA];
   });
   object.userData[FLAG] = 'standard';
   object.userData.cortexMaterialConfig = { type: 'standard' };

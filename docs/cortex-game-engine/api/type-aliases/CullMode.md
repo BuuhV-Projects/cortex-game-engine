@@ -8,6 +8,6 @@
 
 > **CullMode** = `"back"` \| `"front"` \| `"none"`
 
-Defined in: src/scene/Materials.ts:44
+Defined in: src/scene/Materials.ts:47
 
 Cull mode (Unity) → `side` do three.

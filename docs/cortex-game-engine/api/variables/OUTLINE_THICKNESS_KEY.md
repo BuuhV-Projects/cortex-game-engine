@@ -8,7 +8,7 @@
 
 > `const` **OUTLINE\_THICKNESS\_KEY**: `"cortexOutlineThickness"` = `'cortexOutlineThickness'`
 
-Defined in: src/scene/Materials.ts:358
+Defined in: src/scene/Materials.ts:365
 
 Chave do userData onde a casca de contorno declara a espessura usada no
 vertex shader. É o que permite descrever o efeito como dado (ADR-0237, M1).

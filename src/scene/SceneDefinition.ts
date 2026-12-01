@@ -108,7 +108,7 @@ const particlesNode = z.object({
 });
 const waterNode = z.object({
   type: z.literal('water'),
-  style: z.enum(['simple', 'cartoon']).optional(),
+  style: z.enum(['simple', 'cartoon', 'ocean']).optional(),
   waveHeight: z.number().min(0).max(2).optional(),
   waveLength: z.number().positive().optional(),
   waveSpeed: z.number().min(0).max(10).optional(),

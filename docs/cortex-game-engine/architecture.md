@@ -288,6 +288,15 @@ senão o **editor do Studio** não resolve o tipo (runtime funciona, IntelliSens
   O builder gera a máscara antes do merge; o material anima espuma somente nela
   e nos impactos. Mar aberto e objetos totalmente submersos não geram espuma.
   Após editar o terreno, chame `Water.refreshShoreline()` ou reconstrua a cena.
+  **Água Gerstner (ADR-0807 / SPEC-0808):** `style: 'ocean'` no `Water` e `material: { type: 'water' }` nos nós
+  usam o `WaterSurfaceMaterial` (`MeshBasicNodeMaterial` transparente). A matemática é UM WGSL
+  (`src/render/native/models/waterSurfaceWgsl.ts`): o TSL chama as funções por `wgslFn` e o modelo nativo
+  `cortexWaterSurface` (registrado por `registerNativeMaterial`) as concatena — Studio e export desenham o mesmo. Os
+  parâmetros são 12 linhas `vec4` (uniforms TSL num `WeakMap`); sol e céu são globais (`setWaterLighting`). O rio lê o
+  atributo `waterFlow` (`waterFlow.ts`: direção do traçado e posição na seção) e anda por *flow map* de duas fases. A
+  espessura vem da geometria (perfil do rio, máscara do `WaterShoreline` no oceano), não da profundidade da cena; SSR e
+  refração com deslocamento esperam um passe de cor/profundidade no host. **Armadilha:** `forceWebGL` não roda o
+  material (`wgslFn`). O tempo é o `shaderTime` (relógio do jogo = `view.time` do nativo).
   O detalhe das normais usa ruído suave atenuado pela distância (SPEC-0284):
   senoides curtas e regulares produziam faixas repetidas de brilho no mar aberto.
 - **Estrada por spline (`RoadBuild.ts` + `src/road/`, ADR-0630 / SPEC-0631)** — nó `road`
