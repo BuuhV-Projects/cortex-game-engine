@@ -92,8 +92,9 @@ correnteza é que mostram o movimento.
 - `refreshShoreline()` calcula a máscara de margem (`createShorelineMask`) e a liga ao material: espessura menor e
   espuma no contorno da ilha. `dispose()` libera geometria e material.
 - A malha tem `userData.cortexWater` (fora da fusão e do chão do personagem), como o `Water`.
-- Nó próprio no `level.json`: não nesta versão (exige o `SceneBuilder`, que passa de 500 linhas e teria de ser dividido
-  na mesma mudança); o jogo cria o oceano em código.
+- **Pendente:** nó próprio `realisticWater` no `level.json`. Nesta versão o jogo cria o oceano em código (decisão do
+  dono: o rio, que já é dado da cena, é o que o jogo precisa agora). Pré-requisito: dividir o `SceneBuilder.ts` (1.572
+  linhas), que a regra de 500 linhas obriga a refatorar na mesma mudança, num PR próprio (ADR-0807).
 
 ### Rio (`material: { type: 'realisticWater' }` num nó)
 

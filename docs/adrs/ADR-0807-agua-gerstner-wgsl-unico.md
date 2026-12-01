@@ -79,6 +79,12 @@ recursos do host, cada uma com SPEC própria que referencia este ADR:
 3. **SSR** (marcha de 32 passos na cor e profundidade copiadas), com o céu analítico de reserva.
 4. **Vista de baixo** (janela de Snell, `DoubleSide`), sombras de nuvem, espuma de contato e consulta de altura na CPU.
 
+**Pendência fora das fases de render:** nó próprio `realisticWater` no `level.json` para o oceano. Nesta versão o
+oceano é só código (`new RealisticWater(scene, { … })`), por decisão do dono (01/12/2026): o jogo precisa agora do rio,
+que já é dado da cena (`material: { type: 'realisticWater', flow }`), e o oceano do INFERNO só entra depois da ilha.
+Pré-requisito do nó: dividir o `SceneBuilder.ts` (1.572 linhas; a regra de 500 linhas obriga a refatorá-lo na mesma
+mudança), num PR próprio.
+
 O custo de cada fase é medido no export (validar-performance) e registrado na SPEC dela. Ele não decide se a fase
 entra.
 
