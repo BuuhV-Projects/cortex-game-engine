@@ -18,7 +18,8 @@ export interface SceneCopyRenderer {
   info: { frame: number };
   getRenderTarget(): { width: number; height: number; depthTexture: { type: number } | null } | null;
   copyFramebufferToTexture(texture: Texture): void;
-  initTexture(texture: Texture): void;
+  /** O formato de uma `FramebufferTexture` vem do `renderTarget` passado; sem ele, é o do canvas (`bgra8unorm`). */
+  _textures: { updateTexture(texture: Texture, options?: { renderTarget?: unknown }): void };
 }
 
 export class SceneCopy {
@@ -56,8 +57,9 @@ export class SceneCopy {
     const target = renderer.getRenderTarget();
     if (!target || !this._copyable(target)) return;
     this._fit(target.width, target.height);
-    renderer.initTexture(this.color);
-    renderer.initTexture(this.depth);
+    // com o alvo, como o `copyFramebufferToTexture`: pelo `initTexture` a cor nascia no formato do canvas (SPEC-0812)
+    renderer._textures.updateTexture(this.color, { renderTarget: target });
+    renderer._textures.updateTexture(this.depth, { renderTarget: target });
   }
 
   /** Copia cor e profundidade do alvo corrente, no máximo uma vez por render. */
