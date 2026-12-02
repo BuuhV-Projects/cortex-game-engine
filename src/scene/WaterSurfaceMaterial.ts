@@ -6,9 +6,10 @@
 import { Color, DataTexture, FrontSide, Vector3, Vector4, type ColorRepresentation, type Texture } from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
-  attribute, cameraPosition, max, modelWorldMatrix, modelWorldMatrixInverse, positionGeometry, texture, uniform, vec2, vec3,
-  vec4, vertexStage, wgslFn,
+  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, max, modelWorldMatrix, modelWorldMatrixInverse,
+  positionGeometry, screenCoordinate, texture, uniform, vec2, vec3, vec4, vertexStage, wgslFn, Fn,
 } from 'three/tsl';
+import { sceneCopy, sceneCopyTexture } from '../render/SceneCopy.js';
 import { registerNativeMaterial } from '../render/native/GameMaterials.js';
 import { NATIVE_MATERIAL_KEY } from '../render/native/RendererClassifier.js';
 import { shaderTime } from '../render/native/ShaderClock.js';
@@ -19,6 +20,10 @@ import {
   WATER_DETAIL_PAIR_WGSL, WATER_DETAIL_WGSL, WATER_GERSTNER_NORMAL_WGSL, WATER_GERSTNER_WGSL, WATER_HASH_WGSL,
   WATER_NOISED_WGSL, WATER_SHADE_WGSL, type WaterRow,
 } from '../render/native/models/waterSurfaceWgsl.js';
+import {
+  WATER_VIEW_Z_WGSL, waterSceneBehindWgsl, waterSceneReflectWgsl, waterSceneRefractWgsl, waterShadeScreenWgsl,
+  type WaterDepthType,
+} from '../render/native/models/waterScreenWgsl.js';
 
 // Registro na primeira água, não na carga do módulo: o `Materials` importa este arquivo e o `RendererClassifier`
 // importa o `Materials`, então registrar aqui na carga acessaria o `GameMaterials` antes de ele inicializar.
@@ -71,6 +76,22 @@ export interface WaterSurfaceOptions {
   flowFoam?: number;
   /** `true` = lê o atributo `waterFlow` da geometria (rio com traçado, ver `applyWaterFlow`). */
   flow?: boolean;
+  /**
+   * Reflexo da cena sobre o gradiente do céu, de 0 a 1 (SPEC-0812). 0 = desligado (o padrão). Exige PostFX: sem o alvo
+   * da cena, a água desenha como sem a opção. Com `reflection` ou `refraction` > 0 ao criar, o material nasce com a
+   * variante de tela; mudar `rows.screen.value` depois ajusta a força, mas não liga a variante num material criado sem
+   * ela.
+   */
+  reflection?: number;
+  /**
+   * Refração do fundo (distorção pela normal; a espessura passa a ser a real). 0 = desligado (o padrão). Exige PostFX.
+   */
+  refraction?: number;
+  /**
+   * Transição da margem (SPEC-0812 §Margem): espessura (m) em que reflexo, brilho e opacidade nascem aos poucos, e a
+   * borda vira chão molhado em vez de uma linha. 0 = desligado (o padrão). Não precisa de PostFX.
+   */
+  shoreFade?: number;
 }
 
 /** Máximo de ondas da soma Gerstner. */
@@ -168,6 +189,33 @@ const detailFn = fn(WATER_DETAIL_WGSL, [noisedFn]);
 const detailPairFn = fn(WATER_DETAIL_PAIR_WGSL, [detailFn]);
 const shadeFn = fn(WATER_SHADE_WGSL, [detailPairFn]);
 
+/** `waterShadeScreen` por tipo de profundidade (SPEC-0812), montado na primeira água de tela. */
+const screenShadeFns = new Map<WaterDepthType, (args: Record<string, Node>) => Node>();
+function screenShadeFn(depth: WaterDepthType): (args: Record<string, Node>) => Node {
+  let shade = screenShadeFns.get(depth);
+  if (!shade) {
+    const viewZ = fn(WATER_VIEW_Z_WGSL);
+    const reflect = fn(waterSceneReflectWgsl(depth), [viewZ]);
+    const behind = fn(waterSceneBehindWgsl(depth), [viewZ]);
+    const refract = fn(waterSceneRefractWgsl(depth), [viewZ]);
+    shade = fn(waterShadeScreenWgsl(depth), [detailPairFn, reflect, behind, refract]);
+    screenShadeFns.set(depth, shade);
+  }
+  return shade;
+}
+
+/**
+ * Tipo da profundidade copiada para ESTE build, pela regra que o three usa ao declará-la: a `DepthTexture` solta herda
+ * as amostras do alvo corrente (MSAA do `pass()` no navegador; 1 na RT HDR do host), e em modo de compatibilidade (o
+ * host nativo) vira textura `f32` comum.
+ */
+function depthTypeFor(builder: Node): WaterDepthType {
+  const backend = builder.renderer?.backend;
+  const multi = (backend?.utils?.getTextureSampleData?.(sceneCopy.depth)?.primarySamples ?? 1) > 1;
+  if (backend?.compatibilityMode) return multi ? 'texture_multisampled_2d<f32>' : 'texture_2d<f32>';
+  return multi ? 'texture_depth_multisampled_2d' : 'texture_depth_2d';
+}
+
 /** Máscara vazia: sem margem. */
 let emptyShore: DataTexture | null = null;
 function emptyShoreTexture(): DataTexture {
@@ -209,6 +257,7 @@ function materialRows(o: WaterSurfaceOptions): Record<Exclude<WaterRow, 'sun' | 
     waves: new Vector4(count, FULL_TURN / (o.waveLength ?? d.waveLength), height, o.choppy ?? d.choppy),
     shape: new Vector4(DIRECTION_SPREAD, FREQUENCY_MULTIPLIER, AMPLITUDE_MULTIPLIER, o.waveSpeed ?? d.waveSpeed),
     shoreBounds: new Vector4(0, 0, 1, 1),
+    screen: new Vector4(o.reflection ?? 0, o.refraction ?? 0, 0, o.shoreFade ?? 0),
   };
 }
 
@@ -245,15 +294,24 @@ export function createWaterSurfaceMaterial(options: WaterSurfaceOptions = {}): W
     ? vertexStage(vec3(modelWorldMatrix.mul(vec4(localFlow.x, 0, localFlow.y, 0)).xz, localFlow.z))
     : vec3(0, 0, 0);
   const shoreAmount = options.flow ? max(mask, flow.z.mul(flow.z)) : mask;
-  const shaded = shadeFn({
+  const shadeIn = {
     pos: worldPos, cam: cameraPosition, baseNormal: normalFold.xyz.normalize(), wave: vec2(normalFold.w, height), flow,
     shore: shoreAmount, t: shaderTime, body: rows.body, deep: rows.deep, foamRow: rows.foam, wind: rows.wind,
-    look: rows.look, sun: rows.sun, sunColor: rows.sunColor, sky: rows.sky, horizon: rows.horizon,
-  });
+    look: rows.look, sun: rows.sun, sunColor: rows.sunColor, sky: rows.sky, horizon: rows.horizon, shoreFade: rows.screen.w,
+  };
+  // variante de tela só com a opção (SPEC-0812): sem ela, o `waterShade` de sempre, sem cópia da cena
+  const screen = (options.reflection ?? 0) > 0 || (options.refraction ?? 0) > 0;
+  if (screen) sceneCopy.request();
+  const screenIn = screen ? {
+    ...shadeIn, frag: screenCoordinate, viewM: cameraViewMatrix, proj: cameraProjectionMatrix,
+    sceneColor: sceneCopyTexture(sceneCopy.color), sceneDepth: sceneCopyTexture(sceneCopy.depth),
+    screen: vec4(rows.screen.x, rows.screen.y, sceneCopy.depthValid as Node, 0),
+  } : null;
+  const shaded: Node = screenIn ? (Fn as Node)((builder: Node) => screenShadeFn(depthTypeFor(builder))(screenIn))() : shadeFn(shadeIn);
   material.colorNode = vec4(shaded.xyz, 1);
   material.opacityNode = shaded.w;
   material.userData[NATIVE_MATERIAL_KEY] = WATER_SURFACE_MATERIAL;
-  setWaterSurfaceSource(material, { rows, shore });
+  setWaterSurfaceSource(material, { rows, shore, screen });
 
   return {
     material,

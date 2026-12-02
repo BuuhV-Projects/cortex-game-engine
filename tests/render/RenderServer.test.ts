@@ -362,6 +362,33 @@ describe('RenderServer — native transparents, renderOrder, passes (R1.4, SPEC-
     expect(b.emitted).toEqual([[5, 5, 1, 0], [6, 6, 1, 0]]);
   });
 
+  it('captures the scene copy before an entry that reads it, in a new run (SPEC-0812)', () => {
+    const entries = new Map<object, NativeEntry>();
+    const s = setup();
+    const captured: number[] = [];
+    s.server.attachNative({
+      beginFrame: () => undefined,
+      take: (o) => entries.get(o) ?? null,
+      recipeFor: (entry) => entry.count,
+      captureScene: (r) => void captured.push(r === s.renderer ? s.b.emitted.length : -1),
+    });
+    const far = node('far');
+    const water = node('water');
+    const near = node('near');
+    entries.set(far, { count: 2, first: 0, triangles: 0, transparent: true });
+    entries.set(water, { count: 3, first: 0, triangles: 0, transparent: true, sceneCopy: true });
+    entries.set(near, { count: 4, first: 0, triangles: 0, transparent: true });
+    s.server.beginProjection(s.renderer, { opaque: [] as unknown[] }, 'cam', 'scene');
+    s.server.offerNative(far, far.material, far.geometry, null, 9);
+    s.server.offerNative(water, water.material, water.geometry, null, 5);
+    s.server.offerNative(near, near.material, near.geometry, null, 1);
+    s.renderer._renderTransparents!([], [], 'cam', 'scene', 'L');
+    s.renderer.backend!.finishRender!(s.renderer._currentRenderContext);
+    // far drawn, then the copy (one run emitted so far), then water and near in the pass the copy reopened
+    expect(captured).toEqual([1]);
+    expect(s.b.emitted).toEqual([[2, 2, 1, 0], [3, 3, 1, 0, 4, 4, 1, 0]]);
+  });
+
   it('records one command per pass with the instance count, and skips an empty entry without the three', () => {
     const entries = new Map<object, NativeEntry>();
     const { server, renderer, b, log } = nativeSetup(entries);

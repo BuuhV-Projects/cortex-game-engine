@@ -8,7 +8,7 @@
 
 > `const` **WATER\_SURFACE\_DEFAULTS**: `object`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:80
+Defined in: src/scene/WaterSurfaceMaterial.ts:101
 
 Padrões (SPEC-0808). As cores estão em sRGB, como o resto da cena.
 

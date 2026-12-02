@@ -26,6 +26,7 @@ import { traceRegisterRenderServer } from '../core/perfTrace/traceCounters.js';
 import { queryFlagRequested } from './TransformOnlyRefresh.js';
 import {
   buildServerInstance,
+  formatServerStats,
   NO_VERSION,
   keyBelow,
   sameShared,
@@ -359,8 +360,14 @@ export class RenderServer {
         r._currentRenderObjectFunction?.call(r, o, this._scene, this._camera, o.geometry, this._mats[i], null, this._lights, this._clips[i], null);
         this.stats.fallback++;
       } else {
-        if (runStart < 0) runStart = k;
         const nat = this._nat[i];
+        if (nat?.sceneCopy) {
+          triangles = this._flushRun(r, runStart, runCount, triangles);
+          runStart = -1;
+          runCount = 0;
+          this._native?.captureScene?.(r); // a água de tela lê a cópia da cena, tirada aqui (SPEC-0812)
+        }
+        if (runStart < 0) runStart = k;
         if (nat) {
           const draws = nat.passes ?? 1;
           runCount += draws;
@@ -392,14 +399,7 @@ export class RenderServer {
   }
 
   private _report(): void {
-    const s = this.stats;
-    if (++this._projections % REPORT_PROJECTIONS === 0) {
-      debug(
-        'perf',
-        `[renderServer] emissions=${s.emissions} offered=${s.offered} taken=${s.taken} drawn=${s.drawn} moved=${s.moved} ` +
-          `refused=${s.refused} fallback=${s.fallback} (env=${s.fbEnv} shared=${s.fbShared} moved=${s.fbMoved}) recaptured=${s.recaptured} dropped=${s.dropped}`,
-      );
-    }
+    if (++this._projections % REPORT_PROJECTIONS === 0) debug('perf', formatServerStats(this.stats));
   }
 
   /**

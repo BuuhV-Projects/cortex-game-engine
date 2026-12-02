@@ -41,6 +41,7 @@ import {
   type AOConfig, type HeightFogConfig, type SunShaftsConfig } from './postfx/effects.js';
 import { createPostParams, packPostParams } from './postfx/postParams.js';
 import { BrowserDepthEffects } from './postfx/BrowserDepthEffects.js';
+import { sceneCopy } from '../render/SceneCopy.js';
 
 export type { AOConfig, HeightFogConfig, SunShaftsConfig } from './postfx/effects.js';
 
@@ -215,6 +216,8 @@ export class PostFX {
 
     const scenePass = pass(scene.getThreeScene(), camera);
     this._scenePass = scenePass;
+    // água de tela já pedida (SPEC-0812): a profundidade nasce copiável, sem recriar a textura depois do 1º render
+    if (sceneCopy.requested) this._copyableDepth();
     // Acumulador do grafo de nós TSL: dinâmico por natureza (o "tipo" do nó muda
     // a cada efeito). A tipagem estrita do TSL não cobre uma cadeia mutável, então
     // usamos `any` localmente — a API pública do PostFX continua tipada.
@@ -305,11 +308,15 @@ export class PostFX {
         this._renderNativeWithDepth(this._params);
         return;
       }
-      const tex = this._renderer.renderSceneHDR(this._scene, this._camera);
+      // água de tela (SPEC-0812): a RT da cena com Depth32Float, a profundidade que a cópia consegue copiar
+      const tex = sceneCopy.requested
+        ? (this._renderer.renderSceneHDRFrame(this._scene, this._camera, true)?.color ?? null)
+        : this._renderer.renderSceneHDR(this._scene, this._camera);
       if (tex && this._sceneHdr) this._sceneHdr(tex);
       else this._renderer.render(this._scene, this._camera);
       return;
     }
+    if (sceneCopy.requested) this._copyableDepth();
     // troca o nó de saída só quando o efeito liga ou desliga (o RenderPipeline remonta o material)
     const out = this._wet && this._renderer.underwaterPass.state ? this._wet : this._dry;
     this._depthFx?.update();
@@ -318,6 +325,14 @@ export class PostFX {
       this._pipeline.needsUpdate = true;
     }
     this._pipeline.render();
+  }
+
+  /** Água de tela no navegador (SPEC-0812): a profundidade do `pass()` em Depth32Float, que a cópia consegue copiar. */
+  private _copyableDepth(): void {
+    const depth = (this._scenePass as { renderTarget?: THREE.RenderTarget } | null)?.renderTarget?.depthTexture;
+    if (!depth || depth.type === THREE.FloatType) return;
+    depth.type = THREE.FloatType;
+    depth.needsUpdate = true;
   }
 
   /** Host com efeito de profundidade: cena + profundidade + params do quadro (SPEC-0790). */

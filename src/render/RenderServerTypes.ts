@@ -82,6 +82,8 @@ export interface NativeEntry {
   readonly passes?: number;
   /** In the three's transparent list (`material.transparent`): `reversePainterSortStable` order. */
   readonly transparent?: boolean;
+  /** Reads the scene copy (water with reflection/refraction, SPEC-0812): the list captures it before this entry. */
+  readonly sceneCopy?: boolean;
 }
 
 /**
@@ -97,6 +99,8 @@ export interface NativeDrawer {
   beginList?(renderContext: unknown): void;
   /** Recipe id of one pass for the render context's target formats; -1 = the three draws it at its place. */
   recipeFor(entry: NativeEntry, renderContext: unknown, pass?: number): number;
+  /** Copies the scene color and depth (SPEC-0812), mid pass, before an entry with `sceneCopy`. Optional. */
+  captureScene?(renderer: unknown): void;
 }
 
 /** What is cached per instance: the command and what the emission checks. */
@@ -130,6 +134,12 @@ export interface RenderServerStats {
   fbMoved: number;
   /** Recipes re-recorded at emission because a shared group was recreated. */
   recaptured: number;
+}
+
+/** One `debug('perf')` line with the server counters. */
+export function formatServerStats(s: RenderServerStats): string {
+  return `[renderServer] emissions=${s.emissions} offered=${s.offered} taken=${s.taken} drawn=${s.drawn} moved=${s.moved} ` +
+    `refused=${s.refused} fallback=${s.fallback} (env=${s.fbEnv} shared=${s.fbShared} moved=${s.fbMoved}) recaptured=${s.recaptured} dropped=${s.dropped}`;
 }
 
 const Object3DProto = Object3D.prototype;

@@ -1249,8 +1249,7 @@ water.update(deltaTime / 1000)
 Módulo novo, ao lado do `Water` (que segue igual). Opt-in, igual no Studio e no export nativo (o mesmo WGSL roda nos dois: no navegador por `wgslFn`, no export pelo
 modelo nativo `cortexWaterSurface`). Ondas Gerstner por vértice, normais de detalhe rolando, reflexo do céu com Fresnel,
 brilho do sol GGX, transmissão com absorção (raso claro, fundo escuro, o fundo real aparece no raso) e espuma (quebra,
-crista e margem). A espessura da água vem da geometria, não do buffer de profundidade: sem SSR nem refração com
-deslocamento nesta versão.
+crista e margem). A espessura da água vem da geometria; com `refraction`, da profundidade real da cena.
 
 - **Oceano:** `new RealisticWater(scene, { camera, size, segments, y, follow, shoreWidth, …opções })`. Segue a câmera
   em passos de célula (`update()` no loop); `refreshShoreline()` depois de montar o cenário liga a máscara do contorno:
@@ -1262,12 +1261,19 @@ deslocamento nesta versão.
   `foamColor`, `foam` (0–1), `waveHeight` (m; 0 = sem ondas, o padrão do rio), `waveLength`, `waveCount` (0–32),
   `choppy`, `waveSpeed`, `windDirection`, `flowSpeed` (m/s), `detailScale`, `detailStrength`, `roughness`, `flowFoam`
   (flocos na correnteza, só rio).
+- **Reflexo da cena e refração** (ADR-0811, SPEC-0812): `reflection` (0–1, peso do reflexo da cena sobre o gradiente
+  do céu) e `refraction` (força da distorção do fundo; a borda rasa se dissolve). Os dois são 0, desligados, por padrão.
+  Funcionam em espaço de tela, sobre uma cópia de cor e profundidade dos opacos tirada uma vez por quadro, sem draw
+  extra. O que está fora da tela não é refletido (ali vale o gradiente). **Exige PostFX** (`game.setPostFX`): sem o
+  alvo da cena, a água desenha como sem a opção.
+- **Transição da margem:** `shoreFade` (m de espessura, 0 = desligado) faz reflexo, brilho e opacidade nascerem aos
+  poucos na margem, e a borda da malha vira chão molhado em vez de uma linha. Não precisa de PostFX.
 - **Sol e céu:** `setWaterLighting({ sunDirection, sunColor, sunIntensity, skyColor, horizonColor })` vale para todas
   as águas; chame ao mudar a hora.
 - Baixo nível: `createWaterSurfaceMaterial(options)` → `{ material, rows, setShoreline }` (`rows.*.value` muda ao vivo
   nos dois alvos); `applyWaterFlow(geometry, path)` grava o atributo `waterFlow`.
 - Custo medido no export (1920×1080): oceano em tela cheia ~1,5 ms por quadro. Exemplo: `examples/gerstner-water`
-  (`?view=river|shore`, `?water=0`).
+  (`?view=river|shore|low`, `?water=0`, `?screen=1` liga reflexo e refração).
 
 ```ts
 import { RealisticWater, applyMaterial, setWaterLighting } from 'cortex-game-engine'
@@ -1275,6 +1281,8 @@ import { RealisticWater, applyMaterial, setWaterLighting } from 'cortex-game-eng
 const sea = new RealisticWater(scene, { camera: game.camera, waveHeight: 0.45 })
 sea.refreshShoreline()
 applyMaterial(riverMesh, { type: 'realisticWater', depth: 1.2, flow: [[31, -78], [16, -64], [5, -47]], flowSpeed: 1 })
+// reflexo das árvores e do céu, e o leito distorcido (exige PostFX)
+applyMaterial(creekMesh, { type: 'realisticWater', depth: 0.45, flow: creekPath, reflection: 0.8, refraction: 0.04 })
 setWaterLighting({ sunDirection: [sun.position.x, sun.position.y, sun.position.z] })
 game.onUpdate((dt) => sea.update(dt))
 ```

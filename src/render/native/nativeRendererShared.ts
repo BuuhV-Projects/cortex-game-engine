@@ -70,6 +70,8 @@ export const SKIN_HEADER_FLOATS = 2 * 16;
 export const FLOAT_TYPE = 1015;
 export const UNFILTERABLE = 'u';
 export const FILTERABLE = 'f';
+/** Depth texture kind (`sampleType: 'depth'`, the water's scene copy, SPEC-0812). */
+export const DEPTH = 'd';
 /** Vertex semantics read from the object, not the geometry. */
 export const OBJECT_SEMANTICS = new Set<string>(['instanceColor']);
 /**
