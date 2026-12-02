@@ -43,6 +43,11 @@ não reflete nada: crie o material já com a opção. `shoreFade` não depende d
   `depthValid` (1 ou 0), que vai para o shader em `screen.z`.
 - `prepare(renderer)`: dimensiona e aloca as duas texturas no tamanho do alvo corrente. O export chama no `beginFrame`,
   antes de o material gravar o bind group: a cópia, no meio do passe, não pode recriar a textura.
+  - A cor é alocada por `renderer._textures.updateTexture(color, { renderTarget })`, não pelo `initTexture`. O backend
+    WebGPU do three tira o formato de uma `FramebufferTexture` do `renderTarget` passado (o `copyFramebufferToTexture`
+    passa o alvo). Sem esse alvo, usa o formato do canvas (`bgra8unorm`). Pelo `initTexture`, a cópia nascia em
+    `bgra8unorm` contra a RT HDR `rgba16float`, e toda cópia do export falhava com "Source and destination formats do
+    not match" (main 1.24.0). Como a versão não mudava depois, a textura nunca era recriada.
 - `sceneCopy.requested`: vira `true` (`request()`) quando nasce o primeiro material com a variante de tela, e não volta.
   O PostFX lê isso para pedir profundidade copiável. Sem o pedido, faz a chamada de antes:
   - no navegador, o `depthTexture` do `pass()` vai para `FloatType`: na criação do PostFX, se a água veio antes, ou no
