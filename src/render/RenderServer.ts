@@ -26,6 +26,7 @@ import { traceRegisterRenderServer } from '../core/perfTrace/traceCounters.js';
 import { queryFlagRequested } from './TransformOnlyRefresh.js';
 import {
   buildServerInstance,
+  formatServerStats,
   NO_VERSION,
   keyBelow,
   sameShared,
@@ -398,14 +399,7 @@ export class RenderServer {
   }
 
   private _report(): void {
-    const s = this.stats;
-    if (++this._projections % REPORT_PROJECTIONS === 0) {
-      debug(
-        'perf',
-        `[renderServer] emissions=${s.emissions} offered=${s.offered} taken=${s.taken} drawn=${s.drawn} moved=${s.moved} ` +
-          `refused=${s.refused} fallback=${s.fallback} (env=${s.fbEnv} shared=${s.fbShared} moved=${s.fbMoved}) recaptured=${s.recaptured} dropped=${s.dropped}`,
-      );
-    }
+    if (++this._projections % REPORT_PROJECTIONS === 0) debug('perf', formatServerStats(this.stats));
   }
 
   /**

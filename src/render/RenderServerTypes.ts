@@ -136,6 +136,12 @@ export interface RenderServerStats {
   recaptured: number;
 }
 
+/** One `debug('perf')` line with the server counters. */
+export function formatServerStats(s: RenderServerStats): string {
+  return `[renderServer] emissions=${s.emissions} offered=${s.offered} taken=${s.taken} drawn=${s.drawn} moved=${s.moved} ` +
+    `refused=${s.refused} fallback=${s.fallback} (env=${s.fbEnv} shared=${s.fbShared} moved=${s.fbMoved}) recaptured=${s.recaptured} dropped=${s.dropped}`;
+}
+
 const Object3DProto = Object3D.prototype;
 
 /** Static eligibility of an instance; `null` = stays with the three. */
