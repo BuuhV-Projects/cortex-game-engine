@@ -1,3 +1,16 @@
+# [1.24.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.23.0...v1.24.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **agua:** profundidade do pass() nasce copiável quando a água vem antes do PostFX ([54703fc](https://github.com/BuuhV-Projects/cortex-game-engine/commit/54703fc7981f303e78c37a0c610cc16b4a86a2fc))
+
+
+### Features
+
+* **agua:** reflexo da cena e refração em espaço de tela sobre uma cópia da cena (opt-in) ([25d655f](https://github.com/BuuhV-Projects/cortex-game-engine/commit/25d655f5e358bcc2f2a76c789d9fd6ae2f414414))
+* **agua:** transição da margem (shoreFade) para a borda da água não virar uma linha ([1e7b9b6](https://github.com/BuuhV-Projects/cortex-game-engine/commit/1e7b9b63af4da9609d74cd26f5e5b864a6b92a43))
+
 # [1.23.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.22.1...v1.23.0) (2026-12-01)
 
 
