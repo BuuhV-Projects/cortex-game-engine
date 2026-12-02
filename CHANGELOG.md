@@ -1,3 +1,10 @@
+## [1.24.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.24.0...v1.24.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **agua:** cópia da cena nasce no formato da RT no export (não no do canvas) ([f9ecbeb](https://github.com/BuuhV-Projects/cortex-game-engine/commit/f9ecbeb46eefdf709eb9538586df8b3b477b4a1c))
+
 # [1.24.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.23.0...v1.24.0) (2026-12-02)
 
 
