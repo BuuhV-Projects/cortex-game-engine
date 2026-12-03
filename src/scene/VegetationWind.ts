@@ -4,7 +4,7 @@
  * a sombra nativa reproduzem em WGSL. Sem vento, a sub-malha usa o material do GLB, intocado.
  */
 import type { InstancedMesh, Material, Matrix4 } from 'three';
-import { float, fract, instanceIndex, max, positionGeometry, positionLocal, pow, sin, uniform, vec3 } from 'three/tsl';
+import { float, fract, max, positionGeometry, positionLocal, pow, sin, uniform, vec3 } from 'three/tsl';
 import { shaderTime } from '../render/native/ShaderClock.js';
 import {
   MAX_WIND_GUST, bumpWindVersion, trackWindMaterial, windDirection, windFrequency, windGust,
@@ -96,7 +96,9 @@ export function windMaterial(original: Material, params: WindMaterialParams): Ma
     yScale: uniforms.yScale,
     yOffset: uniforms.yOffset,
     flex: uniforms.flex,
-    index: float(instanceIndex),
+    // no positionNode a instância já está aplicada: a fase sai da posição no mundo da malha (ADR-0813)
+    x: positionLocal.x,
+    z: positionLocal.z,
     timeFrequency: shaderTime.mul(windFrequency),
     gust: windGust,
   });
