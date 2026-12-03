@@ -119,10 +119,11 @@ struct Uniformes {
 /**
  * Deslocamento do vento no espaço da malha, depois da instância: o texto da fórmula única
  * (`src/render/native/windFormula.ts`, gerado com `SHADOW_WIND_INPUTS`; um teste confere a cópia).
+ * A fase sai da posição instanciada (`instanced`), não do `instance_index` (ADR-0813).
  */
 #define CORTEX_SHADOW_WIND_FN_WGSL R"WGSL(
-fn vento(position : vec3f, instancia : u32) -> vec3f {
-  let amount = (pow(max(((position.y * u.uv1.z) + u.uv1.w), 0.0), u.uv2.z) * (sin((u.uv2.w + (fract((f32(instancia) * 0.6180339887498949)) * 6.283185307179586))) + (u.gust * sin(((2.3 * u.uv2.w) + (1.7 * (fract((f32(instancia) * 0.6180339887498949)) * 6.283185307179586)))))));
+fn vento(position : vec3f, instanced : vec3f) -> vec3f {
+  let amount = (pow(max(((position.y * u.uv1.z) + u.uv1.w), 0.0), u.uv2.z) * (sin((u.uv2.w + (fract(((instanced.x * 0.017) + (instanced.z * 0.023))) * 6.283185307179586))) + (u.gust * sin(((2.3 * u.uv2.w) + (1.7 * (fract(((instanced.x * 0.017) + (instanced.z * 0.023))) * 6.283185307179586)))))));
   return vec3f(u.uv0.z * amount, 0.0, u.uv0.w * amount);
 }
 )WGSL"
@@ -133,9 +134,9 @@ inline const char* kShaderSombraInstanciadaVento = CORTEX_SHADOW_WIND_UNIFORMS_W
 @vertex
 fn vs(@location(0) position : vec3f,
       @location(1) c0 : vec4f, @location(2) c1 : vec4f,
-      @location(3) c2 : vec4f, @location(4) c3 : vec4f,
-      @builtin(instance_index) instancia : u32) -> @builtin(position) vec4f {
-  let positionLocal = (mat4x4f(c0, c1, c2, c3) * vec4f(position, 1.0)).xyz + vento(position, instancia);
+      @location(3) c2 : vec4f, @location(4) c3 : vec4f) -> @builtin(position) vec4f {
+  let instanced = (mat4x4f(c0, c1, c2, c3) * vec4f(position, 1.0)).xyz;
+  let positionLocal = instanced + vento(position, instanced);
   let positionView = ((u.view * u.model) * vec4f(positionLocal, 1.0)).xyz;
   return u.projection * vec4f(positionView, 1.0);
 }
@@ -148,10 +149,10 @@ inline const char* kShaderSombraInstanciadaVentoRecorte = CORTEX_SHADOW_WIND_UNI
 fn vs(@location(0) position : vec3f,
       @location(1) c0 : vec4f, @location(2) c1 : vec4f,
       @location(3) c2 : vec4f, @location(4) c3 : vec4f,
-      @location(5) uv : vec2f,
-      @builtin(instance_index) instancia : u32) -> Saida {
+      @location(5) uv : vec2f) -> Saida {
   var saida : Saida;
-  let positionLocal = (mat4x4f(c0, c1, c2, c3) * vec4f(position, 1.0)).xyz + vento(position, instancia);
+  let instanced = (mat4x4f(c0, c1, c2, c3) * vec4f(position, 1.0)).xyz;
+  let positionLocal = instanced + vento(position, instanced);
   let positionView = ((u.view * u.model) * vec4f(positionLocal, 1.0)).xyz;
   saida.position = u.projection * vec4f(positionView, 1.0);
   saida.uv = u.uv0.xy * uv.x + u.uv1.xy * uv.y + u.uv2.xy;
