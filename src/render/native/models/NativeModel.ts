@@ -107,13 +107,14 @@ function windWgsl(): string {
     yScale: 'object.wind.z',
     yOffset: 'object.wind.w',
     flex: 'object.wind.y',
-    index: 'f32(vin.instance)',
+    x: 'instanced.x',
+    z: 'instanced.z',
     timeFrequency: '(view.time * object.windGlobals.z)',
     gust: 'object.windGlobals.w',
   });
   return `
 /** Vento da engine (SPEC-0795): direção · força · escalar da fórmula única. */
-fn nativeWind(vin : VIn) -> vec3<f32> {
+fn nativeWind(vin : VIn, instanced : vec3<f32>) -> vec3<f32> {
   let amount = object.wind.x * ${scalar};
   return vec3<f32>(object.windGlobals.x * amount, 0.0, object.windGlobals.y * amount);
 }`;
@@ -155,9 +156,13 @@ fn nativeInstanceMatrix(vin : VIn) -> mat4x4<f32> {
   return mat4x4<f32>(vin.instanceMatrix0, vin.instanceMatrix1, vin.instanceMatrix2, vin.instanceMatrix3);
 }${wind ? windWgsl() : ''}`
     : '';
-  const local = core.instanced
-    ? `return vec4<f32>((nativeInstanceMatrix(vin) * vec4<f32>(vin.position, 1.0)).xyz${wind ? ' + nativeWind(vin)' : ''}, 1.0);`
-    : 'return vec4<f32>(vin.position, 1.0);';
+  // com vento, a posição instanciada também dá a fase (ADR-0813)
+  const local = wind
+    ? `let instanced = (nativeInstanceMatrix(vin) * vec4<f32>(vin.position, 1.0)).xyz;
+  return vec4<f32>(instanced + nativeWind(vin, instanced), 1.0);`
+    : core.instanced
+      ? 'return vec4<f32>((nativeInstanceMatrix(vin) * vec4<f32>(vin.position, 1.0)).xyz, 1.0);'
+      : 'return vec4<f32>(vin.position, 1.0);';
   const localNormal = core.instanced
     ? `let im = nativeInstanceMatrix(vin);
   let m = mat3x3<f32>(im[0].xyz, im[1].xyz, im[2].xyz);
