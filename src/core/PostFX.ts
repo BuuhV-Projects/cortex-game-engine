@@ -37,13 +37,14 @@ import {
   DepthEffects,
   applyAO,
   applyHeightFog,
+  applyHorizonFog,
   applySunShafts,
-  type AOConfig, type HeightFogConfig, type SunShaftsConfig } from './postfx/effects.js';
+  type AOConfig, type HeightFogConfig, type HorizonFogConfig, type SunShaftsConfig } from './postfx/effects.js';
 import { createPostParams, packPostParams } from './postfx/postParams.js';
 import { BrowserDepthEffects } from './postfx/BrowserDepthEffects.js';
 import { sceneCopy } from '../render/SceneCopy.js';
 
-export type { AOConfig, HeightFogConfig, SunShaftsConfig } from './postfx/effects.js';
+export type { AOConfig, HeightFogConfig, HorizonFogConfig, SunShaftsConfig } from './postfx/effects.js';
 
 /** Ajustes do bloom. Alteráveis em runtime via `postfx.bloom`. */
 export interface BloomConfig {
@@ -99,6 +100,12 @@ export interface PostFXOptions {
    * `setHeightFog` ajusta ao vivo. Convive com a `scene.fog` linear.
    */
   heightFog?: HeightFogConfig;
+  /**
+   * Névoa no pé do céu (SPEC-0815): o céu perto do horizonte puxado para a cor da
+   * `scene.fog`, para o fim da névoa linear não virar uma linha reta. Desligada sem
+   * o campo; `setHorizonFog` ajusta ao vivo.
+   */
+  horizonFog?: HorizonFogConfig;
   /**
    * Raios de sol/lua em tela (SPEC-0793). Desligados sem o campo; `setSunShafts`
    * ajusta ao vivo. A direção do astro sai da `source` a cada quadro.
@@ -353,6 +360,11 @@ export class PostFX {
   /** Ajusta a neblina de altura ao vivo. Sem `heightFog` no construtor, não faz nada. */
   setHeightFog(partial: HeightFogConfig): void {
     if (this._fx.heightFog) applyHeightFog(this._fx.heightFog, partial);
+  }
+
+  /** Ajusta a névoa do horizonte ao vivo. Sem `horizonFog` no construtor, não faz nada. */
+  setHorizonFog(partial: HorizonFogConfig): void {
+    if (this._fx.horizonFog) applyHorizonFog(this._fx.horizonFog, partial);
   }
 
   /** Ajusta os raios de sol/lua ao vivo. Sem `sunShafts` no construtor, não faz nada. */
