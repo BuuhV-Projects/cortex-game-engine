@@ -21,6 +21,7 @@ constexpr size_t kFogColor = 48;
 constexpr size_t kShafts = 60;
 constexpr size_t kShaftsColor = 64;
 constexpr size_t kProjection = 68;
+constexpr size_t kHorizonFog = 84;
 
 webgpu::PostParamsUniform ligado() {
   webgpu::PostParamsUniform p{};
@@ -41,6 +42,7 @@ void testPostParamsLayoutESaneamento() {
   CHECK(offsetof(webgpu::PostParamsUniform, shafts) == kShafts * sizeof(float));
   CHECK(offsetof(webgpu::PostParamsUniform, shaftsColor) == kShaftsColor * sizeof(float));
   CHECK(offsetof(webgpu::PostParamsUniform, projection) == kProjection * sizeof(float));
+  CHECK(offsetof(webgpu::PostParamsUniform, horizonFog) == kHorizonFog * sizeof(float));
 
   float data[webgpu::kPostParamsFloats] = {};
   data[kCamera] = 0.1f;
