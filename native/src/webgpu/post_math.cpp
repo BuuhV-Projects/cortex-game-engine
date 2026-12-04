@@ -37,6 +37,12 @@ float scatterLobe(float cosTheta, float g) {
   return std::clamp(std::pow(num / den, kHgExponent), 0.0f, 1.0f);
 }
 
+float horizonFogAmount(float s, float sinHeight) {
+  if (sinHeight <= 0.0f) return 0.0f;
+  const float t = std::clamp(s / sinHeight, 0.0f, 1.0f);
+  return 1.0f - t * t * (3.0f - 2.0f * t);
+}
+
 void buildAoKernel(int samples, float out[kAoKernelSize][4]) {
   const int n = std::clamp(samples, 1, kAoKernelSize);
   for (int i = 0; i < kAoKernelSize; i++) {

@@ -23,6 +23,14 @@ float heightFogOpacity(float camY, float pointY, float distance, float density, 
 /** Lóbulo Henyey-Greenstein normalizado pelo pico, em [0, 1]. */
 float scatterLobe(float cosTheta, float g);
 
+// ── Névoa do horizonte (SPEC-0815) ──────────────────────────────────────────
+
+/**
+ * Quanto da cor da névoa entra no céu na elevação de seno `s`: `1 − smoothstep(0, sinHeight, s)`.
+ * `sinHeight` ≤ 0 = desligada (0). Igual a `horizonFogAmount` do JS.
+ */
+float horizonFogAmount(float s, float sinHeight);
+
 // ── Oclusão de ambiente (SPEC-0791) ─────────────────────────────────────────
 
 /** Amostras do núcleo do AO no uniform do WGSL (`array<vec4f, 16>`). */
