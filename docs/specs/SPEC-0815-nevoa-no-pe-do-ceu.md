@@ -34,7 +34,8 @@ o céu só com a cor da névoa linear criava outra faixa, escura.
 - **Contrato com o host:** bloco `HORIZON_FOG` (vec4: cor rgb, seno da altura) no fim dos `params`. `POST_PARAMS.COUNT`
   passa de 84 para 88 floats (352 B), casando com `PostParamsUniform` (`post_params.h`) e o `struct Post` do WGSL.
   Desligado, o bloco vai zerado e o ramo do composite não roda (`pfx.horizonFog.w > 0`).
-- **Navegador:** função TSL em `src/core/postfx/horizonFogNode.ts`, no `BrowserDepthEffects`.
+- **Navegador:** função TSL em `src/core/postfx/horizonFogNode.ts`, no `BrowserDepthEffects`. O `far` da câmera é um
+  uniform escrito a cada quadro, como o host, que o lê dos params.
 - **Nativo:** função `horizonFog` no WGSL do composite (`post_shaders.cpp`), sem pass extra.
 - A fórmula de referência fica em JS puro (`horizonFogMath.ts`) e é espelhada em `post_math.cpp` para o
   `cortex_host_tests`.
