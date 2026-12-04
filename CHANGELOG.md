@@ -1,3 +1,10 @@
+## [1.24.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.24.1...v1.24.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **vento:** fase pela posição, não pelo índice da instância (ADR-0813) ([#153](https://github.com/BuuhV-Projects/cortex-game-engine/issues/153)) ([ccc6f77](https://github.com/BuuhV-Projects/cortex-game-engine/commit/ccc6f7775223fcb0b1308668563376e7e741e32a))
+
 ## [1.24.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.24.0...v1.24.1) (2026-12-02)
 
 
