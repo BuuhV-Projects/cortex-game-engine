@@ -1,3 +1,10 @@
+# [1.25.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.24.2...v1.25.0) (2026-12-04)
+
+
+### Features
+
+* **pos:** névoa no pé do céu (horizonFog, SPEC-0815) ([#154](https://github.com/BuuhV-Projects/cortex-game-engine/issues/154)) ([44e6c5e](https://github.com/BuuhV-Projects/cortex-game-engine/commit/44e6c5e0d421057b8fc94fa8a0bbc2b3a47d07a7))
+
 ## [1.24.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.24.1...v1.24.2) (2026-12-04)
 
 
