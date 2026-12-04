@@ -24,6 +24,7 @@ struct Post {
   shafts : vec4f,       // intensidade, decaimento, peso, amostras
   shaftsColor : vec4f,  // rgb, teto da luminância na máscara (0 = sem teto)
   projection : mat4x4f,
+  horizonFog : vec4f,   // rgb, seno da altura da faixa (0 = desligada)
 };
 
 // Profundidade no texel da UV (a RT HDR pode ter outro tamanho que o alvo).
@@ -74,9 +75,8 @@ fn scatterLobe(cosTheta : f32, g : f32) -> f32 {
   return clamp(pow(num / den, HG_EXPONENT), 0.0, 1.0);
 }
 
-// Neblina de altura: o céu (profundidade 1) cai no plano far, pela mesma conta.
-fn heightFog(c : vec3f, uv : vec2f) -> vec3f {
-  let world = worldFromDepth(uv, sceneDepth(uv));
+// Neblina de altura no ponto de mundo `world` (a câmera é a da cena).
+fn heightFogAt(c : vec3f, world : vec3f) -> vec3f {
   let cam = pfx.cameraWorld[3].xyz;
   let ray = world - cam;
   let dist = length(ray);
@@ -88,12 +88,37 @@ fn heightFog(c : vec3f, uv : vec2f) -> vec3f {
   return mix(c, fogC, opacity);
 }
 
-// Cena HDR com a cadeia, na ordem do ADR-0789 (AO → neblina → raios). Cada
-// efeito é um ramo UNIFORME: desligado, o bloco dele chega zerado.
+// Neblina de altura: o céu (profundidade 1) cai no plano far, pela mesma conta.
+fn heightFog(c : vec3f, uv : vec2f) -> vec3f {
+  return heightFogAt(c, worldFromDepth(uv, sceneDepth(uv)));
+}
+
+// Névoa no pé do céu (SPEC-0815, fórmula de `horizonFogMath.ts`): só no céu
+// (profundidade 1), puxa a cor para a do chão enevoado no horizonte: a cor da
+// faixa passa pela neblina de altura num ponto virtual na base dela, a `far`
+// metros na direção horizontal do pixel.
+fn horizonFog(c : vec3f, uv : vec2f) -> vec3f {
+  let depth = sceneDepth(uv);
+  if (depth < 1.0) { return c; }
+  let cam = pfx.cameraWorld[3].xyz;
+  let dir = normalize(worldFromDepth(uv, depth) - cam);
+  let amount = 1.0 - smoothstep(0.0, pfx.horizonFog.w, dir.y);
+  var ground = pfx.horizonFog.rgb;
+  if (pfx.fogColor.w > 0.0) {
+    let flat = dir.xz / max(length(dir.xz), FOG_EPS);
+    ground = heightFogAt(ground, vec3f(cam.x + flat.x * pfx.camera.y, pfx.fog.x, cam.z + flat.y * pfx.camera.y));
+  }
+  return mix(c, ground, amount);
+}
+
+// Cena HDR com a cadeia, na ordem do ADR-0789 (AO → neblina → névoa do
+// horizonte → raios). Cada efeito é um ramo UNIFORME: desligado, o bloco dele
+// chega zerado.
 fn postScene(scene : vec3f, uv : vec2f) -> vec3f {
   var c = scene;
   if (pfx.ao.x > 0.0) { c = c * mix(1.0, textureSample(aoTex, samp, uv).r, pfx.ao.x); }
   if (pfx.fogColor.w > 0.0) { c = heightFog(c, uv); }
+  if (pfx.horizonFog.w > 0.0) { c = horizonFog(c, uv); }
   if (pfx.shafts.x > 0.0) {
     c = c + textureSample(shaftsTex, samp, uv).r * pfx.shaftsColor.rgb * (pfx.shafts.x * pfx.camera.z);
   }
