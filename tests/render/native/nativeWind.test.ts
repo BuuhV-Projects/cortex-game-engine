@@ -9,7 +9,8 @@ import { BoxGeometry, InstancedMesh, Mesh, MeshStandardMaterial, PerspectiveCame
 import { classifyDrawable } from '../../../src/render/native/RendererClassifier.js';
 import { coreWgsl } from '../../../src/render/native/models/NativeModel.js';
 import {
-  NUMBER_WIND_OPS, WIND_MATERIAL_KEY, windScalar, windScalarWgsl, type WindInputs, WIND_PHASE_X, WIND_PHASE_Z } from '../../../src/render/native/windFormula.js';
+  NUMBER_WIND_OPS, WIND_MATERIAL_KEY, WIND_PHASE_X, WIND_PHASE_Z, windScalar, windScalarWgsl, type WindInputs,
+} from '../../../src/render/native/windFormula.js';
 import { NativeRenderer } from '../../../src/render/native/NativeRenderer.js';
 import { NATIVE_MODELS } from '../../../src/render/native/models/index.js';
 import { setWindGlobals } from '../../../src/render/native/WindGlobals.js';
@@ -145,13 +146,14 @@ describe('vento no passe principal nativo (SPEC-0795)', () => {
 
   it('a fase vem da posição no mundo (ADR-0813): não há índice, vizinhas quase juntas, a onda anda pela mata', () => {
     const at = (x: number, z: number): number =>
-      windScalar(NUMBER_WIND_OPS, { y: 4, yScale: 0.25, yOffset: 0, flex: 2, x, z, timeFrequency: 1, gust: 0.35 })
-    const NEIGHBOR = 1
-    const HALF_WAVE = 0.5 / Math.hypot(WIND_PHASE_X, WIND_PHASE_Z)
-    expect(at(10, 20)).toBe(at(10, 20))
-    expect(Math.abs(at(10, 20) - at(10 + NEIGHBOR, 20))).toBeLessThan(0.3)
-    const along = { x: WIND_PHASE_X / Math.hypot(WIND_PHASE_X, WIND_PHASE_Z), z: WIND_PHASE_Z / Math.hypot(WIND_PHASE_X, WIND_PHASE_Z) }
-    expect(Math.abs(at(10, 20) - at(10 + along.x * HALF_WAVE, 20 + along.z * HALF_WAVE))).toBeGreaterThan(0.5)
+      windScalar(NUMBER_WIND_OPS, { y: 4, yScale: 0.25, yOffset: 0, flex: 2, x, z, timeFrequency: 1, gust: 0.35 });
+    const NEIGHBOR = 1;
+    const phaseLength = Math.hypot(WIND_PHASE_X, WIND_PHASE_Z);
+    const HALF_WAVE = 0.5 / phaseLength;
+    expect(at(10, 20)).toBe(at(10, 20));
+    expect(Math.abs(at(10, 20) - at(10 + NEIGHBOR, 20))).toBeLessThan(0.3);
+    const along = { x: WIND_PHASE_X / phaseLength, z: WIND_PHASE_Z / phaseLength };
+    expect(Math.abs(at(10, 20) - at(10 + along.x * HALF_WAVE, 20 + along.z * HALF_WAVE))).toBeGreaterThan(0.5);
   });
 
   it('o renderer liga o bloco de 144 B e grava os parâmetros só para o vento; sem vento, 112 B e nada a mais', () => {
