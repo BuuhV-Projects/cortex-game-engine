@@ -1911,13 +1911,14 @@ O engine é WebGPU-only, então **não** existe `EffectComposer` (esse é WebGL)
   `ReinhardToneMapping`, `CineonToneMapping`, `ACESFilmicToneMapping`,
   `AgXToneMapping`, `NeutralToneMapping`.
 
-### Efeitos de profundidade: AO, neblina de altura, raios de sol/lua — ADR-0789 / SPEC-0790 a 0793
+### Efeitos de profundidade: AO, neblina de altura, névoa do horizonte, raios de sol/lua — ADR-0789 / SPEC-0790 a 0793, SPEC-0815
 
 **PostFX: efeitos de profundidade (opt-in, ADR-0789).** Desligados sem o campo; navegador (TSL) e host nativo (C++) com paridade aproximada.
 - `ao?: AOConfig`: oclusão de ambiente pela profundidade, em meia resolução. `{ intensity = 1, radius = 1 (m), samples = 8 }` (host: até 16).
 - `heightFog?: HeightFogConfig`: neblina de altura com dispersão do sol/lua. `{ color = 0xb0b8c0, density = 0.02, baseHeight = 0, falloff = 0.1, scatterColor, scatter = 0 (g, até 0,95), maxOpacity = 1, source? }`.
+- `horizonFog?: HorizonFogConfig`: névoa no pé do céu (SPEC-0815). Só nos pixels de céu, puxa o céu perto do horizonte para `color` (passe a da `scene.fog`), cheio no horizonte e sumindo até `height` graus. `{ color = 0xb0b8c0, height = 8 (0..90; 0 desliga) }`. Fecha a linha reta entre o fim da névoa linear e o céu, vista do alto.
 - `sunShafts?: SunShaftsConfig`: raios de sol/lua em tela. `{ source (DirectionalLight, obrigatório), intensity = 1, decay = 0.95, weight = 0.4, samples = 32 (host: até 64), color = branco, maxLuminance = 0 }`. `maxLuminance` é o teto da luminância HDR do céu na máscara (0 = sem teto): com céu HDRI de dia, use de 2 a 8 para o sol não lavar a tela (SPEC-0803). A `source` também dá a direção da dispersão da neblina quando ela não tem a própria.
-- Ao vivo: `setAO(partial)`, `setHeightFog(partial)`, `setSunShafts(partial)` (intensidade ou densidade 0 desliga sem recompilar) e `setExposure(v)` (vale também sem efeito de profundidade).
+- Ao vivo: `setAO(partial)`, `setHeightFog(partial)`, `setHorizonFog(partial)`, `setSunShafts(partial)` (intensidade ou densidade 0 desliga sem recompilar) e `setExposure(v)` (vale também sem efeito de profundidade).
 - `Renderer.renderSceneHDRFrame(scene, camera, withDepth)` → `{ color, depth }` (uso interno do pós nativo).
 Receita:
 ```ts
