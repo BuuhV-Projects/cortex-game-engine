@@ -20,22 +20,24 @@ const SKY_DEPTH = 1;
 /** Piso da borda do `smoothstep` (bordas iguais são indefinidas no WGSL). */
 const MIN_SIN_HEIGHT = 1e-6;
 
-/** Uniforms da névoa do horizonte: cor rgb e seno da altura da faixa. */
+/** Uniforms da névoa do horizonte: cor rgb e seno da altura da faixa; `far` da câmera, escrito por quadro. */
 export interface HorizonFogUniforms {
   params: { value: THREE.Vector4 };
+  far: { value: number };
 }
 
 /** Cria os uniforms (valores do estado atual). */
-export function createHorizonFogUniforms(fog: ResolvedHorizonFog): HorizonFogUniforms {
+export function createHorizonFogUniforms(fog: ResolvedHorizonFog, camera: THREE.Camera): HorizonFogUniforms {
   const u = TSL.uniform as unknown as (v: unknown) => { value: unknown };
-  const uniforms = { params: u(new THREE.Vector4()) } as unknown as HorizonFogUniforms;
-  writeHorizonFogUniforms(uniforms, fog);
+  const uniforms = { params: u(new THREE.Vector4()), far: u(0) } as unknown as HorizonFogUniforms;
+  writeHorizonFogUniforms(uniforms, fog, camera);
   return uniforms;
 }
 
-/** Copia o estado vivo para os uniforms. */
-export function writeHorizonFogUniforms(u: HorizonFogUniforms, fog: ResolvedHorizonFog): void {
+/** Copia o estado vivo e o `far` atual da câmera para os uniforms (o host lê o `far` dos params a cada quadro). */
+export function writeHorizonFogUniforms(u: HorizonFogUniforms, fog: ResolvedHorizonFog, camera: THREE.Camera): void {
   u.params.value.set(fog.color.r, fog.color.g, fog.color.b, horizonFogSinHeight(fog.height));
+  u.far.value = (camera as { far?: number }).far ?? 0;
 }
 
 /**
@@ -62,8 +64,7 @@ export function horizonFogNode(
   const amount: Node = t.select(depth.greaterThanEqual(SKY_DEPTH).and(params.w.greaterThan(0)), band, t.float(0));
   let ground: Node = params.xyz;
   if (fog) {
-    // ponytail: `far` lido na montagem do grafo; trocar o far da câmera depois exige refazer o PostFX
-    const far: Node = t.uniform((camera as { far?: number }).far ?? 0);
+    const far: Node = u.far as unknown as Node;
     const flat: Node = dir.xz.div(t.max(t.length(dir.xz), MIN_SIN_HEIGHT));
     const base: Node = (fog.params as unknown as Node).y;
     const point: Node = t.vec3(cam.x.add(flat.x.mul(far)), base, cam.z.add(flat.y.mul(far)));

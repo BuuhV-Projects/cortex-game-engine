@@ -68,7 +68,7 @@ export class BrowserDepthEffects {
     this._camera = camera;
     this._depth = scenePass.getTextureNode('depth');
     this._fog = fx.heightFog ? createHeightFogUniforms(fx.heightFog) : null;
-    this._horizon = fx.horizonFog ? createHorizonFogUniforms(fx.horizonFog) : null;
+    this._horizon = fx.horizonFog ? createHorizonFogUniforms(fx.horizonFog, camera) : null;
     if (fx.ao) {
       // GTAO do three só pela profundidade (sem MRT de normais), paridade aproximada com o host
       this._ao = ao(this._depth, null as never, camera) as unknown as AoPass;
@@ -101,7 +101,7 @@ export class BrowserDepthEffects {
     const source = this._fx.sunSource;
     const sun = source ? sunDirection(source, this._sunDir) : null;
     if (this._fog && this._fx.heightFog) writeHeightFogUniforms(this._fog, this._fx.heightFog, sun);
-    if (this._horizon && this._fx.horizonFog) writeHorizonFogUniforms(this._horizon, this._fx.horizonFog);
+    if (this._horizon && this._fx.horizonFog) writeHorizonFogUniforms(this._horizon, this._fx.horizonFog, this._camera);
     const shafts = this._fx.sunShafts;
     if (this._shaftUniforms && shafts && sun) {
       writeSunShaftsUniforms(this._shaftUniforms, shafts, projectSun(sun, this._camera, this._sun));
