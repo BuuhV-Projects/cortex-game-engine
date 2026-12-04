@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { DepthEffects, applyHorizonFog } from '../../../src/core/postfx/effects.js';
 import { horizonFogAmount, horizonFogSinHeight } from '../../../src/core/postfx/horizonFogMath.js';
 import { POST_PARAMS, createPostParams, packPostParams } from '../../../src/core/postfx/postParams.js';
+import { writeHorizonFogUniforms, type HorizonFogUniforms } from '../../../src/core/postfx/horizonFogNode.js';
 
 const SIN_8 = horizonFogSinHeight(8);
 const LEGACY_FLOATS = 84;
@@ -53,5 +54,17 @@ describe('névoa do horizonte (SPEC-0815)', () => {
     expect(Array.from(before.subarray(POST_PARAMS.HORIZON_FOG))).toEqual([0, 0, 0, 0]);
     const c = new THREE.Color(0x3e4b50);
     expect(Array.from(after.subarray(POST_PARAMS.HORIZON_FOG))).toEqual([c.r, c.g, c.b, SIN_8].map(Math.fround));
+  });
+
+  it('navegador: o far da câmera vai ao uniform a cada escrita, como o host lê dos params por quadro', () => {
+    const cam = camera();
+    const fx = new DepthEffects({ horizonFog: { color: 0x3e4b50 } });
+    const u = { params: { value: new THREE.Vector4() }, far: { value: 0 } } as HorizonFogUniforms;
+    writeHorizonFogUniforms(u, fx.horizonFog!, cam);
+    expect(u.far.value).toBe(1000);
+    cam.far = 2500;
+    writeHorizonFogUniforms(u, fx.horizonFog!, cam);
+    expect(u.far.value).toBe(2500);
+    expect(u.params.value.w).toBeCloseTo(SIN_8, 6);
   });
 });
