@@ -60,17 +60,27 @@ export function writeHeightFogUniforms(u: HeightFogUniforms, fog: ResolvedHeight
 
 /**
  * `color` (HDR linear) com a neblina: reconstrói a posição de mundo pela
- * profundidade (`depthNode`), integra a densidade no raio e mistura a cor da
- * neblina, puxada para `scatterColor` pelo lóbulo na direção do astro.
+ * profundidade (`depthNode`) e aplica {@link heightFogAtNode}.
  */
 export function heightFogNode(color: Node, depthNode: Node, camera: THREE.Camera, u: HeightFogUniforms): Node {
   const t = TSL as Node;
-  const n = u as unknown as Record<keyof HeightFogUniforms, Node>;
   const invProjection: Node = t.uniform(camera.projectionMatrixInverse);
   const cameraWorld: Node = t.uniform(camera.matrixWorld);
   const depth: Node = depthNode.sample(t.screenUV).r;
   const view: Node = t.getViewPosition(t.screenUV, depth, invProjection);
   const world: Node = cameraWorld.mul(t.vec4(view, 1)).xyz;
+  return t.vec4(heightFogAtNode(color.rgb, world, camera, u), color.a);
+}
+
+/**
+ * Cor rgb `color` com a neblina no ponto de mundo `world`: integra a densidade no
+ * raio câmera → ponto e mistura a cor da neblina, puxada para `scatterColor` pelo
+ * lóbulo na direção do astro. A névoa do horizonte (SPEC-0815) usa com um ponto virtual.
+ */
+export function heightFogAtNode(color: Node, world: Node, camera: THREE.Camera, u: HeightFogUniforms): Node {
+  const t = TSL as Node;
+  const n = u as unknown as Record<keyof HeightFogUniforms, Node>;
+  const cameraWorld: Node = t.uniform(camera.matrixWorld);
   const cam: Node = cameraWorld.mul(t.vec4(0, 0, 0, 1)).xyz;
   const ray: Node = world.sub(cam);
   const dist: Node = t.length(ray);
@@ -88,5 +98,5 @@ export function heightFogNode(color: Node, depthNode: Node, camera: THREE.Camera
   const lobe: Node = t.clamp(t.pow(t.float(1).sub(g).mul(t.float(1).sub(g)).div(den), HG_EXPONENT), 0, 1);
   const hasSun: Node = t.dot(n.sunDir, n.sunDir).greaterThan(0);
   const fogColor: Node = t.mix(n.color, n.scatterColor, t.select(hasSun, lobe, t.float(0)));
-  return t.vec4(t.mix(color.rgb, fogColor, opacity), color.a);
+  return t.mix(color, fogColor, opacity);
 }
