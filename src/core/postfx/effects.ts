@@ -42,6 +42,14 @@ export interface HeightFogConfig {
   source?: THREE.Object3D;
 }
 
+/** Névoa no pé do céu (SPEC-0815): o céu perto do horizonte puxado para a cor da névoa linear. */
+export interface HorizonFogConfig {
+  /** Cor da faixa (linear da cena); passe a da `scene.fog`. @default 0xb0b8c0 */
+  color?: THREE.ColorRepresentation;
+  /** Ângulo (graus) acima do horizonte onde a névoa some; 0 desliga. @default 8 */
+  height?: number;
+}
+
 /** Raios de sol/lua em tela (SPEC-0793). */
 export interface SunShaftsConfig {
   /** Luz direcional (sol/lua): a direção sai do objeto a cada quadro. */
@@ -81,6 +89,12 @@ export interface ResolvedHeightFog {
   source: THREE.Object3D | null;
 }
 
+export interface ResolvedHorizonFog {
+  color: THREE.Color;
+  /** graus, 0..90 */
+  height: number;
+}
+
 export interface ResolvedSunShafts {
   source: THREE.Object3D;
   intensity: number;
@@ -95,6 +109,9 @@ const AO_DEFAULTS = { intensity: 1, radius: 1, samples: 8 } as const;
 const FOG_DEFAULT_COLOR = 0xb0b8c0;
 const FOG_DEFAULTS = { density: 0.02, baseHeight: 0, falloff: 0.1, scatter: 0, maxOpacity: 1 } as const;
 const SHAFT_DEFAULTS = { intensity: 1, decay: 0.95, weight: 0.4, samples: 32, maxLuminance: 0 } as const;
+const HORIZON_DEFAULT_HEIGHT = 8;
+/** Teto da altura da faixa: acima do zênite não há céu para cobrir. */
+const HORIZON_MAX_HEIGHT = 90;
 /** Teto do g do Henyey-Greenstein: em 1 o lóbulo vira um delta (divisão por zero). */
 export const MAX_SCATTER_G = 0.95;
 
@@ -121,6 +138,12 @@ export function applyHeightFog(into: ResolvedHeightFog, p: HeightFogConfig): voi
   if (p.source !== undefined) into.source = p.source;
 }
 
+/** Aplica `p` (parcial) sobre a névoa do horizonte resolvida `into`. */
+export function applyHorizonFog(into: ResolvedHorizonFog, p: HorizonFogConfig): void {
+  if (p.color !== undefined) into.color.set(p.color);
+  if (p.height !== undefined) into.height = clamp(p.height, 0, HORIZON_MAX_HEIGHT);
+}
+
 /** Aplica `p` (parcial) sobre os raios resolvidos `into`. */
 export function applySunShafts(into: ResolvedSunShafts, p: Partial<SunShaftsConfig>): void {
   if (p.source !== undefined) into.source = p.source;
@@ -136,6 +159,7 @@ export function applySunShafts(into: ResolvedSunShafts, p: Partial<SunShaftsConf
 export interface DepthEffectOptions {
   ao?: AOConfig;
   heightFog?: HeightFogConfig;
+  horizonFog?: HorizonFogConfig;
   sunShafts?: SunShaftsConfig;
 }
 
@@ -147,6 +171,7 @@ export interface DepthEffectOptions {
 export class DepthEffects {
   readonly ao: ResolvedAO | null;
   readonly heightFog: ResolvedHeightFog | null;
+  readonly horizonFog: ResolvedHorizonFog | null;
   readonly sunShafts: ResolvedSunShafts | null;
 
   constructor(options: DepthEffectOptions) {
@@ -161,6 +186,12 @@ export class DepthEffects {
     } else {
       this.heightFog = null;
     }
+    if (options.horizonFog) {
+      this.horizonFog = { color: new THREE.Color(FOG_DEFAULT_COLOR), height: HORIZON_DEFAULT_HEIGHT };
+      applyHorizonFog(this.horizonFog, options.horizonFog);
+    } else {
+      this.horizonFog = null;
+    }
     if (options.sunShafts) {
       this.sunShafts = { ...SHAFT_DEFAULTS, source: options.sunShafts.source, color: new THREE.Color(1, 1, 1) };
       applySunShafts(this.sunShafts, options.sunShafts);
@@ -171,7 +202,7 @@ export class DepthEffects {
 
   /** Algum efeito foi pedido? Só então a RT HDR ganha profundidade e o host recebe `params`. */
   get any(): boolean {
-    return this.ao !== null || this.heightFog !== null || this.sunShafts !== null;
+    return this.ao !== null || this.heightFog !== null || this.horizonFog !== null || this.sunShafts !== null;
   }
 
   /** Luz que dá a direção do astro (raios primeiro, depois a da neblina), ou `null`. */
