@@ -6,7 +6,7 @@
 
 # Class: PostFX
 
-Defined in: src/core/PostFX.ts:120
+Defined in: src/core/PostFX.ts:127
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: src/core/PostFX.ts:120
 
 > **new PostFX**(`renderer`, `scene`, `camera`, `options?`): `PostFX`
 
-Defined in: src/core/PostFX.ts:167
+Defined in: src/core/PostFX.ts:174
 
 #### Parameters
 
@@ -68,7 +68,7 @@ postfx.render();
 
 > **get** **bloom**(): `BloomNode` \| `null`
 
-Defined in: src/core/PostFX.ts:367
+Defined in: src/core/PostFX.ts:379
 
 Nó de bloom (ou `null` se desligado), pra ajuste em runtime:
 `postfx.bloom?.strength.value = 1.2`.
@@ -83,7 +83,7 @@ Nó de bloom (ou `null` se desligado), pra ajuste em runtime:
 
 > **dispose**(): `void`
 
-Defined in: src/core/PostFX.ts:385
+Defined in: src/core/PostFX.ts:397
 
 Libera os recursos GPU do pipeline.
 
@@ -97,7 +97,7 @@ Libera os recursos GPU do pipeline.
 
 > **render**(): `void`
 
-Defined in: src/core/PostFX.ts:286
+Defined in: src/core/PostFX.ts:293
 
 #### Returns
 
@@ -109,7 +109,7 @@ Defined in: src/core/PostFX.ts:286
 
 > **setAO**(`partial`): `void`
 
-Defined in: src/core/PostFX.ts:349
+Defined in: src/core/PostFX.ts:356
 
 Ajusta a oclusão de ambiente ao vivo. Sem `ao` no construtor, não faz nada.
 
@@ -129,7 +129,7 @@ Ajusta a oclusão de ambiente ao vivo. Sem `ao` no construtor, não faz nada.
 
 > **setExposure**(`exposure`): `void`
 
-Defined in: src/core/PostFX.ts:376
+Defined in: src/core/PostFX.ts:388
 
 Troca a exposição do tone mapping em runtime (ex.: `TimeOfDay`, SPEC-0796). No browser o `renderOutput`
 lê a `toneMappingExposure` do renderer a cada quadro; no host a exposição mora no composite do C++, então a
@@ -151,7 +151,7 @@ config é reenviada — só se mudou e só enquanto este `PostFX` é o dono do h
 
 > **setHeightFog**(`partial`): `void`
 
-Defined in: src/core/PostFX.ts:354
+Defined in: src/core/PostFX.ts:361
 
 Ajusta a neblina de altura ao vivo. Sem `heightFog` no construtor, não faz nada.
 
@@ -167,11 +167,31 @@ Ajusta a neblina de altura ao vivo. Sem `heightFog` no construtor, não faz nada
 
 ***
 
+### setHorizonFog()
+
+> **setHorizonFog**(`partial`): `void`
+
+Defined in: src/core/PostFX.ts:366
+
+Ajusta a névoa do horizonte ao vivo. Sem `horizonFog` no construtor, não faz nada.
+
+#### Parameters
+
+##### partial
+
+[`HorizonFogConfig`](../interfaces/HorizonFogConfig.md)
+
+#### Returns
+
+`void`
+
+***
+
 ### setSunShafts()
 
 > **setSunShafts**(`partial`): `void`
 
-Defined in: src/core/PostFX.ts:359
+Defined in: src/core/PostFX.ts:371
 
 Ajusta os raios de sol/lua ao vivo. Sem `sunShafts` no construtor, não faz nada.
 
