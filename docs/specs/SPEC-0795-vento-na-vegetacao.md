@@ -21,6 +21,8 @@
   três backends (número, nó TSL, texto WGSL) — as três cópias são a mesma conta por construção:
   `deslocamento = (dir.x, 0, dir.z) · strength · peso(y) · (sin(t·f + fase) + gust · sin(2,3·t·f + 1,7·fase))`,
   `peso(y) = max(y·yScale + yOffset, 0)^flex` e `fase = fract(índice da instância · 0,618…) · 2π`.
+  - **Substituído pelo ADR-0813 / SPEC-0814:** a fase pelo índice pulava quando o corte reordenava as instâncias (o
+    balanço acelerava com o jogador andando). Agora a fase sai da posição do vértice já instanciada.
   - **Mudança de desenho (vs. o rascunho):** o deslocamento soma-se à posição **já instanciada** (espaço da malha) e
     não antes da instância: é onde o `positionNode` do `three` 0.184 roda (`setupPosition` aplica a instância antes
     dele), a direção do vento não gira com o `rotY` de cada árvore e a força não escala com a instância. A fase sai do

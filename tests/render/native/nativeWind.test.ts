@@ -9,7 +9,7 @@ import { BoxGeometry, InstancedMesh, Mesh, MeshStandardMaterial, PerspectiveCame
 import { classifyDrawable } from '../../../src/render/native/RendererClassifier.js';
 import { coreWgsl } from '../../../src/render/native/models/NativeModel.js';
 import {
-  NUMBER_WIND_OPS, WIND_MATERIAL_KEY, windScalar, windScalarWgsl, type WindInputs,
+  NUMBER_WIND_OPS, WIND_MATERIAL_KEY, WIND_PHASE_X, WIND_PHASE_Z, windScalar, windScalarWgsl, type WindInputs,
 } from '../../../src/render/native/windFormula.js';
 import { NativeRenderer } from '../../../src/render/native/NativeRenderer.js';
 import { NATIVE_MODELS } from '../../../src/render/native/models/index.js';
@@ -118,29 +118,42 @@ describe('vento no passe principal nativo (SPEC-0795)', () => {
   it('com a feature: campos no ObjectBlock e o deslocamento somado à posição instanciada', () => {
     const code = coreWgsl(SEMANTICS, '', { instanced: true, wind: true });
     expect(code).toContain('  normalMatrix : mat3x3<f32>,\n  wind : vec4<f32>,\n  windGlobals : vec4<f32>,\n};');
-    expect(code).toContain('fn nativeWind(vin : VIn) -> vec3<f32>');
-    expect(code).toContain('(nativeInstanceMatrix(vin) * vec4<f32>(vin.position, 1.0)).xyz + nativeWind(vin), 1.0)');
+    expect(code).toContain('fn nativeWind(vin : VIn, instanced : vec3<f32>) -> vec3<f32>');
+    expect(code).toContain('let instanced = (nativeInstanceMatrix(vin) * vec4<f32>(vin.position, 1.0)).xyz;');
+    expect(code).toContain('return vec4<f32>(instanced + nativeWind(vin, instanced), 1.0);');
   });
 
   it('a expressão WGSL é a fórmula da referência numérica em pontos fixos', () => {
     const names: WindInputs<string> = {
-      y: 'y', yScale: 'yScale', yOffset: 'yOffset', flex: 'flex', index: 'f32(index)', timeFrequency: 'tf', gust: 'gust',
+      y: 'y', yScale: 'yScale', yOffset: 'yOffset', flex: 'flex', x: 'x', z: 'z', timeFrequency: 'tf', gust: 'gust',
     };
     const expr = windScalarWgsl(names);
     const points = [
-      { y: 0, yScale: 0.25, yOffset: 0, flex: 2, index: 0, tf: 0, gust: 0.35 },
-      { y: 4, yScale: 0.25, yOffset: 0, flex: 2, index: 7, tf: 3.1, gust: 0.35 },
-      { y: 1.5, yScale: 0.3, yOffset: 0.2, flex: 1.5, index: 812, tf: 1234.5, gust: 1 },
-      { y: -1, yScale: 0.5, yOffset: 0, flex: 2, index: 3, tf: 2, gust: 0.5 },
+      { y: 0, yScale: 0.25, yOffset: 0, flex: 2, x: 0, z: 0, tf: 0, gust: 0.35 },
+      { y: 4, yScale: 0.25, yOffset: 0, flex: 2, x: 12.5, z: -40, tf: 3.1, gust: 0.35 },
+      { y: 1.5, yScale: 0.3, yOffset: 0.2, flex: 1.5, x: -150.25, z: 87, tf: 1234.5, gust: 1 },
+      { y: -1, yScale: 0.5, yOffset: 0, flex: 2, x: 3, z: 3, tf: 2, gust: 0.5 },
     ];
     for (const p of points) {
       const reference = windScalar(NUMBER_WIND_OPS, { ...p, timeFrequency: p.tf });
       expect(evalWgsl(expr, p)).toBeCloseTo(reference, 12);
     }
-    // base parada, topo com o valor esperado (índice 0: fase 0)
+    // base parada, topo com o valor esperado (na origem: fase 0)
     expect(windScalar(NUMBER_WIND_OPS, { ...points[0]!, timeFrequency: 0 })).toBe(0);
-    const top = windScalar(NUMBER_WIND_OPS, { y: 4, yScale: 0.25, yOffset: 0, flex: 2, index: 0, timeFrequency: 1, gust: 0.5 });
+    const top = windScalar(NUMBER_WIND_OPS, { y: 4, yScale: 0.25, yOffset: 0, flex: 2, x: 0, z: 0, timeFrequency: 1, gust: 0.5 });
     expect(top).toBeCloseTo(Math.sin(1) + 0.5 * Math.sin(2.3), 12);
+  });
+
+  it('a fase vem da posição no mundo (ADR-0813): não há índice, vizinhas quase juntas, a onda anda pela mata', () => {
+    const at = (x: number, z: number): number =>
+      windScalar(NUMBER_WIND_OPS, { y: 4, yScale: 0.25, yOffset: 0, flex: 2, x, z, timeFrequency: 1, gust: 0.35 });
+    const NEIGHBOR = 1;
+    const phaseLength = Math.hypot(WIND_PHASE_X, WIND_PHASE_Z);
+    const HALF_WAVE = 0.5 / phaseLength;
+    expect(at(10, 20)).toBe(at(10, 20));
+    expect(Math.abs(at(10, 20) - at(10 + NEIGHBOR, 20))).toBeLessThan(0.3);
+    const along = { x: WIND_PHASE_X / phaseLength, z: WIND_PHASE_Z / phaseLength };
+    expect(Math.abs(at(10, 20) - at(10 + along.x * HALF_WAVE, 20 + along.z * HALF_WAVE))).toBeGreaterThan(0.5);
   });
 
   it('o renderer liga o bloco de 144 B e grava os parâmetros só para o vento; sem vento, 112 B e nada a mais', () => {
@@ -163,7 +176,7 @@ describe('vento no passe principal nativo (SPEC-0795)', () => {
     expect(tail).toHaveLength(1);
     expect(Array.from(tail[0]!.data)).toEqual([0.2, 2, 0.25, 0, 0, 1, 1.5, 0.25].map(Math.fround));
     t.nr.recipeFor(entry!, {});
-    expect(t.modules.at(-1)).toContain('nativeWind(vin)');
+    expect(t.modules.at(-1)).toContain('nativeWind(vin, instanced)');
     // mesmo quadro seguinte sem mudança: não regrava; globais novas: regrava
     t.frame();
     t.nr.take(wind, wind.material, wind.geometry);
