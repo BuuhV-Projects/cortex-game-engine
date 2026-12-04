@@ -1,6 +1,6 @@
 /**
  * Efeitos de profundidade no grafo TSL do `PostFX` do navegador (ADR-0789):
- * cena HDR × AO → neblina de altura → + raios, antes do bloom e do tone mapping
+ * cena HDR × AO → neblina de altura → névoa do horizonte (SPEC-0815) → + raios, antes do bloom e do tone mapping
  * (a mesma ordem do composite do host).
  *
  * Só existe com algum efeito na opção do `PostFX`; os nós de cada efeito só
@@ -13,6 +13,12 @@ import { TSL } from 'three/webgpu';
 import { ao } from 'three/examples/jsm/tsl/display/GTAONode.js';
 import type { DepthEffects } from './effects.js';
 import { createHeightFogUniforms, heightFogNode, writeHeightFogUniforms, type HeightFogUniforms } from './heightFogNode.js';
+import {
+  createHorizonFogUniforms,
+  horizonFogNode,
+  writeHorizonFogUniforms,
+  type HorizonFogUniforms,
+} from './horizonFogNode.js';
 import { projectSun, sunDirection, type SunScreen } from './sunProjection.js';
 import {
   createSunShaftsUniforms,
@@ -48,6 +54,7 @@ export class BrowserDepthEffects {
   private readonly _camera: THREE.Camera;
   private readonly _depth: Node;
   private readonly _fog: HeightFogUniforms | null;
+  private readonly _horizon: HorizonFogUniforms | null;
   private readonly _ao: AoPass | null = null;
   private readonly _aoIntensity: { value: number } | null = null;
   private readonly _sunDir = new THREE.Vector3();
@@ -61,6 +68,7 @@ export class BrowserDepthEffects {
     this._camera = camera;
     this._depth = scenePass.getTextureNode('depth');
     this._fog = fx.heightFog ? createHeightFogUniforms(fx.heightFog) : null;
+    this._horizon = fx.horizonFog ? createHorizonFogUniforms(fx.horizonFog, camera) : null;
     if (fx.ao) {
       // GTAO do three só pela profundidade (sem MRT de normais), paridade aproximada com o host
       this._ao = ao(this._depth, null as never, camera) as unknown as AoPass;
@@ -80,6 +88,7 @@ export class BrowserDepthEffects {
       node = t.vec4(node.rgb.mul(t.mix(t.float(1), occlusion, this._aoIntensity)), node.a);
     }
     if (this._fog) node = heightFogNode(node, this._depth, this._camera, this._fog);
+    if (this._horizon) node = horizonFogNode(node, this._depth, this._camera, this._horizon, this._fog);
     if (this._shaftUniforms) {
       this._shafts ??= sunShaftsNode(color, this._depth, this._shaftUniforms);
       node = t.vec4(node.rgb.add(this._shafts.shafts), node.a);
@@ -92,6 +101,7 @@ export class BrowserDepthEffects {
     const source = this._fx.sunSource;
     const sun = source ? sunDirection(source, this._sunDir) : null;
     if (this._fog && this._fx.heightFog) writeHeightFogUniforms(this._fog, this._fx.heightFog, sun);
+    if (this._horizon && this._fx.horizonFog) writeHorizonFogUniforms(this._horizon, this._fx.horizonFog, this._camera);
     const shafts = this._fx.sunShafts;
     if (this._shaftUniforms && shafts && sun) {
       writeSunShaftsUniforms(this._shaftUniforms, shafts, projectSun(sun, this._camera, this._sun));

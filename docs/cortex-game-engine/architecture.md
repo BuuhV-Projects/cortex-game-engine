@@ -1718,7 +1718,8 @@ Armadilhas (adicionar à lista):
 2. Quem reescreve as cores do hemisfério no nativo precisa reaplicar o fill, senão o ambiente some.
 3. O TimeOfDay nunca liga o ACES no host num jogo que não usou setupOutdoorLighting.
 4. Hora travada com o editor (F2/Studio): o editor tira a `Fog` da cena enquanto está ativo (`attachEditor`), e o `TimeOfDay` criado no carregamento não acha neblina para escrever. Sem a SPEC-0804 a neblina em jogo ficava a do `level.json`. Agora o `update` travado reaplica os valores de cena enquanto a `Fog` não existir: quem trava a hora precisa chamar `update(dt)` por quadro.
-4. `setHeightFog`/`setSunShafts` (SPEC-0792/0793) só ajustam um efeito já criado e não o ligam.
+4. `setHeightFog`/`setHorizonFog`/`setSunShafts` (SPEC-0792/0815/0793) só ajustam um efeito já criado e não o ligam.
+5. Névoa do horizonte (SPEC-0815): a `scene.fog` linear é por material e o fundo (céu) não tem material, então o fim da névoa vira uma linha reta contra o céu. O efeito `horizonFog` do `PostFX` corrige isso no pós: só nos pixels de céu (profundidade 1), mistura a cor da névoa pela elevação do raio. A ordem no composite e no grafo TSL é AO → névoa do horizonte → neblina de altura → raios. O bloco `HORIZON_FOG` fica no fim dos params (88 floats, 352 B).
 
 ## 8e2. Fusão de malhas dentro de um modelo (`mergeSubtree`) — SPEC-0213
 

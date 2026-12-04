@@ -13,6 +13,7 @@ void testPostChainPlanoPorCombinacao();
 void testPostCompositeWgslSemCadeiaIgualAoDeAntes();
 void testPostFogCasosDoJs();
 void testPostFogLobo();
+void testPostHorizonFog();
 void testPostFogNoWgslDoComposite();
 void testPostAoNucleoNoHemisferio();
 void testPostAoBlurBilateralECeu();
@@ -336,6 +337,7 @@ int main() {
   tests::testPostCompositeWgslSemCadeiaIgualAoDeAntes();
   tests::testPostFogCasosDoJs();
   tests::testPostFogLobo();
+  tests::testPostHorizonFog();
   tests::testPostFogNoWgslDoComposite();
   tests::testPostAoNucleoNoHemisferio();
   tests::testPostAoBlurBilateralECeu();

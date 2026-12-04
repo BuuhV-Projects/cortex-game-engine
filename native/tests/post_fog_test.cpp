@@ -46,4 +46,18 @@ void testPostFogNoWgslDoComposite() {
   CHECK(wgsl.find("const FOG_MAX_EXP : f32 = 80.0;") != std::string::npos);
 }
 
+// Névoa do horizonte (SPEC-0815): os casos do tests/core/postfx/horizonFogMath.test.ts.
+void testPostHorizonFog() {
+  constexpr float kSin8 = 0.139173f;  // seno de 8°
+  CHECK(webgpu::horizonFogAmount(0, kSin8) == 1.0f);           // no horizonte
+  CHECK(webgpu::horizonFogAmount(-0.3f, kSin8) == 1.0f);       // abaixo dele
+  CHECK(webgpu::horizonFogAmount(0.5f, kSin8) == 0.0f);        // acima da faixa
+  CHECK(near(webgpu::horizonFogAmount(kSin8 / 2, kSin8), 0.5f));  // meio da faixa
+  CHECK(webgpu::horizonFogAmount(0, 0) == 0.0f);               // desligada
+  const std::string wgsl = webgpu::buildPostCompositeWgsl();
+  CHECK(wgsl.find("fn horizonFog") != std::string::npos);
+  CHECK(wgsl.find("if (pfx.horizonFog.w > 0.0)") != std::string::npos);
+  CHECK(wgsl.find("horizonFog : vec4f") != std::string::npos);
+}
+
 }  // namespace tests

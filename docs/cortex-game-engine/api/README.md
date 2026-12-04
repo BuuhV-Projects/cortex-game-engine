@@ -176,6 +176,7 @@
 - [HeapStats](interfaces/HeapStats.md)
 - [HeightfieldGrid](interfaces/HeightfieldGrid.md)
 - [HeightFogConfig](interfaces/HeightFogConfig.md)
+- [HorizonFogConfig](interfaces/HorizonFogConfig.md)
 - [InputActionsOptions](interfaces/InputActionsOptions.md)
 - [InputBinding](interfaces/InputBinding.md)
 - [InspectOrbit](interfaces/InspectOrbit.md)

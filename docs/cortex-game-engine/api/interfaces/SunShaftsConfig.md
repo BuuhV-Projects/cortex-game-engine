@@ -6,7 +6,7 @@
 
 # Interface: SunShaftsConfig
 
-Defined in: src/core/postfx/effects.ts:46
+Defined in: src/core/postfx/effects.ts:54
 
 Raios de sol/lua em tela (SPEC-0793).
 
@@ -16,7 +16,7 @@ Raios de sol/lua em tela (SPEC-0793).
 
 > `optional` **color?**: `ColorRepresentation`
 
-Defined in: src/core/postfx/effects.ts:58
+Defined in: src/core/postfx/effects.ts:66
 
 Cor dos raios (linear).
 
@@ -32,7 +32,7 @@ branco
 
 > `optional` **decay?**: `number`
 
-Defined in: src/core/postfx/effects.ts:52
+Defined in: src/core/postfx/effects.ts:60
 
 Queda do peso a cada amostra do desfoque radial [0..1].
 
@@ -48,7 +48,7 @@ Queda do peso a cada amostra do desfoque radial [0..1].
 
 > `optional` **intensity?**: `number`
 
-Defined in: src/core/postfx/effects.ts:50
+Defined in: src/core/postfx/effects.ts:58
 
 Força dos raios somados na cor HDR; 0 desliga.
 
@@ -64,7 +64,7 @@ Força dos raios somados na cor HDR; 0 desliga.
 
 > `optional` **maxLuminance?**: `number`
 
-Defined in: src/core/postfx/effects.ts:63
+Defined in: src/core/postfx/effects.ts:71
 
 Teto da luminância HDR do céu que entra na máscara, acima do limiar (SPEC-0803). Um sol de HDRI de dia passa
 de dezenas de milhares e lava a tela; de 2 a 8 segura o clarão. 0 = sem teto.
@@ -81,7 +81,7 @@ de dezenas de milhares e lava a tela; de 2 a 8 segura o clarão. 0 = sem teto.
 
 > `optional` **samples?**: `number`
 
-Defined in: src/core/postfx/effects.ts:56
+Defined in: src/core/postfx/effects.ts:64
 
 Amostras do desfoque radial (host: até 64).
 
@@ -97,7 +97,7 @@ Amostras do desfoque radial (host: até 64).
 
 > **source**: `Object3D`
 
-Defined in: src/core/postfx/effects.ts:48
+Defined in: src/core/postfx/effects.ts:56
 
 Luz direcional (sol/lua): a direção sai do objeto a cada quadro.
 
@@ -107,7 +107,7 @@ Luz direcional (sol/lua): a direção sai do objeto a cada quadro.
 
 > `optional` **weight?**: `number`
 
-Defined in: src/core/postfx/effects.ts:54
+Defined in: src/core/postfx/effects.ts:62
 
 Peso inicial de cada amostra [0..1].
 

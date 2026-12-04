@@ -6,7 +6,7 @@
 
 # Interface: BloomConfig
 
-Defined in: src/core/PostFX.ts:49
+Defined in: src/core/PostFX.ts:50
 
 Ajustes do bloom. Alteráveis em runtime via `postfx.bloom`.
 
@@ -16,7 +16,7 @@ Ajustes do bloom. Alteráveis em runtime via `postfx.bloom`.
 
 > `optional` **radius?**: `number`
 
-Defined in: src/core/PostFX.ts:53
+Defined in: src/core/PostFX.ts:54
 
 Raio de espalhamento [0..1].
 
@@ -32,7 +32,7 @@ Raio de espalhamento [0..1].
 
 > `optional` **strength?**: `number`
 
-Defined in: src/core/PostFX.ts:51
+Defined in: src/core/PostFX.ts:52
 
 Intensidade do brilho.
 
@@ -48,7 +48,7 @@ Intensidade do brilho.
 
 > `optional` **threshold?**: `number`
 
-Defined in: src/core/PostFX.ts:55
+Defined in: src/core/PostFX.ts:56
 
 Luminância mínima pra brilhar [0..1].
 

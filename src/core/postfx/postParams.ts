@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import type { DepthEffects } from './effects.js';
+import { horizonFogSinHeight } from './horizonFogMath.js';
 import { projectSun, sunDirection, type SunScreen } from './sunProjection.js';
 
 /** Índice (em floats) de cada bloco. Mudar aqui exige mudar o post_params.h e o WGSL. */
@@ -37,8 +38,10 @@ export const POST_PARAMS = {
   SHAFTS_COLOR: 64,
   /** mat4 (coluna) — projeção da câmera (o AO projeta as amostras de volta na tela). */
   PROJECTION: 68,
-  /** Total de floats (336 B). */
-  COUNT: 84,
+  /** névoa do horizonte (SPEC-0815): cor rgb, seno da altura da faixa (0 = desligada). */
+  HORIZON_FOG: 84,
+  /** Total de floats (352 B). */
+  COUNT: 88,
 } as const;
 
 const _dir = new THREE.Vector3();
@@ -86,6 +89,10 @@ export function packPostParams(out: Float32Array, camera: THREE.Camera, fx: Dept
     put(out, POST_PARAMS.FOG_COLOR, fog.color.r, fog.color.g, fog.color.b, fog.density);
     put(out, POST_PARAMS.FOG, fog.baseHeight, fog.falloff, fog.scatter, fog.maxOpacity);
     put(out, POST_PARAMS.FOG_SCATTER, fog.scatterColor.r, fog.scatterColor.g, fog.scatterColor.b);
+  }
+  const horizon = fx.horizonFog;
+  if (horizon) {
+    put(out, POST_PARAMS.HORIZON_FOG, horizon.color.r, horizon.color.g, horizon.color.b, horizonFogSinHeight(horizon.height));
   }
   const shafts = fx.sunShafts;
   if (shafts) {
