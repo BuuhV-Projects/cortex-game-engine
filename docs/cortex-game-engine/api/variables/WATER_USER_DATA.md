@@ -8,6 +8,6 @@
 
 > `const` **WATER\_USER\_DATA**: `"cortexWater"` = `'cortexWater'`
 
-Defined in: src/scene/waterMaterialConfig.ts:45
+Defined in: src/scene/waterMaterialConfig.ts:47
 
 Marca de `userData` das malhas de água (fora da fusão estática e do chão do personagem).

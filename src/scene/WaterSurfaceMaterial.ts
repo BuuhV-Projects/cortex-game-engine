@@ -6,7 +6,8 @@
 import { Color, DataTexture, FrontSide, Vector3, Vector4, type ColorRepresentation, type Texture } from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
-  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, max, modelWorldMatrix, modelWorldMatrixInverse,
+  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, float, max, modelWorldMatrix, modelWorldMatrixInverse,
+  normalGeometry,
   positionGeometry, screenCoordinate, texture, uniform, vec2, vec3, vec4, vertexStage, wgslFn, Fn,
 } from 'three/tsl';
 import { sceneCopy, sceneCopyTexture } from '../render/SceneCopy.js';
@@ -92,6 +93,12 @@ export interface WaterSurfaceOptions {
    * borda vira chão molhado em vez de uma linha. 0 = desligado (o padrão). Não precisa de PostFX.
    */
   shoreFade?: number;
+  /**
+   * Espuma pela inclinação da malha (SPEC-0818), de 0 a 1. 0 = desligado (o padrão). A água que cai (cachoeira,
+   * corredeira) espuma sozinha, crescendo de ~20° a ~50° de inclinação, sem cortar a lâmina em outro nó. Não depende de
+   * `foam`. Lê a normal da geometria.
+   */
+  slopeFoam?: number;
 }
 
 /** Máximo de ondas da soma Gerstner. */
@@ -124,6 +131,10 @@ export const WATER_FLOW_DEFAULTS = { detailStrength: 0.32, flowFoam: 0.3 } as co
 const DIRECTION_SPREAD = 0.95;
 const FREQUENCY_MULTIPLIER = 1.19;
 const AMPLITUDE_MULTIPLIER = 0.82;
+/** Espuma pela inclinação (SPEC-0818): começa a ~20° e fica inteira a ~50°, em `1 − cos` do ângulo com o eixo Y. */
+const DEG = Math.PI / 180;
+export const SLOPE_FOAM_FROM = 1 - Math.cos(20 * DEG);
+export const SLOPE_FOAM_TO = 1 - Math.cos(50 * DEG);
 /** Translucidez das cristas iluminadas por trás. */
 const SSS_STRENGTH = 0.35;
 const FULL_TURN = Math.PI * 2;
@@ -258,6 +269,8 @@ function materialRows(o: WaterSurfaceOptions): Record<Exclude<WaterRow, 'sun' | 
     shape: new Vector4(DIRECTION_SPREAD, FREQUENCY_MULTIPLIER, AMPLITUDE_MULTIPLIER, o.waveSpeed ?? d.waveSpeed),
     shoreBounds: new Vector4(0, 0, 1, 1),
     screen: new Vector4(o.reflection ?? 0, o.refraction ?? 0, 0, o.shoreFade ?? 0),
+    // as bordas ficam sempre: smoothstep com bordas iguais é indefinido no WGSL (NaN × 0 ainda é NaN)
+    slope: new Vector4(o.slopeFoam ?? 0, SLOPE_FOAM_FROM, SLOPE_FOAM_TO, 0),
   };
 }
 
@@ -294,10 +307,15 @@ export function createWaterSurfaceMaterial(options: WaterSurfaceOptions = {}): W
     ? vertexStage(vec3(modelWorldMatrix.mul(vec4(localFlow.x, 0, localFlow.y, 0)).xz, localFlow.z))
     : vec3(0, 0, 0);
   const shoreAmount = options.flow ? max(mask, flow.z.mul(flow.z)) : mask;
+  // Y da normal da malha no mundo (espuma pela inclinação, SPEC-0818); sem a opção, deitada
+  const up: Node = (options.slopeFoam ?? 0) > 0
+    ? vertexStage(modelWorldMatrix.mul(vec4(normalGeometry, 0)).xyz.normalize().y)
+    : float(1);
   const shadeIn = {
     pos: worldPos, cam: cameraPosition, baseNormal: normalFold.xyz.normalize(), wave: vec2(normalFold.w, height), flow,
     shore: shoreAmount, t: shaderTime, body: rows.body, deep: rows.deep, foamRow: rows.foam, wind: rows.wind,
-    look: rows.look, sun: rows.sun, sunColor: rows.sunColor, sky: rows.sky, horizon: rows.horizon, shoreFade: rows.screen.w,
+    look: rows.look, sun: rows.sun, sunColor: rows.sunColor, sky: rows.sky, horizon: rows.horizon, slope: rows.slope, up,
+    shoreFade: rows.screen.w,
   };
   // variante de tela só com a opção (SPEC-0812): sem ela, o `waterShade` de sempre, sem cópia da cena
   const screen = (options.reflection ?? 0) > 0 || (options.refraction ?? 0) > 0;

@@ -8,7 +8,7 @@
 
 > **collectVisible**(`scene`, `camera`): [`VisibleNode`](../interfaces/VisibleNode.md)[]
 
-Defined in: src/core/PerfTrace.ts:251
+Defined in: src/core/PerfTrace.ts:252
 
 Nós de cena dentro do frustum da câmera, do mais caro (triângulos) pro menos. Travessia completa.
 

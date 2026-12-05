@@ -8,7 +8,7 @@
 
 > **buildSample**(`input`): [`PerfSample`](../interfaces/PerfSample.md)
 
-Defined in: src/core/PerfTrace.ts:299
+Defined in: src/core/PerfTrace.ts:300
 
 Monta a amostra (função pura — é o que os testes exercitam).
 

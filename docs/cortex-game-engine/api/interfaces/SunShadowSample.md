@@ -6,7 +6,7 @@
 
 # Interface: SunShadowSample
 
-Defined in: src/core/PerfTrace.ts:169
+Defined in: src/core/PerfTrace.ts:170
 
 Campo `sunShadow`: redesenhos e devoluções do passe na janela, e a última recusa.
 
@@ -16,7 +16,7 @@ Campo `sunShadow`: redesenhos e devoluções do passe na janela, e a última rec
 
 > `optional` **cascades?**: [`SunShadowCascadeSample`](SunShadowCascadeSample.md)[]
 
-Defined in: src/core/PerfTrace.ts:176
+Defined in: src/core/PerfTrace.ts:177
 
 O último desenho de cada cascata da CSM nativa, na amostra em que algum valor mudou (SPEC-0690).
 
@@ -26,7 +26,7 @@ O último desenho de cada cascata da CSM nativa, na amostra em que algum valor m
 
 > `optional` **counts?**: `string`
 
-Defined in: src/core/PerfTrace.ts:173
+Defined in: src/core/PerfTrace.ts:174
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: src/core/PerfTrace.ts:173
 
 > `optional` **csmReceivers?**: `number`
 
-Defined in: src/core/PerfTrace.ts:178
+Defined in: src/core/PerfTrace.ts:179
 
 Draws nativos que amostraram a CSM na janela (SPEC-0690); ausente com zero.
 
@@ -44,7 +44,7 @@ Draws nativos que amostraram a CSM na janela (SPEC-0690); ausente com zero.
 
 > **drawn**: `number`
 
-Defined in: src/core/PerfTrace.ts:170
+Defined in: src/core/PerfTrace.ts:171
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: src/core/PerfTrace.ts:170
 
 > **handedBack**: `number`
 
-Defined in: src/core/PerfTrace.ts:171
+Defined in: src/core/PerfTrace.ts:172
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: src/core/PerfTrace.ts:171
 
 > `optional` **offender?**: [`ShadowOffender`](ShadowOffender.md)
 
-Defined in: src/core/PerfTrace.ts:174
+Defined in: src/core/PerfTrace.ts:175
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: src/core/PerfTrace.ts:174
 
 > `optional` **pendingGeometry?**: `number`
 
-Defined in: src/core/PerfTrace.ts:180
+Defined in: src/core/PerfTrace.ts:181
 
 Geometrias de caster ainda sem buffer no registro do passe, no último quadro (ADR-0692); ausente com zero.
 
@@ -78,4 +78,4 @@ Geometrias de caster ainda sem buffer no registro do passe, no último quadro (A
 
 > `optional` **reason?**: `string`
 
-Defined in: src/core/PerfTrace.ts:172
+Defined in: src/core/PerfTrace.ts:173

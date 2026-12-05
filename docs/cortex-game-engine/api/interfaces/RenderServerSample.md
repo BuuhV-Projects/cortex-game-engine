@@ -6,7 +6,7 @@
 
 # Interface: RenderServerSample
 
-Defined in: src/core/PerfTrace.ts:194
+Defined in: src/core/PerfTrace.ts:195
 
 Campo `renderServer`: deltas da janela e os motivos de recusa mais frequentes do NativeRenderer.
 
@@ -16,7 +16,7 @@ Campo `renderServer`: deltas da janela e os motivos de recusa mais frequentes do
 
 > **fallback**: `number`
 
-Defined in: src/core/PerfTrace.ts:195
+Defined in: src/core/PerfTrace.ts:196
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: src/core/PerfTrace.ts:195
 
 > **fbEnv**: `number`
 
-Defined in: src/core/PerfTrace.ts:197
+Defined in: src/core/PerfTrace.ts:198
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: src/core/PerfTrace.ts:197
 
 > **nativeRefused**: `number`
 
-Defined in: src/core/PerfTrace.ts:198
+Defined in: src/core/PerfTrace.ts:199
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: src/core/PerfTrace.ts:198
 
 > **nativeTop**: `object`[]
 
-Defined in: src/core/PerfTrace.ts:199
+Defined in: src/core/PerfTrace.ts:200
 
 #### count
 
@@ -56,4 +56,4 @@ Defined in: src/core/PerfTrace.ts:199
 
 > **refused**: `number`
 
-Defined in: src/core/PerfTrace.ts:196
+Defined in: src/core/PerfTrace.ts:197

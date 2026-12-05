@@ -8,7 +8,7 @@
 
 > **countNodes**(`scene`): `object`
 
-Defined in: src/core/PerfTrace.ts:236
+Defined in: src/core/PerfTrace.ts:237
 
 Tamanho da árvore de cena (SPEC-0227): todos os nós e os de visibilidade efetiva.
 

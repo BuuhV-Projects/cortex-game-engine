@@ -6,7 +6,7 @@
 
 # Interface: VisibleNode
 
-Defined in: src/core/PerfTrace.ts:127
+Defined in: src/core/PerfTrace.ts:128
 
 Um nó de cena visível na amostra.
 
@@ -16,7 +16,7 @@ Um nó de cena visível na amostra.
 
 > **id**: `string`
 
-Defined in: src/core/PerfTrace.ts:129
+Defined in: src/core/PerfTrace.ts:130
 
 `node.id` da cena (o `buildScene` grava em `obj.name`).
 
@@ -26,7 +26,7 @@ Defined in: src/core/PerfTrace.ts:129
 
 > **meshes**: `number`
 
-Defined in: src/core/PerfTrace.ts:131
+Defined in: src/core/PerfTrace.ts:132
 
 Sub-malhas visíveis desse nó no frame.
 
@@ -36,6 +36,6 @@ Sub-malhas visíveis desse nó no frame.
 
 > **tris**: `number`
 
-Defined in: src/core/PerfTrace.ts:133
+Defined in: src/core/PerfTrace.ts:134
 
 Triângulos que o nó contribuiu.

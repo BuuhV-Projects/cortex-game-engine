@@ -6,7 +6,7 @@
 
 # Interface: SampleInput
 
-Defined in: src/core/PerfTrace.ts:278
+Defined in: src/core/PerfTrace.ts:279
 
 Dados do frame que a amostra precisa, já lidos pelo chamador.
 
@@ -16,7 +16,7 @@ Dados do frame que a amostra precisa, já lidos pelo chamador.
 
 > `optional` **born?**: `object`
 
-Defined in: src/core/PerfTrace.ts:286
+Defined in: src/core/PerfTrace.ts:287
 
 #### buffers
 
@@ -36,7 +36,7 @@ Defined in: src/core/PerfTrace.ts:286
 
 > **camera**: `Camera`
 
-Defined in: src/core/PerfTrace.ts:293
+Defined in: src/core/PerfTrace.ts:294
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: src/core/PerfTrace.ts:293
 
 > **cpu**: `Record`\<`string`, `number`\>
 
-Defined in: src/core/PerfTrace.ts:281
+Defined in: src/core/PerfTrace.ts:282
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: src/core/PerfTrace.ts:281
 
 > `optional` **cpuAvg?**: `Record`\<`string`, `number`\>
 
-Defined in: src/core/PerfTrace.ts:284
+Defined in: src/core/PerfTrace.ts:285
 
 Opcionais porque `buildSample` é pública e já tinha chamadores; ausentes
 viram `{}`, que é o que um trace sem a janela do profiler tem a dizer.
@@ -63,7 +63,7 @@ viram `{}`, que é o que um trace sem a janela do profiler tem a dizer.
 
 > `optional` **cpuP99?**: `Record`\<`string`, `number`\>
 
-Defined in: src/core/PerfTrace.ts:285
+Defined in: src/core/PerfTrace.ts:286
 
 ***
 
@@ -71,7 +71,7 @@ Defined in: src/core/PerfTrace.ts:285
 
 > **draws**: `number`
 
-Defined in: src/core/PerfTrace.ts:291
+Defined in: src/core/PerfTrace.ts:292
 
 ***
 
@@ -79,7 +79,7 @@ Defined in: src/core/PerfTrace.ts:291
 
 > **frameMs**: `number`
 
-Defined in: src/core/PerfTrace.ts:280
+Defined in: src/core/PerfTrace.ts:281
 
 ***
 
@@ -87,7 +87,7 @@ Defined in: src/core/PerfTrace.ts:280
 
 > `optional` **game?**: `Record`\<`string`, `number`\>
 
-Defined in: src/core/PerfTrace.ts:295
+Defined in: src/core/PerfTrace.ts:296
 
 ***
 
@@ -95,7 +95,7 @@ Defined in: src/core/PerfTrace.ts:295
 
 > `optional` **gc?**: [`GcTotals`](GcTotals.md)
 
-Defined in: src/core/PerfTrace.ts:290
+Defined in: src/core/PerfTrace.ts:291
 
 ***
 
@@ -103,7 +103,7 @@ Defined in: src/core/PerfTrace.ts:290
 
 > `optional` **nativePipelinesBorn?**: [`PipelineBirth`](PipelineBirth.md)[]
 
-Defined in: src/core/PerfTrace.ts:288
+Defined in: src/core/PerfTrace.ts:289
 
 ***
 
@@ -111,7 +111,7 @@ Defined in: src/core/PerfTrace.ts:288
 
 > `optional` **pipelineLookups?**: `number`
 
-Defined in: src/core/PerfTrace.ts:289
+Defined in: src/core/PerfTrace.ts:290
 
 ***
 
@@ -119,7 +119,7 @@ Defined in: src/core/PerfTrace.ts:289
 
 > `optional` **pipelinesBorn?**: [`PipelineBirth`](PipelineBirth.md)[]
 
-Defined in: src/core/PerfTrace.ts:287
+Defined in: src/core/PerfTrace.ts:288
 
 ***
 
@@ -127,7 +127,7 @@ Defined in: src/core/PerfTrace.ts:287
 
 > **timeMs**: `number`
 
-Defined in: src/core/PerfTrace.ts:279
+Defined in: src/core/PerfTrace.ts:280
 
 ***
 
@@ -135,7 +135,7 @@ Defined in: src/core/PerfTrace.ts:279
 
 > **tris**: `number`
 
-Defined in: src/core/PerfTrace.ts:292
+Defined in: src/core/PerfTrace.ts:293
 
 ***
 
@@ -143,4 +143,4 @@ Defined in: src/core/PerfTrace.ts:292
 
 > **visible**: [`VisibleNode`](VisibleNode.md)[]
 
-Defined in: src/core/PerfTrace.ts:294
+Defined in: src/core/PerfTrace.ts:295

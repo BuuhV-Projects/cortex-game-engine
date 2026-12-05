@@ -8,7 +8,7 @@
 
 > **censusBySceneNode**(`scene`, `limit`): \[`string`, `number`\][]
 
-Defined in: src/core/PerfTrace.ts:246
+Defined in: src/core/PerfTrace.ts:247
 
 Censo por nó de cena: quantos `Object3D` cada nó do `level.json` carrega, os `limit` maiores.
 

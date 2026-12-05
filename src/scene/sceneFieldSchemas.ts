@@ -198,6 +198,7 @@ export const materialSchema = z
       detailStrength: z.number().min(0).optional(),
       roughness: z.number().min(0).max(1).optional(),
       flowFoam: z.number().min(0).max(1).optional(),
+      slopeFoam: z.number().min(0).max(1).optional(),
       // Reflexo da cena e refração do fundo (SPEC-0812): 0 = desligado, o padrão.
       reflection: z.number().min(0).max(1).optional(),
       refraction: z.number().min(0).optional(),

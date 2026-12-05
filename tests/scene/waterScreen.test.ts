@@ -5,9 +5,11 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { Mesh, PlaneGeometry, type Material } from 'three';
-import { WATER_SHADE_WGSL } from '../../src/render/native/models/waterSurfaceWgsl.js';
+import { WATER_ROWS, WATER_SHADE_WGSL } from '../../src/render/native/models/waterSurfaceWgsl.js';
 import { waterShadeScreenWgsl, waterScreenWgsl } from '../../src/render/native/models/waterScreenWgsl.js';
 import { parseSceneDefinition } from '../../src/scene/SceneDefinition.js';
+
+const SCREEN_ROW = WATER_ROWS.indexOf('screen');
 
 /** Módulos frescos: o pedido de cópia é de processo (vira `true` e não volta). */
 async function fresh() {
@@ -44,7 +46,7 @@ describe('água sem a opção: a de antes (SPEC-0812)', () => {
     expect(code).not.toContain('waterShadeScreen');
     expect(code).toContain('waterShade(in.world, cam');
     // a margem vale também sem a variante de tela (sem PostFX)
-    expect(code).toContain('params.horizon, params.screen.w)');
+    expect(code).toContain('params.horizon, params.slope, up, params.screen.w)');
   });
 });
 
@@ -69,7 +71,8 @@ describe('água com reflexo e refração (SPEC-0812)', () => {
     sceneCopy.depthValid.value = 1;
     const out = new Float32Array(waterSurfaceModel.paramFloats);
     waterSurfaceModel.writeParams(material, out);
-    const at = (out.length / 4 - 1) * 4;
+    // a linha `screen` pela posição na tabela (a `slope`, SPEC-0818, vem depois dela)
+    const at = SCREEN_ROW * 4;
     expect([...out.slice(at, at + 4)].map((v) => Number(v.toFixed(3)))).toEqual([0, 0.05, 1, 0.15]);
   });
 
