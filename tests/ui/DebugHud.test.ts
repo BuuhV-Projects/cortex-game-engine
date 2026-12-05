@@ -42,7 +42,7 @@ describe('DebugHud', () => {
   it('acumula uma janela de ~500ms e publica FPS + pior frame', () => {
     const { ui, labels } = fakeUi();
     const hud = new DebugHud(ui);
-    expect(labels).toHaveLength(6); // fps, cpu, mem, gpu, prof, napi
+    expect(labels).toHaveLength(7); // fps, cpu, mem, gpu, prof, napi + coordenadas (SPEC-0816)
     for (let i = 0; i < 29; i++) hud.frame(16.7);
     expect(labels[0]!.text).toBe('…'); // janela ainda aberta (484 ms)
     hud.frame(33.4); // fecha a janela com um frame pior
@@ -128,10 +128,10 @@ describe('DebugHud sobrevive à troca de fase (Game.reset → ui.clear)', () => 
   it('ui.clear() ORFANA os widgets do HUD; recriar o HUD os restaura', () => {
     const { ui, onScreen } = recordingLayer();
 
-    // Fase 1: HUD montado → painel + 6 labels na UI.
+    // Fase 1: HUD montado → painel + 6 labels, mais o painel e o rótulo das coordenadas (SPEC-0816).
     new DebugHud(ui);
     ui.update(0);
-    expect(onScreen()).toBe(7);
+    expect(onScreen()).toBe(9);
 
     // game.reset() limpa a UI (widgets do HUD junto): a tela fica vazia. Sem
     // recriar, o objeto DebugHud sobrevive segurando widgets órfãos e o HUD
@@ -142,6 +142,6 @@ describe('DebugHud sobrevive à troca de fase (Game.reset → ui.clear)', () => 
     // Correção do reset: recriar o HUD reancorra os widgets na mesma camada.
     new DebugHud(ui);
     ui.update(0);
-    expect(onScreen()).toBe(7);
+    expect(onScreen()).toBe(9);
   });
 });
