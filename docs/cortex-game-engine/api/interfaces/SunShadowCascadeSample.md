@@ -6,7 +6,7 @@
 
 # Interface: SunShadowCascadeSample
 
-Defined in: src/core/PerfTrace.ts:184
+Defined in: src/core/PerfTrace.ts:185
 
 Uma cascata em `sunShadow.cascades`: `status` é `ok`, `cleared-empty`, `not-ready`, `skipped`, `refused:<motivo>`.
 
@@ -16,7 +16,7 @@ Uma cascata em `sunShadow.cascades`: `status` é `ok`, `cleared-empty`, `not-rea
 
 > **drawn**: `number`
 
-Defined in: src/core/PerfTrace.ts:186
+Defined in: src/core/PerfTrace.ts:187
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: src/core/PerfTrace.ts:186
 
 > **excluded**: `number`
 
-Defined in: src/core/PerfTrace.ts:188
+Defined in: src/core/PerfTrace.ts:189
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: src/core/PerfTrace.ts:188
 
 > **ms**: `number`
 
-Defined in: src/core/PerfTrace.ts:190
+Defined in: src/core/PerfTrace.ts:191
 
 ms da chamada `drawShadowPass` desta cascata (0 quando recusou antes da chamada).
 
@@ -42,7 +42,7 @@ ms da chamada `drawShadowPass` desta cascata (0 quando recusou antes da chamada)
 
 > **skipped**: `number`
 
-Defined in: src/core/PerfTrace.ts:187
+Defined in: src/core/PerfTrace.ts:188
 
 ***
 
@@ -50,4 +50,4 @@ Defined in: src/core/PerfTrace.ts:187
 
 > **status**: `string`
 
-Defined in: src/core/PerfTrace.ts:185
+Defined in: src/core/PerfTrace.ts:186

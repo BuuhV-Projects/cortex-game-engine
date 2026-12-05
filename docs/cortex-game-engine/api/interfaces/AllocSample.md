@@ -6,7 +6,7 @@
 
 # Interface: AllocSample
 
-Defined in: src/core/PerfTrace.ts:209
+Defined in: src/core/PerfTrace.ts:210
 
 Campo `alloc`: KB da janela e por sistema do ECS.
 
@@ -16,7 +16,7 @@ Campo `alloc`: KB da janela e por sistema do ECS.
 
 > `optional` **sysKB?**: `Record`\<`string`, `number`\>
 
-Defined in: src/core/PerfTrace.ts:211
+Defined in: src/core/PerfTrace.ts:212
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: src/core/PerfTrace.ts:211
 
 > `optional` **windowKB?**: `number`
 
-Defined in: src/core/PerfTrace.ts:210
+Defined in: src/core/PerfTrace.ts:211

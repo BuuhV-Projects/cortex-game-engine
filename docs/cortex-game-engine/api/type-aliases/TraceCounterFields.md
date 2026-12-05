@@ -8,6 +8,6 @@
 
 > **TraceCounterFields** = `Pick`\<[`PerfSample`](../interfaces/PerfSample.md), `"sunShadow"` \| `"renderServer"` \| `"uiUploads"` \| `"alloc"`\>
 
-Defined in: src/core/PerfTrace.ts:215
+Defined in: src/core/PerfTrace.ts:216
 
 Os campos de diagnóstico da SPEC-0688, como os contadores os entregam.

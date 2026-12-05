@@ -6,7 +6,7 @@
 
 # Class: PerfTrace
 
-Defined in: src/core/PerfTrace.ts:341
+Defined in: src/core/PerfTrace.ts:342
 
 Amostrador do trace. O [Game](Game.md) chama [tick](#tick) a cada frame; ele só
 faz trabalho quando (a) o host registrou a ponte e (b) passou o intervalo.
@@ -17,7 +17,7 @@ faz trabalho quando (a) o host registrou a ponte e (b) passou o intervalo.
 
 > **new PerfTrace**(): `PerfTrace`
 
-Defined in: src/core/PerfTrace.ts:358
+Defined in: src/core/PerfTrace.ts:359
 
 #### Returns
 
@@ -31,7 +31,7 @@ Defined in: src/core/PerfTrace.ts:358
 
 > **get** **enabled**(): `boolean`
 
-Defined in: src/core/PerfTrace.ts:363
+Defined in: src/core/PerfTrace.ts:364
 
 `true` quando o host aceita trace (métricas ativas no export nativo).
 
@@ -45,7 +45,7 @@ Defined in: src/core/PerfTrace.ts:363
 
 > **pipelineCounters**(): \{ `born`: `number`; `lookups`: `number`; \} \| `null`
 
-Defined in: src/core/PerfTrace.ts:380
+Defined in: src/core/PerfTrace.ts:381
 
 Consultas e nascimentos acumulados, ou `null` se a lista não está ligada.
 
@@ -59,7 +59,7 @@ Consultas e nascimentos acumulados, ou `null` se a lista não está ligada.
 
 > **recordEvent**(`name`, `data`): `void`
 
-Defined in: src/core/PerfTrace.ts:388
+Defined in: src/core/PerfTrace.ts:389
 
 Grava um evento avulso no trace, fora do ritmo das amostras — para o que
 acontece uma vez, como o aquecimento (SPEC-0261). No-op sem a ponte.
@@ -84,7 +84,7 @@ acontece uma vez, como o aquecimento (SPEC-0261). No-op sem a ponte.
 
 > **tick**(`deltaMs`, `scene`, `camera`, `profiler`, `info`, `phases?`, `systemProfile?`): `void`
 
-Defined in: src/core/PerfTrace.ts:403
+Defined in: src/core/PerfTrace.ts:404
 
 Avança o relógio e, no intervalo, grava uma amostra.
 
@@ -140,7 +140,7 @@ Sonda de fases do render (SPEC-0227); inerte se desligada.
 
 > **watchPipelines**(`backend`, `mainCamera`): `void`
 
-Defined in: src/core/PerfTrace.ts:374
+Defined in: src/core/PerfTrace.ts:375
 
 Passa a registrar QUAIS pipelines nascem (SPEC-0261). No-op sem a ponte do
 host, e idempotente — pode ser chamado todo frame.

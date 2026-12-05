@@ -6,7 +6,7 @@
 
 # Interface: UiUploadsSample
 
-Defined in: src/core/PerfTrace.ts:203
+Defined in: src/core/PerfTrace.ts:204
 
 Campo `uiUploads`: total e os widgets que mais reenviaram (`label#id`, `canvas#id`, `image#id`).
 
@@ -16,7 +16,7 @@ Campo `uiUploads`: total e os widgets que mais reenviaram (`label#id`, `canvas#i
 
 > **top**: `object`[]
 
-Defined in: src/core/PerfTrace.ts:205
+Defined in: src/core/PerfTrace.ts:206
 
 #### count
 
@@ -36,4 +36,4 @@ Defined in: src/core/PerfTrace.ts:205
 
 > **total**: `number`
 
-Defined in: src/core/PerfTrace.ts:204
+Defined in: src/core/PerfTrace.ts:205

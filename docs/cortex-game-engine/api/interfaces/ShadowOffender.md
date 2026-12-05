@@ -6,7 +6,7 @@
 
 # Interface: ShadowOffender
 
-Defined in: src/core/PerfTrace.ts:162
+Defined in: src/core/PerfTrace.ts:163
 
 Objeto que barrou a sombra do sol: nome do three, `Object3D.id` e o nó de cena que o contém.
 
@@ -16,7 +16,7 @@ Objeto que barrou a sombra do sol: nome do three, `Object3D.id` e o nó de cena 
 
 > **id**: `number`
 
-Defined in: src/core/PerfTrace.ts:164
+Defined in: src/core/PerfTrace.ts:165
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: src/core/PerfTrace.ts:164
 
 > **name**: `string`
 
-Defined in: src/core/PerfTrace.ts:163
+Defined in: src/core/PerfTrace.ts:164
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: src/core/PerfTrace.ts:163
 
 > **node**: `string`
 
-Defined in: src/core/PerfTrace.ts:165
+Defined in: src/core/PerfTrace.ts:166

@@ -48,6 +48,14 @@ function hasFlow(object: Object3D): boolean {
   return (object as Mesh).geometry?.getAttribute?.(WATER_FLOW_ATTRIBUTE) !== undefined;
 }
 
+/** Espuma pela inclinação (SPEC-0818): só com a opção ligada e a malha com normal. */
+function hasSlope(object: Object3D, material: Material): boolean {
+  return (sources.get(material)?.rows.slope.value.x ?? 0) > 0 && (object as Mesh).geometry?.getAttribute?.('normal') !== undefined;
+}
+
+/** A normal da malha no mundo, para a espuma pela inclinação (quanto inclina e para onde a face desce). */
+const GEO_NORMAL_WGSL = 'out.geoN = normalize(nativeNormalMatrix(vin) * nativeLocalNormal(vin));';
+
 /** A direção do traçado é do espaço local da malha; o vértice a leva ao mundo (nó do rio com rotação). */
 const FLOW_TO_WORLD_WGSL =
   'out.flow = vec3<f32>((nativeModel(vin) * vec4<f32>(vin.waterFlow.x, 0.0, vin.waterFlow.y, 0.0)).xz, vin.waterFlow.z);';
@@ -64,7 +72,7 @@ ${waterScreenWgsl('texture_depth_2d')}
 
 /** A chamada do sombreamento: o `waterShade` de sempre ou, com `screen`, o que lê a cópia da cena. */
 const SHADE_ARGS =
-  'params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon, params.screen.w';
+  'params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon, params.slope, geoN, params.screen.w';
 const SHADE_CALL = `waterShade(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
     ${SHADE_ARGS})`;
 const SHADE_SCREEN_CALL = `waterShadeScreen(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
@@ -75,6 +83,7 @@ function waterModuleWgsl(variant: readonly string[]): string {
   const flow = variant.includes('flow');
   const fog = variant.includes('fog');
   const screen = variant.includes('screen');
+  const slope = variant.includes('slope');
   const rows = WATER_ROWS.map((r) => `  ${r} : vec4<f32>,`).join('\n');
   return `
 struct Params {
@@ -93,6 +102,7 @@ struct VOut {
   @location(2) wave : vec2<f32>,
   @location(3) positionViewZ : f32,
   ${flow ? '@location(4) flow : vec3<f32>,' : ''}
+  ${slope ? '@location(5) geoN : vec3<f32>,' : ''}
 };
 
 @vertex
@@ -109,6 +119,7 @@ fn vs(vin : VIn) -> VOut {
   out.wave = vec2<f32>(nf.w, disp.y);
   out.positionViewZ = viewPos.z;
   ${flow ? FLOW_TO_WORLD_WGSL : ''}
+  ${slope ? GEO_NORMAL_WGSL : ''}
   return out;
 }
 
@@ -118,6 +129,7 @@ fn fs(in : VOut) -> @location(0) vec4<f32> {
   let shoreUv = (in.world.xz - b.xy) / b.zw;
   let mask = textureSample(shoreTexture, shoreSampler, shoreUv).x;
   ${flow ? 'let flow = in.flow;\n  let shore = max(mask, flow.z * flow.z);' : 'let flow = vec3<f32>(0.0, 0.0, 0.0);\n  let shore = mask;'}
+  let geoN = ${slope ? 'normalize(in.geoN)' : 'vec3<f32>(0.0, 1.0, 0.0)'};
   let invView = transpose(mat3x3<f32>(view.view[0].xyz, view.view[1].xyz, view.view[2].xyz));
   let cam = -(invView * view.view[3].xyz);
   var color = ${screen ? SHADE_SCREEN_CALL : SHADE_CALL};
@@ -138,6 +150,7 @@ export const waterSurfaceModel: NativeModelDef = {
     for (const f of c.features) if (!ACCEPTED.has(f)) return null;
     const out = ['fog', 'alpha'].filter((f) => c.features.includes(f));
     if (hasFlow(object)) out.push('flow');
+    if (hasSlope(object, material)) out.push('slope');
     if (sources.get(material)?.screen) out.push('screen');
     return out;
   },
@@ -145,7 +158,11 @@ export const waterSurfaceModel: NativeModelDef = {
   sceneCopy: (variant) => variant.includes('screen'),
 
   attributes(variant) {
-    return variant.includes('flow') ? ['position', WATER_FLOW_ATTRIBUTE] : ['position'];
+    return [
+      'position',
+      ...(variant.includes('slope') ? ['normal'] : []),
+      ...(variant.includes('flow') ? [WATER_FLOW_ATTRIBUTE] : []),
+    ];
   },
 
   wgsl: waterModuleWgsl,

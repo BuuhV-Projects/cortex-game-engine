@@ -6,7 +6,7 @@
 
 # Class: SceneWalk
 
-Defined in: src/core/PerfTrace.ts:221
+Defined in: src/core/PerfTrace.ts:222
 
 **Censo da cena em rodízio** (SPEC-0334): anda `budget` nós por chamada e, ao fechar a volta, publica em
 [SceneWalk.result](#result) o tamanho da árvore, as matrizes paradas e os nós no frustum.
@@ -29,7 +29,7 @@ Defined in: src/core/PerfTrace.ts:221
 
 > **get** **result**(): [`SceneWalkResult`](../interfaces/SceneWalkResult.md) \| `null`
 
-Defined in: src/core/PerfTrace.ts:225
+Defined in: src/core/PerfTrace.ts:226
 
 Última volta completa, ou `null` antes da primeira.
 
@@ -43,7 +43,7 @@ Defined in: src/core/PerfTrace.ts:225
 
 > **step**(`scene`, `camera`, `budget`): `void`
 
-Defined in: src/core/PerfTrace.ts:230
+Defined in: src/core/PerfTrace.ts:231
 
 Avança a volta em até `budget` nós. A câmera precisa estar com `matrixWorldInverse` em dia.
 

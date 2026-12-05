@@ -74,7 +74,7 @@ Defined in: src/scene/waterMaterialConfig.ts:30
 
 > `optional` **flow?**: [`FlowPoint`](../type-aliases/FlowPoint.md)[]
 
-Defined in: src/scene/waterMaterialConfig.ts:41
+Defined in: src/scene/waterMaterialConfig.ts:43
 
 Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz.
 
@@ -151,6 +151,16 @@ Defined in: src/scene/waterMaterialConfig.ts:31
 Defined in: src/scene/waterMaterialConfig.ts:39
 
 Transição da margem: espessura (m) em que a superfície nasce (SPEC-0812 §Margem); 0 = desligado.
+
+***
+
+### slopeFoam?
+
+> `optional` **slopeFoam?**: `number`
+
+Defined in: src/scene/waterMaterialConfig.ts:41
+
+Espuma pela inclinação da malha (0–1, SPEC-0818); 0 = desligado.
 
 ***
 

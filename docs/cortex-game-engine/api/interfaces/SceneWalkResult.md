@@ -6,7 +6,7 @@
 
 # Interface: SceneWalkResult
 
-Defined in: src/core/PerfTrace.ts:137
+Defined in: src/core/PerfTrace.ts:138
 
 Resultado de uma volta completa do [SceneWalk](../classes/SceneWalk.md).
 
@@ -16,7 +16,7 @@ Resultado de uma volta completa do [SceneWalk](../classes/SceneWalk.md).
 
 > **frames**: `number`
 
-Defined in: src/core/PerfTrace.ts:147
+Defined in: src/core/PerfTrace.ts:148
 
 Quadros que a volta levou — a idade máxima do dado.
 
@@ -26,7 +26,7 @@ Quadros que a volta levou — a idade máxima do dado.
 
 > **total**: `number`
 
-Defined in: src/core/PerfTrace.ts:139
+Defined in: src/core/PerfTrace.ts:140
 
 Nós da árvore (inclusive os invisíveis — o `updateMatrixWorld` desce neles).
 
@@ -36,7 +36,7 @@ Nós da árvore (inclusive os invisíveis — o `updateMatrixWorld` desce neles)
 
 > **unchanged**: `number`
 
-Defined in: src/core/PerfTrace.ts:143
+Defined in: src/core/PerfTrace.ts:144
 
 Nós com a matriz local igual à da volta anterior.
 
@@ -46,7 +46,7 @@ Nós com a matriz local igual à da volta anterior.
 
 > **visible**: `number`
 
-Defined in: src/core/PerfTrace.ts:141
+Defined in: src/core/PerfTrace.ts:142
 
 Nós com visibilidade efetiva (o `visible` do three é herdado).
 
@@ -56,6 +56,6 @@ Nós com visibilidade efetiva (o `visible` do three é herdado).
 
 > **visibleNodes**: [`VisibleNode`](VisibleNode.md)[]
 
-Defined in: src/core/PerfTrace.ts:145
+Defined in: src/core/PerfTrace.ts:146
 
 Nós de cena no frustum, do mais caro (triângulos) pro menos.

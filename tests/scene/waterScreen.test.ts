@@ -5,9 +5,11 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { Mesh, PlaneGeometry, type Material } from 'three';
-import { WATER_SHADE_WGSL } from '../../src/render/native/models/waterSurfaceWgsl.js';
+import { WATER_ROWS, WATER_SHADE_WGSL } from '../../src/render/native/models/waterSurfaceWgsl.js';
 import { waterShadeScreenWgsl, waterScreenWgsl } from '../../src/render/native/models/waterScreenWgsl.js';
 import { parseSceneDefinition } from '../../src/scene/SceneDefinition.js';
+
+const SCREEN_ROW = WATER_ROWS.indexOf('screen');
 
 /** Módulos frescos: o pedido de cópia é de processo (vira `true` e não volta). */
 async function fresh() {
@@ -28,7 +30,8 @@ describe('água sem a opção: a de antes (SPEC-0812)', () => {
     expect(WATER_SHADE_WGSL).toContain('let edge = select(1.0, smoothstep(0.0, shoreFade, thickness), shoreFade > 0.0);');
     expect(WATER_SHADE_WGSL.match(/\* edge;/g)).toHaveLength(3);
     expect(WATER_SHADE_WGSL).toContain('0.0, 1.0), 5.0)) * edge;');
-    expect(WATER_SHADE_WGSL).not.toMatch(/foam[^\n]*\* edge/);
+    // o `edge` da margem (shoreFade) fica fora da espuma; o `edgeFade` da água que cai (SPEC-0818) é outro fator
+    expect(WATER_SHADE_WGSL).not.toMatch(/foam[^\n]*\* edge(?!Fade)/);
   });
 
   it('o material padrão não pede a cópia e o módulo nativo não lê a cena', async () => {
@@ -44,7 +47,7 @@ describe('água sem a opção: a de antes (SPEC-0812)', () => {
     expect(code).not.toContain('waterShadeScreen');
     expect(code).toContain('waterShade(in.world, cam');
     // a margem vale também sem a variante de tela (sem PostFX)
-    expect(code).toContain('params.horizon, params.screen.w)');
+    expect(code).toContain('params.horizon, params.slope, geoN, params.screen.w)');
   });
 });
 
@@ -69,7 +72,8 @@ describe('água com reflexo e refração (SPEC-0812)', () => {
     sceneCopy.depthValid.value = 1;
     const out = new Float32Array(waterSurfaceModel.paramFloats);
     waterSurfaceModel.writeParams(material, out);
-    const at = (out.length / 4 - 1) * 4;
+    // a linha `screen` pela posição na tabela (a `slope`, SPEC-0818, vem depois dela)
+    const at = SCREEN_ROW * 4;
     expect([...out.slice(at, at + 4)].map((v) => Number(v.toFixed(3)))).toEqual([0, 0.05, 1, 0.15]);
   });
 

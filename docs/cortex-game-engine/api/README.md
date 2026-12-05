@@ -477,6 +477,8 @@
 - [shaderTime](variables/shaderTime.md)
 - [SHADOW\_AUTHORED\_KEY](variables/SHADOW_AUTHORED_KEY.md)
 - [SHAPES](variables/SHAPES.md)
+- [SLOPE\_FOAM\_FROM](variables/SLOPE_FOAM_FROM.md)
+- [SLOPE\_FOAM\_TO](variables/SLOPE_FOAM_TO.md)
 - [Steam](variables/Steam.md)
 - [SteamCloud](variables/SteamCloud.md)
 - [SUNRISE\_HOUR](variables/SUNRISE_HOUR.md)

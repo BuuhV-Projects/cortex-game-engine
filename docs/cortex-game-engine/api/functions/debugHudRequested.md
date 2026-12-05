@@ -8,7 +8,7 @@
 
 > **debugHudRequested**(): `boolean`
 
-Defined in: src/ui/DebugHud.ts:61
+Defined in: src/ui/DebugHud.ts:63
 
 O modo debug foi pedido? `true` quando o export foi feito com `--debug`
 (o bundle define `globalThis.__cortexDebugHud`) ou a página/host roda com

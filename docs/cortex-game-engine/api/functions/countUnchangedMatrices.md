@@ -8,7 +8,7 @@
 
 > **countUnchangedMatrices**(`scene`, `previous`): `number`
 
-Defined in: src/core/PerfTrace.ts:241
+Defined in: src/core/PerfTrace.ts:242
 
 Quantos nós tiveram a matriz local inalterada desde a chamada anterior com o mesmo `previous`.
 

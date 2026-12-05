@@ -6,7 +6,7 @@
 
 # Class: DebugHud
 
-Defined in: src/ui/DebugHud.ts:104
+Defined in: src/ui/DebugHud.ts:106
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: src/ui/DebugHud.ts:104
 
 > **new DebugHud**(`ui`, `rendererInfo?`, `profiler?`): `DebugHud`
 
-Defined in: src/ui/DebugHud.ts:121
+Defined in: src/ui/DebugHud.ts:125
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Profiler por-subsistema opcional (breakdown por seção).
 
 > **get** **visible**(): `boolean`
 
-Defined in: src/ui/DebugHud.ts:146
+Defined in: src/ui/DebugHud.ts:151
 
 Visível? O toggle do Studio (menu View) liga/desliga em runtime.
 
@@ -62,7 +62,7 @@ Visível? O toggle do Studio (menu View) liga/desliga em runtime.
 
 > **frame**(`deltaMs`): `void`
 
-Defined in: src/ui/DebugHud.ts:161
+Defined in: src/ui/DebugHud.ts:167
 
 Alimente 1×/frame com o delta em ms (o [Game](Game.md) faz isso).
 
@@ -82,7 +82,7 @@ Alimente 1×/frame com o delta em ms (o [Game](Game.md) faz isso).
 
 > **setVisible**(`visible`): `void`
 
-Defined in: src/ui/DebugHud.ts:151
+Defined in: src/ui/DebugHud.ts:156
 
 Mostra/esconde o HUD (some da tela e para de medir/rasterizar).
 
