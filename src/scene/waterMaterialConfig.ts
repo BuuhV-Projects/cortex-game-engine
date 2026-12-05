@@ -58,12 +58,15 @@ export function buildWaterMaterial(config: WaterMaterialConfig): Material {
 
 /** `userData` da geometria da água com a normal de antes da suavização (`slopeFoam`). */
 const ORIGINAL_NORMAL = 'cortexWaterOriginalNormal';
+/** Marca de que a geometria não tinha normal (a suavização criou uma; a volta a apaga). */
+const NO_NORMAL = 'none';
 
 /** Devolve a normal de antes da suavização (`slopeFoam`), se ela foi trocada. */
 function restoreOriginalNormal(geometry: Mesh['geometry']): void {
   const original = geometry.userData[ORIGINAL_NORMAL];
   if (!original) return;
-  geometry.setAttribute('normal', original);
+  if (original === NO_NORMAL) geometry.deleteAttribute('normal');
+  else geometry.setAttribute('normal', original);
   delete geometry.userData[ORIGINAL_NORMAL];
 }
 
@@ -111,8 +114,7 @@ export function prepareWaterMesh(mesh: Mesh, config: WaterMaterialConfig): void 
   const geometry = mesh.geometry;
   // a normal original volta se a opção for desligada depois (a suavizada sobrescreveria a do `.glb`)
   if (smooth) {
-    const original = geometry.getAttribute('normal');
-    if (original && !geometry.userData[ORIGINAL_NORMAL]) geometry.userData[ORIGINAL_NORMAL] = original;
+    if (!geometry.userData[ORIGINAL_NORMAL]) geometry.userData[ORIGINAL_NORMAL] = geometry.getAttribute('normal') ?? NO_NORMAL;
     smoothWaterNormals(geometry);
   } else {
     restoreOriginalNormal(geometry);

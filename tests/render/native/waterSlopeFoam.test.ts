@@ -126,4 +126,14 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
     releaseWaterMesh(mesh);
     expect([...(mesh.geometry.getAttribute('normal').array as Float32Array)]).toEqual(original);
   });
+
+  it('geometria sem normal: a suavização cria uma e desligar a opção a apaga', () => {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 0, 0, 1, 1, 0, 0]), 3));
+    const mesh = new Mesh(geometry);
+    prepareWaterMesh(mesh, { type: 'realisticWater', slopeFoam: 0.5 });
+    expect(mesh.geometry.getAttribute('normal')).toBeDefined();
+    prepareWaterMesh(mesh, { type: 'realisticWater' });
+    expect(mesh.geometry.getAttribute('normal')).toBeUndefined();
+  });
 });
