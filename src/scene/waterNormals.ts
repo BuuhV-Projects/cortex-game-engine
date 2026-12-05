@@ -6,12 +6,13 @@
  */
 import { BufferAttribute, Vector3, type BufferGeometry } from 'three';
 
-/** Casas decimais da posição na chave: vértices repetidos por face caem na mesma chave. */
-const KEY_DECIMALS = 4;
+/** Posição na chave em décimos de milímetro: vértices repetidos por face caem na mesma chave. */
+const KEY_SCALE = 1e4;
 /** Soma de normais abaixo disto (ao quadrado) conta como zero. */
 const MIN_LENGTH_SQ = 1e-12;
+/** Inteiro arredondado: `String(-0)` é "0", então −0,00001 e 0 caem na mesma chave (com `toFixed`, "-0.0000"). */
 const key = (x: number, y: number, z: number): string =>
-  `${x.toFixed(KEY_DECIMALS)},${y.toFixed(KEY_DECIMALS)},${z.toFixed(KEY_DECIMALS)}`;
+  `${Math.round(x * KEY_SCALE)},${Math.round(y * KEY_SCALE)},${Math.round(z * KEY_SCALE)}`;
 
 /**
  * Troca o atributo `normal` pela normal suavizada por posição (espaço local da geometria).

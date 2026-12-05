@@ -75,6 +75,8 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
     // quadrado não plano, como a cachoeira com a borda afundando: triângulos (0,2,1) e (2,3,1), de frente para cima
     const q = [[0, 0, 0], [1, 0, 0], [0, -1, 1], [1, -1.5, 1]];
     const tri = [0, 2, 1, 2, 3, 1].flatMap((i) => q[i]!);
+    // o mesmo vértice com um −0,00001 de arredondamento no 2º triângulo ainda é o mesmo ponto
+    tri[16] = -0.00001;
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(tri), 3));
     geometry.computeVertexNormals();
