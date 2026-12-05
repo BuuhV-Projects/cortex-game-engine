@@ -4,6 +4,7 @@ import type { RenderPhaseProbe } from './RenderPhaseProbe.js';
 import { PipelineBirthLog, drainNativePipelineBirths, type PipelineBirth } from './PipelineBirthLog.js';
 import { activeSceneMirror } from './NativeSceneMirror.js';
 import { readHeapStats, type HeapStats } from './heapStats.js';
+import { noteFrameCamera } from './debugCamera.js';
 // Módulos internos (SPEC-0688): só nos corpos, nunca em assinatura pública — o PerfTrace.d.ts não os importa.
 import * as census from './perfTrace/sceneCensus.js';
 import { readGcTotals } from './perfTrace/hostStats.js';
@@ -409,6 +410,7 @@ export class PerfTrace {
     phases?: RenderPhaseProbe | null,
     systemProfile?: Map<string, number> | null,
   ): void {
+    noteFrameCamera(camera); // as coordenadas do HUD de métricas leem daqui (SPEC-0816)
     if (!this._bridge) return;
     this._elapsedMs += deltaMs;
     this._sinceSampleMs += deltaMs;
