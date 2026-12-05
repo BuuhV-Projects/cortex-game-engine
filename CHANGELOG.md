@@ -1,3 +1,22 @@
+# [1.27.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.26.0...v1.27.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* **agua:** chave de posição da normal suavizada sem o -0 do toFixed (SPEC-0818) ([3139382](https://github.com/BuuhV-Projects/cortex-game-engine/commit/313938284d6d9e706265956dd619473c49824ca6))
+* **agua:** espuma da água que cai some na borda da lâmina, como a própria água (SPEC-0818) ([352a99e](https://github.com/BuuhV-Projects/cortex-game-engine/commit/352a99ee70dcdbba928b7e98edcbb01f93c1e10d))
+* **agua:** espuma da queda é a mesma da água, sem diagonal nem faixas (slopeFoam) ([0d9a642](https://github.com/BuuhV-Projects/cortex-game-engine/commit/0d9a64292e797173c0b068af37e9edef3ab08f85))
+* **agua:** espuma da queda nunca encosta onde a água acaba; normal original volta e normal no mundo pela matriz de normal ([1f5dab3](https://github.com/BuuhV-Projects/cortex-game-engine/commit/1f5dab34f458f3e113d965282759e11e4a4644ba))
+* **agua:** geometria sem normal volta sem normal ao desligar o slopeFoam (SPEC-0818) ([3a3b46a](https://github.com/BuuhV-Projects/cortex-game-engine/commit/3a3b46a037f5a4f05f3f651535ca7deac7f657f1))
+* **agua:** malha que deixa de ser água volta à normal original (SPEC-0818) ([f857d42](https://github.com/BuuhV-Projects/cortex-game-engine/commit/f857d42f2d1da134f72be8584c873e14d243c89a))
+* **agua:** normal suavizada deitada quando as faces se anulam, sem NaN no shader (SPEC-0818) ([96f114e](https://github.com/BuuhV-Projects/cortex-game-engine/commit/96f114e2cc84ce3c594c8cb2a438e392ea075cec))
+
+
+### Features
+
+* **agua:** espuma da água que cai em fios que descem pela face (slopeFoam) ([8f3c4aa](https://github.com/BuuhV-Projects/cortex-game-engine/commit/8f3c4aa744ac973985f2f199df4309492513511e))
+* **agua:** espuma pela inclinação da malha (slopeFoam, opt-in) ([4bfaad8](https://github.com/BuuhV-Projects/cortex-game-engine/commit/4bfaad8cb75e5a06bcd0f1d72bd12c86868dd4ff))
+
 # [1.26.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.25.0...v1.26.0) (2026-12-05)
 
 
