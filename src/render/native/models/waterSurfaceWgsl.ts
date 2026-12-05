@@ -126,16 +126,20 @@ export const WATER_DETAIL_PAIR_WGSL = /* wgsl */ `fn waterDetailPair(p: vec2<f32
 }`;
 
 /**
- * Textura da espuma da água que cai (SPEC-0818): ruído esticado na vertical, no plano da face (`p` = (através da face,
- * altura)), rolando para baixo com o tempo. Três camadas em escalas e velocidades diferentes, para os fios não descerem
- * em bloco nem em zebra.
- * Mesma faixa da textura de espuma do `waterDetail` (±1).
+ * Textura da espuma da água que cai (SPEC-0818): a MESMA espuma da água (as 3 oitavas do `waterDetail`, na escala do
+ * detalhe), amostrada no plano da face (`p` = (horizontal da face, altura)) em vez do plano XZ, que numa face em pé quase
+ * não muda e esticava a espuma; rola para baixo com o tempo. Mesma faixa da textura do `waterDetail`.
  */
-export const WATER_FALL_FOAM_WGSL = /* wgsl */ `fn waterFallFoam(p: vec2<f32>, t: f32) -> f32 {
-  let a = waterNoised(vec2<f32>(p.x * 1.7, (p.y + t * 2.6) * 0.22)).x;
-  let b = waterNoised(vec2<f32>(p.x * 3.9 + 3.1, (p.y + t * 3.4) * 0.5)).x;
-  let c = waterNoised(vec2<f32>(p.x * 8.3 + 7.0, (p.y + t * 4.4) * 1.1)).x;
-  return a * 0.55 + b * 0.3 + c * 0.15;
+export const WATER_FALL_FOAM_WGSL = /* wgsl */ `fn waterFallFoam(p: vec2<f32>, t: f32, scale: f32) -> f32 {
+  var f = vec2<f32>(p.x, p.y + t * 2.5) * scale * 1.6;
+  var fa = 0.5;
+  var foam = 0.0;
+  for (var j = 0; j < 3; j = j + 1) {
+    foam = foam + fa * waterNoised(f).x;
+    f = mat2x2<f32>(1.6, 1.2, -1.2, 1.6) * f;
+    fa = fa * 0.5;
+  }
+  return foam;
 }`;
 
 /**
@@ -211,8 +215,13 @@ export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: v
   let steep = smoothstep(slope.y, slope.z, 1.0 - alongUp);
   var foamTex = detail.z;
   if (slope.x > 0.0 && steep > 0.0) {
-    let side = vec2<f32>(-down.y, down.x);
-    foamTex = mix(detail.z, waterFallFoam(vec2<f32>(dot(pos.xz, side), pos.y), t), steep);
+    // a espuma da água nos dois planos verticais do mundo, misturados pelo lado para onde a face aponta: a coordenada é
+    // contínua e não depende do traçado, que nem sempre segue a face da queda (dava faixas horizontais)
+    let wx = geoN.x * geoN.x;
+    let wz = geoN.z * geoN.z;
+    let fall = (waterFallFoam(vec2<f32>(pos.z, pos.y), t, wind.w) * wx + waterFallFoam(vec2<f32>(pos.x, pos.y), t, wind.w) * wz)
+      / max(wx + wz, 0.00001);
+    foamTex = mix(detail.z, fall, steep);
   }
   let steepE = slope.x * steep;
   let energy = clamp((breakE + crestE * 0.7 + shoreE + flowE) * foamRow.w + steepE, 0.0, 1.2);

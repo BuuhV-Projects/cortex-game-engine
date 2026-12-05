@@ -5,6 +5,7 @@
 import type { ColorRepresentation, Material, Mesh } from 'three';
 import { createWaterSurfaceMaterial } from './WaterSurfaceMaterial.js';
 import { applyWaterFlow, type FlowPoint } from './waterFlow.js';
+import { smoothWaterNormals } from './waterNormals.js';
 import { NATIVE_MATERIAL_KEY } from '../render/native/RendererClassifier.js';
 import { WATER_FLOW_ATTRIBUTE, WATER_SURFACE_MATERIAL } from '../render/native/models/waterSurface.js';
 
@@ -75,7 +76,8 @@ export function releaseWaterMesh(mesh: Mesh): void {
 const OWN_GEOMETRY = 'cortexWaterGeometry';
 
 /**
- * Prepara a malha para a água: marca e, com traçado, grava a correnteza numa cópia própria da geometria (a do `.glb`
+ * Prepara a malha para a água: marca e, com traçado, grava a correnteza (com `slopeFoam`, também a normal suavizada)
+ * numa cópia própria da geometria (a do `.glb`
  * pode ser compartilhada pelo cache entre clones; uma cópia por malha, reaproveitada ao reaplicar).
  */
 export function prepareWaterMesh(mesh: Mesh, config: WaterMaterialConfig): void {
@@ -84,10 +86,14 @@ export function prepareWaterMesh(mesh: Mesh, config: WaterMaterialConfig): void 
   // ao three em JS a cada quadro (SPEC-0808 §Rio). O valor de antes volta no `releaseWaterMesh`.
   if (!(CAST_SHADOW in mesh.userData)) mesh.userData[CAST_SHADOW] = mesh.castShadow;
   mesh.castShadow = false;
-  if ((config.flow?.length ?? 0) < MIN_FLOW_POINTS) return;
+  const flow = (config.flow?.length ?? 0) >= MIN_FLOW_POINTS;
+  // espuma pela inclinação (SPEC-0818): normal suavizada, senão a espuma muda de triângulo para triângulo
+  const smooth = (config.slopeFoam ?? 0) > 0;
+  if (!flow && !smooth) return;
   if (!mesh.geometry.userData[OWN_GEOMETRY]) {
     mesh.geometry = mesh.geometry.clone();
     mesh.geometry.userData[OWN_GEOMETRY] = true;
   }
-  applyWaterFlow(mesh.geometry, config.flow!);
+  if (flow) applyWaterFlow(mesh.geometry, config.flow!);
+  if (smooth) smoothWaterNormals(mesh.geometry);
 }

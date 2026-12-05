@@ -10,6 +10,8 @@ import { WATER_ROWS, WATER_SHADE_WGSL, WATER_WGSL } from '../../../src/render/na
 import { SLOPE_FOAM_FROM, SLOPE_FOAM_TO, createWaterSurfaceMaterial } from '../../../src/scene/WaterSurfaceMaterial.js';
 import { buildWaterMaterial } from '../../../src/scene/waterMaterialConfig.js';
 import { waterShadeScreenWgsl } from '../../../src/render/native/models/waterScreenWgsl.js';
+import { prepareWaterMesh } from '../../../src/scene/waterMaterialConfig.js';
+import { smoothWaterNormals } from '../../../src/scene/waterNormals.js';
 
 type Covered = Classification & { kind: 'covered' };
 const classify = (mesh: Mesh): Covered => classifyDrawable(mesh, mesh.material as never) as Covered;
@@ -59,12 +61,38 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
     // com traçado, só a inclinação ao longo da correnteza (a margem que afunda de lado não espuma)
     expect(WATER_SHADE_WGSL).toContain('let steep = smoothstep(slope.y, slope.z, 1.0 - alongUp);');
     expect(WATER_SHADE_WGSL).toContain('let tilt = max(dot(geoN.xz, down), 0.0);');
-    expect(WATER_SHADE_WGSL).toContain('waterFallFoam(vec2<f32>(dot(pos.xz, side), pos.y), t)');
-    // através da face pelo traçado (contínuo), não pela normal de cada face (xadrez)
-    expect(WATER_SHADE_WGSL).toContain('flow.xy / max(flowLen, 0.0001), flowLen > 0.001)');
+    // fios nos dois planos verticais do mundo, misturados pela normal: contínuo e sem depender do traçado
+    expect(WATER_SHADE_WGSL).toContain('waterFallFoam(vec2<f32>(pos.z, pos.y), t, wind.w) * wx + waterFallFoam(vec2<f32>(pos.x, pos.y), t, wind.w) * wz');
     expect(WATER_WGSL).toContain('fn waterFallFoam(');
     expect(WATER_SHADE_WGSL).toContain('* foamRow.w + steepE');
     expect(waterShadeScreenWgsl('texture_depth_2d')).toContain('slope: vec4<f32>, geoN: vec3<f32>, shoreFade: f32,');
     expect(slopeRow(buildWaterMaterial({ type: 'realisticWater', slopeFoam: 0.5 }))[0]).toBeCloseTo(0.5);
+  });
+
+  it('normal suavizada: os dois triângulos de um quadrado dobrado ficam com a mesma normal nos vértices em comum', () => {
+    // quadrado não plano, como a cachoeira com a borda afundando: triângulos (0,2,1) e (2,3,1), de frente para cima
+    const q = [[0, 0, 0], [1, 0, 0], [0, -1, 1], [1, -1.5, 1]];
+    const tri = [0, 2, 1, 2, 3, 1].flatMap((i) => q[i]!);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(tri), 3));
+    geometry.computeVertexNormals();
+    const at = (v: number) => [0, 1, 2].map((c) => geometry.getAttribute('normal').getComponent(v, c));
+    expect(at(2)).not.toEqual(at(5));
+    smoothWaterNormals(geometry);
+    // o vértice 2 do 1º triângulo e o 5 do 2º estão na mesma posição
+    at(2).forEach((v, c) => expect(v).toBeCloseTo(at(5)[c]!));
+    expect(at(2)[1]).toBeGreaterThan(0);
+  });
+
+  it('a malha só ganha a normal suavizada (numa cópia da geometria) com slopeFoam', () => {
+    const plain = new Mesh(new PlaneGeometry());
+    const before = plain.geometry;
+    prepareWaterMesh(plain, { type: 'realisticWater' });
+    expect(plain.geometry).toBe(before);
+    const foamy = new Mesh(new PlaneGeometry());
+    const shared = foamy.geometry;
+    prepareWaterMesh(foamy, { type: 'realisticWater', slopeFoam: 0.5 });
+    expect(foamy.geometry).not.toBe(shared);
+    expect(foamy.geometry.getAttribute('normal')).toBeDefined();
   });
 });

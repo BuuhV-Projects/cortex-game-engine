@@ -40,8 +40,11 @@ let alongUp = select(geoN.y, sqrt(max(1.0 - tilt * tilt, 0.0)), flowLen > 0.001)
 let steep = smoothstep(slope.y, slope.z, 1.0 - alongUp);
 var foamTex = detail.z;
 if (slope.x > 0.0 && steep > 0.0) {
-  let side = vec2<f32>(-down.y, down.x);
-  foamTex = mix(detail.z, waterFallFoam(vec2<f32>(dot(pos.xz, side), pos.y), t), steep);
+  let wx = geoN.x * geoN.x;
+  let wz = geoN.z * geoN.z;
+  let fall = (waterFallFoam(vec2<f32>(pos.z, pos.y), t, wind.w) * wx + waterFallFoam(vec2<f32>(pos.x, pos.y), t, wind.w) * wz)
+    / max(wx + wz, 0.00001);
+  foamTex = mix(detail.z, fall, steep);
 }
 let steepE = slope.x * steep;
 let energy = clamp((breakE + crestE * 0.7 + shoreE + flowE) * foamRow.w + steepE, 0.0, 1.2);
@@ -50,16 +53,23 @@ let energy = clamp((breakE + crestE * 0.7 + shoreE + flowE) * foamRow.w + steepE
 Com traçado, a inclinação que conta é só a **ao longo da correnteza** (`alongUp`): a lâmina que afunda de lado na
 margem não é queda, e com a inclinação total ela ganhava riscos de espuma na beira.
 
-`waterFallFoam` (fonte única, `WATER_FALL_FOAM_WGSL`) é o ruído no plano da face: através da face na horizontal, a
-altura na vertical, esticado na vertical e rolando para baixo com o tempo, em três camadas de escalas e velocidades
-(fios que descem, não manchas). A direção "através da face" vem do traçado da água (`waterFlow`, contínuo de vértice a
-vértice); sem traçado, da descida da própria face. Tirada da normal com traçado, ela mudava a cada face (a malha do nó
-`mesh` tem uma normal por face) e a espuma saía em xadrez. Na água deitada a textura é a de sempre (o `detail.z`, a do mar e do rio). A primeira
-versão, só com a quantidade, deixava a face em manchas esticadas (o ruído é amostrado no plano XZ, que numa face em pé
-quase não muda) e, com `slopeFoam` 1, numa placa branca chapada.
+`waterFallFoam` (fonte única, `WATER_FALL_FOAM_WGSL`) é **a mesma espuma da água** (as 3 oitavas do `waterDetail`, na
+escala do detalhe `detailScale`), só que amostrada no plano da face e rolando para baixo com o tempo: na água que cai a
+espuma é a de sempre, em maior quantidade, e não esticada. O ruído é amostrado nos dois planos verticais do mundo ((z, y)
+e (x, y)) e misturado pelo lado para onde a face aponta (`geoN.x²`, `geoN.z²`): a coordenada é contínua e não depende do
+traçado. Tentativas que não deram certo, vistas no export: espuma no plano XZ (manchas esticadas e, com `slopeFoam` 1,
+placa branca), fios "através da face" pela normal de cada face (xadrez) e pelo traçado (faixas horizontais onde a face
+da queda não segue o traçado).
 
 Com `slope.x` = 0, `steepE` = 0, a textura não muda e a conta é a de antes. O termo não passa por `foam`: a água pode
 ter espuma só onde cai.
+
+### Normal suavizada
+
+A malha do nó `mesh` sai com uma normal por face. Num quadrado da cachoeira cuja borda afunda no barranco, os dois
+triângulos inclinam diferente, e a espuma ligava num e não no outro: uma diagonal reta de cima a baixo, que parecia
+uma malha por cima da outra (visto pelo dono). Com `slopeFoam > 0`, o `prepareWaterMesh` troca a normal da cópia da
+geometria pela média (pesada pela área) das faces que tocam cada posição (`smoothWaterNormals`, `waterNormals.ts`).
 
 ### Navegador
 

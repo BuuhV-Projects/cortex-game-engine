@@ -1270,8 +1270,8 @@ crista e margem). A espessura da água vem da geometria; com `refraction`, da pr
   poucos na margem, e a borda da malha vira chão molhado em vez de uma linha. Não precisa de PostFX.
 - **Espuma pela inclinação** (ADR-0817, SPEC-0818): `slopeFoam` (0–1, 0 = desligado) soma espuma onde a própria malha
   inclina, de ~20° (nada) a ~50° (inteira). Cachoeira e corredeira espumam na mesma lâmina do rio, sem cortar em outro
-  nó: a espuma cresce do lábio para a face e some no pé, em fios que descem pela face (textura no plano da face,
-  rolando para baixo). Não depende de `foam`; lê a normal da geometria.
+  nó: a espuma cresce do lábio para a face e some no pé, com a mesma espuma da água amostrada no plano da face e
+  rolando para baixo. A normal da lâmina é suavizada (a do nó `mesh` é por face). Não depende de `foam`; lê a normal da geometria.
 - **Sol e céu:** `setWaterLighting({ sunDirection, sunColor, sunIntensity, skyColor, horizonColor })` vale para todas
   as águas; chame ao mudar a hora.
 - Baixo nível: `createWaterSurfaceMaterial(options)` → `{ material, rows, setShoreline }` (`rows.*.value` muda ao vivo
