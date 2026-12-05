@@ -308,8 +308,9 @@ senão o **editor do Studio** não resolve o tipo (runtime funciona, IntelliSens
   O detalhe das normais usa ruído suave atenuado pela distância (SPEC-0284):
   senoides curtas e regulares produziam faixas repetidas de brilho no mar aberto.
 - **Espuma pela inclinação (ADR-0817 / SPEC-0818, opt-in `slopeFoam`):** o `waterShade` recebe a linha `slope` e o Y
-  da normal da malha (`up`) e soma `slopeFoam · smoothstep(1−cos 20°, 1−cos 50°, 1 − up)` à energia da espuma. No
-  nativo só a variante `slope` (opção ligada e malha com `normal`) lê a normal; nas outras `up` = 1 e o termo é 0.
+  normal da malha (`geoN`): soma `slopeFoam · smoothstep(1−cos 20°, 1−cos 50°, 1 − geoN.y)` à energia da espuma e, nas
+  faces inclinadas, troca a textura pela `waterFallFoam` (ruído no plano da face rolando para baixo). No
+  nativo só a variante `slope` (opção ligada e malha com `normal`) lê a normal; nas outras `geoN` = (0, 1, 0) e o termo é 0.
   Armadilha: as bordas da linha `slope` ficam preenchidas mesmo desligada (`smoothstep` com bordas iguais dá NaN no WGSL).
 - **Estrada por spline (`RoadBuild.ts` + `src/road/`, ADR-0630 / SPEC-0631)** — nó `road`
   com os pontos da curva (mundo, metros). O `instantiate` só cria a malha vazia; o

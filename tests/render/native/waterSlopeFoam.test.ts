@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { Mesh, PlaneGeometry, BufferGeometry, BufferAttribute } from 'three';
 import { classifyDrawable, type Classification } from '../../../src/render/native/RendererClassifier.js';
 import { waterSurfaceModel } from '../../../src/render/native/models/waterSurface.js';
-import { WATER_ROWS, WATER_SHADE_WGSL } from '../../../src/render/native/models/waterSurfaceWgsl.js';
+import { WATER_ROWS, WATER_SHADE_WGSL, WATER_WGSL } from '../../../src/render/native/models/waterSurfaceWgsl.js';
 import { SLOPE_FOAM_FROM, SLOPE_FOAM_TO, createWaterSurfaceMaterial } from '../../../src/scene/WaterSurfaceMaterial.js';
 import { buildWaterMaterial } from '../../../src/scene/waterMaterialConfig.js';
 import { waterShadeScreenWgsl } from '../../../src/render/native/models/waterScreenWgsl.js';
@@ -33,18 +33,18 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
     expect(from).toBeCloseTo(SLOPE_FOAM_FROM);
     expect(to).toBeCloseTo(SLOPE_FOAM_TO);
     expect(from).toBeLessThan(to!);
-    expect(waterSurfaceModel.wgsl(variant)).toContain('let up = 1.0;');
+    expect(waterSurfaceModel.wgsl(variant)).toContain('let geoN = vec3<f32>(0.0, 1.0, 0.0);');
   });
 
-  it('ligada numa malha com normal: variante slope lê a normal e leva o up ao fragmento', () => {
+  it('ligada numa malha com normal: variante slope lê a normal e a leva ao fragmento', () => {
     const { material } = createWaterSurfaceMaterial({ slopeFoam: 0.8 });
     const variant = variantOf(new Mesh(new PlaneGeometry(), material));
     expect(variant).toContain('slope');
     expect(waterSurfaceModel.attributes(variant)).toEqual(['position', 'normal']);
     const code = waterSurfaceModel.wgsl(variant);
-    expect(code).toContain('@location(5) up : f32');
+    expect(code).toContain('@location(5) geoN : vec3<f32>');
     expect(code).toContain('nativeNormalMatrix(vin) * nativeLocalNormal(vin)');
-    expect(code).toContain('let up = in.up;');
+    expect(code).toContain('let geoN = normalize(in.geoN);');
     expect(slopeRow(material)[0]).toBeCloseTo(0.8);
   });
 
@@ -56,9 +56,15 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
   });
 
   it('o termo entra no waterShade e no waterShadeScreen, e o nó da cena passa a opção', () => {
-    expect(WATER_SHADE_WGSL).toContain('let steepE = slope.x * smoothstep(slope.y, slope.z, 1.0 - up);');
+    // com traçado, só a inclinação ao longo da correnteza (a margem que afunda de lado não espuma)
+    expect(WATER_SHADE_WGSL).toContain('let steep = smoothstep(slope.y, slope.z, 1.0 - alongUp);');
+    expect(WATER_SHADE_WGSL).toContain('let tilt = max(dot(geoN.xz, down), 0.0);');
+    expect(WATER_SHADE_WGSL).toContain('waterFallFoam(vec2<f32>(dot(pos.xz, side), pos.y), t)');
+    // através da face pelo traçado (contínuo), não pela normal de cada face (xadrez)
+    expect(WATER_SHADE_WGSL).toContain('flow.xy / max(flowLen, 0.0001), flowLen > 0.001)');
+    expect(WATER_WGSL).toContain('fn waterFallFoam(');
     expect(WATER_SHADE_WGSL).toContain('* foamRow.w + steepE');
-    expect(waterShadeScreenWgsl('texture_depth_2d')).toContain('slope: vec4<f32>, up: f32, shoreFade: f32,');
+    expect(waterShadeScreenWgsl('texture_depth_2d')).toContain('slope: vec4<f32>, geoN: vec3<f32>, shoreFade: f32,');
     expect(slopeRow(buildWaterMaterial({ type: 'realisticWater', slopeFoam: 0.5 }))[0]).toBeCloseTo(0.5);
   });
 });

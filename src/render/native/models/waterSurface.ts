@@ -53,8 +53,8 @@ function hasSlope(object: Object3D, material: Material): boolean {
   return (sources.get(material)?.rows.slope.value.x ?? 0) > 0 && (object as Mesh).geometry?.getAttribute?.('normal') !== undefined;
 }
 
-/** O Y da normal da malha no mundo, para a espuma pela inclinação. */
-const UP_WGSL = 'out.up = normalize(nativeNormalMatrix(vin) * nativeLocalNormal(vin)).y;';
+/** A normal da malha no mundo, para a espuma pela inclinação (quanto inclina e para onde a face desce). */
+const GEO_NORMAL_WGSL = 'out.geoN = normalize(nativeNormalMatrix(vin) * nativeLocalNormal(vin));';
 
 /** A direção do traçado é do espaço local da malha; o vértice a leva ao mundo (nó do rio com rotação). */
 const FLOW_TO_WORLD_WGSL =
@@ -72,7 +72,7 @@ ${waterScreenWgsl('texture_depth_2d')}
 
 /** A chamada do sombreamento: o `waterShade` de sempre ou, com `screen`, o que lê a cópia da cena. */
 const SHADE_ARGS =
-  'params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon, params.slope, up, params.screen.w';
+  'params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon, params.slope, geoN, params.screen.w';
 const SHADE_CALL = `waterShade(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
     ${SHADE_ARGS})`;
 const SHADE_SCREEN_CALL = `waterShadeScreen(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
@@ -102,7 +102,7 @@ struct VOut {
   @location(2) wave : vec2<f32>,
   @location(3) positionViewZ : f32,
   ${flow ? '@location(4) flow : vec3<f32>,' : ''}
-  ${slope ? '@location(5) up : f32,' : ''}
+  ${slope ? '@location(5) geoN : vec3<f32>,' : ''}
 };
 
 @vertex
@@ -119,7 +119,7 @@ fn vs(vin : VIn) -> VOut {
   out.wave = vec2<f32>(nf.w, disp.y);
   out.positionViewZ = viewPos.z;
   ${flow ? FLOW_TO_WORLD_WGSL : ''}
-  ${slope ? UP_WGSL : ''}
+  ${slope ? GEO_NORMAL_WGSL : ''}
   return out;
 }
 
@@ -129,7 +129,7 @@ fn fs(in : VOut) -> @location(0) vec4<f32> {
   let shoreUv = (in.world.xz - b.xy) / b.zw;
   let mask = textureSample(shoreTexture, shoreSampler, shoreUv).x;
   ${flow ? 'let flow = in.flow;\n  let shore = max(mask, flow.z * flow.z);' : 'let flow = vec3<f32>(0.0, 0.0, 0.0);\n  let shore = mask;'}
-  let up = ${slope ? 'in.up' : '1.0'};
+  let geoN = ${slope ? 'normalize(in.geoN)' : 'vec3<f32>(0.0, 1.0, 0.0)'};
   let invView = transpose(mat3x3<f32>(view.view[0].xyz, view.view[1].xyz, view.view[2].xyz));
   let cam = -(invView * view.view[3].xyz);
   var color = ${screen ? SHADE_SCREEN_CALL : SHADE_CALL};

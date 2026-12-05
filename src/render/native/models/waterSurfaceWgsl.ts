@@ -126,12 +126,25 @@ export const WATER_DETAIL_PAIR_WGSL = /* wgsl */ `fn waterDetailPair(p: vec2<f32
 }`;
 
 /**
+ * Textura da espuma da água que cai (SPEC-0818): ruído esticado na vertical, no plano da face (`p` = (através da face,
+ * altura)), rolando para baixo com o tempo. Três camadas em escalas e velocidades diferentes, para os fios não descerem
+ * em bloco nem em zebra.
+ * Mesma faixa da textura de espuma do `waterDetail` (±1).
+ */
+export const WATER_FALL_FOAM_WGSL = /* wgsl */ `fn waterFallFoam(p: vec2<f32>, t: f32) -> f32 {
+  let a = waterNoised(vec2<f32>(p.x * 1.7, (p.y + t * 2.6) * 0.22)).x;
+  let b = waterNoised(vec2<f32>(p.x * 3.9 + 3.1, (p.y + t * 3.4) * 0.5)).x;
+  let c = waterNoised(vec2<f32>(p.x * 8.3 + 7.0, (p.y + t * 4.4) * 1.1)).x;
+  return a * 0.55 + b * 0.3 + c * 0.15;
+}`;
+
+/**
  * Sombreamento completo (SPEC-0808 §Sombreamento): devolve `vec4(rgb, alfa)` para blend normal. `wave` = (Jacobiano,
  * altura da onda); `flow` = (direção XZ do traçado, posição na seção) ou zero; `shore` = margem 0–1; as linhas `vec4`
  * são as da tabela da SPEC. `shoreFade` (SPEC-0812 §Margem): espessura (m) em que a superfície nasce na margem; 0 = a
  * água de antes.
  */
-export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: vec3<f32>, baseNormal: vec3<f32>, wave: vec2<f32>, flow: vec3<f32>, shore: f32, t: f32, body: vec4<f32>, deep: vec4<f32>, foamRow: vec4<f32>, wind: vec4<f32>, look: vec4<f32>, sun: vec4<f32>, sunColor: vec4<f32>, sky: vec4<f32>, horizon: vec4<f32>, slope: vec4<f32>, up: f32, shoreFade: f32) -> vec4<f32> {
+export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: vec3<f32>, baseNormal: vec3<f32>, wave: vec2<f32>, flow: vec3<f32>, shore: f32, t: f32, body: vec4<f32>, deep: vec4<f32>, foamRow: vec4<f32>, wind: vec4<f32>, look: vec4<f32>, sun: vec4<f32>, sunColor: vec4<f32>, sky: vec4<f32>, horizon: vec4<f32>, slope: vec4<f32>, geoN: vec3<f32>, shoreFade: f32) -> vec4<f32> {
   let L = normalize(sun.xyz);
   let toCam = cam - pos;
   let dist = max(length(toCam), 0.0001);
@@ -187,11 +200,24 @@ export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: v
   let shoreE = smoothstep(0.5, 0.95, shore) * (0.35 + 0.65 * smoothstep(0.3, 0.7, detail.z));
   // no rio, flocos levados pela correnteza (look.w): é o que mostra o sentido da água sem reflexo da cena
   let flowE = select(0.0, look.w, flowLen > 0.001);
-  // espuma pela inclinação da malha (SPEC-0818): a água que cai espuma sozinha; slope.x = 0 soma 0
-  let steepE = slope.x * smoothstep(slope.y, slope.z, 1.0 - up);
+  // espuma pela inclinação da malha (SPEC-0818): a água que cai espuma sozinha, em fios que descem pela face; com
+  // slope.x = 0 o termo soma 0 e a textura é a de sempre
+  // "através da face" pelo traçado (contínuo de vértice a vértice); a normal da malha é de cada face e fazia xadrez.
+  // Sem traçado, a descida da própria face
+  let down = select(normalize(-geoN.xz + vec2<f32>(0.00001, 0.0)), flow.xy / max(flowLen, 0.0001), flowLen > 0.001);
+  // com traçado, só a inclinação AO LONGO da correnteza: a lâmina que afunda de lado na margem não é queda
+  let tilt = max(dot(geoN.xz, down), 0.0);
+  let alongUp = select(geoN.y, sqrt(max(1.0 - tilt * tilt, 0.0)), flowLen > 0.001);
+  let steep = smoothstep(slope.y, slope.z, 1.0 - alongUp);
+  var foamTex = detail.z;
+  if (slope.x > 0.0 && steep > 0.0) {
+    let side = vec2<f32>(-down.y, down.x);
+    foamTex = mix(detail.z, waterFallFoam(vec2<f32>(dot(pos.xz, side), pos.y), t), steep);
+  }
+  let steepE = slope.x * steep;
   let energy = clamp((breakE + crestE * 0.7 + shoreE + flowE) * foamRow.w + steepE, 0.0, 1.2);
   let thr = 1.0 - clamp(energy, 0.0, 1.0);
-  let foam = smoothstep(thr - 0.2, thr + 0.2, detail.z) * smoothstep(0.0, 0.12, energy) * 0.95;
+  let foam = smoothstep(thr - 0.2, thr + 0.2, foamTex) * smoothstep(0.0, 0.12, energy) * 0.95;
   let foamCol = foamRow.rgb * (0.55 + 0.5 * max(dot(baseNormal, L), 0.0)) * (0.4 + 0.6 * sunElev);
   rgb = mix(rgb, foamCol, foam);
   alpha = mix(alpha, 1.0, foam);
@@ -201,7 +227,7 @@ export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: v
 /** As funções na ordem de dependência: o módulo inteiro que o modelo nativo concatena. */
 export const WATER_WGSL = [
   WATER_HASH_WGSL, WATER_NOISED_WGSL, WATER_GERSTNER_WGSL, WATER_GERSTNER_NORMAL_WGSL,
-  WATER_DETAIL_WGSL, WATER_DETAIL_PAIR_WGSL, WATER_SHADE_WGSL,
+  WATER_DETAIL_WGSL, WATER_DETAIL_PAIR_WGSL, WATER_FALL_FOAM_WGSL, WATER_SHADE_WGSL,
 ].join('\n\n');
 
 /**
