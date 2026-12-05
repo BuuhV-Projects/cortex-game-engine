@@ -56,6 +56,17 @@ export function buildWaterMaterial(config: WaterMaterialConfig): Material {
   return createWaterSurfaceMaterial({ ...surface, flow: (flow?.length ?? 0) >= MIN_FLOW_POINTS }).material;
 }
 
+/** `userData` da geometria da água com a normal de antes da suavização (`slopeFoam`). */
+const ORIGINAL_NORMAL = 'cortexWaterOriginalNormal';
+
+/** Devolve a normal de antes da suavização (`slopeFoam`), se ela foi trocada. */
+function restoreOriginalNormal(geometry: Mesh['geometry']): void {
+  const original = geometry.userData[ORIGINAL_NORMAL];
+  if (!original) return;
+  geometry.setAttribute('normal', original);
+  delete geometry.userData[ORIGINAL_NORMAL];
+}
+
 /**
  * A malha deixa de ser água (outro preset no lugar do `realisticWater`): tira a marca, senão ela seguiria fora da fusão
  * estática e do chão do personagem. Só age se o material que sai é o da água (o `Water` tem a marca por outro motivo).
@@ -70,12 +81,12 @@ export function releaseWaterMesh(mesh: Mesh): void {
   }
   // o traçado só serve ao material da água: sem ele, o atributo é peso morto no buffer
   if (mesh.geometry.getAttribute(WATER_FLOW_ATTRIBUTE)) mesh.geometry.deleteAttribute(WATER_FLOW_ATTRIBUTE);
+  // a normal suavizada também só serve à água: sem ela, cantos e arestas vivas ficariam macios no material comum
+  restoreOriginalNormal(mesh.geometry);
 }
 
 /** Marca da geometria que a água copiou para si (o atributo do traçado não vaza para outros clones). */
 const OWN_GEOMETRY = 'cortexWaterGeometry';
-/** `userData` da geometria da água com a normal de antes da suavização (`slopeFoam`). */
-const ORIGINAL_NORMAL = 'cortexWaterOriginalNormal';
 
 /**
  * Prepara a malha para a água: marca e, com traçado, grava a correnteza (com `slopeFoam`, também a normal suavizada)
@@ -103,8 +114,7 @@ export function prepareWaterMesh(mesh: Mesh, config: WaterMaterialConfig): void 
     const original = geometry.getAttribute('normal');
     if (original && !geometry.userData[ORIGINAL_NORMAL]) geometry.userData[ORIGINAL_NORMAL] = original;
     smoothWaterNormals(geometry);
-  } else if (geometry.userData[ORIGINAL_NORMAL]) {
-    geometry.setAttribute('normal', geometry.userData[ORIGINAL_NORMAL]);
-    delete geometry.userData[ORIGINAL_NORMAL];
+  } else {
+    restoreOriginalNormal(geometry);
   }
 }

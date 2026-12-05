@@ -10,7 +10,7 @@ import { WATER_ROWS, WATER_SHADE_WGSL, WATER_WGSL } from '../../../src/render/na
 import { SLOPE_FOAM_FROM, SLOPE_FOAM_TO, createWaterSurfaceMaterial } from '../../../src/scene/WaterSurfaceMaterial.js';
 import { buildWaterMaterial } from '../../../src/scene/waterMaterialConfig.js';
 import { waterShadeScreenWgsl } from '../../../src/render/native/models/waterScreenWgsl.js';
-import { prepareWaterMesh } from '../../../src/scene/waterMaterialConfig.js';
+import { prepareWaterMesh, releaseWaterMesh } from '../../../src/scene/waterMaterialConfig.js';
 import { smoothWaterNormals } from '../../../src/scene/waterNormals.js';
 
 type Covered = Classification & { kind: 'covered' };
@@ -119,6 +119,11 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
     prepareWaterMesh(mesh, { type: 'realisticWater', slopeFoam: 0.5 });
     expect([...(mesh.geometry.getAttribute('normal').array as Float32Array)]).not.toEqual(original);
     prepareWaterMesh(mesh, { type: 'realisticWater' });
+    expect([...(mesh.geometry.getAttribute('normal').array as Float32Array)]).toEqual(original);
+    // a malha que deixa de ser água também volta à normal original
+    prepareWaterMesh(mesh, { type: 'realisticWater', slopeFoam: 0.5 });
+    mesh.material = buildWaterMaterial({ type: 'realisticWater', slopeFoam: 0.5 });
+    releaseWaterMesh(mesh);
     expect([...(mesh.geometry.getAttribute('normal').array as Float32Array)]).toEqual(original);
   });
 });
