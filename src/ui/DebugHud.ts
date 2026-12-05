@@ -1,6 +1,7 @@
 import type { UiLayer } from './runtime/UiLayer.js';
 import { UiLabel, UiPanel } from './runtime/widgets.js';
 import type { FrameProfiler } from '../core/FrameProfiler.js';
+import { DebugCoords } from './DebugCoords.js';
 
 /**
  * **HUD de métricas do modo debug** — FPS, CPU, memória e GPU na tela, sobre a
@@ -16,6 +17,7 @@ import type { FrameProfiler } from '../core/FrameProfiler.js';
  * - **Draw calls / triângulos** — `renderer.info` do three quando exposto.
  * - **Breakdown por subsistema** (SPEC-0134) — `render`/`world`/`ui` p99 (ms)
  *   do {@link FrameProfiler}, quando injetado.
+ * - **Coordenadas** (SPEC-0816) — posição e rumo da câmera no canto superior direito ({@link DebugCoords}, F3).
  * - **Chamadas NAPI/frame** — no host nativo, do shim `__cortexNapiStats()`
  *   (draw, bind group, pipeline, writeBuffer): o teto de CPU do render (PRD-0005).
  *
@@ -109,6 +111,8 @@ export class DebugHud {
   private readonly gpu: UiLabel;
   private readonly prof: UiLabel;
   private readonly napi: UiLabel;
+  /** Coordenadas da câmera no canto superior direito (SPEC-0816). */
+  private readonly coords: DebugCoords;
 
   private frames = 0;
   private elapsed = 0;
@@ -135,6 +139,7 @@ export class DebugHud {
     this.gpu = mk(2);
     this.prof = mk(1);
     this.napi = mk(0);
+    this.coords = new DebugCoords(ui);
   }
 
   /** Widgets do HUD (pra ligar/desligar visibilidade de uma vez). */
@@ -152,6 +157,7 @@ export class DebugHud {
     if (this._visible === visible) return;
     this._visible = visible;
     for (const w of this.widgets) w.set({ visible });
+    this.coords.setHudVisible(visible);
     this.frames = 0;
     this.elapsed = 0;
     this.worst = 0;
@@ -160,6 +166,7 @@ export class DebugHud {
   /** Alimente 1×/frame com o delta em ms (o {@link Game} faz isso). */
   frame(deltaMs: number): void {
     if (!this._visible) return;
+    this.coords.frame(deltaMs);
     this.frames++;
     this.elapsed += deltaMs;
     if (deltaMs > this.worst) this.worst = deltaMs;
