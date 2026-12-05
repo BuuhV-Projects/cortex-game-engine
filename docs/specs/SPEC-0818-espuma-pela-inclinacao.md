@@ -64,6 +64,12 @@ da queda não segue o traçado).
 Com `slope.x` = 0, `steepE` = 0, a textura não muda e a conta é a de antes. O termo não passa por `foam`: a água pode
 ter espuma só onde cai.
 
+### Borda da lâmina
+
+A água nasce aos poucos na margem (a espessura cai com `shore`), mas a espuma não: na queda ela ficava opaca até o
+último vértice e mostrava a linha onde a malha acaba (visto pelo dono na foz). A espuma da água que cai é multiplicada
+por `mix(1, 1 − smoothstep(0,6; 1; shore), steep)`: some nos ~20% de fora da largura. Com `steep` = 0 o fator é 1.
+
 ### Normal suavizada
 
 A malha do nó `mesh` sai com uma normal por face. Num quadrado da cachoeira cuja borda afunda no barranco, os dois

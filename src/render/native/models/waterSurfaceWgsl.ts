@@ -226,7 +226,10 @@ export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: v
   let steepE = slope.x * steep;
   let energy = clamp((breakE + crestE * 0.7 + shoreE + flowE) * foamRow.w + steepE, 0.0, 1.2);
   let thr = 1.0 - clamp(energy, 0.0, 1.0);
-  let foam = smoothstep(thr - 0.2, thr + 0.2, foamTex) * smoothstep(0.0, 0.12, energy) * 0.95;
+  // a espuma da água que cai some aos poucos na borda da lâmina, como a própria água (senão ela fica opaca até o último
+  // vértice e mostra a linha onde a malha acaba); com steep = 0 nada muda
+  let edgeFade = mix(1.0, 1.0 - smoothstep(0.6, 1.0, shore), steep);
+  let foam = smoothstep(thr - 0.2, thr + 0.2, foamTex) * smoothstep(0.0, 0.12, energy) * 0.95 * edgeFade;
   let foamCol = foamRow.rgb * (0.55 + 0.5 * max(dot(baseNormal, L), 0.0)) * (0.4 + 0.6 * sunElev);
   rgb = mix(rgb, foamCol, foam);
   alpha = mix(alpha, 1.0, foam);

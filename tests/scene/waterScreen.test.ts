@@ -30,7 +30,8 @@ describe('água sem a opção: a de antes (SPEC-0812)', () => {
     expect(WATER_SHADE_WGSL).toContain('let edge = select(1.0, smoothstep(0.0, shoreFade, thickness), shoreFade > 0.0);');
     expect(WATER_SHADE_WGSL.match(/\* edge;/g)).toHaveLength(3);
     expect(WATER_SHADE_WGSL).toContain('0.0, 1.0), 5.0)) * edge;');
-    expect(WATER_SHADE_WGSL).not.toMatch(/foam[^\n]*\* edge/);
+    // o `edge` da margem (shoreFade) fica fora da espuma; o `edgeFade` da água que cai (SPEC-0818) é outro fator
+    expect(WATER_SHADE_WGSL).not.toMatch(/foam[^\n]*\* edge(?!Fade)/);
   });
 
   it('o material padrão não pede a cópia e o módulo nativo não lê a cena', async () => {
