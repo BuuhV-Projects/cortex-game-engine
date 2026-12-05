@@ -1,3 +1,13 @@
+# [1.26.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.25.0...v1.26.0) (2026-12-05)
+
+
+### Features
+
+* **debug:** câmera do quadro para as ferramentas de debug ([d2a56e3](https://github.com/BuuhV-Projects/cortex-game-engine/commit/d2a56e3ed554eccb77c54bf26c062f37f1a185be))
+* **debug:** HUD de métricas mostra as coordenadas da câmera ([07d50f2](https://github.com/BuuhV-Projects/cortex-game-engine/commit/07d50f257d025ab0e80d6fdd6603195565f5379d))
+* **debug:** painel de coordenadas com F3 no canto superior direito ([3a12daa](https://github.com/BuuhV-Projects/cortex-game-engine/commit/3a12daa4275ef0cc879792780456a92a76e16a11))
+* **debug:** trace registra a câmera do quadro ([2270577](https://github.com/BuuhV-Projects/cortex-game-engine/commit/2270577f3eaef8b90864949d8171f25c77675eb3))
+
 # [1.25.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.24.2...v1.25.0) (2026-12-04)
 
 
