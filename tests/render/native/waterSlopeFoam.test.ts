@@ -66,7 +66,7 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
     expect(WATER_WGSL).toContain('fn waterFallFoam(');
     expect(WATER_SHADE_WGSL).toContain('* foamRow.w + steepE');
     // some na borda da lâmina só na água que cai (steep = 0: fator 1)
-    expect(WATER_SHADE_WGSL).toContain('let edgeFade = mix(1.0, 1.0 - smoothstep(0.6, 1.0, shore), steep);');
+    expect(WATER_SHADE_WGSL).toContain('let edgeFade = mix(1.0, smoothstep(0.0, 0.3, thickness) * (1.0 - smoothstep(0.45, 1.0, shore)), steep);');
     expect(waterShadeScreenWgsl('texture_depth_2d')).toContain('slope: vec4<f32>, geoN: vec3<f32>, shoreFade: f32,');
     expect(slopeRow(buildWaterMaterial({ type: 'realisticWater', slopeFoam: 0.5 }))[0]).toBeCloseTo(0.5);
   });
@@ -107,5 +107,16 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
     smoothWaterNormals(geometry);
     const normal = geometry.getAttribute('normal');
     for (let v = 0; v < normal.count; v++) expect([normal.getX(v), normal.getY(v), normal.getZ(v)]).toEqual([0, 1, 0]);
+  });
+
+  it('desligar o slopeFoam depois devolve a normal original da geometria', () => {
+    const mesh = new Mesh(new PlaneGeometry());
+    // plano torcido: a normal suavizada difere da original
+    mesh.geometry.getAttribute('position').setZ(0, 0.4);
+    const original = [...(mesh.geometry.getAttribute('normal').array as Float32Array)];
+    prepareWaterMesh(mesh, { type: 'realisticWater', slopeFoam: 0.5 });
+    expect([...(mesh.geometry.getAttribute('normal').array as Float32Array)]).not.toEqual(original);
+    prepareWaterMesh(mesh, { type: 'realisticWater' });
+    expect([...(mesh.geometry.getAttribute('normal').array as Float32Array)]).toEqual(original);
   });
 });

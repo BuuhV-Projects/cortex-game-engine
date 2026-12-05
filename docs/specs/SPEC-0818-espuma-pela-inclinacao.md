@@ -68,7 +68,11 @@ ter espuma só onde cai.
 
 A água nasce aos poucos na margem (a espessura cai com `shore`), mas a espuma não: na queda ela ficava opaca até o
 último vértice e mostrava a linha onde a malha acaba (visto pelo dono na foz). A espuma da água que cai é multiplicada
-por `mix(1, 1 − smoothstep(0,6; 1; shore), steep)`: some nos ~20% de fora da largura. Com `steep` = 0 o fator é 1.
+por `mix(1, smoothstep(0; 0,3; thickness) · (1 − smoothstep(0,45; 1; shore)), steep)`: some a partir de ~1/3 da largura
+de cada lado e onde o chão chega a menos de 0,3 m atrás da lâmina. A segunda parte é a que importa na queda: o barranco
+corta a lâmina bem antes da borda da malha, e só a distância à borda deixava a linha seca onde a terra encosta (visto
+pelo dono). Com refração (`refraction` > 0) a `thickness` é a real, até o chão (SPEC-0812); sem ela, a da margem. Com
+`steep` = 0 o fator é 1.
 
 ### Normal suavizada
 

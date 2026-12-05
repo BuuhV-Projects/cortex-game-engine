@@ -7,7 +7,7 @@ import { Color, DataTexture, FrontSide, Vector3, Vector4, type ColorRepresentati
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, max, modelWorldMatrix, modelWorldMatrixInverse,
-  normalGeometry,
+  modelNormalMatrix, normalGeometry,
   positionGeometry, screenCoordinate, texture, uniform, vec2, vec3, vec4, vertexStage, wgslFn, Fn,
 } from 'three/tsl';
 import { sceneCopy, sceneCopyTexture } from '../render/SceneCopy.js';
@@ -310,7 +310,7 @@ export function createWaterSurfaceMaterial(options: WaterSurfaceOptions = {}): W
   const shoreAmount = options.flow ? max(mask, flow.z.mul(flow.z)) : mask;
   // normal da malha no mundo (espuma pela inclinação, SPEC-0818); sem a opção, deitada
   const geoN: Node = (options.slopeFoam ?? 0) > 0
-    ? vertexStage(modelWorldMatrix.mul(vec4(normalGeometry, 0)).xyz).normalize()
+    ? vertexStage(modelNormalMatrix.mul(normalGeometry)).normalize()
     : vec3(0, 1, 0);
   const shadeIn = {
     pos: worldPos, cam: cameraPosition, baseNormal: normalFold.xyz.normalize(), wave: vec2(normalFold.w, height), flow,

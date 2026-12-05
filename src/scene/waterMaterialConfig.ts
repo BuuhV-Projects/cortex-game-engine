@@ -74,6 +74,8 @@ export function releaseWaterMesh(mesh: Mesh): void {
 
 /** Marca da geometria que a água copiou para si (o atributo do traçado não vaza para outros clones). */
 const OWN_GEOMETRY = 'cortexWaterGeometry';
+/** `userData` da geometria da água com a normal de antes da suavização (`slopeFoam`). */
+const ORIGINAL_NORMAL = 'cortexWaterOriginalNormal';
 
 /**
  * Prepara a malha para a água: marca e, com traçado, grava a correnteza (com `slopeFoam`, também a normal suavizada)
@@ -89,11 +91,20 @@ export function prepareWaterMesh(mesh: Mesh, config: WaterMaterialConfig): void 
   const flow = (config.flow?.length ?? 0) >= MIN_FLOW_POINTS;
   // espuma pela inclinação (SPEC-0818): normal suavizada, senão a espuma muda de triângulo para triângulo
   const smooth = (config.slopeFoam ?? 0) > 0;
-  if (!flow && !smooth) return;
+  if (!flow && !smooth && !mesh.geometry.userData[ORIGINAL_NORMAL]) return;
   if (!mesh.geometry.userData[OWN_GEOMETRY]) {
     mesh.geometry = mesh.geometry.clone();
     mesh.geometry.userData[OWN_GEOMETRY] = true;
   }
   if (flow) applyWaterFlow(mesh.geometry, config.flow!);
-  if (smooth) smoothWaterNormals(mesh.geometry);
+  const geometry = mesh.geometry;
+  // a normal original volta se a opção for desligada depois (a suavizada sobrescreveria a do `.glb`)
+  if (smooth) {
+    const original = geometry.getAttribute('normal');
+    if (original && !geometry.userData[ORIGINAL_NORMAL]) geometry.userData[ORIGINAL_NORMAL] = original;
+    smoothWaterNormals(geometry);
+  } else if (geometry.userData[ORIGINAL_NORMAL]) {
+    geometry.setAttribute('normal', geometry.userData[ORIGINAL_NORMAL]);
+    delete geometry.userData[ORIGINAL_NORMAL];
+  }
 }
