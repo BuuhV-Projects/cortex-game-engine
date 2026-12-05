@@ -8,6 +8,8 @@ import { BufferAttribute, Vector3, type BufferGeometry } from 'three';
 
 /** Casas decimais da posição na chave: vértices repetidos por face caem na mesma chave. */
 const KEY_DECIMALS = 4;
+/** Soma de normais abaixo disto (ao quadrado) conta como zero. */
+const MIN_LENGTH_SQ = 1e-12;
 const key = (x: number, y: number, z: number): string =>
   `${x.toFixed(KEY_DECIMALS)},${y.toFixed(KEY_DECIMALS)},${z.toFixed(KEY_DECIMALS)}`;
 
@@ -43,7 +45,10 @@ export function smoothWaterNormals(geometry: BufferGeometry): void {
   const normals = new Float32Array(position.count * 3);
   const n = new Vector3();
   for (let v = 0; v < position.count; v++) {
-    n.copy(sums.get(keys[v]!) ?? n.set(0, 1, 0)).normalize();
+    const sum = sums.get(keys[v]!);
+    // faces que se anulam (ou vértice sem face) somam zero: normalizar daria NaN no shader; fica deitada
+    if (!sum || sum.lengthSq() < MIN_LENGTH_SQ) n.set(0, 1, 0);
+    else n.copy(sum).normalize();
     normals.set([n.x, n.y, n.z], v * 3);
   }
   geometry.setAttribute('normal', new BufferAttribute(normals, 3));

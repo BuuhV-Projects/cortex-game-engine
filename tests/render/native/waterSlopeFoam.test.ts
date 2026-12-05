@@ -95,4 +95,15 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
     expect(foamy.geometry).not.toBe(shared);
     expect(foamy.geometry.getAttribute('normal')).toBeDefined();
   });
+
+  it('normal suavizada: faces que se anulam na mesma posição dão a normal deitada, não NaN', () => {
+    // o mesmo triângulo nas duas faces (frente e verso): as normais somam zero
+    const t = [[0, 0, 0], [0, 0, 1], [1, 0, 0]];
+    const tri = [0, 1, 2, 0, 2, 1].flatMap((i) => t[i]!);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(tri), 3));
+    smoothWaterNormals(geometry);
+    const normal = geometry.getAttribute('normal');
+    for (let v = 0; v < normal.count; v++) expect([normal.getX(v), normal.getY(v), normal.getZ(v)]).toEqual([0, 1, 0]);
+  });
 });
