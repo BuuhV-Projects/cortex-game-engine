@@ -12,6 +12,12 @@ import type { UiAnchor } from './layout.js';
 let nextWidgetId = 1;
 
 /** Props comuns a todo widget (posicionamento ancorado + visibilidade). */
+/**
+ * Afim 2D no formato do CSS `matrix(a, b, c, d, e, f)`: `(x, y) = (a·px + c·py + e, b·px + d·py + f)`.
+ * Usada por {@link UiCanvas.contentTransform} (SPEC-0820).
+ */
+export type UiAffine = readonly [a: number, b: number, c: number, d: number, e: number, f: number];
+
 export interface UiWidgetProps {
   anchor?: UiAnchor;
   x?: number;
@@ -217,19 +223,39 @@ export class UiButton extends UiLabel {
  * esticado pro tamanho exibido (`object-fit: fill`, como no HTML5) dentro da
  * borda. Fundo default `transparent`, como o canvas do HTML5.
  *
+ * Com {@link UiCanvas.contentTransform} o bitmap é girado/escalado/deslocado
+ * dentro do widget pela GPU (ADR-0819, SPEC-0820): a arte sobe uma vez e por
+ * quadro só a matriz muda — o caminho de minimapa/radar sem redesenhar.
+ *
  * @example
  * const hud = await loadUiTemplate(game.ui, 'assets/ui/hud.html');
  * const g = (hud.get('radar') as UiCanvas).canvas.getContext('2d')!;
  * g.fillRect(0, 0, 10, 10); // aparece no Studio e no export nativo
+ *
+ * @example
+ * // mapa grande pintado uma vez, girado em volta do ponto (mx, my) do bitmap
+ * const c = Math.cos(a), s = Math.sin(a);
+ * map.set({ contentTransform: [k * c, k * s, -k * s, k * c, r - k * (c * mx - s * my), r - k * (s * mx + c * my)] });
  */
 export class UiCanvas extends UiPanel {
   /** O elemento canvas (desenhe nele como no browser). */
   readonly canvas: HTMLCanvasElement;
   /** `pointer-events` do CSS: `none` deixa o clique passar pro jogo (só no DOM). */
   pointerEvents: 'auto' | 'none' = 'auto';
+  /**
+   * Afim que leva o pixel do bitmap ao pixel do conteúdo do widget (CSS
+   * `matrix(a, b, c, d, e, f)`, origem em cima à esquerda): `x = a·px + c·py + e`,
+   * `y = b·px + d·py + f`. O que sai do conteúdo é cortado pelo retângulo e pelo
+   * `cornerRadius`; o que o bitmap não cobre fica transparente. `null` = bitmap
+   * esticado no conteúdo (padrão). Troque com `set()` (marca sujo; não re-sobe
+   * os pixels). SPEC-0820.
+   */
+  contentTransform: UiAffine | null = null;
+  /** Cadeia de mips na textura (bitmap grande visto bem reduzido). Vale ao criar a textura. SPEC-0820. */
+  mipmaps = false;
   constructor(
     props: UiWidgetProps &
-      Partial<Pick<UiCanvas, 'background' | 'cornerRadius' | 'borderWidth' | 'borderColor' | 'boxShadow' | 'pointerEvents'>> & {
+      Partial<Pick<UiCanvas, 'background' | 'cornerRadius' | 'borderWidth' | 'borderColor' | 'boxShadow' | 'pointerEvents' | 'contentTransform' | 'mipmaps'>> & {
         canvas?: HTMLCanvasElement;
       } = {},
   ) {

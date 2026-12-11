@@ -8,7 +8,7 @@ import type { UiBackend } from './UiBackend.js';
 import type { UiViewport } from './layout.js';
 import { resolveRect } from './layout.js';
 import { installUiFont, uiFontShorthand } from './uiFont.js';
-import { UiButton, UiCanvas, UiLabel, UiPanel, type UiWidget } from './widgets.js';
+import { UiButton, UiCanvas, UiLabel, UiPanel, type UiAffine, type UiWidget } from './widgets.js';
 
 export class DomUiBackend implements UiBackend {
   private readonly _root: HTMLElement;
@@ -42,9 +42,17 @@ export class DomUiBackend implements UiBackend {
     for (const widget of widgets) {
       alive.add(widget.id);
       let node = this._nodes.get(widget.id);
+      // Canvas que ganhou ou perdeu o `contentTransform` troca de nó (SPEC-0820).
+      if (node && widget instanceof UiCanvas && (node !== widget.canvas) !== (widget.contentTransform !== null)) {
+        if (widget.canvas.parentNode === node) widget.canvas.remove();
+        widget.canvas.style.transform = '';
+        node.remove();
+        node = undefined;
+      }
       if (!node) {
-        // `<canvas>` (ADR-0315): o nó É o canvas do jogo — o browser pinta.
-        node = widget instanceof UiCanvas ? widget.canvas : document.createElement('div');
+        // `<canvas>` (ADR-0315): o nó É o canvas do jogo — o browser pinta. Com `contentTransform`, uma div
+        // cortada com o canvas dentro, girado pelo CSS (SPEC-0820).
+        node = widget instanceof UiCanvas ? canvasNode(widget) : document.createElement('div');
         node.style.position = 'absolute';
         node.style.whiteSpace = 'nowrap';
         this._root.appendChild(node);
@@ -149,6 +157,7 @@ export class DomUiBackend implements UiBackend {
     const height = widget.height || (widget instanceof UiCanvas ? widget.canvas.height : node.offsetHeight);
     widget.measuredWidth = width;
     widget.measuredHeight = height;
+    if (widget instanceof UiCanvas && widget.contentTransform !== null) placeCanvas(widget, widget.contentTransform);
     if (widget.width || widget instanceof UiCanvas) node.style.width = `${width}px`;
     if (widget.height || widget instanceof UiCanvas) node.style.height = `${height}px`;
     const rect = resolveRect(widget.anchor, widget.x, widget.y, width, height, viewport);
@@ -156,4 +165,24 @@ export class DomUiBackend implements UiBackend {
     node.style.top = `${rect.y}px`;
     widget.dirty = false;
   }
+}
+
+/** O nó do canvas: o próprio elemento, ou a div que o corta quando há `contentTransform` (SPEC-0820). */
+function canvasNode(widget: UiCanvas): HTMLElement {
+  if (widget.contentTransform === null) return widget.canvas;
+  const clip = document.createElement('div');
+  widget.canvas.style.position = 'absolute';
+  widget.canvas.style.left = '0';
+  widget.canvas.style.top = '0';
+  widget.canvas.style.transformOrigin = '0 0';
+  clip.appendChild(widget.canvas);
+  return clip;
+}
+
+/** O canvas no tamanho do bitmap, levado ao conteúdo da div pela afim (CSS `matrix`, origem em cima à esquerda). */
+function placeCanvas(widget: UiCanvas, t: UiAffine): void {
+  const style = widget.canvas.style;
+  style.width = `${widget.canvas.width}px`;
+  style.height = `${widget.canvas.height}px`;
+  style.transform = `matrix(${t[0]}, ${t[1]}, ${t[2]}, ${t[3]}, ${t[4]}, ${t[5]})`;
 }

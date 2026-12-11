@@ -12,9 +12,10 @@ import { resolveRect } from './layout.js';
 import { parseUiBoxShadow, parseUiColor } from './uiColor.js';
 import { UiButton, UiCanvas, UiLabel, UiPanel, type UiWidget } from './widgets.js';
 import {
-  bitmapResized, canvasVersion, coverTexture, destroyVisual, flipRowsInto, makeBoxMaterial, makeImageMaterial,
-  setUiCompositeBlend, updateBoxStyle, type WidgetVisual,
+  coverTexture, destroyVisual, flipRowsInto, makeBoxMaterial, makeImageMaterial, setUiCompositeBlend, updateBoxStyle,
+  type WidgetVisual,
 } from './uiBackendMaterials.js';
+import { layoutCanvas, refreshCanvas, type CanvasHost } from './uiCanvasVisual.js';
 import { traceUiUpload } from '../../core/perfTrace/traceCounters.js';
 
 /** Assinatura do raster nativo (host). */
@@ -89,6 +90,13 @@ export class RendererUiBackend implements UiBackend {
    * no submit. Liberamos 2 frames depois da troca.
    */
   private _graveyard: Array<{ frames: number; dispose: () => void }> = [];
+  /** O que o quad do `<canvas>` usa do backend (`uiCanvasVisual.ts`). */
+  private readonly _canvasHost: CanvasHost = {
+    scene: this._scene,
+    quad: this._quad,
+    composite: this._composite,
+    retire: (dispose) => this._graveyard.push({ frames: 2, dispose }),
+  };
 
   constructor(target: UiRenderTarget) {
     this._target = target;
@@ -113,7 +121,7 @@ export class RendererUiBackend implements UiBackend {
         ((!widget.width && widget.measuredWidth !== widget.canvas.width) ||
           (!widget.height && widget.measuredHeight !== widget.canvas.height));
       if (widget.dirty || viewportChanged || canvasResized) this._apply(widget, order, viewport);
-      if (widget instanceof UiCanvas && widget.visible) this._refreshCanvas(widget);
+      if (widget instanceof UiCanvas && widget.visible) refreshCanvas(this._canvasHost, this._visuals.get(widget.id), widget);
       const visual = this._visuals.get(widget.id);
       if (visual) visual.syncStamp = stamp;
     }
@@ -259,18 +267,7 @@ export class RendererUiBackend implements UiBackend {
     }
 
     // ── `<canvas>`: bitmap esticado no rect de CONTEÚDO (border-box) ──
-    if (widget instanceof UiCanvas) {
-      this._ensureCanvasMesh(visual, widget);
-      const mesh = visual.canvas!;
-      const inset = widget.borderWidth;
-      const w = Math.max(0, rect.width - inset * 2);
-      const h = Math.max(0, rect.height - inset * 2);
-      (mesh.material as THREE.MeshBasicMaterial).opacity = widget.opacity;
-      mesh.visible = widget.visible && w > 0 && h > 0;
-      mesh.renderOrder = layer + 2; // acima do fundo/borda
-      mesh.scale.set(w, h, 1);
-      mesh.position.set(rect.x + rect.width / 2, -(rect.y + rect.height / 2), 0);
-    }
+    if (widget instanceof UiCanvas) layoutCanvas(this._canvasHost, visual, widget, rect, layer + 2); // acima do fundo/borda
 
     // ── malha do texto ──
     if (visual.text && widget instanceof UiLabel) {
@@ -422,70 +419,4 @@ export class RendererUiBackend implements UiBackend {
       widget.dirty = true;
     });
   }
-
-  /**
-   * Quad do `<canvas>`: CanvasTexture do elemento (o upload lê `canvas.rgba` no
-   * host — contrato do ImageBitmap, ADR-0312). Bitmap com outro tamanho →
-   * textura e material NOVOS (a textura da GPU tem tamanho fixo); os antigos
-   * vão pro descarte adiado.
-   */
-  private _ensureCanvasMesh(visual: WidgetVisual, widget: UiCanvas): void {
-    const { canvas } = widget;
-    const current = visual.canvasTexture;
-    if (current && visual.canvas && !bitmapResized(current, canvas)) return;
-    if (current || visual.canvas) {
-      const oldMaterial = visual.canvas?.material as THREE.Material | undefined;
-      this._graveyard.push({
-        frames: 2,
-        dispose: () => {
-          current?.dispose();
-          oldMaterial?.dispose();
-        },
-      });
-    }
-    const tex = new THREE.CanvasTexture(canvas);
-    traceUiUpload('canvas', widget.id);
-    tex.userData['w'] = canvas.width;
-    tex.userData['h'] = canvas.height;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.generateMipmaps = false;
-    const material = new THREE.MeshBasicMaterial({
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      map: tex,
-      toneMapped: false, // cor de UI (sRGB), fora do tone mapping do jogo
-    });
-    if (this._composite) setUiCompositeBlend(material); // alpha correto na RT (ADR-0105)
-    if (!visual.canvas) {
-      visual.canvas = new THREE.Mesh(this._quad, material);
-      this._scene.add(visual.canvas);
-    } else {
-      visual.canvas.material = material;
-    }
-    visual.canvasTexture = tex;
-    visual.canvasVersion = canvasVersion(canvas); // a CanvasTexture nova já sobe
-  }
-
-  /**
-   * Re-sobe os pixels se o canvas mudou desde o último upload (SPEC-0317):
-   * compara `__cortexVersion` do host; sem ele, re-sobe todo quadro visível.
-   */
-  private _refreshCanvas(widget: UiCanvas): void {
-    const visual = this._visuals.get(widget.id);
-    const tex = visual?.canvasTexture;
-    if (!visual || !tex) return;
-    if (bitmapResized(tex, widget.canvas)) {
-      this._ensureCanvasMesh(visual, widget); // textura nova já sobe o conteúdo
-      return;
-    }
-    const version = canvasVersion(widget.canvas);
-    if (version !== undefined && version === visual.canvasVersion) return;
-    visual.canvasVersion = version;
-    tex.needsUpdate = true;
-    traceUiUpload('canvas', widget.id);
-  }
-
 }
