@@ -8,7 +8,7 @@
 
 > **hasNativeTextRaster**(): `boolean`
 
-Defined in: src/ui/runtime/RendererUiBackend.ts:46
+Defined in: src/ui/runtime/RendererUiBackend.ts:47
 
 O host expõe o raster? (é assim que o backend renderer é selecionado.)
 

@@ -6,7 +6,7 @@
 
 # Class: UiPanel
 
-Defined in: src/ui/runtime/widgets.ts:56
+Defined in: src/ui/runtime/widgets.ts:62
 
 Caixa (fundo de HUD, card de menu, faixa de banner). O estilo é um SUBSET
 do CSS **com os MESMOS nomes do HTML5** (filosofia DOM-lite: não reinventar
@@ -27,7 +27,7 @@ desenham igual (ADR-0102). Toda cor aceita alpha (`#rrggbbaa`/`rgba(...)`).
 
 > **new UiPanel**(`props?`): `UiPanel`
 
-Defined in: src/ui/runtime/widgets.ts:99
+Defined in: src/ui/runtime/widgets.ts:105
 
 #### Parameters
 
@@ -49,7 +49,7 @@ Defined in: src/ui/runtime/widgets.ts:99
 
 > **anchor**: [`UiAnchor`](../type-aliases/UiAnchor.md) = `'top-left'`
 
-Defined in: src/ui/runtime/widgets.ts:28
+Defined in: src/ui/runtime/widgets.ts:34
 
 #### Inherited from
 
@@ -61,7 +61,7 @@ Defined in: src/ui/runtime/widgets.ts:28
 
 > **background**: `string` = `'#000000'`
 
-Defined in: src/ui/runtime/widgets.ts:62
+Defined in: src/ui/runtime/widgets.ts:68
 
 `background` do CSS: cor (`#rrggbb`, `#rrggbbaa`, `rgba(...)`) OU
 gradiente `linear-gradient(180deg|90deg, c1, c2)` (180deg = topo→base,
@@ -73,7 +73,7 @@ gradiente `linear-gradient(180deg|90deg, c1, c2)` (180deg = topo→base,
 
 > **backgroundImage**: `string` \| `null` = `null`
 
-Defined in: src/ui/runtime/widgets.ts:91
+Defined in: src/ui/runtime/widgets.ts:97
 
 URL de uma **imagem de fundo** (ex.: arte do menu). Cobre o painel
 ("cover" — preenche sem distorcer, corta o excedente) por cima da
@@ -87,7 +87,7 @@ quad texturizado). Atributo `image` no template.
 
 > **backgroundTo**: `string` \| `null` = `null`
 
-Defined in: src/ui/runtime/widgets.ts:64
+Defined in: src/ui/runtime/widgets.ts:70
 
 #### Deprecated
 
@@ -99,7 +99,7 @@ Use `background: 'linear-gradient(180deg, c1, c2)'` (CSS).
 
 > **borderColor**: `string` = `'#ffffff'`
 
-Defined in: src/ui/runtime/widgets.ts:77
+Defined in: src/ui/runtime/widgets.ts:83
 
 `border-color` do CSS.
 
@@ -109,7 +109,7 @@ Defined in: src/ui/runtime/widgets.ts:77
 
 > **borderWidth**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:75
+Defined in: src/ui/runtime/widgets.ts:81
 
 `border-width` do CSS (px; 0 = sem borda).
 
@@ -119,7 +119,7 @@ Defined in: src/ui/runtime/widgets.ts:75
 
 > **boxShadow**: `string` = `'none'`
 
-Defined in: src/ui/runtime/widgets.ts:83
+Defined in: src/ui/runtime/widgets.ts:89
 
 `box-shadow` do CSS, no subset SOMBRA DURA: `"0 Npx 0 <cor>"` (a sombra
 chapada dos botões cartoon) ou `"none"`. Sem blur/spread — os dois
@@ -131,7 +131,7 @@ backends desenham uma cópia da caixa deslocada N px pra baixo.
 
 > **cornerRadius**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:66
+Defined in: src/ui/runtime/widgets.ts:72
 
 Raio dos cantos em px (0 = reto). Nome legado de [borderRadius](#borderradius).
 
@@ -141,7 +141,7 @@ Raio dos cantos em px (0 = reto). Nome legado de [borderRadius](#borderradius).
 
 > **dirty**: `boolean` = `true`
 
-Defined in: src/ui/runtime/widgets.ts:40
+Defined in: src/ui/runtime/widgets.ts:46
 
 Sujo = backend precisa re-sincronizar este widget.
 
@@ -155,7 +155,7 @@ Sujo = backend precisa re-sincronizar este widget.
 
 > **fill**: `boolean` = `false`
 
-Defined in: src/ui/runtime/widgets.ts:98
+Defined in: src/ui/runtime/widgets.ts:104
 
 Painel de fundo do tamanho do viewport (atributo `fill` do template). Quando
 `true`, o UiLayer redimensiona width/height pro viewport ATUAL a cada frame —
@@ -168,7 +168,7 @@ cobriria a tela após um resize (ex.: entrar em fullscreen).
 
 > **height**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:33
+Defined in: src/ui/runtime/widgets.ts:39
 
 #### Inherited from
 
@@ -180,7 +180,7 @@ Defined in: src/ui/runtime/widgets.ts:33
 
 > `readonly` **id**: `number`
 
-Defined in: src/ui/runtime/widgets.ts:27
+Defined in: src/ui/runtime/widgets.ts:33
 
 #### Inherited from
 
@@ -192,7 +192,7 @@ Defined in: src/ui/runtime/widgets.ts:27
 
 > **measuredHeight**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:38
+Defined in: src/ui/runtime/widgets.ts:44
 
 #### Inherited from
 
@@ -204,7 +204,7 @@ Defined in: src/ui/runtime/widgets.ts:38
 
 > **measuredWidth**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:37
+Defined in: src/ui/runtime/widgets.ts:43
 
 Tamanho MEDIDO pelo backend (texto rasterizado) — leitura.
 
@@ -218,7 +218,7 @@ Tamanho MEDIDO pelo backend (texto rasterizado) — leitura.
 
 > **opacity**: `number` = `1`
 
-Defined in: src/ui/runtime/widgets.ts:35
+Defined in: src/ui/runtime/widgets.ts:41
 
 #### Inherited from
 
@@ -230,7 +230,7 @@ Defined in: src/ui/runtime/widgets.ts:35
 
 > **visible**: `boolean` = `true`
 
-Defined in: src/ui/runtime/widgets.ts:34
+Defined in: src/ui/runtime/widgets.ts:40
 
 #### Inherited from
 
@@ -242,7 +242,7 @@ Defined in: src/ui/runtime/widgets.ts:34
 
 > **width**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:32
+Defined in: src/ui/runtime/widgets.ts:38
 
 Tamanho declarado (Panel/Button). Labels medem no backend.
 
@@ -256,7 +256,7 @@ Tamanho declarado (Panel/Button). Labels medem no backend.
 
 > **x**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:29
+Defined in: src/ui/runtime/widgets.ts:35
 
 #### Inherited from
 
@@ -268,7 +268,7 @@ Defined in: src/ui/runtime/widgets.ts:29
 
 > **y**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:30
+Defined in: src/ui/runtime/widgets.ts:36
 
 #### Inherited from
 
@@ -282,7 +282,7 @@ Defined in: src/ui/runtime/widgets.ts:30
 
 > **get** **borderRadius**(): `number`
 
-Defined in: src/ui/runtime/widgets.ts:68
+Defined in: src/ui/runtime/widgets.ts:74
 
 `border-radius` do CSS (px). Alias primário de [cornerRadius](#cornerradius).
 
@@ -294,7 +294,7 @@ Defined in: src/ui/runtime/widgets.ts:68
 
 > **set** **borderRadius**(`value`): `void`
 
-Defined in: src/ui/runtime/widgets.ts:71
+Defined in: src/ui/runtime/widgets.ts:77
 
 ##### Parameters
 
@@ -312,7 +312,7 @@ Defined in: src/ui/runtime/widgets.ts:71
 
 > **set**(`props`): `this`
 
-Defined in: src/ui/runtime/widgets.ts:43
+Defined in: src/ui/runtime/widgets.ts:49
 
 Aplica props e marca o widget pra re-sincronização.
 
