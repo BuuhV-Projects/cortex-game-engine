@@ -387,6 +387,7 @@
 - [TimeOfDayRgb](type-aliases/TimeOfDayRgb.md)
 - [TimeOfDayVec3](type-aliases/TimeOfDayVec3.md)
 - [TraceCounterFields](type-aliases/TraceCounterFields.md)
+- [UiAffine](type-aliases/UiAffine.md)
 - [UiAnchor](type-aliases/UiAnchor.md)
 - [Vec3](type-aliases/Vec3.md)
 - [VegetationNode](type-aliases/VegetationNode.md)

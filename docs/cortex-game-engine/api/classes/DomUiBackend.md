@@ -36,7 +36,7 @@ Defined in: src/ui/runtime/DomUiBackend.ts:19
 
 > **dispose**(): `void`
 
-Defined in: src/ui/runtime/DomUiBackend.ts:73
+Defined in: src/ui/runtime/DomUiBackend.ts:81
 
 Remove tudo (troca de cena/shutdown).
 
@@ -54,7 +54,7 @@ Remove tudo (troca de cena/shutdown).
 
 > **render**(): `void`
 
-Defined in: src/ui/runtime/DomUiBackend.ts:69
+Defined in: src/ui/runtime/DomUiBackend.ts:77
 
 Desenha o frame de UI (no DOM é no-op — o browser pinta sozinho).
 

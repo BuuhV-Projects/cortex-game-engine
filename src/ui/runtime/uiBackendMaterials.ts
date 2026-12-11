@@ -9,6 +9,7 @@ import { abs, float, length, max, min, mix, smoothstep, texture, uniform, uv, ve
 import { parseUiBackground, parseUiColor } from './uiColor.js';
 import { UiButton, type UiPanel } from './widgets.js';
 import { UI_BOX_KEY, UI_IMAGE_KEY } from './uiNativeData.js';
+import type { CanvasUniforms } from './uiCanvasMaterial.js';
 
 /**
  * Blend pra escrever numa RenderTarget com ALPHA correto (ADR-0105): rgb
@@ -78,6 +79,8 @@ export interface WidgetVisual {
   /** `<canvas>` (ADR-0315): quad com a CanvasTexture do elemento. */
   canvas?: THREE.Mesh;
   canvasTexture?: THREE.CanvasTexture;
+  /** Uniforms do material do canvas (corte, opacidade e a UV do `contentTransform`, SPEC-0820). */
+  canvasUniforms?: CanvasUniforms;
   /** `__cortexVersion` do canvas que está na GPU (-1 = nunca subiu). */
   canvasVersion?: number;
 }

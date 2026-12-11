@@ -6,7 +6,7 @@
  * Group 0: the view (projection, view matrix, debug tint). Group 1: sampler + texture of the batch
  * (boxes bind a 1×1 white texture: the sample is always taken, in uniform control flow).
  */
-import { QUAD_BORDER_AT, QUAD_BOTTOM_AT, QUAD_MATRIX_AT, QUAD_MISC_AT, QUAD_SHAPE_AT, QUAD_TOP_AT, QUAD_UV_AT, UI_QUAD_BYTES } from './uiQuads.js';
+import { QUAD_BORDER_AT, QUAD_BOTTOM_AT, QUAD_MATRIX_AT, QUAD_MISC_AT, QUAD_SHAPE_AT, QUAD_TOP_AT, QUAD_UV2_AT, QUAD_UV_AT, UI_QUAD_BYTES } from './uiQuads.js';
 
 /** Floats of the view block: projection + view matrix + tint `vec4`. */
 export const UI_VIEW_FLOATS = 16 + 16 + 4;
@@ -18,9 +18,9 @@ export const UI_QUAD_VERTICES = 6;
 const FLOAT_BYTES = 4;
 const VEC4_FLOATS = 4;
 
-/** Per-instance vertex layout: the record as 10 `float32x4` attributes, locations 0..9. */
+/** Per-instance vertex layout: the record as 11 `float32x4` attributes, locations 0..10. */
 export function uiInstanceLayout(): { arrayStride: number; stepMode: 'instance'; attributes: Array<{ shaderLocation: number; offset: number; format: string }> } {
-  const starts = [QUAD_MATRIX_AT, QUAD_MATRIX_AT + 4, QUAD_MATRIX_AT + 8, QUAD_MATRIX_AT + 12, QUAD_SHAPE_AT, QUAD_TOP_AT, QUAD_BOTTOM_AT, QUAD_BORDER_AT, QUAD_MISC_AT, QUAD_UV_AT];
+  const starts = [QUAD_MATRIX_AT, QUAD_MATRIX_AT + 4, QUAD_MATRIX_AT + 8, QUAD_MATRIX_AT + 12, QUAD_SHAPE_AT, QUAD_TOP_AT, QUAD_BOTTOM_AT, QUAD_BORDER_AT, QUAD_MISC_AT, QUAD_UV_AT, QUAD_UV2_AT];
   return {
     arrayStride: UI_QUAD_BYTES,
     stepMode: 'instance',
@@ -51,6 +51,7 @@ struct Quad {
   @location(7) border : vec4<f32>,
   @location(8) misc : vec4<f32>,
   @location(9) uvXform : vec4<f32>,
+  @location(10) uvRow1 : vec4<f32>,
 };
 
 struct Varyings {
@@ -62,6 +63,7 @@ struct Varyings {
   @location(4) @interpolate(flat) border : vec4<f32>,
   @location(5) @interpolate(flat) misc : vec4<f32>,
   @location(6) @interpolate(flat) uvXform : vec4<f32>,
+  @location(7) @interpolate(flat) uvRow1 : vec4<f32>,
 };
 
 @vertex
@@ -84,6 +86,7 @@ fn vs(@builtin(vertex_index) vertex : u32, q : Quad) -> Varyings {
   out.border = q.border;
   out.misc = q.misc;
   out.uvXform = q.uvXform;
+  out.uvRow1 = q.uvRow1;
   return out;
 }
 
@@ -94,7 +97,12 @@ fn roundedRect(uv : vec2<f32>, size : vec2<f32>, radius : f32) -> f32 {
 
 @fragment
 fn fs(v : Varyings) -> @location(0) vec4<f32> {
-  let sampled = textureSample(uTexture, uSampler, v.uv * v.uvXform.xy + v.uvXform.zw);
+  // two UV rows (SPEC-0820): repeat/offset is the diagonal case; a canvas contentTransform fills them all
+  let h = vec3<f32>(v.uv, 1.0);
+  let tuv = vec2<f32>(dot(v.uvXform.xyz, h), dot(v.uvRow1.xyz, h));
+  let sampled = textureSample(uTexture, uSampler, tuv);
+  let inside = step(0.0, tuv.x) * step(tuv.x, 1.0) * step(0.0, tuv.y) * step(tuv.y, 1.0);
+  let keep = mix(1.0, inside, v.uvRow1.w);
   let kind = u32(v.misc.w);
   let dist = roundedRect(v.uv, v.shape.xy, v.shape.z);
   var color : vec4<f32>;
@@ -109,7 +117,7 @@ fn fs(v : Varyings) -> @location(0) vec4<f32> {
   } else if (kind == 1u) {
     color = vec4<f32>(v.top.xyz, 1.0) * sampled;
   } else {
-    color = vec4<f32>(sampled.x, sampled.y, sampled.z, (sampled.w * smoothstep(0.75, -0.75, dist)) * v.misc.y);
+    color = vec4<f32>(sampled.x, sampled.y, sampled.z, (sampled.w * smoothstep(0.75, -0.75, dist)) * v.misc.y * keep);
   }
   color.w = color.w * v.misc.z;
   return max(color, vec4<f32>(0.0)) + uView.tint;

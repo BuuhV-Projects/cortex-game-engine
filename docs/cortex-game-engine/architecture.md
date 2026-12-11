@@ -1178,6 +1178,16 @@ tamanhos "pra 4K" no HTML/HUD; some a portabilidade entre resoluções.
 ⚠️ Canvas no nativo agora custa de verdade (rasterizar em JS + subir) a CADA mudança —
 quem redesenha todo quadro paga todo quadro. Ponteiro não chega ao elemento no host.
 
+**Transform do conteúdo (ADR-0819 / SPEC-0820).** `contentTransform` (afim do CSS `matrix(a,b,c,d,e,f)`, bitmap →
+conteúdo) gira/escala/desloca o bitmap na GPU, cortado pelo rect e pelo `cornerRadius`; o que o bitmap não cobre fica
+transparente. Trocar o transform pelo `set()` não re-sobe pixels: é o caminho de radar/minimapa (arte pintada uma vez,
+só a matriz por quadro). `mipmaps` liga a cadeia de mips (vale ao criar a textura).
+- Renderer: `uiCanvasVisual.ts` (o quad saiu do `RendererUiBackend.ts`) com o material TSL de `uiCanvasMaterial.ts`;
+  a UV é `uiCanvasUvRows` (`uiCanvasUv.ts`, pura): duas linhas `tu = r0·(u,v,1)`, `tv = r1·(u,v,1)`.
+- UI nativa: o registro ganhou `QUAD_UV2_AT` (local 10); `repeat/offset` vira as duas linhas e o `w` da segunda corta
+  fora do bitmap. O canvas é lido pelo `UI_IMAGE_KEY` (corta pelo raio, como a imagem).
+- DOM: com transform o nó é uma div cortada com o canvas dentro (`transform: matrix(...)`, origem 0 0).
+
 ## 8b3. UI de runtime: mouse/toque (`UiLayer`) — SPEC-0133
 
 Além de gamepad/teclado, o `UiLayer` faz **hit-test de ponteiro** — um só código pros

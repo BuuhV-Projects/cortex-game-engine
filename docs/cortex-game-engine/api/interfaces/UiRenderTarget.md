@@ -6,7 +6,7 @@
 
 # Interface: UiRenderTarget
 
-Defined in: src/ui/runtime/RendererUiBackend.ts:31
+Defined in: src/ui/runtime/RendererUiBackend.ts:32
 
 Só o que precisamos do Renderer do engine (evita acoplamento).
 
@@ -16,7 +16,7 @@ Só o que precisamos do Renderer do engine (evita acoplamento).
 
 > `optional` **renderUiLayer**(`scene`, `camera`, `width`, `height`): `unknown`
 
-Defined in: src/ui/runtime/RendererUiBackend.ts:42
+Defined in: src/ui/runtime/RendererUiBackend.ts:43
 
 Caminho de composição em gama (ADR-0105): renderiza a UI numa RenderTarget
 própria (linear) e devolve o GPUTexture do backend pro host compor sobre o
@@ -50,7 +50,7 @@ jogo. Opcional (mock de teste / hosts antigos não têm).
 
 > **renderViewport**(`scene`, `camera`, `viewport`): `void`
 
-Defined in: src/ui/runtime/RendererUiBackend.ts:32
+Defined in: src/ui/runtime/RendererUiBackend.ts:33
 
 #### Parameters
 

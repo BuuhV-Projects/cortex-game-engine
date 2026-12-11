@@ -37,7 +37,8 @@ describe('UiQuadList (SPEC-0616)', () => {
     expect(d[QUAD_MISC_AT + 2]).toBe(1); // material opacity
     const mesh = scene.children[0] as Mesh;
     expect(Array.from(d.subarray(QUAD_MATRIX_AT, QUAD_MATRIX_AT + 16))).toEqual(Array.from(new Float32Array(mesh.matrixWorld.elements)));
-    expect(Array.from(d.subarray(QUAD_UV_AT, QUAD_UV_AT + 4))).toEqual([1, 1, 0, 0]);
+    // repeat/offset as the two UV rows (SPEC-0820): r0 = (1, 0, 0), r1 = (0, 1, 0), no cut
+    expect(Array.from(d.subarray(QUAD_UV_AT, QUAD_UV_AT + 8))).toEqual([1, 0, 0, 0, 0, 1, 0, 0]);
   });
 
   it('orders as the three orders transparents (renderOrder, then id) and batches boxes together', () => {

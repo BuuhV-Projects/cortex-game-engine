@@ -426,6 +426,13 @@ game.ui.add(new UiPanel({ anchor: 'center', width: 900, height: 460,
   canvas DOM; no export nativo os pixels sobem pra uma textura SÓ quando o
   canvas muda (cada redesenho = rasterizar + subir; controle a frequência).
   Ponteiro no canvas só funciona no browser.
+- **Bitmap girado na GPU** (ADR-0819/SPEC-0820): `UiCanvas.contentTransform` é uma
+  afim `UiAffine` (CSS `matrix(a, b, c, d, e, f)`, pixel do bitmap → pixel do
+  conteúdo do widget). A arte sobe uma vez; por quadro troque a matriz com
+  `set({ contentTransform })` (não re-sobe pixels). O bitmap sai cortado pelo
+  rect e pelo `cornerRadius` (raio = meio lado: círculo) e o que ele não cobre
+  fica transparente — o caminho de radar/minimapa. `mipmaps: true` liga a
+  cadeia de mips (arte grande vista bem reduzida).
 - **Fonte de arquivo** (ADR-0715/SPEC-0716): registre a TTF com
   `await loadUiFont('Barlow', 'assets/ui/fonts/Barlow.ttf')` (ou
   `@font-face { font-family: 'Barlow'; src: url('assets/ui/fonts/Barlow.ttf'); }`

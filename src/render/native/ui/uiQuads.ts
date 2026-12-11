@@ -8,8 +8,8 @@
 import type { Material, Object3D, Texture } from 'three';
 import { UI_BOX_KEY, UI_IMAGE_KEY } from '../../../ui/runtime/uiNativeData.js';
 
-/** Floats per record: 10 `vec4` instance attributes (`uiWgsl.ts`). */
-export const UI_QUAD_FLOATS = 40;
+/** Floats per record: 11 `vec4` instance attributes (`uiWgsl.ts`). */
+export const UI_QUAD_FLOATS = 44;
 export const UI_QUAD_BYTES = UI_QUAD_FLOATS * Float32Array.BYTES_PER_ELEMENT;
 /** Record layout: the mesh world matrix (4 columns), then one `vec4` per row below. */
 export const QUAD_MATRIX_AT = 0;
@@ -23,8 +23,10 @@ export const QUAD_BOTTOM_AT = 24;
 export const QUAD_BORDER_AT = 28;
 /** Gradient axis, fill opacity (box) or image opacity, material opacity, kind. */
 export const QUAD_MISC_AT = 32;
-/** UV repeat.xy, offset.xy. */
+/** First UV row `r0` (`tu = r0.xyz · (u, v, 1)`), `w` unused. */
 export const QUAD_UV_AT = 36;
+/** Second UV row `r1` (`tv = r1.xyz · (u, v, 1)`), `w` = 1 cuts the alpha outside the bitmap (SPEC-0820). */
+export const QUAD_UV2_AT = 40;
 
 /** How the fragment shader colors a record. */
 export const UiQuadKind = { Box: 0, Tinted: 1, Image: 2 } as const;
@@ -116,10 +118,12 @@ export class UiQuadList {
       const u = image.uniforms;
       writeShape(d, at, u);
       writeMisc(d, at, 0, u['opacity']!.value, material.opacity, UiQuadKind.Image);
-      writeUv(d, at, u['repeat']!.value.x, u['repeat']!.value.y, u['offset']!.value.x, u['offset']!.value.y);
+      if (u['uvRow0']) writeRows(d, at, u['uvRow0'].value, u['uvRow1']!.value, u['clip']!.value);
+      else writeUv(d, at, u['repeat']!.value.x, u['repeat']!.value.y, u['offset']!.value.x, u['offset']!.value.y);
       texture = image.texture;
     } else if (material.map && material.color) {
-      // Text and `<canvas>`: `vec4(color, 1) × map`, uvTransform of the map (repeat/offset, no rotation).
+      // Text: `vec4(color, 1) × map`, uvTransform of the map (repeat/offset, no rotation). The `<canvas>` goes
+      // through the image branch (its material, SPEC-0820).
       const map = material.map;
       writeColor(d, at + QUAD_TOP_AT, material.color, 1);
       writeMisc(d, at, 0, 1, material.opacity, UiQuadKind.Tinted);
@@ -169,9 +173,26 @@ function writeMisc(d: Float32Array, at: number, axis: number, fill: number, opac
   d[at + QUAD_MISC_AT + 3] = kind;
 }
 
+/** `repeat`/`offset` as the two UV rows: `tu = rx·u + ox`, `tv = ry·v + oy`, no cut. */
 function writeUv(d: Float32Array, at: number, rx: number, ry: number, ox: number, oy: number): void {
   d[at + QUAD_UV_AT] = rx;
-  d[at + QUAD_UV_AT + 1] = ry;
+  d[at + QUAD_UV_AT + 1] = 0;
   d[at + QUAD_UV_AT + 2] = ox;
-  d[at + QUAD_UV_AT + 3] = oy;
+  d[at + QUAD_UV_AT + 3] = 0;
+  d[at + QUAD_UV2_AT] = 0;
+  d[at + QUAD_UV2_AT + 1] = ry;
+  d[at + QUAD_UV2_AT + 2] = oy;
+  d[at + QUAD_UV2_AT + 3] = 0;
+}
+
+/** The two UV rows of a canvas with `contentTransform` (SPEC-0820) and the cut outside the bitmap. */
+function writeRows(d: Float32Array, at: number, r0: { x: number; y: number; z: number }, r1: { x: number; y: number; z: number }, clip: number): void {
+  d[at + QUAD_UV_AT] = r0.x;
+  d[at + QUAD_UV_AT + 1] = r0.y;
+  d[at + QUAD_UV_AT + 2] = r0.z;
+  d[at + QUAD_UV_AT + 3] = 0;
+  d[at + QUAD_UV2_AT] = r1.x;
+  d[at + QUAD_UV2_AT + 1] = r1.y;
+  d[at + QUAD_UV2_AT + 2] = r1.z;
+  d[at + QUAD_UV2_AT + 3] = clip;
 }
