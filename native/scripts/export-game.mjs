@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { packDir } from './pak.mjs';
 import { cookAssets } from './cook-assets.mjs';
 import { cookTexturesOf } from './cook-textures.mjs';
+import { cookEncoderPreflight } from './cook-preflight.mjs';
 import { usedPackageMaterials, packageAssetFilter } from './package-usage.mjs';
 import { prepareDist } from './fs-clean.mjs';
 import { whoLocks } from './who-locks.mjs';
@@ -126,6 +127,13 @@ if (staleHost.length > 0) {
   console.error(staleHostMessage(staleHost, hostBuild));
   process.exit(1);
 }
+// Sem o encoder basis WASM o cook sairia sem KTX2: para antes de compilar (SPEC-0821).
+const encoderCheck = cookEncoderPreflight();
+if (!encoderCheck.ok) {
+  console.error(encoderCheck.message);
+  process.exit(1);
+}
+if (encoderCheck.message) console.warn(encoderCheck.message);
 // hermesc do MESMO build do runtime embutido (ADR-0122 — o bytecode é acoplado
 // à versão do VM; upstream buildado como subprojeto do host).
 const hermesc = path.join(hostBuild, 'bin', 'hermesc.exe');
