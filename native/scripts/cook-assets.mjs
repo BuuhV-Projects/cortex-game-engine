@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { convertGlbTextures } from './ktx2-glb.mjs';
+import { ERR_BASIS_ENCODER_MISSING } from './encode-ktx2.mjs';
 import { ERR_NATIVE_ENCODER_FAILED, ERR_NATIVE_ENCODER_MISSING } from './encode-ktx2-native.mjs';
 import {
   assetUrl,
@@ -39,11 +40,11 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const COOK_VERSION = 'cook-v5';
 
 /**
- * Texturas mantidas até agora porque o basisu nativo faltou ou não rodou
- * (SPEC-0750): problema da instalação, não da textura, então o GLB não vai pro cache.
+ * Motivos de textura mantida que são problema da instalação, não da textura: o encoder WASM ausente (SPEC-0821) e o
+ * basisu nativo ausente ou que não roda (SPEC-0750). Um GLB com algum deles não vai pro cache.
  */
-const nativeMissing = (stats) =>
-  (stats.texKeptReasons[ERR_NATIVE_ENCODER_MISSING] ?? 0) + (stats.texKeptReasons[ERR_NATIVE_ENCODER_FAILED] ?? 0);
+const INSTALL_REASONS = [ERR_BASIS_ENCODER_MISSING, ERR_NATIVE_ENCODER_MISSING, ERR_NATIVE_ENCODER_FAILED];
+const installMissing = (stats) => INSTALL_REASONS.reduce((sum, reason) => sum + (stats.texKeptReasons[reason] ?? 0), 0);
 
 /** Soma as texturas mantidas de um GLB (`own`) nas do export. */
 function mergeKept(stats, own) {
@@ -190,10 +191,10 @@ export async function cookAssets(
           fs.copyFileSync(full, out); // GLB só-geometria
           stats.glbNoTex++;
         }
-        // Cacheia o resultado (convertido ou não) — menos quando faltou o basisu
-        // nativo: é problema de instalação, e o próximo export com o exe tem que
-        // converter a textura grande em vez de reusar o GLB com o original.
-        if (nativeMissing(own) === 0) writeCacheFile(out, cached);
+        // Cacheia o resultado (convertido ou não) — menos quando faltou um encoder
+        // (WASM ou basisu nativo): é problema de instalação, e o próximo export com
+        // ele tem que converter em vez de reusar o GLB com o original (SPEC-0821).
+        if (installMissing(own) === 0) writeCacheFile(out, cached);
       } catch (e) {
         console.warn(`[cook] ${rel}: falhou (${e.message}) — copiando original`);
         fs.copyFileSync(full, out);

@@ -38,7 +38,7 @@ const ENCODER_DIR = 'native/tools/basis-encoder';
 try {
   await import('./fetch-basis-encoder.mjs');
 } catch (err) {
-  console.warn(`[hosts] ${ENCODER_DIR}: download falhou (${err.message}) — Studio sai SEM cook KTX2`);
+  console.warn(`[hosts] ${ENCODER_DIR}: download falhou (${err.message}) — o export desse Studio falha sem ele (CORTEX_ALLOW_MISSING_ENCODER=1 exporta sem KTX2, SPEC-0821)`);
 }
 fs.mkdirSync(path.join(engineRoot, ENCODER_DIR), { recursive: true });
 
