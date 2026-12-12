@@ -1,3 +1,13 @@
+## [1.28.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.28.0...v1.28.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **cook:** o preflight exige só o encoder WASM; o basisu faltando para o export no cook (SPEC-0821) ([b6dce3f](https://github.com/BuuhV-Projects/cortex-game-engine/commit/b6dce3f6f9a43eeed58fa3bbafa2954d67d1b53f))
+* **cook:** sem o encoder basis o export falha e o GLB não vai para o cache (SPEC-0821) ([8b963b9](https://github.com/BuuhV-Projects/cortex-game-engine/commit/8b963b9ea5a6d1d5f1f734b020886db5343ca750))
+* **cook:** sem os encoders basis o export para, sem flag de escape (SPEC-0821) ([5d387ce](https://github.com/BuuhV-Projects/cortex-game-engine/commit/5d387ce6502ac6ea8b736be9d8c7fea55936a00e))
+* **export:** limpa o cozido parcial quando o cook para sem encoder (SPEC-0821) ([0283682](https://github.com/BuuhV-Projects/cortex-game-engine/commit/02836828a202ecdedea1267ea217252696aade47))
+
 # [1.28.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.27.0...v1.28.0) (2026-12-11)
 
 
