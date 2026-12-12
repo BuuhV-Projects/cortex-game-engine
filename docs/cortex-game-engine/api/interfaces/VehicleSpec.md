@@ -6,7 +6,7 @@
 
 # Interface: VehicleSpec
 
-Defined in: src/physics/vehicleSpec.ts:19
+Defined in: [src/physics/vehicleSpec.ts:19](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L19)
 
 Config de `RapierPhysics.createVehicle` (ADR-0081).
 
@@ -16,7 +16,7 @@ Config de `RapierPhysics.createVehicle` (ADR-0081).
 
 > `optional` **centerOfMass?**: [`Vec3Like`](Vec3Like.md)
 
-Defined in: src/physics/vehicleSpec.ts:36
+Defined in: [src/physics/vehicleSpec.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L36)
 
 Centro de massa EXPLÍCITO (relativo à origem do corpo). **Baixo = anti-capotamento**
 (carro estável em curva rápida); ex.: `{x:0,y:0,z:0}` (nível das rodas) ou negativo.
@@ -29,7 +29,7 @@ do collider (no centro da caixa — alto, capota fácil).
 
 > `optional` **chassisFriction?**: `number`
 
-Defined in: src/physics/vehicleSpec.ts:46
+Defined in: [src/physics/vehicleSpec.ts:46](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L46)
 
 Atrito do chassi ao raspar. Default 0.4.
 
@@ -39,7 +39,7 @@ Atrito do chassi ao raspar. Default 0.4.
 
 > **chassisHalfExtents**: [`Vec3Like`](Vec3Like.md)
 
-Defined in: src/physics/vehicleSpec.ts:22
+Defined in: [src/physics/vehicleSpec.ts:22](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L22)
 
 Meia-extensão do chassi (box collider) — ex.: carro 4.85×1.4×2.27 → {2.42,0.7,1.13}.
 
@@ -49,7 +49,7 @@ Meia-extensão do chassi (box collider) — ex.: carro 4.85×1.4×2.27 → {2.42
 
 > `optional` **chassisOffset?**: [`Vec3Like`](Vec3Like.md)
 
-Defined in: src/physics/vehicleSpec.ts:29
+Defined in: [src/physics/vehicleSpec.ts:29](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L29)
 
 Desloca a CAIXA do chassi em relação à origem do corpo (= origem do `.glb`).
 **Importante:** se a origem do modelo fica embaixo (nas rodas), suba a caixa
@@ -62,7 +62,7 @@ antes das rodas e o carro **flutua**. Default `{0,0,0}`.
 
 > `optional` **frictionSlip?**: `number`
 
-Defined in: src/physics/vehicleSpec.ts:55
+Defined in: [src/physics/vehicleSpec.ts:55](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L55)
 
 Grip lateral/longitudinal. Maior = mais aderente (arcade). Default 2.5.
 
@@ -72,7 +72,7 @@ Grip lateral/longitudinal. Maior = mais aderente (arcade). Default 2.5.
 
 > `optional` **mass?**: `number`
 
-Defined in: src/physics/vehicleSpec.ts:44
+Defined in: [src/physics/vehicleSpec.ts:44](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L44)
 
 Massa do chassi (kg). Default 1200.
 
@@ -82,7 +82,7 @@ Massa do chassi (kg). Default 1200.
 
 > `optional` **maxSuspensionTravel?**: `number`
 
-Defined in: src/physics/vehicleSpec.ts:53
+Defined in: [src/physics/vehicleSpec.ts:53](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L53)
 
 ***
 
@@ -90,7 +90,7 @@ Defined in: src/physics/vehicleSpec.ts:53
 
 > `optional` **position?**: [`Vec3Like`](Vec3Like.md)
 
-Defined in: src/physics/vehicleSpec.ts:20
+Defined in: [src/physics/vehicleSpec.ts:20](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L20)
 
 ***
 
@@ -98,7 +98,7 @@ Defined in: src/physics/vehicleSpec.ts:20
 
 > `optional` **suspensionCompression?**: `number`
 
-Defined in: src/physics/vehicleSpec.ts:51
+Defined in: [src/physics/vehicleSpec.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L51)
 
 ***
 
@@ -106,7 +106,7 @@ Defined in: src/physics/vehicleSpec.ts:51
 
 > `optional` **suspensionRelaxation?**: `number`
 
-Defined in: src/physics/vehicleSpec.ts:52
+Defined in: [src/physics/vehicleSpec.ts:52](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L52)
 
 ***
 
@@ -114,7 +114,7 @@ Defined in: src/physics/vehicleSpec.ts:52
 
 > `optional` **suspensionRestLength?**: `number`
 
-Defined in: src/physics/vehicleSpec.ts:49
+Defined in: [src/physics/vehicleSpec.ts:49](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L49)
 
 ***
 
@@ -122,7 +122,7 @@ Defined in: src/physics/vehicleSpec.ts:49
 
 > `optional` **suspensionStiffness?**: `number`
 
-Defined in: src/physics/vehicleSpec.ts:50
+Defined in: [src/physics/vehicleSpec.ts:50](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L50)
 
 ***
 
@@ -130,7 +130,7 @@ Defined in: src/physics/vehicleSpec.ts:50
 
 > **wheels**: [`VehicleWheelSpec`](VehicleWheelSpec.md)[]
 
-Defined in: src/physics/vehicleSpec.ts:48
+Defined in: [src/physics/vehicleSpec.ts:48](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L48)
 
 As rodas (tipicamente 4: FL/FR dianteiras steering, RL/RR traseiras powered).
 
@@ -140,7 +140,7 @@ As rodas (tipicamente 4: FL/FR dianteiras steering, RL/RR traseiras powered).
 
 > `optional` **yawInertiaScale?**: `number`
 
-Defined in: src/physics/vehicleSpec.ts:42
+Defined in: [src/physics/vehicleSpec.ts:42](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/vehicleSpec.ts#L42)
 
 Escala da inércia de GUINADA (curva). `< 1` = carro mais ágil/leve pra virar (arcade);
 `1` = físico (pode dar entendimento — vira a roda mas o carro custa a rodar). Default 1.

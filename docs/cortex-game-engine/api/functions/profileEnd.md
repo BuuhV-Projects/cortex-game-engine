@@ -8,7 +8,7 @@
 
 > **profileEnd**(`profile`, `minFlat`): `number`
 
-Defined in: src/road/RoadGrade.ts:63
+Defined in: [src/road/RoadGrade.ts:63](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadGrade.ts#L63)
 
 Até onde (m além da borda) o perfil vai antes do talude; sem acostamento, o platô mínimo `minFlat` vale.
 

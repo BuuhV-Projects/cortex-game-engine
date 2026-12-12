@@ -6,7 +6,7 @@
 
 # Interface: UiFontFace
 
-Defined in: src/ui/runtime/UiStylesheet.ts:35
+Defined in: [src/ui/runtime/UiStylesheet.ts:35](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/UiStylesheet.ts#L35)
 
 Uma `@font-face` do CSS: família e URL do arquivo (ADR-0715).
 
@@ -16,7 +16,7 @@ Uma `@font-face` do CSS: família e URL do arquivo (ADR-0715).
 
 > **family**: `string`
 
-Defined in: src/ui/runtime/UiStylesheet.ts:36
+Defined in: [src/ui/runtime/UiStylesheet.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/UiStylesheet.ts#L36)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: src/ui/runtime/UiStylesheet.ts:36
 
 > **url**: `string`
 
-Defined in: src/ui/runtime/UiStylesheet.ts:37
+Defined in: [src/ui/runtime/UiStylesheet.ts:37](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/UiStylesheet.ts#L37)

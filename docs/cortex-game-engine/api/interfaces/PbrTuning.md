@@ -6,7 +6,7 @@
 
 # Interface: PbrTuning
 
-Defined in: src/scene/pbrTuning.ts:8
+Defined in: [src/scene/pbrTuning.ts:8](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/pbrTuning.ts#L8)
 
 **Ajuste PBR por objeto e por cena** (SPEC-0781). Campos opcionais de
 `{ type: 'standard' }` (e do `materialDefaults` da cena) que dosam o PBR do
@@ -18,7 +18,7 @@ material ORIGINAL do modelo. Ausente = sem mudança.
 
 > `optional` **anisotropy?**: `number`
 
-Defined in: src/scene/pbrTuning.ts:20
+Defined in: [src/scene/pbrTuning.ts:20](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/pbrTuning.ts#L20)
 
 Anisotropia das texturas do material — cor, normal, ORM, emissiva (valor).
 
@@ -28,7 +28,7 @@ Anisotropia das texturas do material — cor, normal, ORM, emissiva (valor).
 
 > `optional` **aoMapIntensity?**: `number`
 
-Defined in: src/scene/pbrTuning.ts:18
+Defined in: [src/scene/pbrTuning.ts:18](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/pbrTuning.ts#L18)
 
 Força da oclusão do `aoMap`, quando o modelo tem (valor).
 
@@ -38,7 +38,7 @@ Força da oclusão do `aoMap`, quando o modelo tem (valor).
 
 > `optional` **envMapIntensity?**: `number`
 
-Defined in: src/scene/pbrTuning.ts:16
+Defined in: [src/scene/pbrTuning.ts:16](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/pbrTuning.ts#L16)
 
 Intensidade do reflexo do ambiente (valor, não multiplicador).
 
@@ -48,7 +48,7 @@ Intensidade do reflexo do ambiente (valor, não multiplicador).
 
 > `optional` **metalness?**: `number`
 
-Defined in: src/scene/pbrTuning.ts:12
+Defined in: [src/scene/pbrTuning.ts:12](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/pbrTuning.ts#L12)
 
 Multiplica a metalicidade original; resultado em [0, 1].
 
@@ -58,7 +58,7 @@ Multiplica a metalicidade original; resultado em [0, 1].
 
 > `optional` **normalScale?**: `number`
 
-Defined in: src/scene/pbrTuning.ts:14
+Defined in: [src/scene/pbrTuning.ts:14](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/pbrTuning.ts#L14)
 
 Multiplica o `normalScale` original (força do relevo).
 
@@ -68,6 +68,6 @@ Multiplica o `normalScale` original (força do relevo).
 
 > `optional` **roughness?**: `number`
 
-Defined in: src/scene/pbrTuning.ts:10
+Defined in: [src/scene/pbrTuning.ts:10](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/pbrTuning.ts#L10)
 
 Multiplica a rugosidade original (fator, e portanto o mapa ORM); resultado em [0, 1].

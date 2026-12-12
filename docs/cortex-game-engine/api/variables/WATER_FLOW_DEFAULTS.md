@@ -8,7 +8,7 @@
 
 > `const` **WATER\_FLOW\_DEFAULTS**: `object`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:128
+Defined in: [src/scene/WaterSurfaceMaterial.ts:128](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L128)
 
 Com `flow` (rio), o que muda no padrão: ondulação mais forte e flocos na correnteza mostram o sentido da água.
 

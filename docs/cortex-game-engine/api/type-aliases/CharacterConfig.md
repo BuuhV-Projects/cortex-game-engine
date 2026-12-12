@@ -8,6 +8,6 @@
 
 > **CharacterConfig** = `NonNullable`\<`z.infer`\<*typeof* `characterSchema`\>\>
 
-Defined in: src/scene/SceneDefinition.ts:360
+Defined in: [src/scene/SceneDefinition.ts:360](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneDefinition.ts#L360)
 
 Config de Character (campo `character` dos nós; ver characterSchema).

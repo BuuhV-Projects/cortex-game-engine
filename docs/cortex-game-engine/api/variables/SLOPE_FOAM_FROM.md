@@ -8,4 +8,4 @@
 
 > `const` **SLOPE\_FOAM\_FROM**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:136
+Defined in: [src/scene/WaterSurfaceMaterial.ts:136](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L136)

@@ -8,7 +8,7 @@
 
 > **updateVegetationCulls**(`position`): `void`
 
-Defined in: src/scene/vegetationCull.ts:118
+Defined in: [src/scene/vegetationCull.ts:118](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/vegetationCull.ts#L118)
 
 Passa a posição da câmera a todas as vegetações com corte ligado. Custo zero sem nenhuma.
 

@@ -8,7 +8,7 @@
 
 > **applyVegetationCulls**(`root`): `number`
 
-Defined in: src/scene/vegetationCull.ts:149
+Defined in: [src/scene/vegetationCull.ts:149](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/vegetationCull.ts#L149)
 
 Liga o corte das vegetações montadas pelo `buildScene` dentro de `root` cujo nó traz `cull` (o `buildScene` guarda o
 nó em `userData.cortexNodeDef` e o controlador em `userData.cortexVegetation`). Não mexe em quem já tem o mesmo corte

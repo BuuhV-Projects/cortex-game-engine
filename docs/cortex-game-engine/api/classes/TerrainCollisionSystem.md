@@ -6,7 +6,7 @@
 
 # Class: TerrainCollisionSystem
 
-Defined in: src/systems/TerrainCollisionSystem.ts:33
+Defined in: [src/systems/TerrainCollisionSystem.ts:33](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/TerrainCollisionSystem.ts#L33)
 
 **Colisão com o terreno** (heightmap) — mantém os corpos EM CIMA da superfície:
 se um corpo cai abaixo da altura do terreno no seu `(x, z)`, é subido até a
@@ -52,7 +52,7 @@ recebida não é a mesma: o passo comum não busca componente nenhum (SPEC-0674)
 
 > **keepOnClear**: `boolean` = `false`
 
-Defined in: src/ecs/System.ts:51
+Defined in: [src/ecs/System.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L51)
 
 Se `true`, `World.clear()` PRESERVA este sistema (não chama `dispose`
 nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
@@ -69,7 +69,7 @@ nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: src/ecs/System.ts:80
+Defined in: [src/ecs/System.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L80)
 
 Predicado opcional de PAUSA: se definido e retornar `true` num tick, o
 `World` pula o `update` deste sistema nesse frame. Usado, por ex., pra pausar
@@ -90,7 +90,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `7`
 
-Defined in: src/systems/TerrainCollisionSystem.ts:36
+Defined in: [src/systems/TerrainCollisionSystem.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/TerrainCollisionSystem.ts#L36)
 
 Prioridade de execução deste sistema.
 
@@ -107,7 +107,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"TerrainCollisionSystem"` = `'TerrainCollisionSystem'`
 
-Defined in: src/systems/TerrainCollisionSystem.ts:34
+Defined in: [src/systems/TerrainCollisionSystem.ts:34](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/TerrainCollisionSystem.ts#L34)
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -123,7 +123,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: `never`[] = `[]`
 
-Defined in: src/systems/TerrainCollisionSystem.ts:35
+Defined in: [src/systems/TerrainCollisionSystem.ts:35](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/TerrainCollisionSystem.ts#L35)
 
 Construtores dos componentes que este sistema requer.
 
@@ -149,7 +149,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **dispose**(): `void`
 
-Defined in: src/ecs/System.ts:100
+Defined in: [src/ecs/System.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L100)
 
 Libera recursos ao remover o sistema — chamado por [World.clear](World.md#clear) (e
 pode ser chamado manualmente). No-op por padrão; sobrescreva pra liberar
@@ -170,7 +170,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > **update**(`entities`): `void`
 
-Defined in: src/systems/TerrainCollisionSystem.ts:49
+Defined in: [src/systems/TerrainCollisionSystem.ts:49](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/TerrainCollisionSystem.ts#L49)
 
 Executa a lógica do sistema para o frame/passo atual.
 

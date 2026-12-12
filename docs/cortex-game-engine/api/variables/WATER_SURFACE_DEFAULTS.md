@@ -8,7 +8,7 @@
 
 > `const` **WATER\_SURFACE\_DEFAULTS**: `object`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:108
+Defined in: [src/scene/WaterSurfaceMaterial.ts:108](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L108)
 
 Padrões (SPEC-0808). As cores estão em sRGB, como o resto da cena.
 

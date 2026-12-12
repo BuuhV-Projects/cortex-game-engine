@@ -8,7 +8,7 @@
 
 > **ribbonToGeometry**(`r`): `BufferGeometry`
 
-Defined in: src/road/RoadMesh.ts:101
+Defined in: [src/road/RoadMesh.ts:101](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadMesh.ts#L101)
 
 Converte um [RoadRibbon](../interfaces/RoadRibbon.md) numa `BufferGeometry` (normais recalculadas da superfície).
 

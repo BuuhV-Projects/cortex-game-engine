@@ -6,7 +6,7 @@
 
 # Interface: WaterMaterialConfig
 
-Defined in: src/scene/waterMaterialConfig.ts:12
+Defined in: [src/scene/waterMaterialConfig.ts:13](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L13)
 
 Material de água por objeto (data-driven; ver `WaterSurfaceOptions` para cada campo).
 
@@ -16,7 +16,7 @@ Material de água por objeto (data-driven; ver `WaterSurfaceOptions` para cada c
 
 > `optional` **choppy?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:24
+Defined in: [src/scene/waterMaterialConfig.ts:25](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L25)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: src/scene/waterMaterialConfig.ts:24
 
 > `optional` **clarity?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:19
+Defined in: [src/scene/waterMaterialConfig.ts:20](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L20)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: src/scene/waterMaterialConfig.ts:19
 
 > `optional` **color?**: `ColorRepresentation`
 
-Defined in: src/scene/waterMaterialConfig.ts:14
+Defined in: [src/scene/waterMaterialConfig.ts:15](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L15)
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: src/scene/waterMaterialConfig.ts:14
 
 > `optional` **deepColor?**: `ColorRepresentation`
 
-Defined in: src/scene/waterMaterialConfig.ts:15
+Defined in: [src/scene/waterMaterialConfig.ts:16](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L16)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: src/scene/waterMaterialConfig.ts:15
 
 > `optional` **depth?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:18
+Defined in: [src/scene/waterMaterialConfig.ts:19](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L19)
 
 Profundidade no eixo do rio (m).
 
@@ -58,7 +58,7 @@ Profundidade no eixo do rio (m).
 
 > `optional` **detailScale?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:29
+Defined in: [src/scene/waterMaterialConfig.ts:30](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L30)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: src/scene/waterMaterialConfig.ts:29
 
 > `optional` **detailStrength?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:30
+Defined in: [src/scene/waterMaterialConfig.ts:31](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L31)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: src/scene/waterMaterialConfig.ts:30
 
 > `optional` **flow?**: [`FlowPoint`](../type-aliases/FlowPoint.md)[]
 
-Defined in: src/scene/waterMaterialConfig.ts:43
+Defined in: [src/scene/waterMaterialConfig.ts:44](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L44)
 
 Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz.
 
@@ -84,7 +84,7 @@ Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz.
 
 > `optional` **flowFoam?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:33
+Defined in: [src/scene/waterMaterialConfig.ts:34](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L34)
 
 Flocos de espuma levados pela correnteza (0–1).
 
@@ -94,7 +94,7 @@ Flocos de espuma levados pela correnteza (0–1).
 
 > `optional` **flowSpeed?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:28
+Defined in: [src/scene/waterMaterialConfig.ts:29](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L29)
 
 Velocidade da correnteza (m/s), no sentido do traçado.
 
@@ -104,7 +104,7 @@ Velocidade da correnteza (m/s), no sentido do traçado.
 
 > `optional` **foam?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:20
+Defined in: [src/scene/waterMaterialConfig.ts:21](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L21)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: src/scene/waterMaterialConfig.ts:20
 
 > `optional` **foamColor?**: `ColorRepresentation`
 
-Defined in: src/scene/waterMaterialConfig.ts:16
+Defined in: [src/scene/waterMaterialConfig.ts:17](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L17)
 
 ***
 
@@ -120,7 +120,7 @@ Defined in: src/scene/waterMaterialConfig.ts:16
 
 > `optional` **reflection?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:35
+Defined in: [src/scene/waterMaterialConfig.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L36)
 
 Reflexo da cena (0–1, SPEC-0812); 0 = desligado.
 
@@ -130,7 +130,7 @@ Reflexo da cena (0–1, SPEC-0812); 0 = desligado.
 
 > `optional` **refraction?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:37
+Defined in: [src/scene/waterMaterialConfig.ts:38](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L38)
 
 Refração do fundo (SPEC-0812); 0 = desligado.
 
@@ -140,7 +140,7 @@ Refração do fundo (SPEC-0812); 0 = desligado.
 
 > `optional` **roughness?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:31
+Defined in: [src/scene/waterMaterialConfig.ts:32](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L32)
 
 ***
 
@@ -148,7 +148,7 @@ Defined in: src/scene/waterMaterialConfig.ts:31
 
 > `optional` **shoreFade?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:39
+Defined in: [src/scene/waterMaterialConfig.ts:40](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L40)
 
 Transição da margem: espessura (m) em que a superfície nasce (SPEC-0812 §Margem); 0 = desligado.
 
@@ -158,7 +158,7 @@ Transição da margem: espessura (m) em que a superfície nasce (SPEC-0812 §Mar
 
 > `optional` **slopeFoam?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:41
+Defined in: [src/scene/waterMaterialConfig.ts:42](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L42)
 
 Espuma pela inclinação da malha (0–1, SPEC-0818); 0 = desligado.
 
@@ -168,7 +168,7 @@ Espuma pela inclinação da malha (0–1, SPEC-0818); 0 = desligado.
 
 > **type**: `"realisticWater"`
 
-Defined in: src/scene/waterMaterialConfig.ts:13
+Defined in: [src/scene/waterMaterialConfig.ts:14](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L14)
 
 ***
 
@@ -176,7 +176,7 @@ Defined in: src/scene/waterMaterialConfig.ts:13
 
 > `optional` **waveCount?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:23
+Defined in: [src/scene/waterMaterialConfig.ts:24](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L24)
 
 ***
 
@@ -184,7 +184,7 @@ Defined in: src/scene/waterMaterialConfig.ts:23
 
 > `optional` **waveHeight?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:21
+Defined in: [src/scene/waterMaterialConfig.ts:22](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L22)
 
 ***
 
@@ -192,7 +192,7 @@ Defined in: src/scene/waterMaterialConfig.ts:21
 
 > `optional` **waveLength?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:22
+Defined in: [src/scene/waterMaterialConfig.ts:23](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L23)
 
 ***
 
@@ -200,7 +200,7 @@ Defined in: src/scene/waterMaterialConfig.ts:22
 
 > `optional` **waveSpeed?**: `number`
 
-Defined in: src/scene/waterMaterialConfig.ts:25
+Defined in: [src/scene/waterMaterialConfig.ts:26](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L26)
 
 ***
 
@@ -208,4 +208,4 @@ Defined in: src/scene/waterMaterialConfig.ts:25
 
 > `optional` **windDirection?**: \[`number`, `number`\]
 
-Defined in: src/scene/waterMaterialConfig.ts:26
+Defined in: [src/scene/waterMaterialConfig.ts:27](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L27)

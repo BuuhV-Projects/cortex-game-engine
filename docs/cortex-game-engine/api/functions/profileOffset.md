@@ -8,7 +8,7 @@
 
 > **profileOffset**(`e`, `profile`): `number`
 
-Defined in: src/road/RoadGrade.ts:43
+Defined in: [src/road/RoadGrade.ts:43](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadGrade.ts#L43)
 
 Desnível (≤ 0 quando o perfil desce) do perfil transversal a `e` m além da borda da pista (SPEC-0780):
 acostamento caindo `slope` por metro até `width` e valeta cosseno com fundo `depth` no centro `offset`.

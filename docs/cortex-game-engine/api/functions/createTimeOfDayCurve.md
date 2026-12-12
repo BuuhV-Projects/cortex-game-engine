@@ -8,7 +8,7 @@
 
 > **createTimeOfDayCurve**(`keyframes?`, `path?`): [`TimeOfDayCurve`](../interfaces/TimeOfDayCurve.md)
 
-Defined in: src/scene/timeOfDayCurve.ts:277
+Defined in: [src/scene/timeOfDayCurve.ts:277](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L277)
 
 Compila os keyframes numa curva. Interpola suavemente entre o keyframe anterior e o seguinte, dando a volta
 da meia-noite (o último keyframe do dia liga no primeiro).

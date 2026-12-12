@@ -8,7 +8,7 @@
 
 > **resolveRoadNode**(`node`, `ov?`): `object`
 
-Defined in: src/scene/RoadBuild.ts:71
+Defined in: [src/scene/RoadBuild.ts:71](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RoadBuild.ts#L71)
 
 Nó efetivo: `{ ...nó, ...overlay }` — **o overlay vence** (SPEC-0631 §5).
 

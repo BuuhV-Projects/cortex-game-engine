@@ -8,7 +8,7 @@
 
 > `const` **MAX\_PHYSICS\_STEP\_S**: `number`
 
-Defined in: src/physics/RapierPhysics.ts:140
+Defined in: [src/physics/RapierPhysics.ts:140](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/physics/RapierPhysics.ts#L140)
 
 Maior passo de [RapierPhysics.advance](../classes/RapierPhysics.md#advance) (s). Acima disso a suspensão
 raycast perde estabilidade; é também o timestep padrão do Rapier, então a

@@ -8,7 +8,7 @@
 
 > **MaterialConfig** = `object` & [`PbrTuning`](../interfaces/PbrTuning.md) \| [`WaterMaterialConfig`](../interfaces/WaterMaterialConfig.md) \| \{ `alphaTest?`: `number`; `color?`: `ColorRepresentation`; `cull?`: [`CullMode`](CullMode.md); `depthTest?`: `boolean`; `depthWrite?`: `boolean`; `intensity?`: `number`; `opacity?`: `number`; `outline?`: `number`; `outlineColor?`: `ColorRepresentation`; `textured?`: `boolean`; `transparent?`: `boolean`; `type`: `"unlit"`; \} \| \{ `color?`: `ColorRepresentation`; `gradientSteps?`: `number`; `outline?`: `number`; `outlineColor?`: `ColorRepresentation`; `preserveGloss?`: `boolean`; `shading?`: `"bands"` \| `"cel"`; `type`: `"toon"`; \}
 
-Defined in: src/scene/Materials.ts:50
+Defined in: [src/scene/Materials.ts:50](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Materials.ts#L50)
 
 Configuração de material por objeto (data-driven; vai no nó da cena/overlay).
 

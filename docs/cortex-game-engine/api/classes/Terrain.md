@@ -6,7 +6,7 @@
 
 # Class: Terrain
 
-Defined in: src/scene/Terrain.ts:93
+Defined in: [src/scene/Terrain.ts:93](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L93)
 
 **Terreno** estilo Unity: um plano horizontal (no chão, XZ) subdividido numa
 grade, com um **heightmap** que você **esculpe** ([Terrain.sculpt](#sculpt)) —
@@ -31,7 +31,7 @@ terrain.sculpt(0, 0, 8, 2) // levanta um morro de raio 8 no centro
 
 > **new Terrain**(`options?`): `Terrain`
 
-Defined in: src/scene/Terrain.ts:115
+Defined in: [src/scene/Terrain.ts:115](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L115)
 
 #### Parameters
 
@@ -49,7 +49,7 @@ Defined in: src/scene/Terrain.ts:115
 
 > `readonly` **depth**: `number`
 
-Defined in: src/scene/Terrain.ts:101
+Defined in: [src/scene/Terrain.ts:101](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L101)
 
 Profundidade (Z) em unidades de mundo.
 
@@ -59,7 +59,7 @@ Profundidade (Z) em unidades de mundo.
 
 > `readonly` **mesh**: `Mesh`
 
-Defined in: src/scene/Terrain.ts:95
+Defined in: [src/scene/Terrain.ts:95](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L95)
 
 O mesh do terreno (adicione à cena).
 
@@ -69,7 +69,7 @@ O mesh do terreno (adicione à cena).
 
 > `readonly` **resolution**: `number`
 
-Defined in: src/scene/Terrain.ts:97
+Defined in: [src/scene/Terrain.ts:97](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L97)
 
 Segmentos por lado (grade `(resolution+1)²`).
 
@@ -79,7 +79,7 @@ Segmentos por lado (grade `(resolution+1)²`).
 
 > `readonly` **width**: `number`
 
-Defined in: src/scene/Terrain.ts:99
+Defined in: [src/scene/Terrain.ts:99](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L99)
 
 Largura (X) em unidades de mundo.
 
@@ -89,7 +89,7 @@ Largura (X) em unidades de mundo.
 
 > **baseHeightAt**(`localX`, `localZ`): `number` \| `null`
 
-Defined in: src/scene/Terrain.ts:204
+Defined in: [src/scene/Terrain.ts:204](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L204)
 
 Altura (Y local) da **base** autorada num ponto, sem o corte das estradas — o greide
 das estradas parte daqui (não realimenta o próprio corte). `null` fora da área.
@@ -114,7 +114,7 @@ das estradas parte daqui (não realimenta o próprio corte). `null` fora da áre
 
 > **getHeights**(): `number`[]
 
-Defined in: src/scene/Terrain.ts:273
+Defined in: [src/scene/Terrain.ts:273](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L273)
 
 Heightmap atual (row-major, `(res+1)²`) — serializável pra persistência.
 
@@ -128,7 +128,7 @@ Heightmap atual (row-major, `(res+1)²`) — serializável pra persistência.
 
 > **getLayers**(): [`TerrainPaintLayer`](../interfaces/TerrainPaintLayer.md)[]
 
-Defined in: src/scene/Terrain.ts:287
+Defined in: [src/scene/Terrain.ts:287](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L287)
 
 Camadas de textura em uso (cópia; índice = canal RGBA do splatmap).
 
@@ -142,7 +142,7 @@ Camadas de textura em uso (cópia; índice = canal RGBA do splatmap).
 
 > **getPaint**(): [`TerrainPaintData`](../interfaces/TerrainPaintData.md) \| `null`
 
-Defined in: src/scene/Terrain.ts:317
+Defined in: [src/scene/Terrain.ts:317](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L317)
 
 Pintura atual (camadas + splatmap em base64) — serializável, ou `null` se nunca pintou.
 
@@ -156,7 +156,7 @@ Pintura atual (camadas + splatmap em base64) — serializável, ou `null` se nun
 
 > **heightAt**(`localX`, `localZ`): `number` \| `null`
 
-Defined in: src/scene/Terrain.ts:249
+Defined in: [src/scene/Terrain.ts:249](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L249)
 
 Altura (Y **local**) do terreno num ponto `(localX, localZ)` por **interpolação
 bilinear** do heightmap — pra colisão/ground (o player fica em cima). Inclui o
@@ -184,7 +184,7 @@ use `mesh.worldToLocal` antes pra partir de um ponto de mundo.
 
 > **layerFor**(`url`, `repeat?`): `number`
 
-Defined in: src/scene/Terrain.ts:296
+Defined in: [src/scene/Terrain.ts:296](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L296)
 
 Índice da camada da textura `url` — reusa se já existe, senão **aloca** a
 próxima livre (carrega a textura e liga o shader de splat). Retorna `-1` se as
@@ -210,7 +210,7 @@ próxima livre (carrega a textura e liga o shader de splat). Retorna `-1` se as
 
 > **paint**(`localX`, `localZ`, `radius`, `amount`, `layer`): `boolean`
 
-Defined in: src/scene/Terrain.ts:312
+Defined in: [src/scene/Terrain.ts:312](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L312)
 
 **Pinta** textura no terreno: soma `amount` (0..1 por pincelada; negativo
 apaga) ao peso da camada `layer` num círculo de `radius` (coords LOCAIS, como
@@ -250,7 +250,7 @@ pintado). Retorna `true` se algum texel mudou.
 
 > **sculpt**(`localX`, `localZ`, `radius`, `delta`): `boolean`
 
-Defined in: src/scene/Terrain.ts:214
+Defined in: [src/scene/Terrain.ts:214](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L214)
 
 **Esculpe** o terreno: soma `delta` à altura num círculo de `radius` (em
 coordenadas LOCAIS do terreno, no plano XZ centrado), com **falloff suave**
@@ -285,7 +285,7 @@ normais (iluminação acompanha). Retorna `true` se algum vértice mudou.
 
 > **setHeights**(`heights`): `void`
 
-Defined in: src/scene/Terrain.ts:279
+Defined in: [src/scene/Terrain.ts:279](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L279)
 
 Substitui o heightmap **base** inteiro (ex.: restaurar autoria salva) e atualiza
 o mesh (mantendo o delta de moldagem da estrada por cima, se houver).
@@ -306,7 +306,7 @@ o mesh (mantendo o delta de moldagem da estrada por cima, se houver).
 
 > **setLayerRepeat**(`index`, `repeat`): `void`
 
-Defined in: src/scene/Terrain.ts:301
+Defined in: [src/scene/Terrain.ts:301](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L301)
 
 Ajusta o tiling (repetições ao longo do terreno) de uma camada.
 
@@ -330,7 +330,7 @@ Ajusta o tiling (repetições ao longo do terreno) de uma camada.
 
 > **setPaint**(`data`): `void`
 
-Defined in: src/scene/Terrain.ts:326
+Defined in: [src/scene/Terrain.ts:326](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L326)
 
 Restaura uma pintura salva ([Terrain.getPaint](#getpaint)): camadas + splatmap, em base64 ou nos bytes RGBA crus
 (copiados; o que passar de `size*size*4` é ignorado). Os campos opcionais da SPEC-0780 (`normal`, `arm`,
@@ -352,7 +352,7 @@ Restaura uma pintura salva ([Terrain.getPaint](#getpaint)): camadas + splatmap, 
 
 > **setRoadMolding**(`delta`): `void`
 
-Defined in: src/scene/Terrain.ts:193
+Defined in: [src/scene/Terrain.ts:193](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Terrain.ts#L193)
 
 **Molda o terreno às estradas** (SPEC-0631 §3): aplica `delta` (mesmo tamanho do
 heightmap) por cima da base; `null` remove. A base e a serialização não mudam. O

@@ -6,7 +6,7 @@
 
 # Class: TimeOfDay
 
-Defined in: src/scene/TimeOfDay.ts:110
+Defined in: [src/scene/TimeOfDay.ts:110](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/TimeOfDay.ts#L110)
 
 Hora do dia aplicada na cena: sol de dia e lua de noite na MESMA `DirectionalLight`, hemisfério, neblina
 linear, exposição, `environmentIntensity`/`backgroundIntensity` e, com `postfx`, neblina de altura e raios.
@@ -35,7 +35,7 @@ game.onUpdate((dt) => time.update(dt))
 
 > **new TimeOfDay**(`options`): `TimeOfDay`
 
-Defined in: src/scene/TimeOfDay.ts:135
+Defined in: [src/scene/TimeOfDay.ts:135](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/TimeOfDay.ts#L135)
 
 #### Parameters
 
@@ -55,7 +55,7 @@ Defined in: src/scene/TimeOfDay.ts:135
 
 > **get** **hour**(): `number`
 
-Defined in: src/scene/TimeOfDay.ts:155
+Defined in: [src/scene/TimeOfDay.ts:155](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/TimeOfDay.ts#L155)
 
 Hora atual, em [0, 24).
 
@@ -71,7 +71,7 @@ Hora atual, em [0, 24).
 
 > **get** **locked**(): `boolean`
 
-Defined in: src/scene/TimeOfDay.ts:160
+Defined in: [src/scene/TimeOfDay.ts:160](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/TimeOfDay.ts#L160)
 
 Está em hora travada?
 
@@ -87,7 +87,7 @@ Está em hora travada?
 
 > **get** **sample**(): `Readonly`\<[`TimeOfDaySample`](../interfaces/TimeOfDaySample.md)\>
 
-Defined in: src/scene/TimeOfDay.ts:165
+Defined in: [src/scene/TimeOfDay.ts:165](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/TimeOfDay.ts#L165)
 
 Últimos valores aplicados (só leitura; reusado a cada quadro).
 
@@ -101,7 +101,7 @@ Defined in: src/scene/TimeOfDay.ts:165
 
 > **setHour**(`hour`): `void`
 
-Defined in: src/scene/TimeOfDay.ts:184
+Defined in: [src/scene/TimeOfDay.ts:184](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/TimeOfDay.ts#L184)
 
 Vai para a hora `hour` e aplica. Em hora travada, troca a trava; no ciclo, o ciclo segue dali.
 
@@ -121,7 +121,7 @@ Vai para a hora `hour` e aplica. Em hora travada, troca a trava; no ciclo, o cic
 
 > **update**(`dt`): `void`
 
-Defined in: src/scene/TimeOfDay.ts:173
+Defined in: [src/scene/TimeOfDay.ts:173](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/TimeOfDay.ts#L173)
 
 Avança o ciclo `dt` segundos e reaplica. Em hora travada não avança: só reaplica os valores de cena enquanto a
 `Fog` linear não existir (SPEC-0804).

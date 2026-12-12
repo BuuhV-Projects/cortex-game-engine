@@ -6,7 +6,7 @@
 
 # Interface: WaterLighting
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:162
+Defined in: [src/scene/WaterSurfaceMaterial.ts:162](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L162)
 
 Luz que a água reflete (vale para todas as águas da cena).
 
@@ -16,7 +16,7 @@ Luz que a água reflete (vale para todas as águas da cena).
 
 > `optional` **horizonColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:172
+Defined in: [src/scene/WaterSurfaceMaterial.ts:172](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L172)
 
 Cor do céu no horizonte.
 
@@ -26,7 +26,7 @@ Cor do céu no horizonte.
 
 > `optional` **skyColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:170
+Defined in: [src/scene/WaterSurfaceMaterial.ts:170](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L170)
 
 Cor do céu no zênite.
 
@@ -36,7 +36,7 @@ Cor do céu no zênite.
 
 > `optional` **sunColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:166
+Defined in: [src/scene/WaterSurfaceMaterial.ts:166](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L166)
 
 Cor do sol.
 
@@ -46,7 +46,7 @@ Cor do sol.
 
 > `optional` **sunDirection?**: \[`number`, `number`, `number`\]
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:164
+Defined in: [src/scene/WaterSurfaceMaterial.ts:164](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L164)
 
 Direção PARA o sol (não precisa estar normalizada).
 
@@ -56,6 +56,6 @@ Direção PARA o sol (não precisa estar normalizada).
 
 > `optional` **sunIntensity?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:168
+Defined in: [src/scene/WaterSurfaceMaterial.ts:168](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L168)
 
 Multiplica a cor do sol (brilho).

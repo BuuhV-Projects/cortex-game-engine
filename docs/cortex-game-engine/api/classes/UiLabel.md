@@ -6,7 +6,7 @@
 
 # Class: UiLabel
 
-Defined in: src/ui/runtime/widgets.ts:121
+Defined in: [src/ui/runtime/widgets.ts:121](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L121)
 
 Texto de uma linha (contador, título, banner).
 
@@ -24,7 +24,7 @@ Texto de uma linha (contador, título, banner).
 
 > **new UiLabel**(`props?`): `UiLabel`
 
-Defined in: src/ui/runtime/widgets.ts:133
+Defined in: [src/ui/runtime/widgets.ts:133](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L133)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: src/ui/runtime/widgets.ts:133
 
 > **anchor**: [`UiAnchor`](../type-aliases/UiAnchor.md) = `'top-left'`
 
-Defined in: src/ui/runtime/widgets.ts:28
+Defined in: [src/ui/runtime/widgets.ts:28](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L28)
 
 #### Inherited from
 
@@ -58,7 +58,7 @@ Defined in: src/ui/runtime/widgets.ts:28
 
 > **color**: `string` = `'#ffffff'`
 
-Defined in: src/ui/runtime/widgets.ts:126
+Defined in: [src/ui/runtime/widgets.ts:126](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L126)
 
 Cor CSS do texto.
 
@@ -68,7 +68,7 @@ Cor CSS do texto.
 
 > **dirty**: `boolean` = `true`
 
-Defined in: src/ui/runtime/widgets.ts:40
+Defined in: [src/ui/runtime/widgets.ts:40](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L40)
 
 Sujo = backend precisa re-sincronizar este widget.
 
@@ -82,7 +82,7 @@ Sujo = backend precisa re-sincronizar este widget.
 
 > **fontFamily**: `string` \| `null` = `null`
 
-Defined in: src/ui/runtime/widgets.ts:132
+Defined in: [src/ui/runtime/widgets.ts:132](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L132)
 
 `font-family` do CSS: família registrada por `loadUiFont` (ou `@font-face`
 no template). `null` = Roboto Medium da UI. Família não registrada também
@@ -94,7 +94,7 @@ cai na Roboto. ADR-0715.
 
 > **fontSize**: `number` = `18`
 
-Defined in: src/ui/runtime/widgets.ts:124
+Defined in: [src/ui/runtime/widgets.ts:124](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L124)
 
 Altura da fonte em px.
 
@@ -104,7 +104,7 @@ Altura da fonte em px.
 
 > **height**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:33
+Defined in: [src/ui/runtime/widgets.ts:33](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L33)
 
 #### Inherited from
 
@@ -116,7 +116,7 @@ Defined in: src/ui/runtime/widgets.ts:33
 
 > `readonly` **id**: `number`
 
-Defined in: src/ui/runtime/widgets.ts:27
+Defined in: [src/ui/runtime/widgets.ts:27](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L27)
 
 #### Inherited from
 
@@ -128,7 +128,7 @@ Defined in: src/ui/runtime/widgets.ts:27
 
 > **measuredHeight**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:38
+Defined in: [src/ui/runtime/widgets.ts:38](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L38)
 
 #### Inherited from
 
@@ -140,7 +140,7 @@ Defined in: src/ui/runtime/widgets.ts:38
 
 > **measuredWidth**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:37
+Defined in: [src/ui/runtime/widgets.ts:37](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L37)
 
 Tamanho MEDIDO pelo backend (texto rasterizado) — leitura.
 
@@ -154,7 +154,7 @@ Tamanho MEDIDO pelo backend (texto rasterizado) — leitura.
 
 > **opacity**: `number` = `1`
 
-Defined in: src/ui/runtime/widgets.ts:35
+Defined in: [src/ui/runtime/widgets.ts:35](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L35)
 
 #### Inherited from
 
@@ -166,7 +166,7 @@ Defined in: src/ui/runtime/widgets.ts:35
 
 > **text**: `string` = `''`
 
-Defined in: src/ui/runtime/widgets.ts:122
+Defined in: [src/ui/runtime/widgets.ts:122](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L122)
 
 ***
 
@@ -174,7 +174,7 @@ Defined in: src/ui/runtime/widgets.ts:122
 
 > **visible**: `boolean` = `true`
 
-Defined in: src/ui/runtime/widgets.ts:34
+Defined in: [src/ui/runtime/widgets.ts:34](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L34)
 
 #### Inherited from
 
@@ -186,7 +186,7 @@ Defined in: src/ui/runtime/widgets.ts:34
 
 > **width**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:32
+Defined in: [src/ui/runtime/widgets.ts:32](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L32)
 
 Tamanho declarado (Panel/Button). Labels medem no backend.
 
@@ -200,7 +200,7 @@ Tamanho declarado (Panel/Button). Labels medem no backend.
 
 > **x**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:29
+Defined in: [src/ui/runtime/widgets.ts:29](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L29)
 
 #### Inherited from
 
@@ -212,7 +212,7 @@ Defined in: src/ui/runtime/widgets.ts:29
 
 > **y**: `number` = `0`
 
-Defined in: src/ui/runtime/widgets.ts:30
+Defined in: [src/ui/runtime/widgets.ts:30](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L30)
 
 #### Inherited from
 
@@ -224,7 +224,7 @@ Defined in: src/ui/runtime/widgets.ts:30
 
 > **set**(`props`): `this`
 
-Defined in: src/ui/runtime/widgets.ts:43
+Defined in: [src/ui/runtime/widgets.ts:43](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L43)
 
 Aplica props e marca o widget pra re-sincronização.
 

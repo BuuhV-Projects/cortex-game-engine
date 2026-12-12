@@ -8,7 +8,7 @@
 
 > **withMaterialDefaults**(`defs`): `object`[]
 
-Defined in: src/scene/materialDefaults.ts:22
+Defined in: [src/scene/materialDefaults.ts:22](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/materialDefaults.ts#L22)
 
 **Padrão PBR da cena** (SPEC-0781): resolve o `materialDefaults` de cada
 definição nos nós `model` (`.glb`) dela que não declaram `material` — eles

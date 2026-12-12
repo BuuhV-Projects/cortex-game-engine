@@ -6,7 +6,7 @@
 
 # Class: Skybox
 
-Defined in: src/core/Skybox.ts:110
+Defined in: [src/core/Skybox.ts:110](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L110)
 
 ## Constructors
 
@@ -24,7 +24,7 @@ Defined in: src/core/Skybox.ts:110
 
 > `static` **clear**(`scene`): `void`
 
-Defined in: src/core/Skybox.ts:238
+Defined in: [src/core/Skybox.ts:238](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L238)
 
 Remove o environment/background da cena (volta ao fundo padrão).
 Não dá `dispose()` na textura — guarde o retorno de `fromHDRI` se quiser.
@@ -45,7 +45,7 @@ Não dá `dispose()` na textura — guarde o retorno de `fromHDRI` se quiser.
 
 > `static` **fromGradient**(`scene`, `options?`, `renderer?`): `DataTexture`
 
-Defined in: src/core/Skybox.ts:192
+Defined in: [src/core/Skybox.ts:192](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L192)
 
 Céu **gradiente procedural** (sem arquivo) — zênite → horizonte → chão, aplicado
 como `background` visível E `environment` (luz/reflexo suave). Ideal pra um céu
@@ -82,7 +82,7 @@ Skybox.fromGradient(scene, { top: '#1f72d8', middle: '#d6ecfb' }); // céu azul 
 
 > `static` **fromHDRI**(`scene`, `url`, `options?`, `renderer?`): `Promise`\<`DataTexture`\>
 
-Defined in: src/core/Skybox.ts:154
+Defined in: [src/core/Skybox.ts:154](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L154)
 
 Carrega um HDRI equiretangular e o aplica como iluminação (e fundo) da cena.
 
@@ -128,7 +128,7 @@ await Skybox.fromHDRI(scene, 'assets/sky.hdr', { backgroundBlurriness: 0.3 });
 
 > `static` **fromPanorama**(`scene`, `texture`, `options?`, `renderer?`): `Texture`
 
-Defined in: src/core/Skybox.ts:124
+Defined in: [src/core/Skybox.ts:124](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L124)
 
 Aplica um **panorama equiretangular** já carregado (PNG/JPG/KTX2 2:1, céu
 desenhado) como fundo da cena — e, com `lighting`, também como environment.

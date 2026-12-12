@@ -6,7 +6,7 @@
 
 # Class: Object3DComponent
 
-Defined in: src/components/Object3DComponent.ts:13
+Defined in: [src/components/Object3DComponent.ts:13](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/components/Object3DComponent.ts#L13)
 
 Liga uma entidade ao seu `Object3D` (Mesh/Group) na cena Three.js.
 
@@ -24,7 +24,7 @@ congelada (SPEC-0684, ver [Object3DComponent.frozen](#frozen)).
 
 > **new Object3DComponent**(`object`): `Object3DComponent`
 
-Defined in: src/components/Object3DComponent.ts:29
+Defined in: [src/components/Object3DComponent.ts:29](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/components/Object3DComponent.ts#L29)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: src/components/Object3DComponent.ts:29
 
 > **enabled**: `boolean` = `true`
 
-Defined in: src/ecs/Component.ts:9
+Defined in: [src/ecs/Component.ts:9](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/Component.ts#L9)
 
 Indica se o componente está ativo. Systems podem ignorar componentes desativados.
 
@@ -60,7 +60,7 @@ Indica se o componente está ativo. Systems podem ignorar componentes desativado
 
 > **frozen**: `boolean` = `false`
 
-Defined in: src/components/Object3DComponent.ts:20
+Defined in: [src/components/Object3DComponent.ts:20](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/components/Object3DComponent.ts#L20)
 
 Fora do laço do `Object3DSyncSystem` (SPEC-0684): o transform não é mais copiado
 para o objeto. O `mergeStaticScene` congela as entidades estáticas cuja arte
@@ -73,7 +73,7 @@ sincronizam e avisam o sistema.
 
 > **object**: `Object3D`
 
-Defined in: src/components/Object3DComponent.ts:29
+Defined in: [src/components/Object3DComponent.ts:29](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/components/Object3DComponent.ts#L29)
 
 ## Accessors
 
@@ -83,7 +83,7 @@ Defined in: src/components/Object3DComponent.ts:29
 
 > **get** **type**(): `string`
 
-Defined in: src/ecs/Component.ts:16
+Defined in: [src/ecs/Component.ts:16](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/Component.ts#L16)
 
 Identificador do tipo do componente.
 Retorna o nome da classe construtora (ex: "TransformComponent").

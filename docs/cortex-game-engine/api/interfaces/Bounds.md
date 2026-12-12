@@ -6,7 +6,7 @@
 
 # Interface: Bounds
 
-Defined in: src/scene/SceneAssets.ts:37
+Defined in: [src/scene/SceneAssets.ts:37](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L37)
 
 Caixa delimitadora (axis-aligned) de um objeto em **world space**, com os
 limites desempacotados em escalares. Use `maxX`/`minX`/`maxZ`/`minZ` pra
@@ -18,7 +18,7 @@ conectar peças pela borda real e `topY` pra empilhar algo no topo.
 
 > **bottomY**: `number`
 
-Defined in: src/scene/SceneAssets.ts:53
+Defined in: [src/scene/SceneAssets.ts:53](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L53)
 
 Base do objeto (= `min.y`).
 
@@ -28,7 +28,7 @@ Base do objeto (= `min.y`).
 
 > **center**: `Vector3`
 
-Defined in: src/scene/SceneAssets.ts:45
+Defined in: [src/scene/SceneAssets.ts:45](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L45)
 
 Centro geométrico.
 
@@ -38,7 +38,7 @@ Centro geométrico.
 
 > **max**: `Vector3`
 
-Defined in: src/scene/SceneAssets.ts:41
+Defined in: [src/scene/SceneAssets.ts:41](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L41)
 
 Canto máximo (x,y,z) em world space.
 
@@ -48,7 +48,7 @@ Canto máximo (x,y,z) em world space.
 
 > **maxX**: `number`
 
-Defined in: src/scene/SceneAssets.ts:47
+Defined in: [src/scene/SceneAssets.ts:47](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L47)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: src/scene/SceneAssets.ts:47
 
 > **maxZ**: `number`
 
-Defined in: src/scene/SceneAssets.ts:49
+Defined in: [src/scene/SceneAssets.ts:49](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L49)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: src/scene/SceneAssets.ts:49
 
 > **min**: `Vector3`
 
-Defined in: src/scene/SceneAssets.ts:39
+Defined in: [src/scene/SceneAssets.ts:39](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L39)
 
 Canto mínimo (x,y,z) em world space.
 
@@ -74,7 +74,7 @@ Canto mínimo (x,y,z) em world space.
 
 > **minX**: `number`
 
-Defined in: src/scene/SceneAssets.ts:46
+Defined in: [src/scene/SceneAssets.ts:46](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L46)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: src/scene/SceneAssets.ts:46
 
 > **minZ**: `number`
 
-Defined in: src/scene/SceneAssets.ts:48
+Defined in: [src/scene/SceneAssets.ts:48](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L48)
 
 ***
 
@@ -90,7 +90,7 @@ Defined in: src/scene/SceneAssets.ts:48
 
 > **size**: `Vector3`
 
-Defined in: src/scene/SceneAssets.ts:43
+Defined in: [src/scene/SceneAssets.ts:43](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L43)
 
 Dimensões reais (largura, altura, profundidade).
 
@@ -100,6 +100,6 @@ Dimensões reais (largura, altura, profundidade).
 
 > **topY**: `number`
 
-Defined in: src/scene/SceneAssets.ts:51
+Defined in: [src/scene/SceneAssets.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneAssets.ts#L51)
 
 Topo do objeto (= `max.y`) — apoie outra peça aqui pra empilhar.

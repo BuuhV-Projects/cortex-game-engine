@@ -8,7 +8,7 @@
 
 > **wrapHour**(`hour`): `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:191
+Defined in: [src/scene/timeOfDayCurve.ts:191](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L191)
 
 Hora qualquer → [0, 24).
 

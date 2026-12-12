@@ -6,7 +6,7 @@
 
 # Interface: GradientSkyOptions
 
-Defined in: src/core/Skybox.ts:61
+Defined in: [src/core/Skybox.ts:61](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L61)
 
 Opções do [Skybox.fromGradient](../classes/Skybox.md#fromgradient) (céu gradiente procedural).
 
@@ -16,7 +16,7 @@ Opções do [Skybox.fromGradient](../classes/Skybox.md#fromgradient) (céu gradi
 
 > `optional` **bottom?**: `string` \| `number`
 
-Defined in: src/core/Skybox.ts:67
+Defined in: [src/core/Skybox.ts:67](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L67)
 
 Cor abaixo do horizonte (chão/IBL).
 
@@ -32,7 +32,7 @@ Cor abaixo do horizonte (chão/IBL).
 
 > `optional` **environmentIntensity?**: `number`
 
-Defined in: src/core/Skybox.ts:71
+Defined in: [src/core/Skybox.ts:71](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L71)
 
 Intensidade da luz que o céu lança (environment).
 
@@ -48,7 +48,7 @@ Intensidade da luz que o céu lança (environment).
 
 > `optional` **middle?**: `string` \| `number`
 
-Defined in: src/core/Skybox.ts:65
+Defined in: [src/core/Skybox.ts:65](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L65)
 
 Cor do horizonte (meio).
 
@@ -64,7 +64,7 @@ Cor do horizonte (meio).
 
 > `optional` **resolution?**: `number`
 
-Defined in: src/core/Skybox.ts:69
+Defined in: [src/core/Skybox.ts:69](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L69)
 
 Resolução vertical do gradiente.
 
@@ -80,7 +80,7 @@ Resolução vertical do gradiente.
 
 > `optional` **top?**: `string` \| `number`
 
-Defined in: src/core/Skybox.ts:63
+Defined in: [src/core/Skybox.ts:63](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L63)
 
 Cor do zênite (topo).
 

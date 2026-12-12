@@ -8,7 +8,7 @@
 
 > **makeRoad**(`node`): `Mesh`
 
-Defined in: src/scene/RoadBuild.ts:76
+Defined in: [src/scene/RoadBuild.ts:76](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RoadBuild.ts#L76)
 
 Cria a malha (ainda vazia) da estrada; a geometria sai no [buildRoads](buildRoads.md).
 

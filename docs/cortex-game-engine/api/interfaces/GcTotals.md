@@ -6,7 +6,7 @@
 
 # Interface: GcTotals
 
-Defined in: src/core/PerfTrace.ts:152
+Defined in: [src/core/PerfTrace.ts:152](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L152)
 
 Totais do coletor do host (`__cortexGcStats`, SPEC-0264).
 
@@ -16,7 +16,7 @@ Totais do coletor do host (`__cortexGcStats`, SPEC-0264).
 
 > `optional` **allocatedMB?**: `number`
 
-Defined in: src/core/PerfTrace.ts:159
+Defined in: [src/core/PerfTrace.ts:159](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L159)
 
 MB alocados pelo JS desde o boot (SPEC-0357); Δ entre amostras = alocação. Host antigo não tem.
 
@@ -26,7 +26,7 @@ MB alocados pelo JS desde o boot (SPEC-0357); Δ entre amostras = alocação. Ho
 
 > **oldCount**: `number`
 
-Defined in: src/core/PerfTrace.ts:155
+Defined in: [src/core/PerfTrace.ts:155](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L155)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: src/core/PerfTrace.ts:155
 
 > **oldCpuMs**: `number`
 
-Defined in: src/core/PerfTrace.ts:157
+Defined in: [src/core/PerfTrace.ts:157](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L157)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: src/core/PerfTrace.ts:157
 
 > **oldWallMs**: `number`
 
-Defined in: src/core/PerfTrace.ts:156
+Defined in: [src/core/PerfTrace.ts:156](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L156)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: src/core/PerfTrace.ts:156
 
 > **youngCount**: `number`
 
-Defined in: src/core/PerfTrace.ts:153
+Defined in: [src/core/PerfTrace.ts:153](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L153)
 
 ***
 
@@ -58,4 +58,4 @@ Defined in: src/core/PerfTrace.ts:153
 
 > **youngMs**: `number`
 
-Defined in: src/core/PerfTrace.ts:154
+Defined in: [src/core/PerfTrace.ts:154](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PerfTrace.ts#L154)

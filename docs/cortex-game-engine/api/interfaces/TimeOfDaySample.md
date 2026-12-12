@@ -6,7 +6,7 @@
 
 # Interface: TimeOfDaySample
 
-Defined in: src/scene/timeOfDayCurve.ts:69
+Defined in: [src/scene/timeOfDayCurve.ts:69](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L69)
 
 Valores do horário num instante — o que o aplicador escreve na cena. Cores em sRGB 0–1.
 
@@ -16,7 +16,7 @@ Valores do horário num instante — o que o aplicador escreve na cena. Cores em
 
 > **ambientScale**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:83
+Defined in: [src/scene/timeOfDayCurve.ts:83](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L83)
 
 Fator sobre o ambiente do jogo (1 = como o jogo criou).
 
@@ -26,7 +26,7 @@ Fator sobre o ambiente do jogo (1 = como o jogo criou).
 
 > **backgroundIntensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:89
+Defined in: [src/scene/timeOfDayCurve.ts:89](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L89)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: src/scene/timeOfDayCurve.ts:89
 
 > **body**: `"sun"` \| `"moon"`
 
-Defined in: src/scene/timeOfDayCurve.ts:73
+Defined in: [src/scene/timeOfDayCurve.ts:73](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L73)
 
 Astro que a luz direcional representa agora.
 
@@ -44,7 +44,7 @@ Astro que a luz direcional representa agora.
 
 > **environmentIntensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:88
+Defined in: [src/scene/timeOfDayCurve.ts:88](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L88)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: src/scene/timeOfDayCurve.ts:88
 
 > **exposure**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:87
+Defined in: [src/scene/timeOfDayCurve.ts:87](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L87)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: src/scene/timeOfDayCurve.ts:87
 
 > **fogColor**: [`TimeOfDayRgb`](../type-aliases/TimeOfDayRgb.md)
 
-Defined in: src/scene/timeOfDayCurve.ts:84
+Defined in: [src/scene/timeOfDayCurve.ts:84](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L84)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: src/scene/timeOfDayCurve.ts:84
 
 > **fogFar**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:86
+Defined in: [src/scene/timeOfDayCurve.ts:86](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L86)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: src/scene/timeOfDayCurve.ts:86
 
 > **fogNear**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:85
+Defined in: [src/scene/timeOfDayCurve.ts:85](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L85)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: src/scene/timeOfDayCurve.ts:85
 
 > **groundColor**: [`TimeOfDayRgb`](../type-aliases/TimeOfDayRgb.md)
 
-Defined in: src/scene/timeOfDayCurve.ts:80
+Defined in: [src/scene/timeOfDayCurve.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L80)
 
 ***
 
@@ -92,7 +92,7 @@ Defined in: src/scene/timeOfDayCurve.ts:80
 
 > **heightFogColor**: [`TimeOfDayRgb`](../type-aliases/TimeOfDayRgb.md)
 
-Defined in: src/scene/timeOfDayCurve.ts:90
+Defined in: [src/scene/timeOfDayCurve.ts:90](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L90)
 
 ***
 
@@ -100,7 +100,7 @@ Defined in: src/scene/timeOfDayCurve.ts:90
 
 > **heightFogDensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:91
+Defined in: [src/scene/timeOfDayCurve.ts:91](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L91)
 
 ***
 
@@ -108,7 +108,7 @@ Defined in: src/scene/timeOfDayCurve.ts:91
 
 > **hemisphereIntensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:81
+Defined in: [src/scene/timeOfDayCurve.ts:81](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L81)
 
 ***
 
@@ -116,7 +116,7 @@ Defined in: src/scene/timeOfDayCurve.ts:81
 
 > **hour**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:71
+Defined in: [src/scene/timeOfDayCurve.ts:71](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L71)
 
 Hora normalizada em [0, 24).
 
@@ -126,7 +126,7 @@ Hora normalizada em [0, 24).
 
 > **lightColor**: [`TimeOfDayRgb`](../type-aliases/TimeOfDayRgb.md)
 
-Defined in: src/scene/timeOfDayCurve.ts:76
+Defined in: [src/scene/timeOfDayCurve.ts:76](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L76)
 
 ***
 
@@ -134,7 +134,7 @@ Defined in: src/scene/timeOfDayCurve.ts:76
 
 > **lightDirection**: [`TimeOfDayVec3`](../type-aliases/TimeOfDayVec3.md)
 
-Defined in: src/scene/timeOfDayCurve.ts:75
+Defined in: [src/scene/timeOfDayCurve.ts:75](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L75)
 
 Direção unitária do alvo para o astro (a luz fica em `alvo + direção · distância`).
 
@@ -144,7 +144,7 @@ Direção unitária do alvo para o astro (a luz fica em `alvo + direção · dis
 
 > **lightIntensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:78
+Defined in: [src/scene/timeOfDayCurve.ts:78](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L78)
 
 Intensidade já com o apagamento no horizonte.
 
@@ -154,7 +154,7 @@ Intensidade já com o apagamento no horizonte.
 
 > **shaftsIntensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:93
+Defined in: [src/scene/timeOfDayCurve.ts:93](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L93)
 
 Intensidade dos raios, também apagada no horizonte (a origem pula junto com a luz).
 
@@ -164,4 +164,4 @@ Intensidade dos raios, também apagada no horizonte (a origem pula junto com a l
 
 > **skyColor**: [`TimeOfDayRgb`](../type-aliases/TimeOfDayRgb.md)
 
-Defined in: src/scene/timeOfDayCurve.ts:79
+Defined in: [src/scene/timeOfDayCurve.ts:79](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L79)

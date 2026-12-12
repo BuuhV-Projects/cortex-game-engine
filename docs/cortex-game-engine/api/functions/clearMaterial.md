@@ -8,7 +8,7 @@
 
 > **clearMaterial**(`object`): `void`
 
-Defined in: src/scene/Materials.ts:342
+Defined in: [src/scene/Materials.ts:342](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/Materials.ts#L342)
 
 Restaura o material original cacheado (desfaz o swap).
 

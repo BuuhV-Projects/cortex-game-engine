@@ -6,7 +6,7 @@
 
 # Class: VegetationCullSystem
 
-Defined in: src/systems/VegetationCullSystem.ts:19
+Defined in: [src/systems/VegetationCullSystem.ts:19](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VegetationCullSystem.ts#L19)
 
 **Corte por distância da vegetação** (SPEC-0806, ADR-0805): a cada tick passa a posição de mundo da câmera às
 vegetações com corte ligado (campo `cull` do nó `vegetation` ou `Vegetation.setDistanceCull`). Opcional: sem este
@@ -33,7 +33,7 @@ game.world.addSystem(new VegetationCullSystem(() => (game.inspect.active ? game.
 
 > **new VegetationCullSystem**(`camera`, `root?`): `VegetationCullSystem`
 
-Defined in: src/systems/VegetationCullSystem.ts:30
+Defined in: [src/systems/VegetationCullSystem.ts:30](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VegetationCullSystem.ts#L30)
 
 #### Parameters
 
@@ -63,7 +63,7 @@ Opcional: a cena; os nós `vegetation` com `cull` dentro dela são ligados autom
 
 > **keepOnClear**: `boolean` = `false`
 
-Defined in: src/ecs/System.ts:51
+Defined in: [src/ecs/System.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L51)
 
 Se `true`, `World.clear()` PRESERVA este sistema (não chama `dispose`
 nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
@@ -80,7 +80,7 @@ nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: src/ecs/System.ts:80
+Defined in: [src/ecs/System.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L80)
 
 Predicado opcional de PAUSA: se definido e retornar `true` num tick, o
 `World` pula o `update` deste sistema nesse frame. Usado, por ex., pra pausar
@@ -101,7 +101,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `0`
 
-Defined in: src/ecs/System.ts:43
+Defined in: [src/ecs/System.ts:43](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L43)
 
 Prioridade de execução deste sistema.
 
@@ -118,7 +118,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"VegetationCullSystem"` = `'VegetationCullSystem'`
 
-Defined in: src/systems/VegetationCullSystem.ts:21
+Defined in: [src/systems/VegetationCullSystem.ts:21](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VegetationCullSystem.ts#L21)
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -134,7 +134,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: `never`[] = `[]`
 
-Defined in: src/systems/VegetationCullSystem.ts:20
+Defined in: [src/systems/VegetationCullSystem.ts:20](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VegetationCullSystem.ts#L20)
 
 Construtores dos componentes que este sistema requer.
 
@@ -160,7 +160,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **dispose**(): `void`
 
-Defined in: src/ecs/System.ts:100
+Defined in: [src/ecs/System.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L100)
 
 Libera recursos ao remover o sistema — chamado por [World.clear](World.md#clear) (e
 pode ser chamado manualmente). No-op por padrão; sobrescreva pra liberar
@@ -181,7 +181,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > **update**(`_entities`, `_deltaTime`): `void`
 
-Defined in: src/systems/VegetationCullSystem.ts:37
+Defined in: [src/systems/VegetationCullSystem.ts:37](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VegetationCullSystem.ts#L37)
 
 Executa a lógica do sistema para o frame/passo atual.
 

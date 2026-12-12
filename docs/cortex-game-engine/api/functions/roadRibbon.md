@@ -8,7 +8,7 @@
 
 > **roadRibbon**(`samples`, `width`, `tileMeters?`, `gradeY?`, `lift?`, `uvAcross?`): [`RoadRibbon`](../interfaces/RoadRibbon.md)
 
-Defined in: src/road/RoadMesh.ts:50
+Defined in: [src/road/RoadMesh.ts:50](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadMesh.ts#L50)
 
 Gera a fita. `gradeY[i]` (opcional) é o Y da linha `i`; sem ele, usa o Y da amostra.
 `lift` soma ao Y (a pista fica um tico acima do platô do terreno).

@@ -8,7 +8,7 @@
 
 > **activeProfile**(`profile`): \{ `ditch?`: \{ `depth`: `number`; `offset`: `number`; `width`: `number`; \}; `shoulder?`: \{ `slope`: `number`; `width`: `number`; \}; \} \| `undefined`
 
-Defined in: src/road/RoadGrade.ts:55
+Defined in: [src/road/RoadGrade.ts:55](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/road/RoadGrade.ts#L55)
 
 O perfil só com as partes que existem (acostamento com largura, valeta com largura e fundo), ou `undefined`.
 

@@ -6,7 +6,7 @@
 
 # Class: AssetResidency
 
-Defined in: src/core/AssetResidency.ts:173
+Defined in: [src/core/AssetResidency.ts:173](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L173)
 
 Conjunto de GLBs residentes com orçamento em bytes, contador de referências, donos e descarte do usado há mais
 tempo (SPEC-0753, ADR-0754).
@@ -31,7 +31,7 @@ skins.unhold('mission-3');                    // a missão acabou: descartável,
 
 > **new AssetResidency**(`options`): `AssetResidency`
 
-Defined in: src/core/AssetResidency.ts:191
+Defined in: [src/core/AssetResidency.ts:191](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L191)
 
 #### Parameters
 
@@ -51,7 +51,7 @@ Defined in: src/core/AssetResidency.ts:191
 
 > **get** **stats**(): [`AssetResidencyStats`](../interfaces/AssetResidencyStats.md)
 
-Defined in: src/core/AssetResidency.ts:310
+Defined in: [src/core/AssetResidency.ts:310](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L310)
 
 Contadores atuais (cópia).
 
@@ -65,7 +65,7 @@ Contadores atuais (cópia).
 
 > **acquire**(`url`): `void`
 
-Defined in: src/core/AssetResidency.ts:238
+Defined in: [src/core/AssetResidency.ts:238](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L238)
 
 Mais um usuário vivo da URL (um clone à mostra). Pode vir antes de a carga terminar.
 
@@ -85,7 +85,7 @@ Mais um usuário vivo da URL (um clone à mostra). Pode vir antes de a carga ter
 
 > **get**(`url`): `GLTF` \| `undefined`
 
-Defined in: src/core/AssetResidency.ts:226
+Defined in: [src/core/AssetResidency.ts:226](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L226)
 
 O GLTF residente da URL, marcado como usado agora; `undefined` se não está pronto.
 
@@ -105,7 +105,7 @@ O GLTF residente da URL, marcado como usado agora; `undefined` se não está pro
 
 > **hold**(`owner`, `urls`): `Promise`\<`GLTF`[]\>
 
-Defined in: src/core/AssetResidency.ts:261
+Defined in: [src/core/AssetResidency.ts:261](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L261)
 
 Segura as URLs em nome de `owner` e pede todas. A URL fica segura enquanto algum dono a segura. Se uma carga
 falha, a marca do dono sai daquela URL e a promessa rejeita; as outras seguem seguras até o `unhold`.
@@ -132,7 +132,7 @@ Os GLTFs na ordem de `urls`.
 
 > **isResident**(`url`): `boolean`
 
-Defined in: src/core/AssetResidency.ts:233
+Defined in: [src/core/AssetResidency.ts:233](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L233)
 
 Se a URL está residente (só consulta: não mexe na ordem de uso).
 
@@ -152,7 +152,7 @@ Se a URL está residente (só consulta: não mexe na ordem de uso).
 
 > **release**(`url`): `boolean`
 
-Defined in: src/core/AssetResidency.ts:302
+Defined in: [src/core/AssetResidency.ts:302](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L302)
 
 Solta na hora uma URL residente sem uso (o jogo que sabe o que faz), com `onEvict` e `loader.release`.
 
@@ -174,7 +174,7 @@ Solta na hora uma URL residente sem uso (o jogo que sabe o que faz), com `onEvic
 
 > **request**(`url`, `options?`): `Promise`\<`GLTF`\>
 
-Defined in: src/core/AssetResidency.ts:209
+Defined in: [src/core/AssetResidency.ts:209](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L209)
 
 Carrega a URL (a carga em andamento é dividida), marca como usada agora e roda o [trim](#trim), que nunca solta
 a própria URL pedida.
@@ -206,7 +206,7 @@ O GLTF residente. Rejeita se a carga falhar (a próxima chamada tenta de novo).
 
 > **trim**(): `void`
 
-Defined in: src/core/AssetResidency.ts:293
+Defined in: [src/core/AssetResidency.ts:293](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L293)
 
 Enquanto os bytes residentes passam do orçamento, solta o residente usado há mais tempo sem contador nem dono
 (`onEvict` antes, `loader.release` depois). Se o resto está em uso ou seguro, para e conta em
@@ -222,7 +222,7 @@ Enquanto os bytes residentes passam do orçamento, solta o residente usado há m
 
 > **unhold**(`owner`): `void`
 
-Defined in: src/core/AssetResidency.ts:282
+Defined in: [src/core/AssetResidency.ts:282](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L282)
 
 Tira a marca de `owner` das URLs dele: ficam descartáveis (sem contador nem outro dono), não soltas na hora.
 
@@ -242,7 +242,7 @@ Tira a marca de `owner` das URLs dele: ficam descartáveis (sem contador nem out
 
 > **unref**(`url`): `void`
 
-Defined in: src/core/AssetResidency.ts:245
+Defined in: [src/core/AssetResidency.ts:245](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/AssetResidency.ts#L245)
 
 Um usuário vivo da URL saiu. Abaixo de zero é erro de quem chama: fica em zero (e loga no `debug`).
 

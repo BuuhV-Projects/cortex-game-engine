@@ -6,7 +6,7 @@
 
 # Interface: VegetationWind
 
-Defined in: src/scene/VegetationWind.ts:26
+Defined in: [src/scene/VegetationWind.ts:26](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/VegetationWind.ts#L26)
 
 Vento de um nó `vegetation`: amplitude (metros no topo do modelo) e curvatura.
 
@@ -16,7 +16,7 @@ Vento de um nó `vegetation`: amplitude (metros no topo do modelo) e curvatura.
 
 > `optional` **flex?**: `number`
 
-Defined in: src/scene/VegetationWind.ts:28
+Defined in: [src/scene/VegetationWind.ts:28](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/VegetationWind.ts#L28)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: src/scene/VegetationWind.ts:28
 
 > **strength**: `number`
 
-Defined in: src/scene/VegetationWind.ts:27
+Defined in: [src/scene/VegetationWind.ts:27](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/VegetationWind.ts#L27)

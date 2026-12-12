@@ -6,7 +6,7 @@
 
 # Interface: OutdoorLighting
 
-Defined in: src/scene/OutdoorLighting.ts:80
+Defined in: [src/scene/OutdoorLighting.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/OutdoorLighting.ts#L80)
 
 Luzes criadas por [setupOutdoorLighting](../functions/setupOutdoorLighting.md) â€” ajuste-as em runtime.
 
@@ -16,7 +16,7 @@ Luzes criadas por [setupOutdoorLighting](../functions/setupOutdoorLighting.md) â
 
 > **ambient**: `AmbientLight`
 
-Defined in: src/scene/OutdoorLighting.ts:83
+Defined in: [src/scene/OutdoorLighting.ts:83](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/OutdoorLighting.ts#L83)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: src/scene/OutdoorLighting.ts:83
 
 > **hemisphere**: `HemisphereLight`
 
-Defined in: src/scene/OutdoorLighting.ts:82
+Defined in: [src/scene/OutdoorLighting.ts:82](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/OutdoorLighting.ts#L82)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: src/scene/OutdoorLighting.ts:82
 
 > **sun**: `DirectionalLight`
 
-Defined in: src/scene/OutdoorLighting.ts:81
+Defined in: [src/scene/OutdoorLighting.ts:81](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/OutdoorLighting.ts#L81)

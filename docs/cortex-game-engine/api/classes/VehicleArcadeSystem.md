@@ -6,7 +6,7 @@
 
 # Class: VehicleArcadeSystem
 
-Defined in: src/systems/VehicleArcadeSystem.ts:35
+Defined in: [src/systems/VehicleArcadeSystem.ts:35](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleArcadeSystem.ts#L35)
 
 Avança VÁRIOS carros no mesmo mundo Rapier (ADR-0256 / SPEC-0259).
 
@@ -43,7 +43,7 @@ world.addSystem(new VehicleArcadeSystem(physics));
 
 > **new VehicleArcadeSystem**(`physics`): `VehicleArcadeSystem`
 
-Defined in: src/systems/VehicleArcadeSystem.ts:68
+Defined in: [src/systems/VehicleArcadeSystem.ts:68](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleArcadeSystem.ts#L68)
 
 #### Parameters
 
@@ -65,7 +65,7 @@ Defined in: src/systems/VehicleArcadeSystem.ts:68
 
 > **keepOnClear**: `boolean` = `false`
 
-Defined in: src/ecs/System.ts:51
+Defined in: [src/ecs/System.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L51)
 
 Se `true`, `World.clear()` PRESERVA este sistema (não chama `dispose`
 nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
@@ -82,7 +82,7 @@ nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: src/ecs/System.ts:80
+Defined in: [src/ecs/System.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L80)
 
 Predicado opcional de PAUSA: se definido e retornar `true` num tick, o
 `World` pula o `update` deste sistema nesse frame. Usado, por ex., pra pausar
@@ -103,7 +103,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `8`
 
-Defined in: src/systems/VehicleArcadeSystem.ts:38
+Defined in: [src/systems/VehicleArcadeSystem.ts:38](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleArcadeSystem.ts#L38)
 
 Prioridade de execução deste sistema.
 
@@ -120,7 +120,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"VehicleArcadeSystem"` = `'VehicleArcadeSystem'`
 
-Defined in: src/systems/VehicleArcadeSystem.ts:36
+Defined in: [src/systems/VehicleArcadeSystem.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleArcadeSystem.ts#L36)
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -136,7 +136,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: (*typeof* [`Object3DComponent`](Object3DComponent.md) \| *typeof* [`ArcadeVehicleComponent`](ArcadeVehicleComponent.md))[]
 
-Defined in: src/systems/VehicleArcadeSystem.ts:37
+Defined in: [src/systems/VehicleArcadeSystem.ts:37](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleArcadeSystem.ts#L37)
 
 Construtores dos componentes que este sistema requer.
 
@@ -162,7 +162,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **dispose**(): `void`
 
-Defined in: src/ecs/System.ts:100
+Defined in: [src/ecs/System.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L100)
 
 Libera recursos ao remover o sistema — chamado por [World.clear](World.md#clear) (e
 pode ser chamado manualmente). No-op por padrão; sobrescreva pra liberar
@@ -183,7 +183,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > **update**(`entities`, `deltaTime`): `void`
 
-Defined in: src/systems/VehicleArcadeSystem.ts:72
+Defined in: [src/systems/VehicleArcadeSystem.ts:72](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleArcadeSystem.ts#L72)
 
 Executa a lógica do sistema para o frame/passo atual.
 

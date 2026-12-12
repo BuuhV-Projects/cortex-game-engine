@@ -6,7 +6,7 @@
 
 # Class: VehicleControlSystem
 
-Defined in: src/systems/VehicleControlSystem.ts:127
+Defined in: [src/systems/VehicleControlSystem.ts:127](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleControlSystem.ts#L127)
 
 Dirige um [Vehicle](Vehicle.md) do Rapier (ADR-0081), gamepad-first com **fallback
 teclado**: com controle, **RT** acelera, **LT** freia (e dá ré parado), **stick X**
@@ -26,7 +26,7 @@ sobrescreveria a chase cam ao dirigir). As rodas raycastam no WASM (sem custo de
 
 > **new VehicleControlSystem**(`physics`, `vehicle`, `car`, `camera`, `gamepad`, `input?`, `options?`): `VehicleControlSystem`
 
-Defined in: src/systems/VehicleControlSystem.ts:146
+Defined in: [src/systems/VehicleControlSystem.ts:146](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleControlSystem.ts#L146)
 
 #### Parameters
 
@@ -74,7 +74,7 @@ Teclado (fallback quando não há controle). Opcional.
 
 > **keepOnClear**: `boolean` = `false`
 
-Defined in: src/ecs/System.ts:51
+Defined in: [src/ecs/System.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L51)
 
 Se `true`, `World.clear()` PRESERVA este sistema (não chama `dispose`
 nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
@@ -91,7 +91,7 @@ nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: src/ecs/System.ts:80
+Defined in: [src/ecs/System.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L80)
 
 Predicado opcional de PAUSA: se definido e retornar `true` num tick, o
 `World` pula o `update` deste sistema nesse frame. Usado, por ex., pra pausar
@@ -112,7 +112,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `30`
 
-Defined in: src/systems/VehicleControlSystem.ts:130
+Defined in: [src/systems/VehicleControlSystem.ts:130](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleControlSystem.ts#L130)
 
 Prioridade de execução deste sistema.
 
@@ -129,7 +129,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"VehicleControlSystem"` = `'VehicleControlSystem'`
 
-Defined in: src/systems/VehicleControlSystem.ts:128
+Defined in: [src/systems/VehicleControlSystem.ts:128](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleControlSystem.ts#L128)
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -145,7 +145,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: `never`[] = `[]`
 
-Defined in: src/systems/VehicleControlSystem.ts:129
+Defined in: [src/systems/VehicleControlSystem.ts:129](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleControlSystem.ts#L129)
 
 Construtores dos componentes que este sistema requer.
 
@@ -173,7 +173,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **get** **braking**(): `boolean`
 
-Defined in: src/systems/VehicleControlSystem.ts:169
+Defined in: [src/systems/VehicleControlSystem.ts:169](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleControlSystem.ts#L169)
 
 Freio de pedal ou de mão aplicado neste quadro (SPEC-0735).
 
@@ -189,7 +189,7 @@ Freio de pedal ou de mão aplicado neste quadro (SPEC-0735).
 
 > **get** **reversing**(): `boolean`
 
-Defined in: src/systems/VehicleControlSystem.ts:174
+Defined in: [src/systems/VehicleControlSystem.ts:174](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleControlSystem.ts#L174)
 
 Dando ré neste quadro (SPEC-0735).
 
@@ -205,7 +205,7 @@ Dando ré neste quadro (SPEC-0735).
 
 > **get** **throttleLevel**(): `number`
 
-Defined in: src/systems/VehicleControlSystem.ts:164
+Defined in: [src/systems/VehicleControlSystem.ts:164](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleControlSystem.ts#L164)
 
 Acelerador suavizado (0..1) do último quadro dirigido (SPEC-0735).
 
@@ -219,7 +219,7 @@ Acelerador suavizado (0..1) do último quadro dirigido (SPEC-0735).
 
 > **dispose**(): `void`
 
-Defined in: src/ecs/System.ts:100
+Defined in: [src/ecs/System.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L100)
 
 Libera recursos ao remover o sistema — chamado por [World.clear](World.md#clear) (e
 pode ser chamado manualmente). No-op por padrão; sobrescreva pra liberar
@@ -240,7 +240,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > **update**(`_entities`, `deltaTime`): `void`
 
-Defined in: src/systems/VehicleControlSystem.ts:178
+Defined in: [src/systems/VehicleControlSystem.ts:178](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/VehicleControlSystem.ts#L178)
 
 Executa a lógica do sistema para o frame/passo atual.
 

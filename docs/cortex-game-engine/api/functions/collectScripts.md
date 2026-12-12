@@ -8,7 +8,7 @@
 
 > **collectScripts**(`path`, `mod`): [`CollectedScripts`](../interfaces/CollectedScripts.md)
 
-Defined in: src/scripts/ScriptRegistry.ts:68
+Defined in: [src/scripts/ScriptRegistry.ts:68](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scripts/ScriptRegistry.ts#L68)
 
 Lê os scripts de um módulo com a **regra de nome** do [registerScripts](registerScripts.md)
 (`scriptName` > nome do arquivo > `class.name`). Compartilhada com o hot reload

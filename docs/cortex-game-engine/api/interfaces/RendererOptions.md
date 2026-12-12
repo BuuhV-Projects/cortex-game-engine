@@ -6,7 +6,7 @@
 
 # Interface: RendererOptions
 
-Defined in: src/core/Renderer.ts:59
+Defined in: [src/core/Renderer.ts:59](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Renderer.ts#L59)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: src/core/Renderer.ts:59
 
 > `optional` **antialias?**: `boolean`
 
-Defined in: src/core/Renderer.ts:70
+Defined in: [src/core/Renderer.ts:70](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Renderer.ts#L70)
 
 Habilita anti-aliasing.
 
@@ -30,7 +30,7 @@ true
 
 > **canvas**: `HTMLCanvasElement`
 
-Defined in: src/core/Renderer.ts:61
+Defined in: [src/core/Renderer.ts:61](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Renderer.ts#L61)
 
 Elemento `<canvas>` onde a cena será renderizada.
 
@@ -40,7 +40,7 @@ Elemento `<canvas>` onde a cena será renderizada.
 
 > `optional` **forceWebGL?**: `boolean`
 
-Defined in: src/core/Renderer.ts:77
+Defined in: [src/core/Renderer.ts:77](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Renderer.ts#L77)
 
 Escape hatch: usa o backend WebGL2 em vez de WebGPU. Por padrão o engine
 **exige** WebGPU e lança se ele não estiver disponível (sem fallback
@@ -58,7 +58,7 @@ false
 
 > **height**: `number`
 
-Defined in: src/core/Renderer.ts:65
+Defined in: [src/core/Renderer.ts:65](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Renderer.ts#L65)
 
 Altura inicial em pixels.
 
@@ -68,6 +68,6 @@ Altura inicial em pixels.
 
 > **width**: `number`
 
-Defined in: src/core/Renderer.ts:63
+Defined in: [src/core/Renderer.ts:63](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Renderer.ts#L63)
 
 Largura inicial em pixels.

@@ -6,7 +6,7 @@
 
 # Interface: TimeOfDayKeyframe
 
-Defined in: src/scene/timeOfDayCurve.ts:19
+Defined in: [src/scene/timeOfDayCurve.ts:19](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L19)
 
 Um ponto da tabela do dia. Cores em `0xRRGGBB` (sRGB, como no resto da engine); a hora em [0, 24).
 Os campos de pós são opcionais: sem eles valem densidade 0, cor da neblina linear e raios 0.
@@ -17,7 +17,7 @@ Os campos de pós são opcionais: sem eles valem densidade 0, cor da neblina lin
 
 > `optional` **ambientScale?**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:36
+Defined in: [src/scene/timeOfDayCurve.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L36)
 
 Fator sobre o ambiente que o jogo criou (o `ambient` do `setupOutdoorLighting`; no host nativo, o
 preenchimento somado ao hemisfério): 1 = como o jogo criou, 0 = apagado. Padrão: 1.
@@ -28,7 +28,7 @@ preenchimento somado ao hemisfério): 1 = como o jogo criou, 0 = apagado. Padrã
 
 > **backgroundIntensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:48
+Defined in: [src/scene/timeOfDayCurve.ts:48](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L48)
 
 `scene.backgroundIntensity`.
 
@@ -38,7 +38,7 @@ Defined in: src/scene/timeOfDayCurve.ts:48
 
 > **environmentIntensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:46
+Defined in: [src/scene/timeOfDayCurve.ts:46](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L46)
 
 `scene.environmentIntensity`.
 
@@ -48,7 +48,7 @@ Defined in: src/scene/timeOfDayCurve.ts:46
 
 > **exposure**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:44
+Defined in: [src/scene/timeOfDayCurve.ts:44](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L44)
 
 Exposição do tone mapping.
 
@@ -58,7 +58,7 @@ Exposição do tone mapping.
 
 > **fogColor**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:38
+Defined in: [src/scene/timeOfDayCurve.ts:38](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L38)
 
 Cor da neblina linear (`scene.fog`).
 
@@ -68,7 +68,7 @@ Cor da neblina linear (`scene.fog`).
 
 > **fogFar**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:42
+Defined in: [src/scene/timeOfDayCurve.ts:42](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L42)
 
 Fim da neblina linear (m).
 
@@ -78,7 +78,7 @@ Fim da neblina linear (m).
 
 > **fogNear**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:40
+Defined in: [src/scene/timeOfDayCurve.ts:40](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L40)
 
 Início da neblina linear (m).
 
@@ -88,7 +88,7 @@ Início da neblina linear (m).
 
 > **groundColor**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:29
+Defined in: [src/scene/timeOfDayCurve.ts:29](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L29)
 
 Cor do chão (base do hemisfério).
 
@@ -98,7 +98,7 @@ Cor do chão (base do hemisfério).
 
 > `optional` **heightFogColor?**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:50
+Defined in: [src/scene/timeOfDayCurve.ts:50](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L50)
 
 Cor da neblina de altura do `PostFX` (SPEC-0792). Padrão: `fogColor`.
 
@@ -108,7 +108,7 @@ Cor da neblina de altura do `PostFX` (SPEC-0792). Padrão: `fogColor`.
 
 > `optional` **heightFogDensity?**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:52
+Defined in: [src/scene/timeOfDayCurve.ts:52](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L52)
 
 Densidade da neblina de altura do `PostFX`. Padrão: 0.
 
@@ -118,7 +118,7 @@ Densidade da neblina de altura do `PostFX`. Padrão: 0.
 
 > **hemisphereIntensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:31
+Defined in: [src/scene/timeOfDayCurve.ts:31](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L31)
 
 Intensidade do hemisfério.
 
@@ -128,7 +128,7 @@ Intensidade do hemisfério.
 
 > **hour**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:21
+Defined in: [src/scene/timeOfDayCurve.ts:21](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L21)
 
 Hora do keyframe, em [0, 24).
 
@@ -138,7 +138,7 @@ Hora do keyframe, em [0, 24).
 
 > **lightColor**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:23
+Defined in: [src/scene/timeOfDayCurve.ts:23](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L23)
 
 Cor da luz direcional (sol ou lua, conforme a hora).
 
@@ -148,7 +148,7 @@ Cor da luz direcional (sol ou lua, conforme a hora).
 
 > **lightIntensity**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:25
+Defined in: [src/scene/timeOfDayCurve.ts:25](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L25)
 
 Intensidade da luz antes do apagamento no horizonte.
 
@@ -158,7 +158,7 @@ Intensidade da luz antes do apagamento no horizonte.
 
 > `optional` **shaftsIntensity?**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:54
+Defined in: [src/scene/timeOfDayCurve.ts:54](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L54)
 
 Intensidade dos raios de sol/lua do `PostFX` (SPEC-0793). Padrão: 0.
 
@@ -168,6 +168,6 @@ Intensidade dos raios de sol/lua do `PostFX` (SPEC-0793). Padrão: 0.
 
 > **skyColor**: `number`
 
-Defined in: src/scene/timeOfDayCurve.ts:27
+Defined in: [src/scene/timeOfDayCurve.ts:27](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/timeOfDayCurve.ts#L27)
 
 Cor do céu (topo do hemisfério).

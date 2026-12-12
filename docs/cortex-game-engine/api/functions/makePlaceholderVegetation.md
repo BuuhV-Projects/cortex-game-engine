@@ -8,7 +8,7 @@
 
 > **makePlaceholderVegetation**(`kind?`): `Object3D`
 
-Defined in: src/scene/vegetationPlaceholder.ts:12
+Defined in: [src/scene/vegetationPlaceholder.ts:12](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/vegetationPlaceholder.ts#L12)
 
 Modelo **placeholder** procedural de vegetação (até ter `.glb` reais). `tree` = tronco
 (cilindro marrom) + copa (cone verde); `grass` = dois quads cruzados verdes. Centrado

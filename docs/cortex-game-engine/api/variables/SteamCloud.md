@@ -8,7 +8,7 @@
 
 > `const` **SteamCloud**: `object`
 
-Defined in: src/core/steamCloud.ts:26
+Defined in: [src/core/steamCloud.ts:26](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/steamCloud.ts#L26)
 
 Fachada do Remote Storage. Objeto único, como a [Steam](Steam.md).
 

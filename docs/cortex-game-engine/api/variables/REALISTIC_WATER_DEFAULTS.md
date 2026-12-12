@@ -8,7 +8,7 @@
 
 > `const` **REALISTIC\_WATER\_DEFAULTS**: `object`
 
-Defined in: src/scene/RealisticWater.ts:29
+Defined in: [src/scene/RealisticWater.ts:29](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RealisticWater.ts#L29)
 
 Padrões do oceano (SPEC-0808): mar calmo com ondas longas sobre água funda.
 

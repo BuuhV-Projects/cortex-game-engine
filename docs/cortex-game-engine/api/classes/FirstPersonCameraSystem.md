@@ -6,7 +6,7 @@
 
 # Class: FirstPersonCameraSystem
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:86
+Defined in: [src/systems/FirstPersonCameraSystem.ts:86](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L86)
 
 Câmera + controle de **primeira pessoa** (FPS). Mira o único [Entity](Entity.md) com
 [TransformComponent](TransformComponent.md) + [CharacterBodyComponent](CharacterBodyComponent.md) (o player cápsula) e:
@@ -50,7 +50,7 @@ game.world.addSystem(fps)
 
 > **new FirstPersonCameraSystem**(`camera`, `input`, `canvas`, `options?`): `FirstPersonCameraSystem`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:112
+Defined in: [src/systems/FirstPersonCameraSystem.ts:112](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L112)
 
 #### Parameters
 
@@ -84,7 +84,7 @@ Defined in: src/systems/FirstPersonCameraSystem.ts:112
 
 > **keepOnClear**: `boolean` = `false`
 
-Defined in: src/ecs/System.ts:51
+Defined in: [src/ecs/System.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L51)
 
 Se `true`, `World.clear()` PRESERVA este sistema (não chama `dispose`
 nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
@@ -101,7 +101,7 @@ nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: src/ecs/System.ts:80
+Defined in: [src/ecs/System.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L80)
 
 Predicado opcional de PAUSA: se definido e retornar `true` num tick, o
 `World` pula o `update` deste sistema nesse frame. Usado, por ex., pra pausar
@@ -122,7 +122,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `20`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:89
+Defined in: [src/systems/FirstPersonCameraSystem.ts:89](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L89)
 
 Prioridade de execução deste sistema.
 
@@ -139,7 +139,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"FirstPersonCameraSystem"` = `'FirstPersonCameraSystem'`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:87
+Defined in: [src/systems/FirstPersonCameraSystem.ts:87](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L87)
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -155,7 +155,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: (*typeof* [`TransformComponent`](TransformComponent.md) \| *typeof* [`CharacterBodyComponent`](CharacterBodyComponent.md))[]
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:88
+Defined in: [src/systems/FirstPersonCameraSystem.ts:88](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L88)
 
 Construtores dos componentes que este sistema requer.
 
@@ -183,7 +183,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **get** **pitch**(): `number`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:168
+Defined in: [src/systems/FirstPersonCameraSystem.ts:168](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L168)
 
 Ângulo vertical (rad). `0` = horizonte; positivo = pra cima.
 
@@ -199,7 +199,7 @@ Defined in: src/systems/FirstPersonCameraSystem.ts:168
 
 > **get** **sprinting**(): `boolean`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:139
+Defined in: [src/systems/FirstPersonCameraSystem.ts:139](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L139)
 
 Está correndo neste quadro (SPEC-0788). Sempre `false` sem `sprintSpeed`.
 
@@ -215,7 +215,7 @@ Está correndo neste quadro (SPEC-0788). Sempre `false` sem `sprintSpeed`.
 
 > **get** **yaw**(): `number`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:163
+Defined in: [src/systems/FirstPersonCameraSystem.ts:163](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L163)
 
 Ângulo horizontal (rad). `0` = olhando pra −Z; positivo gira pra esquerda.
 
@@ -229,7 +229,7 @@ Defined in: src/systems/FirstPersonCameraSystem.ts:163
 
 > **dispose**(): `void`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:157
+Defined in: [src/systems/FirstPersonCameraSystem.ts:157](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L157)
 
 Remove o listener de `mousedown` do canvas — chamado pelo [World.clear](World.md#clear)
 na troca de fase. Sem isto, a closure retém este system (e a câmera) da fase
@@ -249,7 +249,7 @@ anterior a cada troca (SPEC-0152).
 
 > **setLook**(`yaw`, `pitch`): `void`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:179
+Defined in: [src/systems/FirstPersonCameraSystem.ts:179](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L179)
 
 Define o giro da visão (rad) — ex.: mira travada no inimigo. O pitch é preso
 a ~±85°. O personagem vira junto (o movimento e `rotationY` usam o yaw).
@@ -280,7 +280,7 @@ fps.setLook(Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)))
 
 > **update**(`entities`, `deltaTime`): `void`
 
-Defined in: src/systems/FirstPersonCameraSystem.ts:184
+Defined in: [src/systems/FirstPersonCameraSystem.ts:184](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/FirstPersonCameraSystem.ts#L184)
 
 Executa a lógica do sistema para o frame/passo atual.
 

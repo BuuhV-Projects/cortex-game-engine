@@ -6,7 +6,7 @@
 
 # Interface: RealisticWaterOptions
 
-Defined in: src/scene/RealisticWater.ts:13
+Defined in: [src/scene/RealisticWater.ts:13](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RealisticWater.ts#L13)
 
 Opções do [RealisticWater](../classes/RealisticWater.md): as da superfície e as do plano.
 
@@ -20,7 +20,7 @@ Opções do [RealisticWater](../classes/RealisticWater.md): as da superfície e 
 
 > `optional` **camera?**: `PerspectiveCamera` \| `OrthographicCamera`
 
-Defined in: src/scene/RealisticWater.ts:21
+Defined in: [src/scene/RealisticWater.ts:21](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RealisticWater.ts#L21)
 
 Câmera que o plano segue (mar "infinito"). Omita para um plano fixo.
 
@@ -30,7 +30,7 @@ Câmera que o plano segue (mar "infinito"). Omita para um plano fixo.
 
 > `optional` **choppy?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:63
+Defined in: [src/scene/WaterSurfaceMaterial.ts:63](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L63)
 
 Agudez das cristas, de 0 a 1.
 
@@ -44,7 +44,7 @@ Agudez das cristas, de 0 a 1.
 
 > `optional` **clarity?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:51
+Defined in: [src/scene/WaterSurfaceMaterial.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L51)
 
 Transparência: maior = enxerga mais fundo (divide a absorção).
 
@@ -58,7 +58,7 @@ Transparência: maior = enxerga mais fundo (divide a absorção).
 
 > `optional` **color?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:45
+Defined in: [src/scene/WaterSurfaceMaterial.ts:45](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L45)
 
 Cor da água rasa (vista sobre o fundo claro).
 
@@ -72,7 +72,7 @@ Cor da água rasa (vista sobre o fundo claro).
 
 > `optional` **deepColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:47
+Defined in: [src/scene/WaterSurfaceMaterial.ts:47](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L47)
 
 Cor da água funda.
 
@@ -86,7 +86,7 @@ Cor da água funda.
 
 > `optional` **depth?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:49
+Defined in: [src/scene/WaterSurfaceMaterial.ts:49](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L49)
 
 Profundidade da coluna d'água no meio do rio ou no mar aberto (m).
 
@@ -100,7 +100,7 @@ Profundidade da coluna d'água no meio do rio ou no mar aberto (m).
 
 > `optional` **detailScale?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:71
+Defined in: [src/scene/WaterSurfaceMaterial.ts:71](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L71)
 
 Escala do detalhe (ondulação fina): maior = ondulação menor.
 
@@ -114,7 +114,7 @@ Escala do detalhe (ondulação fina): maior = ondulação menor.
 
 > `optional` **detailStrength?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:73
+Defined in: [src/scene/WaterSurfaceMaterial.ts:73](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L73)
 
 Força do detalhe na normal.
 
@@ -128,7 +128,7 @@ Força do detalhe na normal.
 
 > `optional` **flow?**: `boolean`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:79
+Defined in: [src/scene/WaterSurfaceMaterial.ts:79](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L79)
 
 `true` = lê o atributo `waterFlow` da geometria (rio com traçado, ver `applyWaterFlow`).
 
@@ -142,7 +142,7 @@ Defined in: src/scene/WaterSurfaceMaterial.ts:79
 
 > `optional` **flowFoam?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:77
+Defined in: [src/scene/WaterSurfaceMaterial.ts:77](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L77)
 
 Flocos de espuma levados pela correnteza (só com `flow`), de 0 a 1.
 
@@ -156,7 +156,7 @@ Flocos de espuma levados pela correnteza (só com `flow`), de 0 a 1.
 
 > `optional` **flowSpeed?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:69
+Defined in: [src/scene/WaterSurfaceMaterial.ts:69](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L69)
 
 Velocidade da correnteza (m/s): o detalhe anda no sentido do traçado (rio) ou do vento (mar).
 
@@ -170,7 +170,7 @@ Velocidade da correnteza (m/s): o detalhe anda no sentido do traçado (rio) ou d
 
 > `optional` **foam?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:55
+Defined in: [src/scene/WaterSurfaceMaterial.ts:55](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L55)
 
 Quantidade de espuma, de 0 a 1.
 
@@ -184,7 +184,7 @@ Quantidade de espuma, de 0 a 1.
 
 > `optional` **foamColor?**: `ColorRepresentation`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:53
+Defined in: [src/scene/WaterSurfaceMaterial.ts:53](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L53)
 
 Cor da espuma.
 
@@ -198,7 +198,7 @@ Cor da espuma.
 
 > `optional` **follow?**: `boolean`
 
-Defined in: src/scene/RealisticWater.ts:23
+Defined in: [src/scene/RealisticWater.ts:23](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RealisticWater.ts#L23)
 
 Seguir a câmera (requer `camera`). Default `true`.
 
@@ -208,7 +208,7 @@ Seguir a câmera (requer `camera`). Default `true`.
 
 > `optional` **reflection?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:86
+Defined in: [src/scene/WaterSurfaceMaterial.ts:86](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L86)
 
 Reflexo da cena sobre o gradiente do céu, de 0 a 1 (SPEC-0812). 0 = desligado (o padrão). Exige PostFX: sem o alvo
 da cena, a água desenha como sem a opção. Com `reflection` ou `refraction` > 0 ao criar, o material nasce com a
@@ -225,7 +225,7 @@ ela.
 
 > `optional` **refraction?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:90
+Defined in: [src/scene/WaterSurfaceMaterial.ts:90](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L90)
 
 Refração do fundo (distorção pela normal; a espessura passa a ser a real). 0 = desligado (o padrão). Exige PostFX.
 
@@ -239,7 +239,7 @@ Refração do fundo (distorção pela normal; a espessura passa a ser a real). 0
 
 > `optional` **roughness?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:75
+Defined in: [src/scene/WaterSurfaceMaterial.ts:75](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L75)
 
 Rugosidade do brilho do sol (tamanho do reflexo).
 
@@ -253,7 +253,7 @@ Rugosidade do brilho do sol (tamanho do reflexo).
 
 > `optional` **segments?**: `number`
 
-Defined in: src/scene/RealisticWater.ts:17
+Defined in: [src/scene/RealisticWater.ts:17](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RealisticWater.ts#L17)
 
 Subdivisões por lado (a onda é por vértice). Default `200`.
 
@@ -263,7 +263,7 @@ Subdivisões por lado (a onda é por vértice). Default `200`.
 
 > `optional` **shoreFade?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:95
+Defined in: [src/scene/WaterSurfaceMaterial.ts:95](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L95)
 
 Transição da margem (SPEC-0812 §Margem): espessura (m) em que reflexo, brilho e opacidade nascem aos poucos, e a
 borda vira chão molhado em vez de uma linha. 0 = desligado (o padrão). Não precisa de PostFX.
@@ -278,7 +278,7 @@ borda vira chão molhado em vez de uma linha. 0 = desligado (o padrão). Não pr
 
 > `optional` **shoreWidth?**: `number`
 
-Defined in: src/scene/RealisticWater.ts:25
+Defined in: [src/scene/RealisticWater.ts:25](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RealisticWater.ts#L25)
 
 Largura da faixa rasa e com espuma no contorno da costa (m). Default `4`.
 
@@ -288,7 +288,7 @@ Largura da faixa rasa e com espuma no contorno da costa (m). Default `4`.
 
 > `optional` **size?**: `number`
 
-Defined in: src/scene/RealisticWater.ts:15
+Defined in: [src/scene/RealisticWater.ts:15](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RealisticWater.ts#L15)
 
 Lado do plano (m). Default `1600`.
 
@@ -298,7 +298,7 @@ Lado do plano (m). Default `1600`.
 
 > `optional` **slopeFoam?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:101
+Defined in: [src/scene/WaterSurfaceMaterial.ts:101](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L101)
 
 Espuma pela inclinação da malha (SPEC-0818), de 0 a 1. 0 = desligado (o padrão). A água que cai (cachoeira,
 corredeira) espuma sozinha, crescendo de ~20° a ~50° de inclinação, sem cortar a lâmina em outro nó. Não depende de
@@ -314,7 +314,7 @@ corredeira) espuma sozinha, crescendo de ~20° a ~50° de inclinação, sem cort
 
 > `optional` **waveCount?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:61
+Defined in: [src/scene/WaterSurfaceMaterial.ts:61](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L61)
 
 Ondas somadas, de 0 a [WATER\_MAX\_WAVES](../variables/WATER_MAX_WAVES.md).
 
@@ -328,7 +328,7 @@ Ondas somadas, de 0 a [WATER\_MAX\_WAVES](../variables/WATER_MAX_WAVES.md).
 
 > `optional` **waveHeight?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:57
+Defined in: [src/scene/WaterSurfaceMaterial.ts:57](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L57)
 
 Amplitude da maior onda (m). 0 = sem ondas (o padrão, bom para rio).
 
@@ -342,7 +342,7 @@ Amplitude da maior onda (m). 0 = sem ondas (o padrão, bom para rio).
 
 > `optional` **waveLength?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:59
+Defined in: [src/scene/WaterSurfaceMaterial.ts:59](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L59)
 
 Comprimento da maior onda (m).
 
@@ -356,7 +356,7 @@ Comprimento da maior onda (m).
 
 > `optional` **waveSpeed?**: `number`
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:65
+Defined in: [src/scene/WaterSurfaceMaterial.ts:65](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L65)
 
 Multiplicador da velocidade das ondas.
 
@@ -370,7 +370,7 @@ Multiplicador da velocidade das ondas.
 
 > `optional` **windDirection?**: \[`number`, `number`\]
 
-Defined in: src/scene/WaterSurfaceMaterial.ts:67
+Defined in: [src/scene/WaterSurfaceMaterial.ts:67](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/WaterSurfaceMaterial.ts#L67)
 
 Direção do vento no plano XZ (as ondas e o detalhe do mar andam por ela).
 
@@ -384,6 +384,6 @@ Direção do vento no plano XZ (as ondas e o detalhe do mar andam por ela).
 
 > `optional` **y?**: `number`
 
-Defined in: src/scene/RealisticWater.ts:19
+Defined in: [src/scene/RealisticWater.ts:19](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/RealisticWater.ts#L19)
 
 Altura (Y) do nível médio. Default `0`.

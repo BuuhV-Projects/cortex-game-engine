@@ -6,7 +6,7 @@
 
 # Interface: HDRISkyboxOptions
 
-Defined in: src/core/Skybox.ts:33
+Defined in: [src/core/Skybox.ts:33](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L33)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: src/core/Skybox.ts:33
 
 > `optional` **asBackground?**: `boolean`
 
-Defined in: src/core/Skybox.ts:38
+Defined in: [src/core/Skybox.ts:38](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L38)
 
 Usar o HDRI também como fundo VISÍVEL da cena, não só pra iluminação/reflexo.
 
@@ -30,7 +30,7 @@ true
 
 > `optional` **backgroundBlurriness?**: `number`
 
-Defined in: src/core/Skybox.ts:44
+Defined in: [src/core/Skybox.ts:44](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L44)
 
 Desfoque do fundo, de `0` (nítido) a `1` (totalmente borrado). Útil pra um
 céu suave sem distrair. Só tem efeito quando `asBackground` é `true`.
@@ -47,7 +47,7 @@ céu suave sem distrair. Só tem efeito quando `asBackground` é `true`.
 
 > `optional` **environmentIntensity?**: `number`
 
-Defined in: src/core/Skybox.ts:49
+Defined in: [src/core/Skybox.ts:49](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L49)
 
 Intensidade da iluminação que o environment lança na cena.
 
@@ -63,7 +63,7 @@ Intensidade da iluminação que o environment lança na cena.
 
 > `optional` **nativeApproximation?**: `boolean`
 
-Defined in: src/core/Skybox.ts:57
+Defined in: [src/core/Skybox.ts:57](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/Skybox.ts#L57)
 
 No export nativo com o renderer próprio, desenha este environment como **aproximação**
 (irradiância SH L1 no hemisfério + especular borrado, SPEC-0786) em vez de mandar a cena

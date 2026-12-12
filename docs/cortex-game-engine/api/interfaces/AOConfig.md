@@ -6,7 +6,7 @@
 
 # Interface: AOConfig
 
-Defined in: src/core/postfx/effects.ts:16
+Defined in: [src/core/postfx/effects.ts:16](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L16)
 
 Oclusão de ambiente pela profundidade (SPEC-0791).
 
@@ -16,7 +16,7 @@ Oclusão de ambiente pela profundidade (SPEC-0791).
 
 > `optional` **intensity?**: `number`
 
-Defined in: src/core/postfx/effects.ts:18
+Defined in: [src/core/postfx/effects.ts:18](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L18)
 
 Força do escurecimento [0..1]; 0 desliga sem recompilar.
 
@@ -32,7 +32,7 @@ Força do escurecimento [0..1]; 0 desliga sem recompilar.
 
 > `optional` **radius?**: `number`
 
-Defined in: src/core/postfx/effects.ts:20
+Defined in: [src/core/postfx/effects.ts:20](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L20)
 
 Raio de busca em metros (espaço de vista).
 
@@ -48,7 +48,7 @@ Raio de busca em metros (espaço de vista).
 
 > `optional` **samples?**: `number`
 
-Defined in: src/core/postfx/effects.ts:22
+Defined in: [src/core/postfx/effects.ts:22](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L22)
 
 Amostras no hemisfério (host: até 16).
 

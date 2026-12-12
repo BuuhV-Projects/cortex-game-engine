@@ -6,7 +6,7 @@
 
 # Class: SkidMarkSystem
 
-Defined in: src/systems/SkidMarkSystem.ts:52
+Defined in: [src/systems/SkidMarkSystem.ts:52](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/SkidMarkSystem.ts#L52)
 
 Desenha **marcas de pneu** no chão quando o carro derrapa ou freia forte (ADR-0081).
 Lê o contato das rodas do [Vehicle](Vehicle.md) (no WASM) e acumula segmentos numa única
@@ -33,7 +33,7 @@ new SkidMarkSystem(vehicle, scene.getThreeScene(), {
 
 > **new SkidMarkSystem**(`vehicle`, `root`, `options?`): `SkidMarkSystem`
 
-Defined in: src/systems/SkidMarkSystem.ts:65
+Defined in: [src/systems/SkidMarkSystem.ts:65](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/SkidMarkSystem.ts#L65)
 
 #### Parameters
 
@@ -63,7 +63,7 @@ Defined in: src/systems/SkidMarkSystem.ts:65
 
 > **keepOnClear**: `boolean` = `false`
 
-Defined in: src/ecs/System.ts:51
+Defined in: [src/ecs/System.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L51)
 
 Se `true`, `World.clear()` PRESERVA este sistema (não chama `dispose`
 nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
@@ -80,7 +80,7 @@ nem remove) ao trocar de cena. Para overlays que sobrevivem à troca de fase
 
 > `optional` **pauseWhen?**: () => `boolean`
 
-Defined in: src/ecs/System.ts:80
+Defined in: [src/ecs/System.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L80)
 
 Predicado opcional de PAUSA: se definido e retornar `true` num tick, o
 `World` pula o `update` deste sistema nesse frame. Usado, por ex., pra pausar
@@ -101,7 +101,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `31`
 
-Defined in: src/systems/SkidMarkSystem.ts:55
+Defined in: [src/systems/SkidMarkSystem.ts:55](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/SkidMarkSystem.ts#L55)
 
 Prioridade de execução deste sistema.
 
@@ -118,7 +118,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"SkidMarkSystem"` = `'SkidMarkSystem'`
 
-Defined in: src/systems/SkidMarkSystem.ts:53
+Defined in: [src/systems/SkidMarkSystem.ts:53](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/SkidMarkSystem.ts#L53)
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -134,7 +134,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: `never`[] = `[]`
 
-Defined in: src/systems/SkidMarkSystem.ts:54
+Defined in: [src/systems/SkidMarkSystem.ts:54](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/SkidMarkSystem.ts#L54)
 
 Construtores dos componentes que este sistema requer.
 
@@ -160,7 +160,7 @@ static requiredComponents = [TransformComponent, VelocityComponent];
 
 > **clear**(): `void`
 
-Defined in: src/systems/SkidMarkSystem.ts:152
+Defined in: [src/systems/SkidMarkSystem.ts:152](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/SkidMarkSystem.ts#L152)
 
 Apaga todas as marcas.
 
@@ -174,7 +174,7 @@ Apaga todas as marcas.
 
 > **dispose**(): `void`
 
-Defined in: src/ecs/System.ts:100
+Defined in: [src/ecs/System.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ecs/System.ts#L100)
 
 Libera recursos ao remover o sistema — chamado por [World.clear](World.md#clear) (e
 pode ser chamado manualmente). No-op por padrão; sobrescreva pra liberar
@@ -195,7 +195,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > **update**(`_entities`, `_deltaTime`): `void`
 
-Defined in: src/systems/SkidMarkSystem.ts:107
+Defined in: [src/systems/SkidMarkSystem.ts:107](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/SkidMarkSystem.ts#L107)
 
 Executa a lógica do sistema para o frame/passo atual.
 
