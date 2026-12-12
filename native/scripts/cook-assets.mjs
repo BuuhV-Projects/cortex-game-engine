@@ -13,8 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { convertGlbTextures } from './ktx2-glb.mjs';
-import { ERR_BASIS_ENCODER_MISSING } from './encode-ktx2.mjs';
-import { ERR_NATIVE_ENCODER_FAILED, ERR_NATIVE_ENCODER_MISSING } from './encode-ktx2-native.mjs';
+import { encoderInstallError, INSTALL_REASONS } from './cook-preflight.mjs';
 import {
   assetUrl,
   COOKED_TEXTURE_EXT,
@@ -40,11 +39,10 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const COOK_VERSION = 'cook-v5';
 
 /**
- * Motivos de textura mantida que são problema da instalação, não da textura: o encoder WASM ausente (SPEC-0821) e o
- * basisu nativo ausente ou que não roda (SPEC-0750). Um GLB com algum deles não vai pro cache.
+ * Os motivos de instalação (encoder WASM ausente, basisu nativo ausente ou que não roda) num mapa de texturas mantidas.
+ * Qualquer um deles para o cook, e o GLB não vai pro cache (SPEC-0821).
  */
-const INSTALL_REASONS = [ERR_BASIS_ENCODER_MISSING, ERR_NATIVE_ENCODER_MISSING, ERR_NATIVE_ENCODER_FAILED];
-const installMissing = (stats) => INSTALL_REASONS.reduce((sum, reason) => sum + (stats.texKeptReasons[reason] ?? 0), 0);
+const installReasonsOf = (reasons) => Object.keys(reasons).filter((reason) => INSTALL_REASONS.has(reason));
 
 /** Soma as texturas mantidas de um GLB (`own`) nas do export. */
 function mergeKept(stats, own) {
@@ -146,6 +144,8 @@ export async function cookAssets(
     if (loose) {
       await report(rel);
       const ok = await cookLooseTexture(full, out, loose, { cacheDir, cookVersion: COOK_VERSION, stats, label: rel });
+      const install = installReasonsOf(stats.looseKeptReasons);
+      if (install.length) throw encoderInstallError(install, rel);
       if (ok) {
         const url = assetUrl(posixRel(full));
         manifest[url] = url + COOKED_TEXTURE_EXT;
@@ -191,24 +191,33 @@ export async function cookAssets(
           fs.copyFileSync(full, out); // GLB só-geometria
           stats.glbNoTex++;
         }
-        // Cacheia o resultado (convertido ou não) — menos quando faltou um encoder
-        // (WASM ou basisu nativo): é problema de instalação, e o próximo export com
-        // ele tem que converter em vez de reusar o GLB com o original (SPEC-0821).
-        if (installMissing(own) === 0) writeCacheFile(out, cached);
+        // Cacheia o resultado (convertido ou com textura mantida de propósito) — nunca
+        // quando faltou um encoder: aí o cook para logo abaixo (SPEC-0821).
+        if (installReasonsOf(own.texKeptReasons).length === 0) writeCacheFile(out, cached);
       } catch (e) {
         console.warn(`[cook] ${rel}: falhou (${e.message}) — copiando original`);
         fs.copyFileSync(full, out);
       }
       mergeKept(stats, own);
+      const install = installReasonsOf(own.texKeptReasons);
+      if (install.length) throw encoderInstallError(install, rel);
     }
     stats.after += fs.statSync(out).size;
     done++;
   };
   let next = 0;
+  // Um erro (o de instalação, SPEC-0821) para todas as tarefas: nenhuma pega arquivo novo depois dele, e o cook espera
+  // as que estão no meio terminarem antes de lançar, para nada gravar depois que o export sai.
+  let failure = null;
   const worker = async () => {
-    while (next < all.length) await cookOne(all[next++]);
+    try {
+      while (!failure && next < all.length) await cookOne(all[next++]);
+    } catch (err) {
+      failure ??= err;
+    }
   };
   await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, all.length)) }, worker));
+  if (failure) throw failure;
   writeCookedManifest(cookedDir, manifest);
   await report();
   return stats;

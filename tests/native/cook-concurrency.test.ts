@@ -11,6 +11,8 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
 import { ERR_NATIVE_ENCODER_MISSING } from '../../native/scripts/encode-ktx2.mjs';
+// @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
+import { ERR_COOK_ENCODER_INSTALL } from '../../native/scripts/cook-preflight.mjs';
 
 const encodeKtx2 = vi.hoisted(() => vi.fn());
 vi.mock('../../native/scripts/encode-ktx2.mjs', async (importOriginal) => ({
@@ -154,7 +156,7 @@ describe('cookAssets — várias texturas ao mesmo tempo (SPEC-0763)', () => {
     expect(keys).toEqual([...keys].sort());
   });
 
-  it('o nativo faltando num GLB não tira do cache o GLB que cozinhou junto', async () => {
+  it('o nativo faltando num GLB para o cook, mas não tira do cache o GLB que cozinhou junto', async () => {
     // A textura do m0 falha como basisu ausente ENQUANTO as do m1 e do m2 ainda encodam: a trava só deixa o m0 falhar
     // depois que os três começaram, e só solta os outros dois depois da falha. Com a contagem geral (o defeito que o
     // `own` corrige), o m1 e o m2 veriam a falha do m0 e ficariam fora do cache.
@@ -177,9 +179,9 @@ describe('cookAssets — várias texturas ao mesmo tempo (SPEC-0763)', () => {
       return fakeKtx2(bytes);
     });
 
-    const stats = await cook('paralelo', JOBS);
+    // SPEC-0821: o cook para (espera os dois que estavam no meio), e o m0 não vai pro cache.
+    await expect(cook('paralelo', JOBS)).rejects.toMatchObject({ code: ERR_COOK_ENCODER_INSTALL });
 
-    expect(stats.texKeptReasons).toEqual({ [ERR_NATIVE_ENCODER_MISSING]: 1 });
     const cachedGlbs = readdirSync(join(root, 'paralelo', 'cache')).filter((f) => f.endsWith('.glb'));
     expect(cachedGlbs).toHaveLength(GLB_COUNT - 1);
   });

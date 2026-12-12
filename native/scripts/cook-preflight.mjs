@@ -1,36 +1,63 @@
-// Confere o encoder basis WASM antes do cook do export (SPEC-0821). Sem ele, o cook
-// mantinha as texturas em PNG/JPG e o jogo ia à GPU em RGBA8, com uma linha de aviso
-// no meio do log e o export "ok". Agora o export para, a menos que peça o contrário.
-import { hasEncoder } from './encode-ktx2.mjs';
+// O cook do export só segue com os dois encoders basis instalados (SPEC-0821): o WASM
+// (toda textura até o teto dele) e o basisu nativo (a fonte acima do teto, SPEC-0750).
+// Sem um deles o export PARA com o que falta e o comando que resolve — nunca segue
+// com as texturas em PNG/JPG. O único jeito de empacotar textura crua é o
+// `CORTEX_NO_COOK=1`, de diagnóstico.
+import { ERR_BASIS_ENCODER_MISSING, ERR_NATIVE_ENCODER_FAILED, ERR_NATIVE_ENCODER_MISSING, hasEncoder } from './encode-ktx2.mjs';
+import { hasNativeEncoder } from './encode-ktx2-native.mjs';
 
-/** `CORTEX_NO_COOK=1`: o export pula o cook e empacota os assets crus (debug). */
+/** `CORTEX_NO_COOK=1`: o export pula o cook e empacota os assets crus (diagnóstico). */
 export const ENV_NO_COOK = 'CORTEX_NO_COOK';
-/** `CORTEX_ALLOW_MISSING_ENCODER=1`: exporta sem o encoder, com as texturas originais. */
-export const ENV_ALLOW_MISSING_ENCODER = 'CORTEX_ALLOW_MISSING_ENCODER';
-/** O comando que baixa o encoder WASM para `native/tools/basis-encoder/`. */
+/** Baixa o encoder WASM para `native/tools/basis-encoder/`. */
 export const FETCH_ENCODER_COMMAND = 'node native/scripts/fetch-basis-encoder.mjs';
+/** Compila o basisu nativo para `native/tools/basisu/` (o fonte vem do `fetch-deps.ps1`). */
+export const BUILD_BASISU_COMMAND = 'powershell -File native/scripts/build-basisu.ps1';
+/** Código do erro que para o cook: um encoder faltou ou não rodou (problema de instalação). */
+export const ERR_COOK_ENCODER_INSTALL = 'ERR_COOK_ENCODER_INSTALL';
 
 /**
- * O export pode cozinhar? `ok: false` para o export com `message` no stderr; `ok: true` com `message` segue com
- * aviso.
- * @param {{ env?: Record<string, string | undefined>, encoderPresent?: boolean }} [opts]
+ * Motivos de textura mantida que são problema da instalação, não da textura: o encoder WASM ausente, o basisu nativo
+ * ausente ou que não roda (DLL, timeout). Qualquer um deles para o export (SPEC-0821).
+ */
+export const INSTALL_REASONS = new Set([ERR_BASIS_ENCODER_MISSING, ERR_NATIVE_ENCODER_MISSING, ERR_NATIVE_ENCODER_FAILED]);
+
+/** O que falta e o comando que resolve, por motivo de instalação. */
+const FIX_BY_REASON = {
+  [ERR_BASIS_ENCODER_MISSING]: `encoder basis WASM ausente (native/tools/basis-encoder): rode \`${FETCH_ENCODER_COMMAND}\``,
+  [ERR_NATIVE_ENCODER_MISSING]: `basisu nativo ausente (native/tools/basisu/basisu.exe): rode \`${BUILD_BASISU_COMMAND}\``,
+  [ERR_NATIVE_ENCODER_FAILED]: `basisu nativo não rodou (DLL, timeout): recompile com \`${BUILD_BASISU_COMMAND}\``,
+};
+
+/** A mensagem de erro do export para os motivos de instalação dados. */
+export function encoderInstallMessage(reasons) {
+  const lines = [...new Set(reasons)].map((r) => `  - ${FIX_BY_REASON[r] ?? r}`);
+  return (
+    '[export] o cook precisa dos encoders basis, e o export parou sem converter as texturas:\n' +
+    `${lines.join('\n')}\n` +
+    `  (${ENV_NO_COOK}=1 empacota os assets crus, só para diagnóstico)`
+  );
+}
+
+/** Erro que para o cook por problema de instalação (`code` = `ERR_COOK_ENCODER_INSTALL`). */
+export function encoderInstallError(reasons, detail = '') {
+  const err = new Error(encoderInstallMessage(reasons) + (detail ? `\n  em: ${detail}` : ''));
+  err.code = ERR_COOK_ENCODER_INSTALL;
+  return err;
+}
+
+/**
+ * O export pode cozinhar? `ok: false` para o export com `message` no stderr.
+ * @param {{ env?: Record<string, string | undefined>, encoderPresent?: boolean, nativeEncoderPresent?: boolean }} [opts]
  * @returns {{ ok: boolean, message?: string }}
  */
-export function cookEncoderPreflight({ env = process.env, encoderPresent = hasEncoder() } = {}) {
-  if (env[ENV_NO_COOK] === '1' || encoderPresent) return { ok: true };
-  if (env[ENV_ALLOW_MISSING_ENCODER] === '1') {
-    return {
-      ok: true,
-      message:
-        `[export] ${ENV_ALLOW_MISSING_ENCODER}=1 — encoder basis ausente: as texturas vão em PNG/JPG (RGBA8 na GPU) ` +
-        'e nada entra no cache do cook',
-    };
-  }
-  return {
-    ok: false,
-    message:
-      '[export] encoder basis ausente (native/tools/basis-encoder): sem ele as texturas iriam em PNG/JPG, com o ' +
-      `dobro de VRAM. Instale com \`${FETCH_ENCODER_COMMAND}\`, ou exporte assim mesmo com ` +
-      `${ENV_ALLOW_MISSING_ENCODER}=1 (ou ${ENV_NO_COOK}=1 para empacotar os assets crus).`,
-  };
+export function cookEncoderPreflight({
+  env = process.env,
+  encoderPresent = hasEncoder(),
+  nativeEncoderPresent = hasNativeEncoder(),
+} = {}) {
+  if (env[ENV_NO_COOK] === '1') return { ok: true };
+  const missing = [];
+  if (!encoderPresent) missing.push(ERR_BASIS_ENCODER_MISSING);
+  if (!nativeEncoderPresent) missing.push(ERR_NATIVE_ENCODER_MISSING);
+  return missing.length ? { ok: false, message: encoderInstallMessage(missing) } : { ok: true };
 }
