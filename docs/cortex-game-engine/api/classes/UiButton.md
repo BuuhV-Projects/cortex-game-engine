@@ -6,7 +6,7 @@
 
 # Class: UiButton
 
-Defined in: [src/ui/runtime/widgets.ts:142](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L142)
+Defined in: [src/ui/runtime/widgets.ts:148](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L148)
 
 Botão focável: Label + fundo + `onPress` (Enter/A com foco).
 
@@ -20,7 +20,7 @@ Botão focável: Label + fundo + `onPress` (Enter/A com foco).
 
 > **new UiButton**(`props?`): `UiButton`
 
-Defined in: [src/ui/runtime/widgets.ts:178](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L178)
+Defined in: [src/ui/runtime/widgets.ts:184](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L184)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/ui/runtime/widgets.ts:178](https://github.com/BuuhV-Projects/co
 
 > **anchor**: [`UiAnchor`](../type-aliases/UiAnchor.md) = `'top-left'`
 
-Defined in: [src/ui/runtime/widgets.ts:28](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L28)
+Defined in: [src/ui/runtime/widgets.ts:34](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L34)
 
 #### Inherited from
 
@@ -54,7 +54,7 @@ Defined in: [src/ui/runtime/widgets.ts:28](https://github.com/BuuhV-Projects/cor
 
 > **background**: `string` = `'#222233'`
 
-Defined in: [src/ui/runtime/widgets.ts:144](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L144)
+Defined in: [src/ui/runtime/widgets.ts:150](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L150)
 
 `background` do CSS: cor OU `linear-gradient(180deg, c1, c2)`.
 
@@ -64,7 +64,7 @@ Defined in: [src/ui/runtime/widgets.ts:144](https://github.com/BuuhV-Projects/co
 
 > **borderColor**: `string` = `'#ffffff'`
 
-Defined in: [src/ui/runtime/widgets.ts:159](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L159)
+Defined in: [src/ui/runtime/widgets.ts:165](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L165)
 
 `border-color` do CSS (borda constante).
 
@@ -74,7 +74,7 @@ Defined in: [src/ui/runtime/widgets.ts:159](https://github.com/BuuhV-Projects/co
 
 > **borderWidth**: `number` = `0`
 
-Defined in: [src/ui/runtime/widgets.ts:157](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L157)
+Defined in: [src/ui/runtime/widgets.ts:163](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L163)
 
 `border-width` do CSS — borda CONSTANTE (moldura dos botões cartoon). 0 = sem.
 
@@ -84,7 +84,7 @@ Defined in: [src/ui/runtime/widgets.ts:157](https://github.com/BuuhV-Projects/co
 
 > **boxShadow**: `string` = `'none'`
 
-Defined in: [src/ui/runtime/widgets.ts:165](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L165)
+Defined in: [src/ui/runtime/widgets.ts:171](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L171)
 
 `box-shadow` do CSS (subset `"0 Npx 0 <cor>"` — sombra dura) ou `"none"`.
 
@@ -94,7 +94,7 @@ Defined in: [src/ui/runtime/widgets.ts:165](https://github.com/BuuhV-Projects/co
 
 > **color**: `string` = `'#ffffff'`
 
-Defined in: [src/ui/runtime/widgets.ts:126](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L126)
+Defined in: [src/ui/runtime/widgets.ts:132](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L132)
 
 Cor CSS do texto.
 
@@ -108,7 +108,7 @@ Cor CSS do texto.
 
 > **cornerRadius**: `number` = `10`
 
-Defined in: [src/ui/runtime/widgets.ts:148](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L148)
+Defined in: [src/ui/runtime/widgets.ts:154](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L154)
 
 Raio dos cantos em px. Nome legado de [borderRadius](#borderradius).
 
@@ -118,7 +118,7 @@ Raio dos cantos em px. Nome legado de [borderRadius](#borderradius).
 
 > **dirty**: `boolean` = `true`
 
-Defined in: [src/ui/runtime/widgets.ts:40](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L40)
+Defined in: [src/ui/runtime/widgets.ts:46](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L46)
 
 Sujo = backend precisa re-sincronizar este widget.
 
@@ -132,7 +132,7 @@ Sujo = backend precisa re-sincronizar este widget.
 
 > **focusable**: `boolean` = `true`
 
-Defined in: [src/ui/runtime/widgets.ts:176](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L176)
+Defined in: [src/ui/runtime/widgets.ts:182](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L182)
 
 Entra na navegação por d-pad/setas? `false` pra botões acionados só por
 clique/atalho (ex.: "Fases" durante o gameplay — senão o A do pulo
@@ -144,7 +144,7 @@ ativaria o botão focado).
 
 > **focusBackground**: `string` = `'#5546a8'`
 
-Defined in: [src/ui/runtime/widgets.ts:146](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L146)
+Defined in: [src/ui/runtime/widgets.ts:152](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L152)
 
 Fundo quando focado (o `:focus` do CSS): cor ou gradiente.
 
@@ -154,7 +154,7 @@ Fundo quando focado (o `:focus` do CSS): cor ou gradiente.
 
 > **focusBorderColor**: `string` = `'#ffd94d'`
 
-Defined in: [src/ui/runtime/widgets.ts:163](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L163)
+Defined in: [src/ui/runtime/widgets.ts:169](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L169)
 
 Cor da borda de foco.
 
@@ -164,7 +164,7 @@ Cor da borda de foco.
 
 > **focusBorderWidth**: `number` = `0`
 
-Defined in: [src/ui/runtime/widgets.ts:161](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L161)
+Defined in: [src/ui/runtime/widgets.ts:167](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L167)
 
 Borda quando FOCADO (destaque de seleção; vence a constante). 0 = sem.
 
@@ -174,7 +174,7 @@ Borda quando FOCADO (destaque de seleção; vence a constante). 0 = sem.
 
 > **focused**: `boolean` = `false`
 
-Defined in: [src/ui/runtime/widgets.ts:170](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L170)
+Defined in: [src/ui/runtime/widgets.ts:176](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L176)
 
 ***
 
@@ -182,7 +182,7 @@ Defined in: [src/ui/runtime/widgets.ts:170](https://github.com/BuuhV-Projects/co
 
 > **fontFamily**: `string` \| `null` = `null`
 
-Defined in: [src/ui/runtime/widgets.ts:132](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L132)
+Defined in: [src/ui/runtime/widgets.ts:138](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L138)
 
 `font-family` do CSS: família registrada por `loadUiFont` (ou `@font-face`
 no template). `null` = Roboto Medium da UI. Família não registrada também
@@ -198,7 +198,7 @@ cai na Roboto. ADR-0715.
 
 > **fontSize**: `number` = `18`
 
-Defined in: [src/ui/runtime/widgets.ts:124](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L124)
+Defined in: [src/ui/runtime/widgets.ts:130](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L130)
 
 Altura da fonte em px.
 
@@ -212,7 +212,7 @@ Altura da fonte em px.
 
 > **height**: `number` = `0`
 
-Defined in: [src/ui/runtime/widgets.ts:33](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L33)
+Defined in: [src/ui/runtime/widgets.ts:39](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L39)
 
 #### Inherited from
 
@@ -224,7 +224,7 @@ Defined in: [src/ui/runtime/widgets.ts:33](https://github.com/BuuhV-Projects/cor
 
 > `readonly` **id**: `number`
 
-Defined in: [src/ui/runtime/widgets.ts:27](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L27)
+Defined in: [src/ui/runtime/widgets.ts:33](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L33)
 
 #### Inherited from
 
@@ -236,7 +236,7 @@ Defined in: [src/ui/runtime/widgets.ts:27](https://github.com/BuuhV-Projects/cor
 
 > **measuredHeight**: `number` = `0`
 
-Defined in: [src/ui/runtime/widgets.ts:38](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L38)
+Defined in: [src/ui/runtime/widgets.ts:44](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L44)
 
 #### Inherited from
 
@@ -248,7 +248,7 @@ Defined in: [src/ui/runtime/widgets.ts:38](https://github.com/BuuhV-Projects/cor
 
 > **measuredWidth**: `number` = `0`
 
-Defined in: [src/ui/runtime/widgets.ts:37](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L37)
+Defined in: [src/ui/runtime/widgets.ts:43](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L43)
 
 Tamanho MEDIDO pelo backend (texto rasterizado) — leitura.
 
@@ -262,7 +262,7 @@ Tamanho MEDIDO pelo backend (texto rasterizado) — leitura.
 
 > **onPress**: (() => `void`) \| `null` = `null`
 
-Defined in: [src/ui/runtime/widgets.ts:177](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L177)
+Defined in: [src/ui/runtime/widgets.ts:183](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L183)
 
 ***
 
@@ -270,7 +270,7 @@ Defined in: [src/ui/runtime/widgets.ts:177](https://github.com/BuuhV-Projects/co
 
 > **opacity**: `number` = `1`
 
-Defined in: [src/ui/runtime/widgets.ts:35](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L35)
+Defined in: [src/ui/runtime/widgets.ts:41](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L41)
 
 #### Inherited from
 
@@ -282,7 +282,7 @@ Defined in: [src/ui/runtime/widgets.ts:35](https://github.com/BuuhV-Projects/cor
 
 > **paddingX**: `number` = `14`
 
-Defined in: [src/ui/runtime/widgets.ts:168](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L168)
+Defined in: [src/ui/runtime/widgets.ts:174](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L174)
 
 ***
 
@@ -290,7 +290,7 @@ Defined in: [src/ui/runtime/widgets.ts:168](https://github.com/BuuhV-Projects/co
 
 > **paddingY**: `number` = `8`
 
-Defined in: [src/ui/runtime/widgets.ts:169](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L169)
+Defined in: [src/ui/runtime/widgets.ts:175](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L175)
 
 ***
 
@@ -298,7 +298,7 @@ Defined in: [src/ui/runtime/widgets.ts:169](https://github.com/BuuhV-Projects/co
 
 > **text**: `string` = `''`
 
-Defined in: [src/ui/runtime/widgets.ts:122](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L122)
+Defined in: [src/ui/runtime/widgets.ts:128](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L128)
 
 #### Inherited from
 
@@ -310,7 +310,7 @@ Defined in: [src/ui/runtime/widgets.ts:122](https://github.com/BuuhV-Projects/co
 
 > **textAlign**: `"center"` \| `"left"` \| `"right"` = `'center'`
 
-Defined in: [src/ui/runtime/widgets.ts:167](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L167)
+Defined in: [src/ui/runtime/widgets.ts:173](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L173)
 
 `text-align` do CSS dentro do botão (`left`/`right` respeitam `paddingX`).
 
@@ -320,7 +320,7 @@ Defined in: [src/ui/runtime/widgets.ts:167](https://github.com/BuuhV-Projects/co
 
 > **visible**: `boolean` = `true`
 
-Defined in: [src/ui/runtime/widgets.ts:34](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L34)
+Defined in: [src/ui/runtime/widgets.ts:40](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L40)
 
 #### Inherited from
 
@@ -332,7 +332,7 @@ Defined in: [src/ui/runtime/widgets.ts:34](https://github.com/BuuhV-Projects/cor
 
 > **width**: `number` = `0`
 
-Defined in: [src/ui/runtime/widgets.ts:32](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L32)
+Defined in: [src/ui/runtime/widgets.ts:38](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L38)
 
 Tamanho declarado (Panel/Button). Labels medem no backend.
 
@@ -346,7 +346,7 @@ Tamanho declarado (Panel/Button). Labels medem no backend.
 
 > **x**: `number` = `0`
 
-Defined in: [src/ui/runtime/widgets.ts:29](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L29)
+Defined in: [src/ui/runtime/widgets.ts:35](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L35)
 
 #### Inherited from
 
@@ -358,7 +358,7 @@ Defined in: [src/ui/runtime/widgets.ts:29](https://github.com/BuuhV-Projects/cor
 
 > **y**: `number` = `0`
 
-Defined in: [src/ui/runtime/widgets.ts:30](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L30)
+Defined in: [src/ui/runtime/widgets.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L36)
 
 #### Inherited from
 
@@ -372,7 +372,7 @@ Defined in: [src/ui/runtime/widgets.ts:30](https://github.com/BuuhV-Projects/cor
 
 > **get** **borderRadius**(): `number`
 
-Defined in: [src/ui/runtime/widgets.ts:150](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L150)
+Defined in: [src/ui/runtime/widgets.ts:156](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L156)
 
 `border-radius` do CSS (px). Alias primário de [cornerRadius](#cornerradius).
 
@@ -384,7 +384,7 @@ Defined in: [src/ui/runtime/widgets.ts:150](https://github.com/BuuhV-Projects/co
 
 > **set** **borderRadius**(`value`): `void`
 
-Defined in: [src/ui/runtime/widgets.ts:153](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L153)
+Defined in: [src/ui/runtime/widgets.ts:159](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L159)
 
 ##### Parameters
 
@@ -402,7 +402,7 @@ Defined in: [src/ui/runtime/widgets.ts:153](https://github.com/BuuhV-Projects/co
 
 > **set**(`props`): `this`
 
-Defined in: [src/ui/runtime/widgets.ts:43](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L43)
+Defined in: [src/ui/runtime/widgets.ts:49](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/widgets.ts#L49)
 
 Aplica props e marca o widget pra re-sincronização.
 

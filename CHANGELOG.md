@@ -1,3 +1,10 @@
+# [1.28.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.27.0...v1.28.0) (2026-12-11)
+
+
+### Features
+
+* **ui:** transform do conteúdo do UiCanvas na GPU (ADR-0819, SPEC-0820) ([18d0402](https://github.com/BuuhV-Projects/cortex-game-engine/commit/18d040224b69b7b51692b34e01898ecea42d3a0c))
+
 # [1.27.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.26.0...v1.27.0) (2026-12-05)
 
 

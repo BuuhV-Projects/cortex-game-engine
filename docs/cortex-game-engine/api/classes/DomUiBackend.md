@@ -36,7 +36,7 @@ Defined in: [src/ui/runtime/DomUiBackend.ts:19](https://github.com/BuuhV-Project
 
 > **dispose**(): `void`
 
-Defined in: [src/ui/runtime/DomUiBackend.ts:73](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/DomUiBackend.ts#L73)
+Defined in: [src/ui/runtime/DomUiBackend.ts:81](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/DomUiBackend.ts#L81)
 
 Remove tudo (troca de cena/shutdown).
 
@@ -54,7 +54,7 @@ Remove tudo (troca de cena/shutdown).
 
 > **render**(): `void`
 
-Defined in: [src/ui/runtime/DomUiBackend.ts:69](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/DomUiBackend.ts#L69)
+Defined in: [src/ui/runtime/DomUiBackend.ts:77](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/ui/runtime/DomUiBackend.ts#L77)
 
 Desenha o frame de UI (no DOM é no-op — o browser pinta sozinho).
 
