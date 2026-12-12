@@ -174,6 +174,8 @@ jobs:
           # instalador sai sem ele — o CI não pode ficar vermelho por isso
           # (ADR-0176).
           steamworks-sdk-key: ${{ secrets.STEAMWORKS_SDK_KEY }}
+          # O instalador leva o encoder nativo do cook (SPEC-0822).
+          build-basisu: 'true'
 
       - name: Build IDE
         # electron-builder valida a release no GitHub durante o build e exige
@@ -183,6 +185,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: yarn electron:build
+
+      # O instalador do Windows tem que levar o basisu (SPEC-0822): sem ele o
+      # export do Studio para no cook num jogo com textura grande (SPEC-0821).
+      - name: Conferir basisu no pacote (Windows)
+        if: matrix.os == 'windows-2025'
+        shell: pwsh
+        run: |
+          $exe = 'dist-app/win-unpacked/resources/native/tools/basisu/basisu.exe'
+          if (-not (Test-Path $exe)) { Write-Error "basisu.exe fora do pacote ($exe)"; exit 1 }
+          Write-Host "basisu.exe no pacote: $((Get-Item $exe).Length) bytes"
 
       - name: Anexar instaladores à release
         uses: softprops/action-gh-release@v2
