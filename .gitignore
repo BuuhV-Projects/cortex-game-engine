@@ -59,3 +59,4 @@ dist-native/*
 
 # bytecode do Python (scripts do Blender, SPEC-0724)
 __pycache__/
+.claude/launch.json
