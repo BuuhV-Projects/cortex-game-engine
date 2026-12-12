@@ -87,6 +87,9 @@ jobs:
       - name: Build native host (Windows)
         if: matrix.os == 'windows-2025'
         uses: ./.github/actions/build-native-host
+        with:
+          # O instalador leva o encoder nativo do cook (SPEC-0822).
+          build-basisu: 'true'
 
       - name: Build IDE
         # electron-builder exige GH_TOKEN (não GITHUB_TOKEN) durante o build.
@@ -95,6 +98,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN || github.token }}
         run: yarn electron:build
+
+      # O instalador do Windows tem que levar o basisu (SPEC-0822): sem ele o
+      # export do Studio para no cook num jogo com textura grande (SPEC-0821).
+      - name: Conferir basisu no pacote (Windows)
+        if: matrix.os == 'windows-2025'
+        shell: pwsh
+        run: |
+          $exe = 'dist-app/win-unpacked/resources/native/tools/basisu/basisu.exe'
+          if (-not (Test-Path $exe)) { Write-Error "basisu.exe fora do pacote ($exe)"; exit 1 }
+          Write-Host "basisu.exe no pacote: $((Get-Item $exe).Length) bytes"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

@@ -14,6 +14,13 @@ inputs:
       sem ele — é o que acontece em fork/PR de terceiro, e não deve falhar o CI.
     required: false
     default: ''
+  build-basisu:
+    description: >-
+      'true' compila o encoder nativo do cook (native/tools/basisu/basisu.exe,
+      SPEC-0822) depois do fetch-deps. Os workflows que montam o Studio passam
+      'true' (o instalador leva o exe); o job nativo do PR não monta o Studio.
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -54,6 +61,14 @@ runs:
       env:
         GITHUB_TOKEN: ${{ github.token }}
       run: powershell -ExecutionPolicy Bypass -File native/scripts/fetch-deps.ps1
+
+    # Encoder NATIVO do cook (SPEC-0750/0822): o fonte pinado veio do fetch-deps;
+    # aqui compila sempre (não confia no exe do cache do native/tools, que é
+    # chaveado pelo fetch-deps e não pela receita do build-basisu.ps1).
+    - name: Build basisu (encoder nativo do cook)
+      if: inputs.build-basisu == 'true'
+      shell: pwsh
+      run: powershell -ExecutionPolicy Bypass -File native/scripts/build-basisu.ps1
 
     # 1) crate Rust (cdylib) → target/release/rapier_native.dll(.lib); o CMake
     # linka o .lib e copia a dll pro native/build.

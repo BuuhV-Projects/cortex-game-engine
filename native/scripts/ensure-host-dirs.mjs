@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ensureNativeEncoder } from './native-encoder-check.mjs';
 
 const engineRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -42,18 +43,13 @@ try {
 }
 fs.mkdirSync(path.join(engineRoot, ENCODER_DIR), { recursive: true });
 
-// Encoder NATIVO do cook (basisu, SPEC-0750): a textura acima do teto do WASM
-// passa por ele nas dimensões originais. Compilado do fonte pinado
-// (fetch-deps.ps1 baixa, build-basisu.ps1 compila) — não dá pra baixar pronto.
-// Sem o exe, a pasta vazia deixa o electron-builder seguir, mas o export desse
-// Studio para pedindo o basisu num jogo com fonte acima do teto (SPEC-0821).
-const NATIVE_ENCODER_DIR = 'native/tools/basisu';
-const nativeEncoderDir = path.join(engineRoot, NATIVE_ENCODER_DIR);
-if (fs.existsSync(path.join(nativeEncoderDir, 'basisu.exe'))) {
-  console.log(`[hosts] ${NATIVE_ENCODER_DIR}: presente`);
-} else {
-  fs.mkdirSync(nativeEncoderDir, { recursive: true });
-  console.warn(
-    `[hosts] ${NATIVE_ENCODER_DIR}: basisu.exe ausente (rode native/scripts/build-basisu.ps1) — o export desse Studio para num jogo com textura acima do teto do WASM (SPEC-0821)`,
-  );
+// Encoder NATIVO do cook (basisu, SPEC-0750): compilado do fonte pinado
+// (fetch-deps.ps1 baixa, build-basisu.ps1 compila), não dá pra baixar pronto.
+// No Windows o build FALHA sem o exe (SPEC-0822): o export do Studio instalado
+// pararia no cook num jogo com textura acima do teto do WASM (SPEC-0821).
+try {
+  ensureNativeEncoder({ engineRoot });
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
 }
