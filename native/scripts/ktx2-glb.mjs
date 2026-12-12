@@ -42,6 +42,13 @@ export function resetKtx2GlbWarnings() {
   installWarned.clear();
 }
 
+/** Abaixo do piso de conversão (SPEC-0750): por texels, ou por bytes da fonte sem dimensões legíveis. */
+function belowFloor(texture) {
+  const [w, h] = texture.getSize() ?? [0, 0];
+  const texels = w * h;
+  return texels > 0 ? texels < MIN_CONVERT_TEXELS : texture.getImage().length < MIN_CONVERT_SOURCE_BYTES;
+}
+
 /** Marca quais texturas são LINEARES (normal/MR/occlusion) — o resto é cor (sRGB). */
 function classifyLinear(doc) {
   const linear = new Set();
@@ -81,8 +88,7 @@ export async function convertGlbTextures(doc, onTexture, { label = 'glb', stats 
     // header/mips não paga o ganho. Ele é por TEXELS (SPEC-0750): o tamanho do
     // arquivo não mede a VRAM (um JPG de 256² tem ~11 KB). Sem dimensões
     // legíveis, cai no piso antigo por bytes. Checado antes do encode.
-    const texels = w * h;
-    if (texels > 0 ? texels < MIN_CONVERT_TEXELS : src.length < MIN_CONVERT_SOURCE_BYTES) continue;
+    if (belowFloor(texture)) continue;
     const isLinear = linear.has(texture);
     let ktx2;
     try {
@@ -92,7 +98,9 @@ export async function convertGlbTextures(doc, onTexture, { label = 'glb', stats 
       // Encoder ausente é problema de INSTALAÇÃO, não desta textura: avisa uma
       // vez e desiste do GLB inteiro — sem isso o export terminava "ok" e sem
       // nenhum KTX2, e ainda pagava a falha por textura (SPEC-0177).
+      // As que faltavam contam como mantidas por esse motivo (SPEC-0821): o cook não cacheia o GLB.
       if (err?.code === ERR_BASIS_ENCODER_MISSING) {
+        for (const rest of pending.slice(i)) if (!belowFloor(rest)) countKept(stats, ERR_BASIS_ENCODER_MISSING);
         if (!encoderMissingWarned) {
           encoderMissingWarned = true;
           console.warn('[ktx2-glb] encoder basis ausente — texturas seguem PNG (rode native/scripts/fetch-basis-encoder.mjs)');

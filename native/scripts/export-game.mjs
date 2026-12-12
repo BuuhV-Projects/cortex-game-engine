@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { packDir } from './pak.mjs';
 import { cookAssets } from './cook-assets.mjs';
 import { cookTexturesOf } from './cook-textures.mjs';
+import { cookEncoderPreflight, ERR_COOK_ENCODER_INSTALL } from './cook-preflight.mjs';
 import { usedPackageMaterials, packageAssetFilter } from './package-usage.mjs';
 import { prepareDist } from './fs-clean.mjs';
 import { whoLocks } from './who-locks.mjs';
@@ -124,6 +125,13 @@ if (!fs.existsSync(path.join(hostBuild, 'cortex_host.exe'))) {
 const staleHost = staleHostBinaries(engineRoot, hostBuild);
 if (staleHost.length > 0) {
   console.error(staleHostMessage(staleHost, hostBuild));
+  process.exit(1);
+}
+// Sem o encoder basis WASM o cook sairia sem KTX2: para antes de compilar (SPEC-0821). O basisu nativo, se faltar
+// a uma fonte acima do teto do WASM, para o export no cook.
+const encoderCheck = cookEncoderPreflight();
+if (!encoderCheck.ok) {
+  console.error(encoderCheck.message);
   process.exit(1);
 }
 // hermesc do MESMO build do runtime embutido (ADR-0122 — o bytecode é acoplado
@@ -279,8 +287,19 @@ if (fs.existsSync(assetsDir)) {
     // CORTEX_EXPORT_ALL_PACKAGES=1 desliga o filtro (diagnóstico).
     const usedMaterials = usedPackageMaterials(gameDir);
     const include = process.env.CORTEX_EXPORT_ALL_PACKAGES === '1' ? undefined : packageAssetFilter(usedMaterials);
+    // Encoder que falta ou não roda no meio do cook para o export (SPEC-0821).
     const cs = await cookAssets(assetsDir, cookedDir, cacheDir, (p) => progress({ phase: 'cook', ...p }), include, {
       cookTextures,
+    }).catch((err) => {
+      if (err?.code !== ERR_COOK_ENCODER_INSTALL) throw err;
+      console.error(err.message);
+      // O cozido parcial em %TEMP% pode ter GB: sai junto (best-effort, como a limpeza do fim).
+      try {
+        fs.rmSync(cookedDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      } catch (rmErr) {
+        console.warn(`[export] não deu pra limpar ${path.basename(cookedDir)} (${rmErr.code}) — inofensivo.`);
+      }
+      process.exit(1);
     });
     if (cs.skipped) console.log(`[export] pacotes: ${usedMaterials.size} materiais usados, ${cs.skipped} arquivos de pacote fora do pak`);
     console.log(
