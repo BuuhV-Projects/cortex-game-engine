@@ -22,7 +22,7 @@ vi.mock('../../native/scripts/encode-ktx2.mjs', async (importOriginal) => ({
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
 const { cookAssets } = await import('../../native/scripts/cook-assets.mjs');
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
-const { ERR_COOK_ENCODER_INSTALL } = await import('../../native/scripts/cook-preflight.mjs');
+const { BUILD_BASISU_COMMAND, ERR_COOK_ENCODER_INSTALL } = await import('../../native/scripts/cook-preflight.mjs');
 
 const TEX_DIM = 128;
 const RGB = 3;
@@ -62,7 +62,7 @@ describe('cookAssets — basisu nativo ausente', () => {
     const err = await cookAssets(root, join(root, 'out'), cache).catch((e: Error) => e);
 
     expect(err).toMatchObject({ code: ERR_COOK_ENCODER_INSTALL });
-    expect(err.message).toContain('build-basisu.ps1');
+    expect(err.message).toContain(BUILD_BASISU_COMMAND);
     expect(err.message).toContain('npc.glb');
     expect(readdirSync(cache)).toEqual([]);
   });

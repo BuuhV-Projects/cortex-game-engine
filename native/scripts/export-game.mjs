@@ -127,7 +127,8 @@ if (staleHost.length > 0) {
   console.error(staleHostMessage(staleHost, hostBuild));
   process.exit(1);
 }
-// Sem os encoders basis (WASM e nativo) o cook sairia sem KTX2: para antes de compilar (SPEC-0821).
+// Sem o encoder basis WASM o cook sairia sem KTX2: para antes de compilar (SPEC-0821). O basisu nativo, se faltar
+// a uma fonte acima do teto do WASM, para o export no cook.
 const encoderCheck = cookEncoderPreflight();
 if (!encoderCheck.ok) {
   console.error(encoderCheck.message);

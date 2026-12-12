@@ -132,30 +132,23 @@ describe('cookAssets — encoder basis WASM ausente', () => {
 });
 
 describe('cookEncoderPreflight', () => {
-  it('segue com os dois encoders presentes', () => {
-    expect(cookEncoderPreflight({ env: {}, encoderPresent: true, nativeEncoderPresent: true })).toEqual({ ok: true });
+  it('segue com o encoder WASM presente (o basisu nativo só para o cook se uma fonte precisar dele)', () => {
+    expect(cookEncoderPreflight({ env: {}, encoderPresent: true })).toEqual({ ok: true });
   });
 
   it('segue com CORTEX_NO_COOK=1, que pula o cook (o único jeito de empacotar textura crua)', () => {
-    const r = cookEncoderPreflight({ env: { [ENV_NO_COOK]: '1' }, encoderPresent: false, nativeEncoderPresent: false });
-    expect(r).toEqual({ ok: true });
+    expect(cookEncoderPreflight({ env: { [ENV_NO_COOK]: '1' }, encoderPresent: false })).toEqual({ ok: true });
   });
 
   it('falha sem o encoder WASM, com o comando que o baixa', () => {
-    const r = cookEncoderPreflight({ env: {}, encoderPresent: false, nativeEncoderPresent: true });
+    const r = cookEncoderPreflight({ env: {}, encoderPresent: false });
     expect(r.ok).toBe(false);
     expect(r.message).toContain(FETCH_ENCODER_COMMAND);
     expect(r.message).not.toContain(BUILD_BASISU_COMMAND);
   });
 
-  it('falha sem o basisu nativo, com o comando que o compila', () => {
-    const r = cookEncoderPreflight({ env: {}, encoderPresent: true, nativeEncoderPresent: false });
-    expect(r.ok).toBe(false);
-    expect(r.message).toContain(BUILD_BASISU_COMMAND);
-  });
-
   it('nenhum flag além do CORTEX_NO_COOK libera o export sem encoder', () => {
     const env = { CORTEX_ALLOW_MISSING_ENCODER: '1', CORTEX_EXPORT_ALL_PACKAGES: '1' };
-    expect(cookEncoderPreflight({ env, encoderPresent: false, nativeEncoderPresent: false }).ok).toBe(false);
+    expect(cookEncoderPreflight({ env, encoderPresent: false }).ok).toBe(false);
   });
 });

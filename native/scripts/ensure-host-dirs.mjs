@@ -46,7 +46,7 @@ fs.mkdirSync(path.join(engineRoot, ENCODER_DIR), { recursive: true });
 // passa por ele nas dimensões originais. Compilado do fonte pinado
 // (fetch-deps.ps1 baixa, build-basisu.ps1 compila) — não dá pra baixar pronto.
 // Sem o exe, a pasta vazia deixa o electron-builder seguir, mas o export desse
-// Studio para pedindo o basisu (SPEC-0821).
+// Studio para pedindo o basisu num jogo com fonte acima do teto (SPEC-0821).
 const NATIVE_ENCODER_DIR = 'native/tools/basisu';
 const nativeEncoderDir = path.join(engineRoot, NATIVE_ENCODER_DIR);
 if (fs.existsSync(path.join(nativeEncoderDir, 'basisu.exe'))) {
@@ -54,6 +54,6 @@ if (fs.existsSync(path.join(nativeEncoderDir, 'basisu.exe'))) {
 } else {
   fs.mkdirSync(nativeEncoderDir, { recursive: true });
   console.warn(
-    `[hosts] ${NATIVE_ENCODER_DIR}: basisu.exe ausente (rode native/scripts/build-basisu.ps1) — o export desse Studio falha sem ele (SPEC-0821)`,
+    `[hosts] ${NATIVE_ENCODER_DIR}: basisu.exe ausente (rode native/scripts/build-basisu.ps1) — o export desse Studio para num jogo com textura acima do teto do WASM (SPEC-0821)`,
   );
 }

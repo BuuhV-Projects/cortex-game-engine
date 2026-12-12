@@ -1,10 +1,9 @@
-// O cook do export só segue com os dois encoders basis instalados (SPEC-0821): o WASM
-// (toda textura até o teto dele) e o basisu nativo (a fonte acima do teto, SPEC-0750).
-// Sem um deles o export PARA com o que falta e o comando que resolve — nunca segue
-// com as texturas em PNG/JPG. O único jeito de empacotar textura crua é o
-// `CORTEX_NO_COOK=1`, de diagnóstico.
+// Nenhuma textura sai crua por falta de encoder basis (SPEC-0821). O export confere o
+// encoder WASM (toda textura até o teto dele) antes de compilar; o basisu nativo (só a
+// fonte acima do teto, SPEC-0750) para o export no cook, quando uma fonte precisa dele.
+// O erro diz o que falta e o comando que resolve. O único jeito de empacotar textura
+// crua é o `CORTEX_NO_COOK=1`, de diagnóstico.
 import { ERR_BASIS_ENCODER_MISSING, ERR_NATIVE_ENCODER_FAILED, ERR_NATIVE_ENCODER_MISSING, hasEncoder } from './encode-ktx2.mjs';
-import { hasNativeEncoder } from './encode-ktx2-native.mjs';
 
 /** `CORTEX_NO_COOK=1`: o export pula o cook e empacota os assets crus (diagnóstico). */
 export const ENV_NO_COOK = 'CORTEX_NO_COOK';
@@ -46,18 +45,12 @@ export function encoderInstallError(reasons, detail = '') {
 }
 
 /**
- * O export pode cozinhar? `ok: false` para o export com `message` no stderr.
- * @param {{ env?: Record<string, string | undefined>, encoderPresent?: boolean, nativeEncoderPresent?: boolean }} [opts]
+ * O export pode cozinhar? `ok: false` para o export com `message` no stderr. Só o encoder WASM é pré-requisito: o
+ * basisu nativo só faz falta a um jogo com fonte acima do teto do WASM, e aí o cook para (`ERR_COOK_ENCODER_INSTALL`).
+ * @param {{ env?: Record<string, string | undefined>, encoderPresent?: boolean }} [opts]
  * @returns {{ ok: boolean, message?: string }}
  */
-export function cookEncoderPreflight({
-  env = process.env,
-  encoderPresent = hasEncoder(),
-  nativeEncoderPresent = hasNativeEncoder(),
-} = {}) {
-  if (env[ENV_NO_COOK] === '1') return { ok: true };
-  const missing = [];
-  if (!encoderPresent) missing.push(ERR_BASIS_ENCODER_MISSING);
-  if (!nativeEncoderPresent) missing.push(ERR_NATIVE_ENCODER_MISSING);
-  return missing.length ? { ok: false, message: encoderInstallMessage(missing) } : { ok: true };
+export function cookEncoderPreflight({ env = process.env, encoderPresent = hasEncoder() } = {}) {
+  if (env[ENV_NO_COOK] === '1' || encoderPresent) return { ok: true };
+  return { ok: false, message: encoderInstallMessage([ERR_BASIS_ENCODER_MISSING]) };
 }

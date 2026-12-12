@@ -21,25 +21,26 @@ aviso no meio do log, e o export terminava "ok".
 
 ## Decisão
 
-O cook segue um caminho só: com os dois encoders basis instalados, toda textura acima do piso sai em KTX2. Sem um deles,
-o export **para**. Nada sai em PNG/JPG por falta de encoder, e nada vai para o cache sem conversão por esse motivo. O
+O cook segue um caminho só: toda textura acima do piso sai em KTX2, ou o export **para**. Falta de encoder nunca deixa
+uma textura crua. Nada sai em PNG/JPG por falta de encoder, e nada vai para o cache sem conversão por esse motivo. O
 único jeito de empacotar textura crua é o `CORTEX_NO_COOK=1`, de diagnóstico, que já existia.
 
-### 1. O export confere os dois encoders antes de compilar
+### 1. O export confere o encoder WASM antes de compilar
 
 O `export-game.mjs` chama `cookEncoderPreflight` (`native/scripts/cook-preflight.mjs`) logo depois de conferir o host:
 
 | Situação | Resultado |
 | --- | --- |
 | `CORTEX_NO_COOK=1` | segue: o cook é pulado e os assets vão crus (diagnóstico) |
-| encoder WASM e basisu nativo presentes | segue |
+| encoder WASM presente | segue |
 | encoder WASM ausente (`native/tools/basis-encoder/`) | **para** (saída 1): rode `node native/scripts/fetch-basis-encoder.mjs` |
-| basisu nativo ausente (`native/tools/basisu/basisu.exe`) | **para** (saída 1): rode `powershell -File native/scripts/build-basisu.ps1` |
 
-A mensagem diz o que falta e o comando de cada um. Nenhum outro flag libera o export sem encoder.
+Nenhum outro flag libera o export sem encoder.
 
-O basisu nativo é exigido mesmo que o jogo não tenha fonte acima do teto do WASM (SPEC-0750 §2): o caminho é o mesmo para
-todo jogo, e descobrir se ele faz falta exigiria abrir todo GLB antes do cook.
+O basisu nativo (`native/tools/basisu/basisu.exe`) não entra no preflight: ele só converte a fonte acima do teto do WASM
+(SPEC-0750 §2), e um jogo sem fonte assim exporta sem ele. Quando uma fonte precisa dele e ele falta, o export para no
+cook (§2) com `powershell -File native/scripts/build-basisu.ps1` na mensagem. O resultado é o mesmo: nenhuma textura sai
+crua. Exigir o exe de todo jogo quebraria o export do Studio instalado, cujo release ainda não compila o basisu.
 
 ### 2. Erro de instalação no meio do cook para o export
 
@@ -75,10 +76,10 @@ cache: é o asset que está quebrado.
 
 - `tests/native/cook-encoder-missing.test.ts`: sem o encoder WASM, o cook para com o comando e o arquivo, e o cache
   fica vazio; o `convertGlbTextures` conta as texturas que ficariam sem converter; a imagem solta sem o encoder também
-  para o cook; com o encoder de volta, o mesmo GLB converte em vez de vir cru do cache; o preflight segue com os dois
-  encoders e com `CORTEX_NO_COOK=1`, para sem o WASM e sem o nativo (com o comando de cada um), e nenhum outro flag o
-  libera.
-- `tests/native/cook-native-missing.test.ts`: o basisu ausente e o que não roda param o cook sem cachear; a falha da
+  para o cook; com o encoder de volta, o mesmo GLB converte em vez de vir cru do cache; o preflight segue com o WASM e
+  com `CORTEX_NO_COOK=1`, para sem o WASM (com o comando), e nenhum outro flag o libera.
+- `tests/native/cook-native-missing.test.ts`: o basisu ausente (com o comando que o compila) e o que não roda param o
+  cook sem cachear; a falha da
   própria textura (`ERR_ENCODE_FAILED`) segue, conta o motivo e cacheia.
 - `tests/native/cook-concurrency.test.ts`: o basisu faltando num GLB para o cook, mas os GLB que cozinhavam junto
   terminam e vão para o cache.
@@ -88,8 +89,9 @@ cache: é o asset que está quebrado.
 - Um cache já envenenado por um export antigo sem o encoder **não se limpa sozinho**: a chave do cache não muda. Para
   limpar, apague `<jogo>/.cortex-cache/ktx2/`, ou suba o `COOK_VERSION` (o que reconverte todo jogo). Esta SPEC não
   sobe o `COOK_VERSION`: o próximo export do jogo afetado precisa apagar a pasta uma vez.
-- O export de um checkout sem o `native/tools` (uma worktree sem a junction dele) ou de um Studio montado sem os
-  encoders para com a mensagem. O `ensure-host-dirs.mjs` deixa as pastas vazias quando o download ou o exe faltam, e o
-  aviso dele diz que o export desse Studio vai falhar.
-- **Os workflows de release do Studio não compilam o `basisu.exe`** (só baixam o encoder WASM). Enquanto o release não
-  levar o exe, o export do Studio instalado para pedindo o basisu.
+- O export de um checkout sem o `native/tools` (uma worktree sem a junction dele) ou de um Studio montado sem o encoder
+  WASM para com a mensagem. O `ensure-host-dirs.mjs` deixa as pastas vazias quando o download ou o exe faltam, e o
+  aviso dele diz quando o export desse Studio vai parar.
+- Os workflows de release do Studio não compilam o `basisu.exe` (só baixam o encoder WASM). O Studio instalado exporta
+  jogos sem fonte acima do teto do WASM, e para, pedindo o basisu, num jogo com fonte assim (o Port Hollow, com os NPCs
+  de 4096²). Antes, esse jogo saía com as texturas grandes cruas.
