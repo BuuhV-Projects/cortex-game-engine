@@ -31,6 +31,29 @@ function deliver(raw, type) {
   if (globalThis.__cortexCanvas) globalThis.__cortexCanvas.dispatchEvent(event);
 }
 
+// Motor de vibração de cada slot, na forma do browser (SPEC-0824). Um por slot,
+// criado uma vez: getGamepads() roda todo quadro e não pode alocar isto de novo.
+const actuators = [];
+
+function actuatorOf(index) {
+  if (!actuators[index]) {
+    actuators[index] = {
+      type: 'dual-rumble',
+      playEffect(type, params) {
+        if (type !== 'dual-rumble') return Promise.reject(new Error('efeito não suportado: ' + type));
+        const { strongMagnitude = 0, weakMagnitude = 0, duration = 0 } = params || {};
+        const started = globalThis.__cortexInput.rumble(index, strongMagnitude, weakMagnitude, duration);
+        return started ? Promise.resolve('complete') : Promise.reject(new Error('o controle não vibra'));
+      },
+      reset() {
+        globalThis.__cortexInput.rumble(index, 0, 0, 0);
+        return Promise.resolve('complete');
+      },
+    };
+  }
+  return actuators[index];
+}
+
 export function installInputBridge() {
   globalThis.__cortexDispatchInput = function (raw) {
     deliver(raw, raw.type);
@@ -41,7 +64,9 @@ export function installInputBridge() {
 
   if (globalThis.__cortexInput) {
     globalThis.navigator.getGamepads = function () {
-      return globalThis.__cortexInput.getGamepads();
+      const pads = globalThis.__cortexInput.getGamepads();
+      for (let i = 0; i < pads.length; i++) pads[i].vibrationActuator = actuatorOf(i);
+      return pads;
     };
   }
 }
