@@ -91,6 +91,9 @@ export class RenderServer {
   private _native: NativeDrawer | null = null;
   private _owner: unknown = null;
   private _ownerList: unknown = null;
+  /** Scene and camera of the projection: `finishRender` emits with them (SPEC-0827). */
+  private _ownerScene: unknown = null;
+  private _ownerCamera: unknown = null;
   /** Inside a nested call made while emitting (shadow updateBefore, fallback draw). */
   private _emitting = false;
   // The prepared list, in the three's sort order (`painterSortStable`).
@@ -136,6 +139,8 @@ export class RenderServer {
     }
     this._owner = r._currentRenderContext;
     this._ownerList = renderList;
+    this._ownerScene = scene;
+    this._ownerCamera = camera;
     if (this._native !== null && camera !== undefined) this._native.beginFrame(camera, scene);
     return true;
   }
@@ -409,7 +414,7 @@ export class RenderServer {
    * node, never triggers it), and the opaque ones left at its end;
    * `_renderTransparents`: the opaque ones left, then, inside the owner's
    * transparent list, the transparent entries by `reversePainterSortStable`;
-   * `finishRender` emits whatever is left (no transparent item of the three).
+   * `finishRender` emits whatever is left (all of it, if the three had no item).
    */
   install(r: ServerRendererLike): () => void {
     const renderObjects = r._renderObjects;
@@ -421,9 +426,6 @@ export class RenderServer {
       return () => undefined;
     }
     const server = this;
-    let lastScene: unknown = null;
-    let lastCamera: unknown = null;
-    let lastLights: unknown = null;
     r._renderObjects = function renderObjectsWithServer(
       this: ServerRendererLike, list: RenderItemLike[], camera: unknown, scene: unknown, lightsNode: unknown, passId?: unknown,
     ): void {
@@ -432,9 +434,6 @@ export class RenderServer {
         renderObjects.call(this, list, camera, scene, lightsNode, passId);
         return;
       }
-      lastScene = scene;
-      lastCamera = camera;
-      lastLights = lightsNode;
       const draw = this._currentRenderObjectFunction!;
       // Fixed length at entry, like the three (ADR-0363, trap 5).
       for (let i = 0, il = list.length; i < il; i++) {
@@ -447,17 +446,15 @@ export class RenderServer {
     };
     r._renderTransparents = function renderTransparentsWithServer(this: ServerRendererLike, ...args: unknown[]): void {
       if (this._currentRenderContext === server._owner) {
-        lastScene = args[3];
-        lastCamera = args[2];
-        lastLights = args[4];
         server.emitBefore(this, args[3], args[2], args[4], null, true);
       }
       renderTransparents.apply(this, args);
     };
     backend.finishRender = function finishRenderWithServer(this: unknown, ...args: unknown[]): void {
-      // Only a list whose render had no item of the three at all reaches here.
-      if (args[0] === server._owner && server._items.length > 0 && lastScene !== null) {
-        server.emitBefore(r, lastScene, lastCamera, lastLights, null);
+      // With no item of the three neither wrapper above ran: the projection's own values (SPEC-0827).
+      if (args[0] === server._owner && server._items.length > 0) {
+        const lights = (server._ownerList as { lightsNode?: unknown } | null)?.lightsNode;
+        server.emitBefore(r, server._ownerScene, server._ownerCamera, lights, null);
       }
       finishRender.apply(this, args);
     };
