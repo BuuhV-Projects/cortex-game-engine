@@ -411,7 +411,7 @@ export function getWorldBounds(object: Object3D): Bounds {
  * Assenta um objeto: aplica `rotY`/`scale`, posiciona o **centro horizontal** em
  * `(x, z)` e a **base** da geometria (ponto mais baixo do bbox) em `y` —
  * independente de onde está o pivô do `.glb`. Retorna os {@link Bounds} já
- * reposicionados, pra você conectar peças vizinhas por bordas reais.
+ * reposicionados, pra conectar peças por bordas reais. Sem geometria visível, vale a origem (SPEC-0829).
  *
  * @param object - O objeto a assentar (tipicamente recém-adicionado à cena).
  * @param options - Posição/rotação/escala. Ver {@link PlaceOptions}.
@@ -430,6 +430,7 @@ export function placeOnGround(object: Object3D, options: PlaceOptions = {}): Bou
   object.updateWorldMatrix(true, true);
 
   const box = new Box3().setFromObject(object);
+  if (box.isEmpty()) box.expandByPoint(object.getWorldPosition(new Vector3()));
   const center = box.getCenter(new Vector3());
   // Desloca: base -> y, centro horizontal -> (x, z). Soma o position atual pra
   // compensar pivôs deslocados (a bbox é world-space, o position é local).

@@ -13,7 +13,7 @@ Defined in: [src/scene/SceneAssets.ts:426](https://github.com/BuuhV-Projects/cor
 Assenta um objeto: aplica `rotY`/`scale`, posiciona o **centro horizontal** em
 `(x, z)` e a **base** da geometria (ponto mais baixo do bbox) em `y` —
 independente de onde está o pivô do `.glb`. Retorna os [Bounds](../interfaces/Bounds.md) já
-reposicionados, pra você conectar peças vizinhas por bordas reais.
+reposicionados, pra conectar peças por bordas reais. Sem geometria visível, vale a origem (SPEC-0829).
 
 ## Parameters
 

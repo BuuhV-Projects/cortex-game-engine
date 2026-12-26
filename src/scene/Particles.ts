@@ -173,14 +173,15 @@ export class ParticleEmitter {
 
   constructor(options: ParticleEmitterOptions = {}) {
     const max = Math.max(1, Math.floor(options.max ?? 128));
+    // `...options` vem ANTES: campo presente com `undefined` não apaga o padrão (SPEC-0829).
     this.opts = {
+      ...options,
       max,
       rate: options.rate ?? 0,
       loop: options.loop ?? true,
       spread: options.spread ?? 0.4,
       gravity: options.gravity ?? 0,
       drag: options.drag ?? 0,
-      ...options,
     };
     if (options.direction) this.direction.fromArray(options.direction).normalize();
     this.emitting = this.opts.rate > 0;
@@ -377,7 +378,7 @@ export function spawnParticles(
   parent: Object3D,
   options: ParticleEmitterOptions & { position?: [number, number, number] },
 ): ParticleEmitter {
-  const emitter = new ParticleEmitter({ loop: false, ...options });
+  const emitter = new ParticleEmitter({ ...options, loop: options.loop ?? false });
   if (options.position) emitter.object.position.fromArray(options.position);
   parent.add(emitter.object);
   return emitter;
