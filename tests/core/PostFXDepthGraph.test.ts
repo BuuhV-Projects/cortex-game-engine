@@ -137,6 +137,13 @@ describe('PostFX: grafo com efeitos de profundidade', () => {
     const graph = build({ ao: { intensity: 0.7, radius: 2, samples: 12 }, heightFog: {} });
     expect(graph.indexOf('ao')).toBeGreaterThanOrEqual(0);
     expect(graph.indexOf('ao')).toBeLessThan(graph.indexOf('getViewPosition'));
+    // o AO passa pela suavização num alvo próprio (SPEC-0828); sem AO esse alvo não existe
+    expect(graph.filter((name) => name === 'rtt')).toHaveLength(1);
+    expect(graph.indexOf('ao')).toBeLessThan(graph.indexOf('rtt'));
+    expect(build({ heightFog: {} })).not.toContain('rtt');
+    build({ ao: { intensity: 0.7, radius: 2, samples: 12 }, heightFog: {} });
+    // normal da engine: a que o GTAONode calcula sozinho não compila com antialias (SPEC-0828)
+    expect(vi.mocked(ao).mock.calls.at(-1)![1]).toBeTruthy();
     const pass = vi.mocked(ao).mock.results.at(-1)!.value as { resolutionScale: number; radius: { value: number } };
     expect(pass.resolutionScale).toBe(0.5);
     expect(pass.radius.value).toBe(2);
