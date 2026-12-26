@@ -1,3 +1,10 @@
+## [1.30.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.30.0...v1.30.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **postfx:** AO do navegador funciona com antialias e sem ruído (SPEC-0828) ([7caa516](https://github.com/BuuhV-Projects/cortex-game-engine/commit/7caa516428e5b4709894a1afec8a5ea5d9a24d69))
+
 # [1.30.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.29.0...v1.30.0) (2026-12-26)
 
 
