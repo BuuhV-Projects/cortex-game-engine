@@ -1,31 +1,31 @@
-// WGSL do composite com a cadeia de pÃ³s atmosfÃ©rico (ver post_shaders.h).
+// WGSL do composite com a cadeia de pós atmosférico (ver post_shaders.h).
 #include "post_shaders.h"
 
 #include "blit_shaders.h"
 
 namespace webgpu {
 
-// Trecho comum a todos os mÃ³dulos do pÃ³s: o `struct Post` (casa com
+// Trecho comum a todos os módulos do pós: o `struct Post` (casa com
 // `PostParamsUniform` do post_params.h e POST_PARAMS do postParams.ts) e as
-// funÃ§Ãµes de profundidade. Cada mÃ³dulo declara os prÃ³prios `depthTex` e `pfx`.
-// A profundidade Ã© a da RT HDR do JS (Depth32Float, 0 = perto, 1 = cÃ©u); a UV Ã©
-// a de textura (y para baixo), igual Ã  do composite.
+// funções de profundidade. Cada módulo declara os próprios `depthTex` e `pfx`.
+// A profundidade é a da RT HDR do JS (Depth32Float, 0 = perto, 1 = céu); a UV é
+// a de textura (y para baixo), igual à do composite.
 const char* const kPostCommonWgsl = R"WGSL(
 struct Post {
   invProjection : mat4x4f,
   cameraWorld : mat4x4f,
   camera : vec4f,       // near, far, fator do astro na tela, -
-  sunDir : vec4f,       // direÃ§Ã£o para o astro (mundo)
+  sunDir : vec4f,       // direção para o astro (mundo)
   sunUv : vec4f,        // UV de tela do astro
   ao : vec4f,           // intensidade, raio, amostras, -
   fogColor : vec4f,     // rgb, densidade
-  fog : vec4f,          // altura-base, queda, g, opacidade mÃ¡xima
-  fogScatter : vec4f,   // rgb da dispersÃ£o
+  fog : vec4f,          // altura-base, queda, g, opacidade máxima
+  fogScatter : vec4f,   // rgb da dispersão
   shafts : vec4f,       // intensidade, decaimento, peso, amostras
-  shaftsColor : vec4f,  // rgb, teto da luminÃ¢ncia na mÃ¡scara (0 = sem teto)
+  shaftsColor : vec4f,  // rgb, teto da luminância na máscara (0 = sem teto)
   projection : mat4x4f,
   horizonFog : vec4f,   // rgb, seno da altura da faixa (0 = desligada)
-  dof : vec4f,          // foco (m), faixa nÃ­tida (m), raio no infinito (0 = desligado), teto do raio
+  dof : vec4f,          // foco (m), faixa nítida (m), raio no infinito (0 = desligado), teto do raio
 };
 
 // Profundidade no texel da UV (a RT HDR pode ter outro tamanho que o alvo).
@@ -35,14 +35,14 @@ fn sceneDepth(uv : vec2f) -> f32 {
   return textureLoad(depthTex, p, 0);
 }
 
-// PosiÃ§Ã£o no espaÃ§o de vista: NDC (z de 0 a 1, WebGPU) â†’ vista.
+// Posição no espaço de vista: NDC (z de 0 a 1, WebGPU) → vista.
 fn viewFromDepth(uv : vec2f, depth : f32) -> vec3f {
   let ndc = vec4f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, depth, 1.0);
   let v = pfx.invProjection * ndc;
   return v.xyz / v.w;
 }
 
-// PosiÃ§Ã£o de mundo do pixel.
+// Posição de mundo do pixel.
 fn worldFromDepth(uv : vec2f, depth : f32) -> vec3f {
   return (pfx.cameraWorld * vec4f(viewFromDepth(uv, depth), 1.0)).xyz;
 }
@@ -57,14 +57,14 @@ static const char* const kPostBindingsWgsl = R"WGSL(
 )WGSL";
 
 // AO e neblina (SPEC-0791/0792/0815) sobre a cor da cena: `foggedScene`. Comum ao
-// composite e ao preparo do desfoque (SPEC-0826); o mÃ³dulo declara `aoTex` e `samp`.
-// A fÃ³rmula da neblina Ã© a de `heightFogMath.ts` / `post_math.cpp`.
+// composite e ao preparo do desfoque (SPEC-0826); o módulo declara `aoTex` e `samp`.
+// A fórmula da neblina é a de `heightFogMath.ts` / `post_math.cpp`.
 const char* const kPostFogWgsl = R"WGSL(
 const FOG_MAX_EXP : f32 = 80.0;
 const FOG_EPS : f32 = 1e-4;
 const HG_EXPONENT : f32 = 1.5;
 
-// âˆ« densityÂ·e^{âˆ’falloffÂ·(yâˆ’base)} no raio cÃ¢mera â†’ ponto (analÃ­tica).
+// ∫ density·e^{−falloff·(y−base)} no raio câmera → ponto (analítica).
 fn fogIntegral(camY : f32, pointY : f32, dist : f32) -> f32 {
   let falloff = pfx.fog.y;
   let k = clamp(falloff * (pointY - camY), -FOG_MAX_EXP, FOG_MAX_EXP);
@@ -73,14 +73,14 @@ fn fogIntegral(camY : f32, pointY : f32, dist : f32) -> f32 {
   return start * dist * shape;
 }
 
-// LÃ³bulo Henyey-Greenstein normalizado pelo pico (1 olhando para o astro).
+// Lóbulo Henyey-Greenstein normalizado pelo pico (1 olhando para o astro).
 fn scatterLobe(cosTheta : f32, g : f32) -> f32 {
   let num = (1.0 - g) * (1.0 - g);
   let den = max(1.0 + g * g - 2.0 * g * cosTheta, FOG_EPS);
   return clamp(pow(num / den, HG_EXPONENT), 0.0, 1.0);
 }
 
-// Neblina de altura no ponto de mundo `world` (a cÃ¢mera Ã© a da cena).
+// Neblina de altura no ponto de mundo `world` (a câmera é a da cena).
 fn heightFogAt(c : vec3f, world : vec3f) -> vec3f {
   let cam = pfx.cameraWorld[3].xyz;
   let ray = world - cam;
@@ -93,15 +93,15 @@ fn heightFogAt(c : vec3f, world : vec3f) -> vec3f {
   return mix(c, fogC, opacity);
 }
 
-// Neblina de altura: o cÃ©u (profundidade 1) cai no plano far, pela mesma conta.
+// Neblina de altura: o céu (profundidade 1) cai no plano far, pela mesma conta.
 fn heightFog(c : vec3f, uv : vec2f) -> vec3f {
   return heightFogAt(c, worldFromDepth(uv, sceneDepth(uv)));
 }
 
-// NÃ©voa no pÃ© do cÃ©u (SPEC-0815, fÃ³rmula de `horizonFogMath.ts`): sÃ³ no cÃ©u
-// (profundidade 1), puxa a cor para a do chÃ£o enevoado no horizonte: a cor da
+// Névoa no pé do céu (SPEC-0815, fórmula de `horizonFogMath.ts`): só no céu
+// (profundidade 1), puxa a cor para a do chão enevoado no horizonte: a cor da
 // faixa passa pela neblina de altura num ponto virtual na base dela, a `far`
-// metros na direÃ§Ã£o horizontal do pixel.
+// metros na direção horizontal do pixel.
 fn horizonFog(c : vec3f, uv : vec2f) -> vec3f {
   let depth = sceneDepth(uv);
   if (depth < 1.0) { return c; }
@@ -116,7 +116,7 @@ fn horizonFog(c : vec3f, uv : vec2f) -> vec3f {
   return mix(c, ground, amount);
 }
 
-// Cena HDR com AO â†’ neblina â†’ nÃ©voa do horizonte. Cada efeito Ã© um ramo UNIFORME:
+// Cena HDR com AO → neblina → névoa do horizonte. Cada efeito é um ramo UNIFORME:
 // desligado, o bloco dele chega zerado.
 fn foggedScene(scene : vec3f, uv : vec2f) -> vec3f {
   var c = scene;
@@ -127,7 +127,7 @@ fn foggedScene(scene : vec3f, uv : vec2f) -> vec3f {
 }
 )WGSL";
 
-// Cadeia inteira no composite, na ordem do ADR-0789: â€¦ â†’ desfoque â†’ raios.
+// Cadeia inteira no composite, na ordem do ADR-0789: … → desfoque → raios.
 static const char* const kPostSceneWgsl = R"WGSL(
 fn postScene(scene : vec3f, uv : vec2f) -> vec3f {
   var c = foggedScene(scene, uv);
@@ -139,9 +139,9 @@ fn postScene(scene : vec3f, uv : vec2f) -> vec3f {
 }
 )WGSL";
 
-// OclusÃ£o de ambiente (SPEC-0791), em meia resoluÃ§Ã£o: `fsAo` (SSAO pela
-// profundidade, normal reconstruÃ­da, nÃºcleo no hemisfÃ©rio) e `fsBlur` (bilateral
-// pela profundidade). SaÃ­da em `r`: 1 = sem oclusÃ£o. O cÃ©u nunca escurece.
+// Oclusão de ambiente (SPEC-0791), em meia resolução: `fsAo` (SSAO pela
+// profundidade, normal reconstruída, núcleo no hemisfério) e `fsBlur` (bilateral
+// pela profundidade). Saída em `r`: 1 = sem oclusão. O céu nunca escurece.
 const char* const kAoWgsl = R"WGSL(
 @group(0) @binding(0) var depthTex : texture_depth_2d;
 @group(0) @binding(1) var<uniform> pfx : Post;
@@ -149,12 +149,12 @@ const char* const kAoWgsl = R"WGSL(
 @group(0) @binding(3) var aoSrc : texture_2d<f32>;
 
 const SKY_DEPTH : f32 = 1.0;
-const AO_BIAS : f32 = 0.025;      // fraÃ§Ã£o do raio: evita a auto-oclusÃ£o do plano
-// fraÃ§Ã£o da distÃ¢ncia: o erro da profundidade cresce com ela, e o chÃ£o longe se ocluÃ­a em faixas (SPEC-0791)
+const AO_BIAS : f32 = 0.025;      // fração do raio: evita a auto-oclusão do plano
+// fração da distância: o erro da profundidade cresce com ela, e o chão longe se ocluía em faixas (SPEC-0791)
 const AO_DEPTH_BIAS : f32 = 0.002;
 const AO_EPS : f32 = 1e-4;
 const TWO_PI : f32 = 6.2831853;
-const BLUR_RADIUS : i32 = 2;      // 5Ã—5 texels de meia resoluÃ§Ã£o
+const BLUR_RADIUS : i32 = 2;      // 5×5 texels de meia resolução
 const BLUR_SHARPNESS : f32 = 40.0;  // = kAoBlurSharpness (post_math.h)
 
 struct VOut {
@@ -185,22 +185,22 @@ fn viewAt(uv : vec2f) -> vec3f {
   return viewFromDepth(uv, sceneDepth(uv));
 }
 
-// Texel de profundidade de um pixel de meia resoluÃ§Ã£o (SPEC-0802). O centro do pixel cai no canto de 4 texels e o
+// Texel de profundidade de um pixel de meia resolução (SPEC-0802). O centro do pixel cai no canto de 4 texels e o
 // arredondamento da GPU escolhia o texel linha a linha: o centro e um vizinho liam o mesmo texel e a normal degenerava
-// na linha inteira (listras horizontais). Meio texel para trÃ¡s fixa sempre o de cima Ã  esquerda.
+// na linha inteira (listras horizontais). Meio texel para trás fixa sempre o de cima à esquerda.
 fn halfResTexel(uv : vec2f) -> vec2i {
   let size = vec2i(textureDimensions(depthTex));
   return clamp(vec2i(uv * vec2f(size) - vec2f(0.5)), vec2i(0), size - vec2i(1));
 }
 
-// PosiÃ§Ã£o de vista do CENTRO de um texel da profundidade (preso na borda).
+// Posição de vista do CENTRO de um texel da profundidade (preso na borda).
 fn viewAtTexel(q : vec2i) -> vec3f {
   let size = vec2i(textureDimensions(depthTex));
   let c = clamp(q, vec2i(0), size - vec2i(1));
   return viewFromDepth((vec2f(c) + vec2f(0.5)) / vec2f(size), textureLoad(depthTex, c, 0));
 }
 
-// DiferenÃ§a de posiÃ§Ã£o pelo vizinho de MENOR diferenÃ§a de profundidade; na borda da tela, pelo vizinho que existe.
+// Diferença de posição pelo vizinho de MENOR diferença de profundidade; na borda da tela, pelo vizinho que existe.
 fn nearestDiff(p : vec3f, plus : vec3f, minus : vec3f, hasPlus : bool, hasMinus : bool) -> vec3f {
   let usePlus = hasPlus && (!hasMinus || abs(plus.z - p.z) < abs(p.z - minus.z));
   return select(p - minus, plus - p, usePlus);
@@ -212,14 +212,14 @@ fn fsAo(in : VOut) -> @location(0) vec4f {
   let c = halfResTexel(in.uv);
   if (textureLoad(depthTex, c, 0) >= SKY_DEPTH) { return vec4f(1.0); }
   let p = viewAtTexel(c);
-  // normal pelo vizinho de MENOR diferenÃ§a em cada eixo: a diferenÃ§a de um lado sÃ³ entortava a normal em Ã¢ngulo
-  // rasante e em borda (faixas no chÃ£o plano, SPEC-0791)
+  // normal pelo vizinho de MENOR diferença em cada eixo: a diferença de um lado só entortava a normal em ângulo
+  // rasante e em borda (faixas no chão plano, SPEC-0791)
   let ddx = nearestDiff(p, viewAtTexel(c + vec2i(1, 0)), viewAtTexel(c - vec2i(1, 0)), c.x + 1 < size.x, c.x > 0);
   let ddy = nearestDiff(p, viewAtTexel(c + vec2i(0, 1)), viewAtTexel(c - vec2i(0, 1)), c.y + 1 < size.y, c.y > 0);
   let nc = cross(ddx, ddy);
   var n = vec3f(0.0, 0.0, 1.0);
-  // sem limiar fixo: |nc| Ã© a Ã¡rea de 1 texel na superfÃ­cie, e perto da cÃ¢mera ela ficava abaixo de AO_EPS; o chÃ£o a
-  // menos de ~4,6 m (em 900 linhas) caÃ­a na normal de reserva e se ocluÃ­a numa faixa que andava com a cÃ¢mera (SPEC-0802)
+  // sem limiar fixo: |nc| é a área de 1 texel na superfície, e perto da câmera ela ficava abaixo de AO_EPS; o chão a
+  // menos de ~4,6 m (em 900 linhas) caía na normal de reserva e se ocluía numa faixa que andava com a câmera (SPEC-0802)
   if (dot(nc, nc) > 0.0) { n = normalize(nc); }
   if (dot(n, p) > 0.0) { n = -n; }
   let angle = hash12(in.pos.xy) * TWO_PI;
@@ -236,7 +236,7 @@ fn fsAo(in : VOut) -> @location(0) vec4f {
     let k = kernel[i].xyz;
     let s = p + (t * k.x + b * k.y + n * k.z) * radius;
     let suv = projectToUv(s);
-    // fora da tela nÃ£o hÃ¡ profundidade: o sceneDepth prenderia na borda e a amostra contaria como oculta (SPEC-0802)
+    // fora da tela não há profundidade: o sceneDepth prenderia na borda e a amostra contaria como oculta (SPEC-0802)
     if (any(suv < vec2f(0.0)) || any(suv > vec2f(1.0))) { continue; }
     let sz = viewAt(suv).z;
     let range = smoothstep(0.0, 1.0, radius / max(abs(p.z - sz), AO_EPS));
@@ -271,11 +271,11 @@ fn fsBlur(in : VOut) -> @location(0) vec4f {
 }
 )WGSL";
 
-// Raios de sol/lua (SPEC-0793), em meia resoluÃ§Ã£o: `fsMask` (cÃ©u Ã— disco do
-// astro + luminÃ¢ncia HDR acima do limiar) e `fsRadial` (desfoque radial em
-// direÃ§Ã£o ao astro, GPU Gems 3, na conta do `radialBlur` do three). Constantes =
-// as de post_math.h (kSunDisc*, kShaftLumThreshold, kShaftHalo*, kShaftExposure); o cÃ©u
-// claro sÃ³ conta no halo em volta do astro (SPEC-0801), com teto opcional em `pfx.shaftsColor.w` (SPEC-0803).
+// Raios de sol/lua (SPEC-0793), em meia resolução: `fsMask` (céu × disco do
+// astro + luminância HDR acima do limiar) e `fsRadial` (desfoque radial em
+// direção ao astro, GPU Gems 3, na conta do `radialBlur` do three). Constantes =
+// as de post_math.h (kSunDisc*, kShaftLumThreshold, kShaftHalo*, kShaftExposure); o céu
+// claro só conta no halo em volta do astro (SPEC-0801), com teto opcional em `pfx.shaftsColor.w` (SPEC-0803).
 const char* const kGodraysWgsl = R"WGSL(
 @group(0) @binding(0) var depthTex : texture_depth_2d;
 @group(0) @binding(1) var<uniform> pfx : Post;
