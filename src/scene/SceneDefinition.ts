@@ -234,6 +234,10 @@ const vegetationNode = z.object({
    * `applyVegetationCulls(cena)`). Omitido = desenha todas.
    */
   cull: z.object({ distance: z.number(), fade: z.number().optional(), near: z.number().optional() }).optional(),
+  /** `false` = não projeta sombra (SPEC-0830): a mata do fundo que só escureceria a cena. Omitido = projeta. */
+  castShadow: z.boolean().optional(),
+  /** `false` = não recebe sombra. Omitido = recebe. */
+  receiveShadow: z.boolean().optional(),
   id: z.string().min(1),
   transform: transformSchema,
 });

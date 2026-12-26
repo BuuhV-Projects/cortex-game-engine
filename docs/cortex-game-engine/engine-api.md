@@ -976,7 +976,9 @@ via instancing (um draw call por sub-malha — aguenta milhares). É **dado**: o
 lista de instâncias espalhadas (autoradas pelo pincel do editor).
 
 Campos: `model` (`.glb`; omitido = placeholder procedural), `kind` (`tree`/`grass`,
-placeholder), `instances` (plano `[x,y,z,rotY,scale]` por instância), `capacity` (default 8192).
+placeholder), `instances` (plano `[x,y,z,rotY,scale]` por instância), `capacity` (default 8192),
+`castShadow`/`receiveShadow` (omitidos = projeta e recebe; `castShadow: false` na mata do fundo clareia a cena e alivia o
+passe de sombra — SPEC-0830).
 
 ```jsonc
 { "type": "vegetation", "id": "floresta", "kind": "tree",

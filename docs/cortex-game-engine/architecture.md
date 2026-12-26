@@ -1856,7 +1856,7 @@ no logo da splash enquanto montava os seis carros.
 |---|---|
 | ECS | `src/ecs/` |
 | Componentes / Sistemas | `src/components/` · `src/systems/` |
-| Cena data-driven | `src/scene/` (`SceneDefinition`, `SceneBuilder`) |
+| Cena data-driven | `src/scene/` (`SceneDefinition`; `SceneBuilder` = ordem da montagem, com `sceneOverlay` (o que o editor gravou), `sceneEnvironment` (luz e céu), `sceneNodes` (objeto de cada nó), `sceneAttach` (encaixe) e `sceneEntities` (física/ECS) — SPEC-0830) |
 | Narrativa (diálogo/UI/flags) | `src/dialogue/` · `src/narrative/` (ADR-0070) |
 | Blockout / ProBuilder | `src/probuilder/` (formas + `EditableMesh`) · editor: `MeshAuthoring`, `MeshEditSystem`, `EditorShapePanel` (SPEC-0071) |
 | Estrada por spline | `src/road/` (spline, fita, greide/corte puros, `roadFields`) · `src/scene/RoadBuild.ts` (nó → pista + corte) · editor: `RoadAuthoring`, `RoadDrawSystem`, `RoadEditSystem`, `RoadInspectorSection` (ADR-0630/SPEC-0631) |
