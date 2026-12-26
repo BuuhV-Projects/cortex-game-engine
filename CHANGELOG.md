@@ -1,3 +1,10 @@
+# [1.29.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.28.2...v1.29.0) (2026-12-26)
+
+
+### Features
+
+* **input:** vibração do controle no navegador e no host nativo (SPEC-0824) ([9abae78](https://github.com/BuuhV-Projects/cortex-game-engine/commit/9abae78ea6ed3bd38585fa6524cd1fa8243f1f23))
+
 ## [1.28.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.28.1...v1.28.2) (2026-12-26)
 
 
