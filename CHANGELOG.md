@@ -1,3 +1,10 @@
+## [1.30.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.30.1...v1.30.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **scene:** nó particles incompleto emite e respeita o place (SPEC-0829) ([959b831](https://github.com/BuuhV-Projects/cortex-game-engine/commit/959b83136761a5635d7abc225eec52805e51aa7a))
+
 ## [1.30.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.30.0...v1.30.1) (2026-12-26)
 
 
