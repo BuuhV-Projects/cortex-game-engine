@@ -24,6 +24,7 @@ export function aoBlurNode(aoTexture: Node, depthNode: Node, camera: THREE.Camer
   const t = TSL as Node;
   const invProjection: Node = t.uniform(camera.projectionMatrixInverse);
   const blurred = t.Fn(() => {
+    // `screenSize` é o tamanho do ALVO do passe (aqui, o do AO), não o da tela: isto já é 1 pixel de AO
     const texel: Node = t.vec2(1).div(t.screenSize).toVar();
     // um quarto de pixel para trás: o centro cai no canto de 4 texels da profundidade (SPEC-0802)
     const depthAt = (uv: Node): Node => depthNode.sample(uv.sub(texel.mul(0.25))).r;

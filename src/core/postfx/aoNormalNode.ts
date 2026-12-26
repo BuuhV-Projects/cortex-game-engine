@@ -19,6 +19,7 @@ export function aoNormalNode(depthNode: Node, camera: THREE.Camera, resolutionSc
   const t = TSL as Node;
   const invProjection: Node = t.uniform(camera.projectionMatrixInverse);
   const normalAt = t.Fn(([uv]: [Node]) => {
+    // `screenSize` é o tamanho do alvo do AO: vezes a escala, dá 1 texel da profundidade, que é de resolução cheia
     const texel: Node = t.vec2(resolutionScale).div(t.screenSize).toVar();
     // o centro do pixel de meia resolução cai no canto de 4 texels: meio texel para trás fixa sempre o mesmo (SPEC-0802)
     const center: Node = uv.sub(texel.mul(0.5)).toVar();
