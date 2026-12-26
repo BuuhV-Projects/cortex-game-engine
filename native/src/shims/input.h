@@ -8,7 +8,7 @@
 
 namespace shims {
 
-// Registra __cortexInput (getGamepads, setPointerLock) no global JS. A janela
+// Registra __cortexInput (getGamepads, setPointerLock, rumble) no global JS. A janela
 // é a que entra/sai do modo relativo do mouse (pointer lock, SPEC-0285).
 void registerInput(napi_env env, SDL_Window* window);
 

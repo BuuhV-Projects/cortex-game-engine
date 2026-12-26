@@ -61,10 +61,33 @@ export interface GamepadManagerOptions {
   deadzone?: number;
 }
 
+/** Vibração pedida em {@link GamepadManager.rumble}. */
+export interface GamepadRumble {
+  /** Motor grave (esquerdo), 0..1: impactos e peso. Default `0`. */
+  strong?: number;
+  /** Motor agudo (direito), 0..1: textura e detalhe. Default `0`. */
+  weak?: number;
+  /** Duração em ms, até 5000. */
+  durationMs: number;
+}
+
 // ─── Implementação ────────────────────────────────────────────────────────────
 
 /** Máximo de slots considerados pelo polling. */
 const MAX_GAMEPADS = 4;
+
+/** Teto de duração de um efeito na Gamepad API (ms). */
+const MAX_RUMBLE_MS = 5000;
+
+/** Prende em `[0, max]`; não finito vira 0. */
+function clampTo(value: number, max: number): number {
+  return Number.isFinite(value) ? Math.min(Math.max(value, 0), max) : 0;
+}
+
+/** O controle pode recusar o efeito (desligou, outro efeito entrou): vibração nunca derruba o jogo. */
+function ignoreRejection(effect: Promise<unknown>): void {
+  effect.catch(() => {});
+}
 
 export class GamepadManager extends EventTarget {
   private readonly _deadzone: number;
@@ -286,6 +309,35 @@ export class GamepadManager extends EventTarget {
     return -1;
   }
 
+  /**
+   * Vibra o controle do slot `index` (SPEC-0824), igual no navegador e no export nativo. Um pedido novo substitui o
+   * anterior. Sem controle, sem motor ou sem foco na janela, não faz nada.
+   *
+   * @returns `true` se o pedido foi entregue ao controle.
+   * @example
+   * game.gamepad.rumble(game.gamepad.firstConnectedIndex(), { strong: 0.8, weak: 0.3, durationMs: 200 });
+   */
+  rumble(index: number, effect: GamepadRumble): boolean {
+    if (typeof document !== 'undefined' && typeof document.hasFocus === 'function' && !document.hasFocus()) return false;
+    const actuator = this._actuatorOf(index);
+    if (!actuator) return false;
+    ignoreRejection(
+      actuator.playEffect('dual-rumble', {
+        startDelay: 0,
+        duration: clampTo(effect.durationMs, MAX_RUMBLE_MS),
+        strongMagnitude: clampTo(effect.strong ?? 0, 1),
+        weakMagnitude: clampTo(effect.weak ?? 0, 1),
+      }),
+    );
+    return true;
+  }
+
+  /** Para a vibração do slot `index` na hora. No-op se não há o que parar. */
+  stopRumble(index: number): void {
+    const actuator = this._actuatorOf(index);
+    if (actuator) ignoreRejection(actuator.reset());
+  }
+
   // ─── Getters ─────────────────────────────────────────────────────────────────
 
   /** Limiar de deadzone configurado no construtor. */
@@ -294,6 +346,13 @@ export class GamepadManager extends EventTarget {
   }
 
   // ─── Private helpers ─────────────────────────────────────────────────────────
+
+  /** Motor do controle no slot, ou `null` (sem controle, sem motor, sem suporte). */
+  private _actuatorOf(index: number): GamepadHapticActuator | null {
+    if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return null;
+    const actuator = navigator.getGamepads()[index]?.vibrationActuator;
+    return typeof actuator?.playEffect === 'function' ? actuator : null;
+  }
 
   private _applyDeadzone(value: number): number {
     return Math.abs(value) < this._deadzone ? 0 : value;

@@ -260,6 +260,14 @@ movimento** ao `setupTopDown` via `readMove: () => ({ x, y })` (−1..1; analóg
 > pra **reconexão confiável** — religar o controle volta a funcionar sem reiniciar
 > (SPEC-0067). Continue só chamando `poll()` por frame; use `dispose()` no teardown.
 
+**Vibração** (SPEC-0824): `rumble(slot, { strong, weak, durationMs })` e `stopRumble(slot)`, iguais no Studio e no export
+nativo. `strong` = motor grave (impacto, peso), `weak` = agudo (textura), de 0 a 1; até 5000 ms. Sem controle ou sem
+motor é no-op, então não precisa testar antes:
+
+```ts
+game.gamepad.rumble(game.gamepad.firstConnectedIndex(), { strong: 0.8, weak: 0.3, durationMs: 200 })
+```
+
 ```ts
 import { Game, buildScene, setupTopDown, GamepadManager } from 'cortex-game-engine'
 import level from './scenes/level.json'  // chão/terrain + player nó `character`
