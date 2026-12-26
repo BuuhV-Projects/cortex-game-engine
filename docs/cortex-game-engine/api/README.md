@@ -142,6 +142,7 @@
 - [CollectedScripts](interfaces/CollectedScripts.md)
 - [ControlsScreenOptions](interfaces/ControlsScreenOptions.md)
 - [CorridorPoint](interfaces/CorridorPoint.md)
+- [DepthOfFieldConfig](interfaces/DepthOfFieldConfig.md)
 - [DialogueController](interfaces/DialogueController.md)
 - [DialogueRunnerOptions](interfaces/DialogueRunnerOptions.md)
 - [DialogueUI](interfaces/DialogueUI.md)

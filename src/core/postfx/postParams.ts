@@ -40,8 +40,10 @@ export const POST_PARAMS = {
   PROJECTION: 68,
   /** névoa do horizonte (SPEC-0815): cor rgb, seno da altura da faixa (0 = desligada). */
   HORIZON_FOG: 84,
-  /** Total de floats (352 B). */
-  COUNT: 88,
+  /** desfoque (SPEC-0826): foco (m), faixa nítida (m), raio no infinito (0 = desligado), teto do raio. */
+  DOF: 88,
+  /** Total de floats (368 B). */
+  COUNT: 92,
 } as const;
 
 const _dir = new THREE.Vector3();
@@ -99,5 +101,7 @@ export function packPostParams(out: Float32Array, camera: THREE.Camera, fx: Dept
     put(out, POST_PARAMS.SHAFTS, shafts.intensity, shafts.decay, shafts.weight, shafts.samples);
     put(out, POST_PARAMS.SHAFTS_COLOR, shafts.color.r, shafts.color.g, shafts.color.b, shafts.maxLuminance);
   }
+  const dof = fx.depthOfField;
+  if (dof) put(out, POST_PARAMS.DOF, dof.focusDistance, dof.focusRange, dof.blur, dof.maxBlur);
   return out;
 }

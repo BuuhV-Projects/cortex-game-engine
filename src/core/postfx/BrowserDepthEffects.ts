@@ -1,6 +1,6 @@
 /**
  * Efeitos de profundidade no grafo TSL do `PostFX` do navegador (ADR-0789):
- * cena HDR × AO → neblina de altura → névoa do horizonte (SPEC-0815) → + raios, antes do bloom e do tone mapping
+ * cena HDR × AO → neblina de altura → névoa do horizonte (SPEC-0815) → desfoque (SPEC-0826) → + raios, antes do bloom e do tone mapping
  * (a mesma ordem do composite do host).
  *
  * Só existe com algum efeito na opção do `PostFX`; os nós de cada efeito só
@@ -11,6 +11,12 @@
 import * as THREE from 'three';
 import { TSL } from 'three/webgpu';
 import { ao } from 'three/examples/jsm/tsl/display/GTAONode.js';
+import {
+  createDepthOfFieldUniforms,
+  depthOfFieldNode,
+  writeDepthOfFieldUniforms,
+  type DepthOfFieldUniforms,
+} from './depthOfFieldNode.js';
 import type { DepthEffects } from './effects.js';
 import { createHeightFogUniforms, heightFogNode, writeHeightFogUniforms, type HeightFogUniforms } from './heightFogNode.js';
 import {
@@ -62,6 +68,9 @@ export class BrowserDepthEffects {
   private readonly _shaftUniforms: SunShaftsUniforms | null;
   /** Nós dos raios, montados no primeiro `apply` (os grafos com e sem água dividem a máscara). */
   private _shafts: SunShaftsNodes | null = null;
+  private readonly _dof: DepthOfFieldUniforms | null;
+  /** Alvos do desfoque de cada grafo montado (com e sem água). */
+  private readonly _dofTargets: { dispose(): void }[] = [];
 
   constructor(scenePass: DepthScenePass, camera: THREE.Camera, fx: DepthEffects) {
     this._fx = fx;
@@ -75,11 +84,12 @@ export class BrowserDepthEffects {
       this._ao.resolutionScale = AO_RESOLUTION_SCALE;
       this._aoIntensity = TSL.uniform(fx.ao.intensity) as unknown as { value: number };
     }
+    this._dof = fx.depthOfField ? createDepthOfFieldUniforms(fx.depthOfField) : null;
     this._shaftUniforms = fx.sunShafts ? createSunShaftsUniforms() : null;
     this.update();
   }
 
-  /** `color` (HDR) com os efeitos pedidos, na ordem AO → neblina → raios. */
+  /** `color` (HDR) com os efeitos pedidos, na ordem AO → neblina → desfoque → raios. */
   apply(color: Node): Node {
     const t = TSL as Node;
     let node = color;
@@ -89,6 +99,11 @@ export class BrowserDepthEffects {
     }
     if (this._fog) node = heightFogNode(node, this._depth, this._camera, this._fog);
     if (this._horizon) node = horizonFogNode(node, this._depth, this._camera, this._horizon, this._fog);
+    if (this._dof) {
+      const dof = depthOfFieldNode(node, this._depth, this._camera, this._dof);
+      this._dofTargets.push(...dof.targets);
+      node = dof.color;
+    }
     if (this._shaftUniforms) {
       this._shafts ??= sunShaftsNode(color, this._depth, this._shaftUniforms);
       node = t.vec4(node.rgb.add(this._shafts.shafts), node.a);
@@ -102,6 +117,7 @@ export class BrowserDepthEffects {
     const sun = source ? sunDirection(source, this._sunDir) : null;
     if (this._fog && this._fx.heightFog) writeHeightFogUniforms(this._fog, this._fx.heightFog, sun);
     if (this._horizon && this._fx.horizonFog) writeHorizonFogUniforms(this._horizon, this._fx.horizonFog, this._camera);
+    if (this._dof && this._fx.depthOfField) writeDepthOfFieldUniforms(this._dof, this._fx.depthOfField);
     const shafts = this._fx.sunShafts;
     if (this._shaftUniforms && shafts && sun) {
       writeSunShaftsUniforms(this._shaftUniforms, shafts, projectSun(sun, this._camera, this._sun));
@@ -114,9 +130,10 @@ export class BrowserDepthEffects {
     }
   }
 
-  /** Libera os recursos GPU dos passes próprios (AO, raios). */
+  /** Libera os recursos GPU dos passes próprios (AO, desfoque, raios). */
   dispose(): void {
     this._ao?.dispose();
+    for (const target of this._dofTargets) target.dispose();
     (this._shafts?.mask as { dispose?: () => void } | undefined)?.dispose?.();
   }
 }

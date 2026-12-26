@@ -36,15 +36,16 @@ import { nativeUnderwaterHost } from './underwater.js';
 import {
   DepthEffects,
   applyAO,
+  applyDepthOfField,
   applyHeightFog,
   applyHorizonFog,
   applySunShafts,
-  type AOConfig, type HeightFogConfig, type HorizonFogConfig, type SunShaftsConfig } from './postfx/effects.js';
+  type AOConfig, type DepthOfFieldConfig, type HeightFogConfig, type HorizonFogConfig, type SunShaftsConfig } from './postfx/effects.js';
 import { createPostParams, packPostParams } from './postfx/postParams.js';
 import { BrowserDepthEffects } from './postfx/BrowserDepthEffects.js';
 import { sceneCopy } from '../render/SceneCopy.js';
 
-export type { AOConfig, HeightFogConfig, HorizonFogConfig, SunShaftsConfig } from './postfx/effects.js';
+export type { AOConfig, DepthOfFieldConfig, HeightFogConfig, HorizonFogConfig, SunShaftsConfig } from './postfx/effects.js';
 
 /** Ajustes do bloom. Alteráveis em runtime via `postfx.bloom`. */
 export interface BloomConfig {
@@ -111,6 +112,11 @@ export interface PostFXOptions {
    * ajusta ao vivo. A direção do astro sai da `source` a cada quadro.
    */
   sunShafts?: SunShaftsConfig;
+  /**
+   * Desfoque de profundidade (SPEC-0826): nítido em `focusDistance`, desfocado na
+   * frente e no fundo. Desligado sem o campo; `setDepthOfField` ajusta ao vivo.
+   */
+  depthOfField?: DepthOfFieldConfig;
 }
 
 /** Nó de bloom — expõe `strength`/`radius`/`threshold` (UniformNode com `.value`). */
@@ -370,6 +376,11 @@ export class PostFX {
   /** Ajusta os raios de sol/lua ao vivo. Sem `sunShafts` no construtor, não faz nada. */
   setSunShafts(partial: Partial<SunShaftsConfig>): void {
     if (this._fx.sunShafts) applySunShafts(this._fx.sunShafts, partial);
+  }
+
+  /** Ajusta o desfoque de profundidade ao vivo. Sem `depthOfField` no construtor, não faz nada. */
+  setDepthOfField(partial: DepthOfFieldConfig): void {
+    if (this._fx.depthOfField) applyDepthOfField(this._fx.depthOfField, partial);
   }
 
   /**

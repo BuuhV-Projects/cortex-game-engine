@@ -43,6 +43,7 @@ PostChainPlan planPostChain(bool hasDepth, bool hasParams, const PostParamsUnifo
   plan.fog = p.fogColor[kFogDensityIndex] > 0.0f;
   // astro fora da tela ou atrás da câmera: o fator é 0 e os dois passes nem rodam
   plan.shafts = p.shafts[0] > 0.0f && p.camera[kSunFadeIndex] > 0.0f;
+  plan.dof = p.dof[kDofBlurIndex] > 0.0f;
   return plan;
 }
 

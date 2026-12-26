@@ -45,15 +45,15 @@ describe('névoa do horizonte (SPEC-0815)', () => {
 
   it('params: bloco cor + seno da altura no fim; sem a opção os 84 floats de antes e o bloco zerado', () => {
     expect(POST_PARAMS.HORIZON_FOG).toBe(LEGACY_FLOATS);
-    expect(POST_PARAMS.COUNT).toBe(LEGACY_FLOATS + 4);
+    expect(POST_PARAMS.DOF).toBe(LEGACY_FLOATS + 4);
     const cam = camera();
     const fog = { color: 0x8090a0, density: 0.016 };
     const before = packPostParams(createPostParams(), cam, new DepthEffects({ heightFog: fog }));
     const after = packPostParams(createPostParams(), cam, new DepthEffects({ heightFog: fog, horizonFog: { color: 0x3e4b50 } }));
     expect(Array.from(after.subarray(0, LEGACY_FLOATS))).toEqual(Array.from(before.subarray(0, LEGACY_FLOATS)));
-    expect(Array.from(before.subarray(POST_PARAMS.HORIZON_FOG))).toEqual([0, 0, 0, 0]);
+    expect(Array.from(before.subarray(POST_PARAMS.HORIZON_FOG, POST_PARAMS.DOF))).toEqual([0, 0, 0, 0]);
     const c = new THREE.Color(0x3e4b50);
-    expect(Array.from(after.subarray(POST_PARAMS.HORIZON_FOG))).toEqual([c.r, c.g, c.b, SIN_8].map(Math.fround));
+    expect(Array.from(after.subarray(POST_PARAMS.HORIZON_FOG, POST_PARAMS.DOF))).toEqual([c.r, c.g, c.b, SIN_8].map(Math.fround));
   });
 
   it('navegador: o far da câmera vai ao uniform a cada escrita, como o host lê dos params por quadro', () => {

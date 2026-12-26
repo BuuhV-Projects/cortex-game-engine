@@ -3,7 +3,7 @@
 //
 // O composite sem a cadeia continua sendo `kUnderwaterWgsl + kHdrBlitShader`,
 // intocado (o teste confere o hash). A variante com a cadeia é DERIVADA dele: o
-// trecho `kPostWgsl` (bindings 6..9 e as funções) vem na frente e a soma da cena
+// trecho da cadeia (bindings 6..11 e as funções) vem na frente e a soma da cena
 // com o bloom passa a usar `postScene(scene, uv)` — um único ponto de troca, de
 // modo que ACES, vinheta, água e UI continuam sendo os mesmos nos dois.
 #pragma once
@@ -17,6 +17,8 @@ constexpr unsigned kPostDepthBinding = 6;
 constexpr unsigned kPostUniformBinding = 7;
 constexpr unsigned kPostAoBinding = 8;
 constexpr unsigned kPostShaftsBinding = 9;
+constexpr unsigned kPostDofFarBinding = 10;
+constexpr unsigned kPostDofNearBinding = 11;
 
 /**
  * Trecho comum aos módulos do pós: `struct Post` e as funções de profundidade
@@ -25,8 +27,20 @@ constexpr unsigned kPostShaftsBinding = 9;
  */
 extern const char* const kPostCommonWgsl;
 
-/** Trecho do composite: bindings 6..9, a neblina de altura e `postScene`. */
-extern const char* const kPostWgsl;
+/** AO e neblina sobre a cor da cena (`foggedScene`): composite e preparo do desfoque. */
+extern const char* const kPostFogWgsl;
+
+/** Raio do desfoque por pixel (`dofRadius`) e a rampa dele (SPEC-0826). */
+extern const char* const kDofRadiusWgsl;
+
+/** Mistura do desfoque no composite: bindings 10 e 11 e `depthOfField`. */
+extern const char* const kDofCompositeWgsl;
+
+/** Passes do desfoque: `fsPrepare`, `fsTile`, `fsFar`, `fsNear`, bindings 0..5. */
+extern const char* const kDofWgsl;
+
+/** Módulo do desfoque: comum + raio + neblina + passes. */
+std::string buildDofWgsl();
 
 /** Passes do AO (SPEC-0791): `fsAo` e `fsBlur`, bindings 0..3 (profundidade, Post, núcleo, AO de origem). */
 extern const char* const kAoWgsl;
@@ -45,7 +59,7 @@ extern const char* const kPostAnchor;
 
 /**
  * Módulo completo do composite com a cadeia:
- * `kUnderwaterWgsl + kPostCommonWgsl + kPostWgsl + kHdrBlitShader` com {@link kPostAnchor} trocada.
+ * `kUnderwaterWgsl` + a cadeia + `kHdrBlitShader` com {@link kPostAnchor} trocada.
  * Vazio se a âncora não aparece exatamente uma vez (o teste pega).
  */
 std::string buildPostCompositeWgsl();

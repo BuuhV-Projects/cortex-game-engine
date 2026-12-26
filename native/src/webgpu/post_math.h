@@ -80,4 +80,24 @@ float shaftSampleWeight(int i, float decay, float weight);
  */
 float shaftValue(const float* samples, int count, float base, float decay, float weight);
 
+// ── Desfoque de profundidade (SPEC-0826) ────────────────────────────────────
+
+/** Lado do bloco (px de meia resolução) do maior raio da frente: igual a `DOF_TILE` do WGSL e do JS. */
+constexpr unsigned kDofTile = 32;
+/** Lado do passo intermediário dos blocos: igual a `DOF_TILE_FINE`. */
+constexpr unsigned kDofTileFine = 8;
+/**
+ * Teto de linhas dos passes: igual a `DOF_MAX_HEIGHT` do JS. A cena do host é supersampled (até 2×): sem o teto,
+ * "meia resolução" era a tela inteira e o efeito custava 5,4 ms numa RX 6600.
+ */
+constexpr unsigned kDofMaxHeight = 540;
+/** Distância mínima à câmera (m): igual a `DOF_MIN_DISTANCE` do WGSL e do JS. */
+constexpr float kDofMinDistance = 1e-3f;
+
+/**
+ * Raio do círculo de confusão em fração da altura da tela (lente fina); negativo = na
+ * frente do foco. Igual a `dofRadius` do dofMath.ts.
+ */
+float dofRadius(float distance, float focus, float range, float blur, float maxBlur);
+
 }  // namespace webgpu

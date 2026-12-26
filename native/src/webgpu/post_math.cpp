@@ -99,4 +99,11 @@ float shaftValue(const float* samples, int count, float base, float decay, float
   return kHalf * (sum / static_cast<float>(count)) * kShaftExposure + base;
 }
 
+float dofRadius(float distance, float focus, float range, float blur, float maxBlur) {
+  const float d = std::max(distance, kDofMinDistance);
+  const float off = d - focus;
+  const float radius = std::min(blur * std::max(std::fabs(off) - range / 2, 0.0f) / d, maxBlur);
+  return off < 0.0f ? -radius : radius;
+}
+
 }  // namespace webgpu

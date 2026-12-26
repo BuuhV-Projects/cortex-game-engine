@@ -26,6 +26,8 @@ struct HdrCompositeInputs {
   WGPUTextureView depth = nullptr;   // profundidade da cena
   WGPUTextureView ao = nullptr;      // AO (ou a 1×1 vazia)
   WGPUTextureView shafts = nullptr;  // raios (ou a 1×1 vazia)
+  WGPUTextureView dofFar = nullptr;  // desfoque do fundo (SPEC-0826; ou a 1×1 vazia)
+  WGPUTextureView dofNear = nullptr; // desfoque da frente (ou a 1×1 vazia)
 };
 
 /**
