@@ -1137,6 +1137,7 @@ Tunables do pulo/alcance ficam no `player`/`PlatformerBodyComponent`
   Pra um objeto **sem sombra**, passe `{ castShadow: false }`.
 - `placeOnGround(obj, { x, y, z, rotY, scale })` — aplica rotação/escala,
   centra horizontalmente em `(x, z)` e encaixa a **base** da geometria em `y`.
+  Objeto sem geometria visível (emissor, grupo vazio) vai com a origem para `(x, y, z)`.
   Retorna `Bounds` (`minX/maxX/minZ/maxZ`, `topY`, `bottomY`, `size`, `center`).
 - `getWorldBounds(obj)` — mede a caixa em world space **sem mover** o objeto.
 - `setShadows(obj, { castShadow?, receiveShadow? })` — liga/desliga sombras de
@@ -1824,6 +1825,8 @@ uma fenda) é DADO da cena — nó `particles`, editável no Inspector:
   "life": [0.6, 1.2], "size": [0.1, 0.22], "gravity": -1.5,
   "color": "#ffcf6a", "blending": "additive" }
 ```
+
+Campo ausente vale o padrão: `rate` e `place` já bastam para emitir (SPEC-0829).
 
 **Evento** (pouso, coleta, chegada) é código — quem dispara é o script:
 
