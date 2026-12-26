@@ -1,5 +1,6 @@
 #include "input.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -272,6 +273,37 @@ napi_value jsGetGamepads(napi_env env, napi_callback_info) {
   return out;
 }
 
+// Intensidade 0..1 do JS → 0..65535 do SDL. NaN cai no 0 (comparação falsa).
+Uint16 rumbleLevel(double value) {
+  return value > 0 ? static_cast<Uint16>(std::min(value, 1.0) * 0xFFFF) : 0;
+}
+
+// __cortexInput.rumble(index, strong, weak, ms) → bool (SPEC-0824). `strong` é o
+// motor grave (esquerdo) e `weak` o agudo; o SDL para sozinho no fim da duração.
+napi_value jsRumble(napi_env env, napi_callback_info info) {
+  constexpr double kMaxRumbleMs = 5000.0;  // teto da Gamepad API
+  size_t argc = 4;
+  napi_value argv[4] = {};
+  napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+  double args[4] = {-1, 0, 0, 0};
+  for (size_t i = 0; i < argc && i < 4; ++i) napi_get_value_double(env, argv[i], &args[i]);
+
+  bool started = false;
+  if (args[0] >= 0 && args[0] < static_cast<double>(g_gamepads.size())) {
+    const Uint32 ms = args[3] > 0 ? static_cast<Uint32>(std::min(args[3], kMaxRumbleMs)) : 0;
+    started = SDL_RumbleGamepad(g_gamepads[static_cast<size_t>(args[0])],
+                                rumbleLevel(args[1]), rumbleLevel(args[2]), ms);
+  }
+  napi_value out = nullptr;
+  napi_get_boolean(env, started, &out);
+  return out;
+}
+
+// Janela sem foco não vibra (o browser também para o efeito).
+void stopAllRumble() {
+  for (SDL_Gamepad* pad : g_gamepads) SDL_RumbleGamepad(pad, 0, 0, 0);
+}
+
 }  // namespace
 
 void registerInput(napi_env env, SDL_Window* window) {
@@ -281,6 +313,7 @@ void registerInput(napi_env env, SDL_Window* window) {
   napi_value input = njs::makeObject(env);
   njs::setMethod(env, input, "getGamepads", jsGetGamepads);
   njs::setMethod(env, input, "setPointerLock", jsSetPointerLock);
+  njs::setMethod(env, input, "rumble", jsRumble);
   napi_set_named_property(env, global, "__cortexInput", input);
 }
 
@@ -305,6 +338,7 @@ bool handleSdlInputEvent(napi_env env, const SDL_Event& event) {
       dispatchWheelEvent(env, event.wheel);
       return true;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
+      stopAllRumble();
       dispatchBlurEvent(env);
       return true;
     case SDL_EVENT_GAMEPAD_ADDED:

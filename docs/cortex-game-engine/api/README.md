@@ -166,6 +166,7 @@
 - [GamepadButtonEventDetail](interfaces/GamepadButtonEventDetail.md)
 - [GamepadConnectionEventDetail](interfaces/GamepadConnectionEventDetail.md)
 - [GamepadManagerOptions](interfaces/GamepadManagerOptions.md)
+- [GamepadRumble](interfaces/GamepadRumble.md)
 - [GamepadState](interfaces/GamepadState.md)
 - [GcTotals](interfaces/GcTotals.md)
 - [GradeOptions](interfaces/GradeOptions.md)
