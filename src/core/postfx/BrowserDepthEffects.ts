@@ -11,6 +11,8 @@
 import * as THREE from 'three';
 import { TSL } from 'three/webgpu';
 import { ao } from 'three/examples/jsm/tsl/display/GTAONode.js';
+import { aoBlurNode } from './aoBlurNode.js';
+import { aoNormalNode } from './aoNormalNode.js';
 import {
   createDepthOfFieldUniforms,
   depthOfFieldNode,
@@ -63,6 +65,8 @@ export class BrowserDepthEffects {
   private readonly _horizon: HorizonFogUniforms | null;
   private readonly _ao: AoPass | null = null;
   private readonly _aoIntensity: { value: number } | null = null;
+  /** AO suavizado (SPEC-0828); os grafos com e sem água o dividem. */
+  private readonly _aoBlur: Node = null;
   private readonly _sunDir = new THREE.Vector3();
   private readonly _sun: SunScreen = { u: 0, v: 0, fade: 0 };
   private readonly _shaftUniforms: SunShaftsUniforms | null;
@@ -79,9 +83,11 @@ export class BrowserDepthEffects {
     this._fog = fx.heightFog ? createHeightFogUniforms(fx.heightFog) : null;
     this._horizon = fx.horizonFog ? createHorizonFogUniforms(fx.horizonFog, camera) : null;
     if (fx.ao) {
-      // GTAO do three só pela profundidade (sem MRT de normais), paridade aproximada com o host
-      this._ao = ao(this._depth, null as never, camera) as unknown as AoPass;
+      // GTAO do three só pela profundidade (sem MRT de normais), paridade aproximada com o host. A normal é nossa: a do
+      // three não compila com antialias (SPEC-0828)
+      this._ao = ao(this._depth, aoNormalNode(this._depth, camera, AO_RESOLUTION_SCALE), camera) as unknown as AoPass;
       this._ao.resolutionScale = AO_RESOLUTION_SCALE;
+      this._aoBlur = aoBlurNode(this._ao.getTextureNode(), this._depth, camera, AO_RESOLUTION_SCALE);
       this._aoIntensity = TSL.uniform(fx.ao.intensity) as unknown as { value: number };
     }
     this._dof = fx.depthOfField ? createDepthOfFieldUniforms(fx.depthOfField) : null;
@@ -94,7 +100,7 @@ export class BrowserDepthEffects {
     const t = TSL as Node;
     let node = color;
     if (this._ao) {
-      const occlusion: Node = this._ao.getTextureNode().sample(t.screenUV).r;
+      const occlusion: Node = this._aoBlur.sample(t.screenUV).r;
       node = t.vec4(node.rgb.mul(t.mix(t.float(1), occlusion, this._aoIntensity)), node.a);
     }
     if (this._fog) node = heightFogNode(node, this._depth, this._camera, this._fog);
@@ -133,6 +139,7 @@ export class BrowserDepthEffects {
   /** Libera os recursos GPU dos passes próprios (AO, desfoque, raios). */
   dispose(): void {
     this._ao?.dispose();
+    this._aoBlur?.dispose();
     for (const target of this._dofTargets) target.dispose();
     (this._shafts?.mask as { dispose?: () => void } | undefined)?.dispose?.();
   }

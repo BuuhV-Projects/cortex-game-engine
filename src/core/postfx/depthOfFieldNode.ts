@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { TSL } from 'three/webgpu';
 import { DOF_MIN_DISTANCE } from './dofMath.js';
 import type { ResolvedDepthOfField } from './effects.js';
+import { scaledTarget, type TargetSize } from './scaledTarget.js';
 
 /** Nó TSL genérico (a cadeia muda de tipo a cada operação). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,21 +60,13 @@ export interface DepthOfFieldNodes {
   targets: { dispose(): void }[];
 }
 
-const _size = new THREE.Vector2();
-
-/** Alvo com o resultado de `node`, no tamanho dos passes (meia tela, até {@link DOF_MAX_HEIGHT}) dividido por `divisor`: o `rtt` do three só acompanha a tela em tamanho cheio. */
-function scaledTarget(node: Node, divisor: number): Node {
-  const target: Node = (TSL as Node).rtt(node, 1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
-  const render = target.updateBefore;
-  target.updateBefore = function (frame: { renderer: { getDrawingBufferSize(v: THREE.Vector2): THREE.Vector2 } }) {
-    const size = frame.renderer.getDrawingBufferSize(_size);
-    const rows = Math.min(Math.floor(size.y / 2), DOF_MAX_HEIGHT);
-    const height = Math.max(1, Math.ceil(rows / divisor));
-    const width = Math.max(1, Math.ceil(Math.floor((size.x * rows) / size.y) / divisor));
-    if (width !== this.width || height !== this.height) this.setSize(width, height);
-    return render.call(this, frame);
+/** Tamanho dos passes (meia tela, até {@link DOF_MAX_HEIGHT}) dividido por `divisor`. */
+function passSize(divisor: number): TargetSize {
+  return (screenWidth, screenHeight) => {
+    const rows = Math.min(Math.floor(screenHeight / 2), DOF_MAX_HEIGHT);
+    const width = Math.ceil(Math.floor((screenWidth * rows) / screenHeight) / divisor);
+    return [Math.max(1, width), Math.max(1, Math.ceil(rows / divisor))];
   };
-  return target;
 }
 
 /** Quanto o raio (px dos passes) já é desfoque: 0 nítido, 1 desfocado. */
@@ -114,7 +107,7 @@ export function depthOfFieldNode(color: Node, depthNode: Node, camera: THREE.Cam
       const at = (x: number, y: number): Node => radiusAt(t.screenUV.add(quarter.mul(t.vec2(x, y)))).toVar();
       return t.vec4(color.rgb, t.min(t.min(at(-1, -1), at(1, -1)), t.min(at(-1, 1), at(1, 1))));
     })(),
-    1,
+    passSize(1),
   );
   const texel: Node = t.vec2(1).div(t.screenSize);
   const toPx = (radius: Node): Node => radius.mul(t.screenSize.y);
@@ -132,7 +125,7 @@ export function depthOfFieldNode(color: Node, depthNode: Node, camera: THREE.Cam
         });
         return t.vec4(t.vec3(most), 1);
       })(),
-      divisor,
+      passSize(divisor),
     );
   const tilesFine = tileMax(prepared, DOF_TILE_FINE, (sample) => sample.a.negate(), DOF_TILE_FINE);
   const tiles = tileMax(tilesFine, DOF_TILE / DOF_TILE_FINE, (sample) => sample.r, DOF_TILE);
@@ -160,7 +153,7 @@ export function depthOfFieldNode(color: Node, depthNode: Node, camera: THREE.Cam
       });
       return result;
     })(),
-    1,
+    passSize(1),
   );
 
   const near = scaledTarget(
@@ -200,7 +193,7 @@ export function depthOfFieldNode(color: Node, depthNode: Node, camera: THREE.Cam
       });
       return result;
     })(),
-    1,
+    passSize(1),
   );
 
   const composite: Node = t.Fn(() => {
