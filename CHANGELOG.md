@@ -1,3 +1,10 @@
+# [1.30.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.29.0...v1.30.0) (2026-12-26)
+
+
+### Features
+
+* **postfx:** desfoque de profundidade e correção da cena vazia no renderer nativo (SPEC-0826, SPEC-0827) ([#162](https://github.com/BuuhV-Projects/cortex-game-engine/issues/162)) ([c1b8f19](https://github.com/BuuhV-Projects/cortex-game-engine/commit/c1b8f199fb807ae341bfbde017ed9e7847df5c5f))
+
 # [1.29.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.28.2...v1.29.0) (2026-12-26)
 
 
