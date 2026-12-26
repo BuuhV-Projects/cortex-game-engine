@@ -1,3 +1,10 @@
+## [1.30.3](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.30.2...v1.30.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **scene:** vegetação respeita castShadow e receiveShadow (SPEC-0830) ([#165](https://github.com/BuuhV-Projects/cortex-game-engine/issues/165)) ([2846d47](https://github.com/BuuhV-Projects/cortex-game-engine/commit/2846d47bcdc208d9dc38e5c3d1ae7773e7c504a8))
+
 ## [1.30.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.30.1...v1.30.2) (2026-12-26)
 
 
