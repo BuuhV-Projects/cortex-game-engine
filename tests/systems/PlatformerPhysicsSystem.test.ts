@@ -170,4 +170,31 @@ describe('PlatformerPhysicsSystem', () => {
 
     expect(p.b.grounded).toBe(false); // atravessou (não pousou)
   });
+
+  // SPEC-0823: resto de ponto flutuante no contato com a parede contava como pouso.
+  it.each([
+    { size: 'boneco de 20 cm', hw: 0.06, hh: 0.1, speed: 0.9 },
+    { size: 'personagem de 1,8 m', hw: 0.4, hh: 0.9, speed: 8 },
+  ])('encostar numa parede alta não leva ao topo ($size)', ({ hw, hh, speed }) => {
+    const climbed: number[] = [];
+    for (let i = 0; i < 400; i++) {
+      const wallLeft = 1 + i * 0.05;
+      const world = new World();
+      world.addSystem(new PlatformerPhysicsSystem());
+      solid(world, wallLeft, -0.5, 50, 0.5);
+      solid(world, wallLeft + 0.75, 2, 0.75, 2);
+      const e = world.createEntity();
+      const t = new TransformComponent(wallLeft - hw - 0.1, hh, 0);
+      const b = new PlatformerBodyComponent(speed);
+      e.addComponent(t);
+      e.addComponent(new Collider2DComponent(hw, hh, false));
+      e.addComponent(b);
+      for (let f = 0; f < 60; f++) {
+        b.moveDir = 1;
+        world.tick(1000 / 60);
+        if (t.y > hh + 0.01) { climbed.push(wallLeft); break; }
+      }
+    }
+    expect(climbed).toEqual([]);
+  });
 });
