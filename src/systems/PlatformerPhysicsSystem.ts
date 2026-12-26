@@ -6,6 +6,12 @@ import { PlatformerBodyComponent } from '../components/PlatformerBodyComponent.j
 import { penetrate, heightfieldY, type Shape2D } from './collide2d.js';
 
 /**
+ * Sobreposição em X (m) abaixo da qual o ator só ENCOSTA no sólido. O passo X alinha as bordas, mas a conta em ponto
+ * flutuante deixa resto (~1e-16): sem a folga, o passo Y lia o resto como pouso e levava o ator ao topo (SPEC-0823).
+ */
+const CONTACT_EPSILON = 1e-6;
+
+/**
  * Física de plataforma 2.5D no plano **XY**: gravidade, movimento horizontal por
  * intenção (`PlatformerBodyComponent.moveDir`), pulo, e **colisão AABB por eixo**
  * contra os sólidos. Resolve X e depois Y (estilo platformer clássico): pousa no
@@ -91,7 +97,7 @@ export class PlatformerPhysicsSystem extends System {
           const sc = s.getComponent(Collider2DComponent)!;
           if (sc.shape !== 'box') continue;
           const st = s.getComponent(TransformComponent)!;
-          if (penetrationX(t, c, st, sc) <= 0 || penetrationY(t, c, st, sc) <= 0) continue;
+          if (penetrationX(t, c, st, sc) <= CONTACT_EPSILON || penetrationY(t, c, st, sc) <= 0) continue;
           const scy = st.y + sc.offsetY;
           if (sc.oneWay) {
             if (b.vy > 0) continue;
