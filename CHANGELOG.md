@@ -1,3 +1,10 @@
+## [1.28.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.28.1...v1.28.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **fisica:** encostar na parede não leva o ator ao topo dela (SPEC-0823) ([#160](https://github.com/BuuhV-Projects/cortex-game-engine/issues/160)) ([7485112](https://github.com/BuuhV-Projects/cortex-game-engine/commit/748511200477a97e1afce96c17e33814581d1c47))
+
 ## [1.28.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.28.0...v1.28.1) (2026-12-12)
 
 
