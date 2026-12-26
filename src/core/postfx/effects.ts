@@ -71,6 +71,18 @@ export interface SunShaftsConfig {
   maxLuminance?: number;
 }
 
+/** Desfoque de profundidade (SPEC-0826): nítido no foco, desfocado na frente e no fundo. */
+export interface DepthOfFieldConfig {
+  /** Distância da câmera ao plano nítido (m). @default 10 */
+  focusDistance?: number;
+  /** Espessura da faixa toda nítida, em volta do foco (m). @default 0 */
+  focusRange?: number;
+  /** Raio do desfoque no infinito, em fração da altura da tela; 0 desliga. @default 0.01 */
+  blur?: number;
+  /** Teto do raio (fração da altura): segura o que está colado na câmera. @default 0.02 */
+  maxBlur?: number;
+}
+
 /** Estado resolvido de cada efeito (sem opcionais). */
 export interface ResolvedAO {
   intensity: number;
@@ -105,10 +117,20 @@ export interface ResolvedSunShafts {
   maxLuminance: number;
 }
 
+export interface ResolvedDepthOfField {
+  focusDistance: number;
+  focusRange: number;
+  blur: number;
+  maxBlur: number;
+}
+
 const AO_DEFAULTS = { intensity: 1, radius: 1, samples: 8 } as const;
 const FOG_DEFAULT_COLOR = 0xb0b8c0;
 const FOG_DEFAULTS = { density: 0.02, baseHeight: 0, falloff: 0.1, scatter: 0, maxOpacity: 1 } as const;
 const SHAFT_DEFAULTS = { intensity: 1, decay: 0.95, weight: 0.4, samples: 32, maxLuminance: 0 } as const;
+const DOF_DEFAULTS = { focusDistance: 10, focusRange: 0, blur: 0.01, maxBlur: 0.02 } as const;
+/** Teto do raio: acima disto as amostras da espiral ficam espaçadas demais. */
+export const DOF_MAX_BLUR = 0.05;
 const HORIZON_DEFAULT_HEIGHT = 8;
 /** Teto da altura da faixa: acima do zênite não há céu para cobrir. */
 const HORIZON_MAX_HEIGHT = 90;
@@ -155,12 +177,21 @@ export function applySunShafts(into: ResolvedSunShafts, p: Partial<SunShaftsConf
   if (p.maxLuminance !== undefined) into.maxLuminance = clamp(p.maxLuminance, 0, Infinity);
 }
 
-/** Opções dos três efeitos, como chegam no `PostFXOptions`. */
+/** Aplica `p` (parcial) sobre o desfoque resolvido `into`. */
+export function applyDepthOfField(into: ResolvedDepthOfField, p: DepthOfFieldConfig): void {
+  if (p.focusDistance !== undefined) into.focusDistance = clamp(p.focusDistance, 0, Infinity);
+  if (p.focusRange !== undefined) into.focusRange = clamp(p.focusRange, 0, Infinity);
+  if (p.blur !== undefined) into.blur = clamp(p.blur, 0, Infinity);
+  if (p.maxBlur !== undefined) into.maxBlur = clamp(p.maxBlur, 0, DOF_MAX_BLUR);
+}
+
+/** Opções dos efeitos, como chegam no `PostFXOptions`. */
 export interface DepthEffectOptions {
   ao?: AOConfig;
   heightFog?: HeightFogConfig;
   horizonFog?: HorizonFogConfig;
   sunShafts?: SunShaftsConfig;
+  depthOfField?: DepthOfFieldConfig;
 }
 
 /**
@@ -173,6 +204,7 @@ export class DepthEffects {
   readonly heightFog: ResolvedHeightFog | null;
   readonly horizonFog: ResolvedHorizonFog | null;
   readonly sunShafts: ResolvedSunShafts | null;
+  readonly depthOfField: ResolvedDepthOfField | null;
 
   constructor(options: DepthEffectOptions) {
     this.ao = options.ao ? { ...AO_DEFAULTS } : null;
@@ -198,11 +230,16 @@ export class DepthEffects {
     } else {
       this.sunShafts = null;
     }
+    this.depthOfField = options.depthOfField ? { ...DOF_DEFAULTS } : null;
+    if (this.depthOfField && options.depthOfField) applyDepthOfField(this.depthOfField, options.depthOfField);
   }
 
   /** Algum efeito foi pedido? Só então a RT HDR ganha profundidade e o host recebe `params`. */
   get any(): boolean {
-    return this.ao !== null || this.heightFog !== null || this.horizonFog !== null || this.sunShafts !== null;
+    return (
+      this.ao !== null || this.heightFog !== null || this.horizonFog !== null || this.sunShafts !== null ||
+      this.depthOfField !== null
+    );
   }
 
   /** Luz que dá a direção do astro (raios primeiro, depois a da neblina), ou `null`. */

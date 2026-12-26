@@ -6,7 +6,7 @@
 
 # Interface: BloomConfig
 
-Defined in: [src/core/PostFX.ts:50](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L50)
+Defined in: [src/core/PostFX.ts:51](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L51)
 
 Ajustes do bloom. Alteráveis em runtime via `postfx.bloom`.
 
@@ -16,7 +16,7 @@ Ajustes do bloom. Alteráveis em runtime via `postfx.bloom`.
 
 > `optional` **radius?**: `number`
 
-Defined in: [src/core/PostFX.ts:54](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L54)
+Defined in: [src/core/PostFX.ts:55](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L55)
 
 Raio de espalhamento [0..1].
 
@@ -32,7 +32,7 @@ Raio de espalhamento [0..1].
 
 > `optional` **strength?**: `number`
 
-Defined in: [src/core/PostFX.ts:52](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L52)
+Defined in: [src/core/PostFX.ts:53](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L53)
 
 Intensidade do brilho.
 
@@ -48,7 +48,7 @@ Intensidade do brilho.
 
 > `optional` **threshold?**: `number`
 
-Defined in: [src/core/PostFX.ts:56](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L56)
+Defined in: [src/core/PostFX.ts:57](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L57)
 
 Luminância mínima pra brilhar [0..1].
 

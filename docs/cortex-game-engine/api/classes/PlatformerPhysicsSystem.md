@@ -6,7 +6,7 @@
 
 # Class: PlatformerPhysicsSystem
 
-Defined in: [src/systems/PlatformerPhysicsSystem.ts:30](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L30)
+Defined in: [src/systems/PlatformerPhysicsSystem.ts:36](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L36)
 
 Física de plataforma 2.5D no plano **XY**: gravidade, movimento horizontal por
 intenção (`PlatformerBodyComponent.moveDir`), pulo, e **colisão AABB por eixo**
@@ -91,7 +91,7 @@ a gameplay (física/input) enquanto o editor está ativo
 
 > **priority**: `number` = `5`
 
-Defined in: [src/systems/PlatformerPhysicsSystem.ts:33](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L33)
+Defined in: [src/systems/PlatformerPhysicsSystem.ts:39](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L39)
 
 Prioridade de execução deste sistema.
 
@@ -108,7 +108,7 @@ Sistemas com valores menores executam antes. Padrão: `0`.
 
 > `readonly` **profileLabel**: `"PlatformerPhysicsSystem"` = `'PlatformerPhysicsSystem'`
 
-Defined in: [src/systems/PlatformerPhysicsSystem.ts:31](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L31)
+Defined in: [src/systems/PlatformerPhysicsSystem.ts:37](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L37)
 
 Nome do sistema no perfil por sistema (`World.enableSystemProfile`, SPEC-0236).
 Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
@@ -124,7 +124,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 > `static` **requiredComponents**: (*typeof* [`TransformComponent`](TransformComponent.md) \| *typeof* [`Collider2DComponent`](Collider2DComponent.md))[]
 
-Defined in: [src/systems/PlatformerPhysicsSystem.ts:32](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L32)
+Defined in: [src/systems/PlatformerPhysicsSystem.ts:38](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L38)
 
 Construtores dos componentes que este sistema requer.
 
@@ -171,7 +171,7 @@ handles nativos que o GC não coleta sozinho (ex.: o mundo do Rapier em
 
 > **update**(`entities`, `deltaTime`): `void`
 
-Defined in: [src/systems/PlatformerPhysicsSystem.ts:35](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L35)
+Defined in: [src/systems/PlatformerPhysicsSystem.ts:41](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerPhysicsSystem.ts#L41)
 
 Executa a lógica do sistema para o frame/passo atual.
 

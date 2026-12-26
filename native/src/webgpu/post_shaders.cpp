@@ -25,6 +25,7 @@ struct Post {
   shaftsColor : vec4f,  // rgb, teto da luminância na máscara (0 = sem teto)
   projection : mat4x4f,
   horizonFog : vec4f,   // rgb, seno da altura da faixa (0 = desligada)
+  dof : vec4f,          // foco (m), faixa nítida (m), raio no infinito (0 = desligado), teto do raio
 };
 
 // Profundidade no texel da UV (a RT HDR pode ter outro tamanho que o alvo).
@@ -47,14 +48,18 @@ fn worldFromDepth(uv : vec2f, depth : f32) -> vec3f {
 }
 )WGSL";
 
-// Trecho do composite: bindings 6..9, neblina de altura (SPEC-0792) e
-// `postScene`. A fórmula da neblina é a de `heightFogMath.ts` / `post_math.cpp`.
-const char* const kPostWgsl = R"WGSL(
+// Bindings 6..9 do composite.
+static const char* const kPostBindingsWgsl = R"WGSL(
 @group(0) @binding(6) var depthTex : texture_depth_2d;
 @group(0) @binding(7) var<uniform> pfx : Post;
 @group(0) @binding(8) var aoTex : texture_2d<f32>;
 @group(0) @binding(9) var shaftsTex : texture_2d<f32>;
+)WGSL";
 
+// AO e neblina (SPEC-0791/0792/0815) sobre a cor da cena: `foggedScene`. Comum ao
+// composite e ao preparo do desfoque (SPEC-0826); o módulo declara `aoTex` e `samp`.
+// A fórmula da neblina é a de `heightFogMath.ts` / `post_math.cpp`.
+const char* const kPostFogWgsl = R"WGSL(
 const FOG_MAX_EXP : f32 = 80.0;
 const FOG_EPS : f32 = 1e-4;
 const HG_EXPONENT : f32 = 1.5;
@@ -111,14 +116,22 @@ fn horizonFog(c : vec3f, uv : vec2f) -> vec3f {
   return mix(c, ground, amount);
 }
 
-// Cena HDR com a cadeia, na ordem do ADR-0789 (AO → neblina → névoa do
-// horizonte → raios). Cada efeito é um ramo UNIFORME: desligado, o bloco dele
-// chega zerado.
-fn postScene(scene : vec3f, uv : vec2f) -> vec3f {
+// Cena HDR com AO → neblina → névoa do horizonte. Cada efeito é um ramo UNIFORME:
+// desligado, o bloco dele chega zerado.
+fn foggedScene(scene : vec3f, uv : vec2f) -> vec3f {
   var c = scene;
   if (pfx.ao.x > 0.0) { c = c * mix(1.0, textureSample(aoTex, samp, uv).r, pfx.ao.x); }
   if (pfx.fogColor.w > 0.0) { c = heightFog(c, uv); }
   if (pfx.horizonFog.w > 0.0) { c = horizonFog(c, uv); }
+  return c;
+}
+)WGSL";
+
+// Cadeia inteira no composite, na ordem do ADR-0789: … → desfoque → raios.
+static const char* const kPostSceneWgsl = R"WGSL(
+fn postScene(scene : vec3f, uv : vec2f) -> vec3f {
+  var c = foggedScene(scene, uv);
+  if (pfx.dof.z > 0.0) { c = depthOfField(c, uv); }
   if (pfx.shafts.x > 0.0) {
     c = c + textureSample(shaftsTex, samp, uv).r * pfx.shaftsColor.rgb * (pfx.shafts.x * pfx.camera.z);
   }
@@ -345,7 +358,8 @@ std::string buildPostCompositeWgsl() {
   const size_t at = hdr.find(anchor);
   if (at == std::string::npos || hdr.find(anchor, at + 1) != std::string::npos) return {};
   hdr.replace(at, anchor.size(), kPostReplacement);
-  return std::string(kUnderwaterWgsl) + kPostCommonWgsl + kPostWgsl + hdr;
+  return std::string(kUnderwaterWgsl) + kPostCommonWgsl + kPostBindingsWgsl + kPostFogWgsl + kDofRadiusWgsl +
+         kDofCompositeWgsl + kPostSceneWgsl + hdr;
 }
 
 unsigned long long fnv1a64(const std::string& text) {

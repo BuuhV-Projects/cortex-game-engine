@@ -14,7 +14,7 @@
 namespace webgpu {
 
 /** Floats do `Float32Array` de params (= POST_PARAMS.COUNT no JS). */
-constexpr size_t kPostParamsFloats = 88;
+constexpr size_t kPostParamsFloats = 92;
 /** Teto de amostras do AO no host (o núcleo do WGSL tem este tamanho). */
 constexpr int kMaxAoSamples = 16;
 /** Teto de amostras do desfoque radial dos raios. */
@@ -22,8 +22,10 @@ constexpr int kMaxShaftSamples = 64;
 
 /** Índice da densidade no bloco `fogColor` (rgb, densidade). */
 constexpr int kFogDensityIndex = 3;
+/** Índice do raio no infinito no bloco `dof`. */
+constexpr int kDofBlurIndex = 2;
 
-/** Casa com `struct Post` do WGSL: 22 vec4 = 352 B. Índices = POST_PARAMS do JS. */
+/** Casa com `struct Post` do WGSL: 23 vec4 = 368 B. Índices = POST_PARAMS do JS. */
 struct PostParamsUniform {
   float invProjection[16];  // 0   projeção inversa (coluna)
   float cameraWorld[16];    // 16  camera.matrixWorld (coluna)
@@ -38,8 +40,9 @@ struct PostParamsUniform {
   float shaftsColor[4];     // 64  cor rgb, teto da luminância na máscara (0 = sem teto)
   float projection[16];     // 68  projeção (coluna): o AO projeta as amostras na tela
   float horizonFog[4];      // 84  névoa do horizonte (SPEC-0815): cor rgb, seno da altura (0 = desligada)
+  float dof[4];             // 88  desfoque (SPEC-0826): foco (m), faixa nítida (m), raio (0 = desligado), teto
 };
-static_assert(sizeof(PostParamsUniform) == kPostParamsFloats * sizeof(float), "params do pós têm 352 B");
+static_assert(sizeof(PostParamsUniform) == kPostParamsFloats * sizeof(float), "params do pós têm 368 B");
 
 /**
  * Copia `count` floats de `data` para `out`, com NaN/infinito virando 0 e as
@@ -54,6 +57,7 @@ struct PostChainPlan {
   bool ao = false;      // pass de AO (SPEC-0791)
   bool fog = false;     // neblina de altura no composite (SPEC-0792)
   bool shafts = false;  // passes dos raios (SPEC-0793)
+  bool dof = false;     // passes do desfoque (SPEC-0826)
   bool bloom = false;   // pirâmide do bloom (pulada só com força 0 E a cadeia ligada)
 };
 

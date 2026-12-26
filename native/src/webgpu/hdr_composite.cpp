@@ -28,7 +28,7 @@ constexpr uint32_t kBloomBinding = 3;
 constexpr uint32_t kParamsBinding = 4;
 constexpr uint32_t kUnderwaterBinding = 5;
 constexpr uint32_t kBaseEntries = 6;
-constexpr uint32_t kPostEntries = 10;
+constexpr uint32_t kPostEntries = 12;
 
 /** Uma variante do composite: sem a cadeia (a de antes) ou com ela. */
 struct Variant {
@@ -77,6 +77,8 @@ WGPUBindGroupLayout createLayout(HostGpu* gpu, bool post) {
     entries[7] = uniformEntry(kPostUniformBinding, sizeof(PostParamsUniform));
     entries[8] = textureEntry(kPostAoBinding, WGPUTextureSampleType_Float);
     entries[9] = textureEntry(kPostShaftsBinding, WGPUTextureSampleType_Float);
+    entries[10] = textureEntry(kPostDofFarBinding, WGPUTextureSampleType_Float);
+    entries[11] = textureEntry(kPostDofNearBinding, WGPUTextureSampleType_Float);
   }
   WGPUBindGroupLayoutDescriptor ld = WGPU_BIND_GROUP_LAYOUT_DESCRIPTOR_INIT;
   ld.entryCount = post ? kPostEntries : kBaseEntries;
@@ -185,6 +187,8 @@ WGPURenderPipeline prepareHdrComposite(HostGpu* gpu, WGPUTextureFormat format, c
     bg[kPostUniformBinding].size = sizeof(PostParamsUniform);
     bg[kPostAoBinding].textureView = in.ao ? in.ao : emptyTextureView(gpu);
     bg[kPostShaftsBinding].textureView = in.shafts ? in.shafts : emptyTextureView(gpu);
+    bg[kPostDofFarBinding].textureView = in.dofFar ? in.dofFar : emptyTextureView(gpu);
+    bg[kPostDofNearBinding].textureView = in.dofNear ? in.dofNear : emptyTextureView(gpu);
   }
   WGPUBindGroupDescriptor bgd = WGPU_BIND_GROUP_DESCRIPTOR_INIT;
   bgd.layout = v.layout;

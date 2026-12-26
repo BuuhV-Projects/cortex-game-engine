@@ -2,6 +2,7 @@
 
 #include "bloom.h"
 #include "post_ao.h"
+#include "post_dof.h"
 #include "post_godrays.h"
 
 namespace webgpu {
@@ -39,6 +40,7 @@ PostChainResult runPostChain(HostGpu* gpu, WGPUTextureView sceneView, int sceneW
   // resolução dele saem; voltam no próximo quadro em que o efeito ligar.
   if (!plan.ao) destroyAo();
   if (!plan.post || gpu->post.shafts[0] <= 0.0f) destroyGodrays();
+  if (!plan.dof) destroyDof();
 
   // Bloom em HDR ANTES do composite: a pirâmide roda sobre a cena linear e o
   // composite soma + ACES. Com força 0 E a cadeia ligada a pirâmide nem roda: o
@@ -61,6 +63,7 @@ PostChainResult runPostChain(HostGpu* gpu, WGPUTextureView sceneView, int sceneW
   if (!plan.ao) u.ao[0] = 0.0f;
   if (!plan.fog) u.fogColor[kFogDensityIndex] = 0.0f;
   if (!plan.shafts) u.shafts[0] = 0.0f;
+  if (!plan.dof) u.dof[kDofBlurIndex] = 0.0f;
   writePostUniform(gpu, u);
   inputs.post = g_postUniform;
   inputs.depth = createDepthView(gpu->sceneDepthTexture);
@@ -70,6 +73,17 @@ PostChainResult runPostChain(HostGpu* gpu, WGPUTextureView sceneView, int sceneW
     if (!inputs.ao) {
       // sem o AO, o bloco vai zerado (a 1×1 vazia escureceria a cena inteira)
       u.ao[0] = 0.0f;
+      writePostUniform(gpu, u);
+    }
+  }
+  // Desfoque (SPEC-0826): depois do AO, que entra na cor que ele espalha
+  if (plan.dof) {
+    const DofViews dof = renderDof(gpu, sceneView, inputs.depth, inputs.ao ? inputs.ao : emptyTextureView(gpu),
+                                   g_postUniform, sceneW, sceneH);
+    inputs.dofFar = dof.far;
+    inputs.dofNear = dof.near;
+    if (!dof.far || !dof.near) {
+      u.dof[kDofBlurIndex] = 0.0f;
       writePostUniform(gpu, u);
     }
   }
@@ -87,6 +101,7 @@ PostChainResult runPostChain(HostGpu* gpu, WGPUTextureView sceneView, int sceneW
 void releasePostTargets() {
   destroyAo();
   destroyGodrays();
+  destroyDof();
 }
 
 void releasePostChain(HdrCompositeInputs& inputs) {

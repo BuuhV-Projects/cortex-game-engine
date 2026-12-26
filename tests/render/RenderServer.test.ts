@@ -362,6 +362,25 @@ describe('RenderServer — native transparents, renderOrder, passes (R1.4, SPEC-
     expect(b.emitted).toEqual([[5, 5, 1, 0], [6, 6, 1, 0]]);
   });
 
+  it('draws everything in finishRender when the three has no item at all (SPEC-0827)', () => {
+    const entries = new Map<object, NativeEntry>();
+    const { server, renderer, b } = nativeSetup(entries);
+    const solid = node('solid');
+    const glass = node('glass');
+    entries.set(solid, { count: 5, first: 0, triangles: 0 });
+    entries.set(glass, { count: 6, first: 0, triangles: 0, transparent: true });
+    const list = { opaque: [] as unknown[], transparent: [] as unknown[], lightsNode: 'L' };
+    // two frames: the second must not depend on leftovers of the first
+    for (let frame = 1; frame <= 2; frame++) {
+      server.beginProjection(renderer, list, 'cam', 'scene');
+      server.offerNative(glass, glass.material, glass.geometry, null, 1);
+      server.offerNative(solid, solid.material, solid.geometry, null, 2);
+      renderer.backend!.finishRender!(renderer._currentRenderContext);
+      expect(b.emitted.flat()).toEqual(Array.from({ length: frame }, () => [5, 5, 1, 0, 6, 6, 1, 0]).flat());
+      expect(server.stats).toMatchObject({ emissions: frame, dropped: 0 });
+    }
+  });
+
   it('captures the scene copy before an entry that reads it, in a new run (SPEC-0812)', () => {
     const entries = new Map<object, NativeEntry>();
     const s = setup();
