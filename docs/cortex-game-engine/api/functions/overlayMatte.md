@@ -8,7 +8,7 @@
 
 > **overlayMatte**(`overlay`): `Record`\<`string`, `boolean`\>
 
-Defined in: [src/scene/SceneBuilder.ts:345](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/SceneBuilder.ts#L345)
+Defined in: [src/scene/sceneOverlay.ts:167](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/sceneOverlay.ts#L167)
 
 ## Parameters
 

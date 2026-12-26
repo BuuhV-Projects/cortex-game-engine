@@ -108,7 +108,7 @@ Sem ele o perfil usa `constructor.name`, que no bundle minificado vira `fx`,
 
 ### requiredComponents
 
-> `static` **requiredComponents**: (*typeof* [`Object3DComponent`](Object3DComponent.md) \| *typeof* [`PlatformerBodyComponent`](PlatformerBodyComponent.md) \| *typeof* [`PlayerAnimatorComponent`](PlayerAnimatorComponent.md))[]
+> `static` **requiredComponents**: (*typeof* [`Object3DComponent`](Object3DComponent.md) \| *typeof* [`PlayerAnimatorComponent`](PlayerAnimatorComponent.md) \| *typeof* [`PlatformerBodyComponent`](PlatformerBodyComponent.md))[]
 
 Defined in: [src/systems/PlatformerAnimationSystem.ts:84](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/systems/PlatformerAnimationSystem.ts#L84)
 

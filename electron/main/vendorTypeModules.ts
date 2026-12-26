@@ -102,6 +102,8 @@ export const VENDOR_TYPE_MODULES = {
     'SceneDefinition',
     'sceneFieldSchemas',
     'SceneBuilder',
+    'sceneOverlay',
+    'sceneNodes',
     'RoadBuild',
     'Background',
     'SceneAnimator',
