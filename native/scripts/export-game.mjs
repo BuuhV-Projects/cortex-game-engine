@@ -262,7 +262,12 @@ step('assets');
 console.log('[export] assets → assets.pak...');
 const assetsDir = path.join(gameDir, 'assets');
 const usedPackages = usedPackageAssets(gameDir);
-assertPackageModels(assetsDir, usedPackages); // SPEC-0831: para antes de sair um jogo sem o cenário
+try {
+  assertPackageModels(assetsDir, usedPackages); // SPEC-0831: para antes de sair um jogo sem o cenário
+} catch (err) {
+  console.error(`[export] ERRO: ${err.message}`);
+  process.exit(1);
+}
 if (fs.existsSync(assetsDir)) {
   // "Cook" (ADR-0108): converte texturas de GLB pra KTX2 numa CÓPIA (assets/
   // fonte fica PNG). Cache por hash em .cortex-cache/ — re-export só reconverte

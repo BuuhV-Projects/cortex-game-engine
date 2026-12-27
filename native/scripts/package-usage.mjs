@@ -12,7 +12,11 @@ import path from 'node:path';
 const SKIP_DIRS = new Set(['node_modules', 'vendor', 'assets', '.git', '.cortex', '.cortex-cache', 'dist', 'dist-native', 'native-build']);
 const TEXT_EXT = new Set(['.json', '.ts', '.tsx', '.js', '.mjs', '.cjs']);
 const REF_RE = /packages\/([a-z0-9][a-z0-9-]*)\/materials\/([a-z0-9][a-z0-9-]*)\//g;
-const MODEL_RE = /assets\/packages\/([a-z0-9][a-z0-9-]*\/[^"'`\s?#\\]+?\.glb)/g;
+const MODEL_RE = /assets\/packages\/([a-z0-9][a-z0-9-]*\/[^"'`\s?#\\]+?\.glb)/gi;
+/** Teste não vai no jogo: o que só ele cita não é usado. */
+const TEST_FILE_RE = /(^|[\\/])tests?[\\/]|\.(test|spec)\.[cm]?[jt]sx?$/;
+/** Comentário de bloco, e de linha no começo dela ou depois de espaço (não o `//` de uma URL). */
+const COMMENT_RE = /\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm;
 
 function* textFiles(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -44,7 +48,10 @@ export function usedPackageAssets(gameDir) {
   for (const file of sources(gameDir)) {
     const text = fs.readFileSync(file, 'utf-8');
     for (const m of text.matchAll(REF_RE)) materials.add(`${m[1]}/${m[2]}`);
-    for (const m of text.matchAll(MODEL_RE)) models.add(m[1]);
+    // modelo citado e ausente para o export: só vale citação de verdade (SPEC-0831)
+    if (TEST_FILE_RE.test(path.relative(gameDir, file))) continue;
+    const code = path.extname(file).toLowerCase() === '.json' ? text : text.replace(COMMENT_RE, '');
+    for (const m of code.matchAll(MODEL_RE)) models.add(m[1]);
   }
   return { materials, models };
 }

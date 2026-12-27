@@ -53,7 +53,7 @@ const AnimationLibrarySchema = z.object({
 const ModelSchema = z.object({
   id: z.string().regex(PACKAGE_ID_RE),
   name: z.string().min(1),
-  glb: relPath.refine((p) => p.endsWith('.glb'), { message: 'o modelo é um .glb' }),
+  glb: relPath.refine((p) => p.toLowerCase().endsWith('.glb'), { message: 'o modelo é um .glb' }),
 });
 
 export const PACKAGE_KINDS = ['textures', 'animations', 'models'] as const;

@@ -38,6 +38,7 @@ de versão não mexe na cena.
   como os materiais não usados.
 - A procura passa a incluir os `.json` soltos na raiz de `assets/` (o overlay `assets/scene-data.json` mora lá) e a ignorar `.cortex/`, que é cache.
   Vale também para os materiais.
+- Citação de modelo em comentário ou em arquivo de teste não conta: não vai no jogo e não pode derrubar o export.
 - Modelo citado que não está instalado **para o export**, com o nome do arquivo e o que fazer. Sem isso o jogo sairia sem o cenário, em silêncio.
 
 ### 4. Studio
@@ -48,5 +49,5 @@ A lista de pacotes mostra quantos modelos o pacote traz, e o título deixa de di
 
 - Pacotes de textura e de animações não mudam. Um `.glb` de pacote que o jogo já citasse pelo caminho passa a entrar no export; antes sumia.
 - Fora do escopo: áudio em pacote, instalar pela linha de comando e publicar pacote pelo Studio.
-- O caminho do modelo é literal: `.glb` minúsculo, sem `%20`. Manifesto e procura do export seguem a mesma regra e mudam juntos.
+- O caminho do modelo é literal, sem `%20`. A extensão vale em qualquer caixa, como nas animações.
 - Testes: manifesto (aceita, recusa sem modelo e com lista de outro tipo), procura e filtro do export, falta de instalação, e nome inexistente nos scripts do export (`tests/native/export-scripts-names.test.ts`): eles não passam pelo typecheck.

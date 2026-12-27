@@ -78,6 +78,17 @@ describe('package-usage', () => {
       expect(inc('packages/meu-jogo-models/sobra.glb')).toBe(false);
     });
 
+    it('comentário e teste não contam; URL com // e extensão maiúscula contam', () => {
+      put('src/fase.ts', [
+        "// antes: 'assets/packages/meu-jogo-models/comentado.glb'",
+        "/* e 'assets/packages/meu-jogo-models/bloco.glb' */",
+        "const a = 'https://x.y/assets/packages/meu-jogo-models/Torre.GLB' // 'assets/packages/meu-jogo-models/fim.glb'",
+      ].join('\n'));
+      put('tests/fase.ts', "'assets/packages/meu-jogo-models/pasta-de-teste.glb'");
+      put('src/fase.test.ts', "'assets/packages/meu-jogo-models/arquivo-de-teste.glb'");
+      expect([...usedPackageAssets(game).models].sort()).toEqual(['meu-jogo-models/Torre.GLB', 'meu-jogo-models/caverna.glb', 'meu-jogo-models/subsolo/lago.glb']);
+    });
+
     it('modelo citado e não instalado para o export, dizendo qual', () => {
       const assets = join(game, 'assets');
       expect(() => assertPackageModels(assets, usedPackageAssets(game))).not.toThrow();
