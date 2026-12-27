@@ -48,4 +48,5 @@ A lista de pacotes mostra quantos modelos o pacote traz, e o título deixa de di
 
 - Pacotes de textura e de animações não mudam. Um `.glb` de pacote que o jogo já citasse pelo caminho passa a entrar no export; antes sumia.
 - Fora do escopo: áudio em pacote, instalar pela linha de comando e publicar pacote pelo Studio.
-- Testes: manifesto (aceita, recusa sem modelo e com lista de outro tipo), procura e filtro do export, falta de instalação.
+- O caminho do modelo é literal: `.glb` minúsculo, sem `%20`. Manifesto e procura do export seguem a mesma regra e mudam juntos.
+- Testes: manifesto (aceita, recusa sem modelo e com lista de outro tipo), procura e filtro do export, falta de instalação, e nome inexistente nos scripts do export (`tests/native/export-scripts-names.test.ts`): eles não passam pelo typecheck.

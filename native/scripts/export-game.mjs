@@ -261,6 +261,8 @@ if (gdk) {
 step('assets');
 console.log('[export] assets → assets.pak...');
 const assetsDir = path.join(gameDir, 'assets');
+const usedPackages = usedPackageAssets(gameDir);
+assertPackageModels(assetsDir, usedPackages); // SPEC-0831: para antes de sair um jogo sem o cenário
 if (fs.existsSync(assetsDir)) {
   // "Cook" (ADR-0108): converte texturas de GLB pra KTX2 numa CÓPIA (assets/
   // fonte fica PNG). Cache por hash em .cortex-cache/ — re-export só reconverte
@@ -279,8 +281,6 @@ if (fs.existsSync(assetsDir)) {
   // pra debug (isolar problemas de textura KTX2 no host). Prod SEMPRE cozinha.
   const skipCook = process.env.CORTEX_NO_COOK === '1';
   let packSrc = cookedDir;
-  const usedPackages = usedPackageAssets(gameDir);
-  assertPackageModels(assetsDir, usedPackages); // SPEC-0831
   if (skipCook) {
     console.log('[export] CORTEX_NO_COOK=1 — pulando cook, empacotando assets CRUS (PNG)');
     packSrc = assetsDir;
@@ -302,7 +302,7 @@ if (fs.existsSync(assetsDir)) {
       }
       process.exit(1);
     });
-    if (cs.skipped) console.log(`[export] pacotes: ${usedMaterials.size} materiais usados, ${cs.skipped} arquivos de pacote fora do pak`);
+    if (cs.skipped) console.log(`[export] pacotes: ${usedPackages.materials.size} materiais e ${usedPackages.models.size} modelos usados, ${cs.skipped} arquivos de pacote fora do pak`);
     console.log(
       `[export] cook: ${cs.glbConverted} GLB convertidos (+${cs.glbCached} do cache, ${cs.glbNoTex} sem textura) · ` +
         `assets ${(cs.before / 1e6).toFixed(1)} → ${(cs.after / 1e6).toFixed(1)} MB`,

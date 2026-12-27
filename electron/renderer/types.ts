@@ -21,6 +21,7 @@ export interface PackageListItem {
   materials: number
   /** Bibliotecas de clipes de um pacote de animações (SPEC-0775); 0 num pacote de textura. */
   animations: number
+  /** Modelos prontos de um pacote de modelos (SPEC-0831); 0 nos outros. */
   models: number
   redistributable: boolean | null
 }
