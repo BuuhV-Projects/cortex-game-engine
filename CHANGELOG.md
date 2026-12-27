@@ -1,3 +1,17 @@
+# [1.31.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.30.3...v1.31.0) (2026-12-27)
+
+
+### Bug Fixes
+
+* **export:** aspas não abrem comentário e só a pasta tests/ da raiz é teste na procura de modelos (SPEC-0831) ([5796318](https://github.com/BuuhV-Projects/cortex-game-engine/commit/57963182c49742819697bdd09cc9c5eef4ed5fab))
+* **export:** modelo citado só em comentário ou teste não para o export, e a falta sai em mensagem limpa (SPEC-0831) ([e404442](https://github.com/BuuhV-Projects/cortex-game-engine/commit/e404442fb98f868ff949ad37d23338a64a3ff706))
+* **export:** resumo dos pacotes citava variável que não existe; nomes dos scripts viram teste (SPEC-0831) ([7b0dd5b](https://github.com/BuuhV-Projects/cortex-game-engine/commit/7b0dd5bb1fc38e27eaeb54ad2d3330e261abad3b))
+
+
+### Features
+
+* **packages:** pacote de modelos no manifesto e no export (SPEC-0831) ([4a87047](https://github.com/BuuhV-Projects/cortex-game-engine/commit/4a8704741d2cda05b57b3b117369652e313c1cb5))
+
 ## [1.30.3](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.30.2...v1.30.3) (2026-12-26)
 
 
