@@ -42,6 +42,7 @@ export function registerPackageIpc(ipcMain: IpcMain, opts: PackageIpcOptions): v
           name: m?.name ?? p.id,
           materials: m?.materials.length ?? 0,
           animations: m?.animations.length ?? 0,
+          models: m?.models.length ?? 0,
           redistributable: m?.license.redistributable ?? null,
         }
       }),

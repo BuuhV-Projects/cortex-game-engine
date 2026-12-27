@@ -14,7 +14,7 @@ import { packDir } from './pak.mjs';
 import { cookAssets } from './cook-assets.mjs';
 import { cookTexturesOf } from './cook-textures.mjs';
 import { cookEncoderPreflight, ERR_COOK_ENCODER_INSTALL } from './cook-preflight.mjs';
-import { usedPackageMaterials, packageAssetFilter } from './package-usage.mjs';
+import { usedPackageAssets, assertPackageModels, packageAssetFilter } from './package-usage.mjs';
 import { prepareDist } from './fs-clean.mjs';
 import { whoLocks } from './who-locks.mjs';
 import { readGameConfig, steamAppIdOf } from './game-config.mjs';
@@ -261,6 +261,13 @@ if (gdk) {
 step('assets');
 console.log('[export] assets → assets.pak...');
 const assetsDir = path.join(gameDir, 'assets');
+const usedPackages = usedPackageAssets(gameDir);
+try {
+  assertPackageModels(assetsDir, usedPackages); // SPEC-0831: para antes de sair um jogo sem o cenário
+} catch (err) {
+  console.error(`[export] ERRO: ${err.message}`);
+  process.exit(1);
+}
 if (fs.existsSync(assetsDir)) {
   // "Cook" (ADR-0108): converte texturas de GLB pra KTX2 numa CÓPIA (assets/
   // fonte fica PNG). Cache por hash em .cortex-cache/ — re-export só reconverte
@@ -283,10 +290,9 @@ if (fs.existsSync(assetsDir)) {
     console.log('[export] CORTEX_NO_COOK=1 — pulando cook, empacotando assets CRUS (PNG)');
     packSrc = assetsDir;
   } else {
-    // Pacotes de textura (SPEC-0641 §6): só os materiais citados pelo jogo entram.
+    // Pacotes (SPEC-0641 §6, SPEC-0831): só os materiais e modelos citados pelo jogo entram.
     // CORTEX_EXPORT_ALL_PACKAGES=1 desliga o filtro (diagnóstico).
-    const usedMaterials = usedPackageMaterials(gameDir);
-    const include = process.env.CORTEX_EXPORT_ALL_PACKAGES === '1' ? undefined : packageAssetFilter(usedMaterials);
+    const include = process.env.CORTEX_EXPORT_ALL_PACKAGES === '1' ? undefined : packageAssetFilter(usedPackages);
     // Encoder que falta ou não roda no meio do cook para o export (SPEC-0821).
     const cs = await cookAssets(assetsDir, cookedDir, cacheDir, (p) => progress({ phase: 'cook', ...p }), include, {
       cookTextures,
@@ -301,7 +307,7 @@ if (fs.existsSync(assetsDir)) {
       }
       process.exit(1);
     });
-    if (cs.skipped) console.log(`[export] pacotes: ${usedMaterials.size} materiais usados, ${cs.skipped} arquivos de pacote fora do pak`);
+    if (cs.skipped) console.log(`[export] pacotes: ${usedPackages.materials.size} materiais e ${usedPackages.models.size} modelos usados, ${cs.skipped} arquivos de pacote fora do pak`);
     console.log(
       `[export] cook: ${cs.glbConverted} GLB convertidos (+${cs.glbCached} do cache, ${cs.glbNoTex} sem textura) · ` +
         `assets ${(cs.before / 1e6).toFixed(1)} → ${(cs.after / 1e6).toFixed(1)} MB`,

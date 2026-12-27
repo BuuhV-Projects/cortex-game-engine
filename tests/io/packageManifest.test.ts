@@ -45,7 +45,7 @@ describe('parsePackageManifest', () => {
 
   it('recusa versão fora de X.Y.Z e kind desconhecido', () => {
     expect(() => parsePackageManifest({ ...base(), version: 'latest' })).toThrow(/version/);
-    expect(() => parsePackageManifest({ ...base(), kind: 'models' })).toThrow(/kind/);
+    expect(() => parsePackageManifest({ ...base(), kind: 'sounds' })).toThrow(/kind/);
   });
 
   it('aceita pacote de animações com as bibliotecas e sem materiais (SPEC-0775)', () => {
@@ -64,6 +64,19 @@ describe('parsePackageManifest', () => {
     expect(() => parsePackageManifest(anim([{ id: 'a', name: 'A', glb: 'a.fbx' }]))).toThrow(/a biblioteca é um \.glb/);
     expect(() => parsePackageManifest(anim([{ id: 'a', name: 'A', glb: '../a.glb' }]))).toThrow(/relativo/);
     expect(() => parsePackageManifest({ ...base(), animations: [{ id: 'a', name: 'A', glb: 'a.glb' }] })).toThrow(/pacote de textura não traz bibliotecas/);
+  });
+
+  it('pacote de modelos: aceita os .glb e recusa vazio, outro formato e lista de outro tipo (SPEC-0831)', () => {
+    const { materials, ...rest } = base();
+    const pack = (models: unknown[], extra: object = {}): unknown => ({ ...rest, id: 'meu-jogo-models', kind: 'models', models, ...extra });
+    const cave = { id: 'caverna', name: 'Caverna', glb: 'subsolo/caverna.glb' };
+    expect(parsePackageManifest(pack([cave]))).toMatchObject({ models: [cave], materials: [], animations: [] });
+    expect(parsePackageManifest(base()).models).toEqual([]);
+    expect(() => parsePackageManifest(pack([]))).toThrow(/precisa de pelo menos um modelo/);
+    expect(() => parsePackageManifest(pack([{ ...cave, glb: 'caverna.fbx' }]))).toThrow(/o modelo é um \.glb/);
+    expect(() => parsePackageManifest(pack([{ ...cave, glb: '../caverna.glb' }]))).toThrow(/relativo/);
+    expect(() => parsePackageManifest(pack([cave], { materials }))).toThrow(/não traz materiais nem animações/);
+    expect(() => parsePackageManifest({ ...base(), models: [cave] })).toThrow(/só o pacote de modelos traz modelos/);
   });
 
   it('valida o sha256 do archive', () => {

@@ -1,7 +1,8 @@
 import { z } from 'zod/v3';
 
 /**
- * Manifesto de um pacote da Cortex (`cortex-package.json`): de textura (SPEC-0641) ou de animações (SPEC-0775).
+ * Manifesto de um pacote da Cortex (`cortex-package.json`): de textura (SPEC-0641), de animações
+ * (SPEC-0775) ou de modelos (SPEC-0831).
  *
  * Mesmo arquivo nos dois lados: no repo do pacote (com `archive`, que aponta o
  * zip do Release e o SHA-256) e dentro do zip instalado em
@@ -48,7 +49,14 @@ const AnimationLibrarySchema = z.object({
   glb: relPath.refine((p) => p.toLowerCase().endsWith('.glb'), { message: 'a biblioteca é um .glb' }),
 });
 
-export const PACKAGE_KINDS = ['textures', 'animations'] as const;
+/** Um modelo pronto de um pacote de modelos (SPEC-0831). */
+const ModelSchema = z.object({
+  id: z.string().regex(PACKAGE_ID_RE),
+  name: z.string().min(1),
+  glb: relPath.refine((p) => p.toLowerCase().endsWith('.glb'), { message: 'o modelo é um .glb' }),
+});
+
+export const PACKAGE_KINDS = ['textures', 'animations', 'models'] as const;
 
 export const PackageManifestSchema = z.object({
   schema: z.literal(1),
@@ -71,15 +79,20 @@ export const PackageManifestSchema = z.object({
     .optional(),
   materials: z.array(MaterialSchema).default([]),
   animations: z.array(AnimationLibrarySchema).default([]),
+  models: z.array(ModelSchema).default([]),
 }).superRefine((m, ctx) => {
-  // cada tipo traz só a própria lista, e o de animações precisa de ao menos uma biblioteca
+  // cada tipo traz só a própria lista, e os de animações e de modelos precisam de ao menos um item
   if (m.kind === 'animations' && m.animations.length === 0) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['animations'], message: 'pacote de animações precisa de pelo menos uma biblioteca' });
   if (m.kind === 'textures' && m.animations.length > 0) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['animations'], message: 'pacote de textura não traz bibliotecas de animação' });
   if (m.kind === 'animations' && m.materials.length > 0) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['materials'], message: 'pacote de animações não traz materiais' });
+  if (m.kind === 'models' && m.models.length === 0) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['models'], message: 'pacote de modelos precisa de pelo menos um modelo' });
+  if (m.kind !== 'models' && m.models.length > 0) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['models'], message: 'só o pacote de modelos traz modelos' });
+  if (m.kind === 'models' && (m.materials.length > 0 || m.animations.length > 0)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['kind'], message: 'pacote de modelos não traz materiais nem animações' });
 });
 
 export type PackageManifest = z.infer<typeof PackageManifestSchema>;
 export type PackageMaterial = PackageManifest['materials'][number];
+export type PackageModel = PackageManifest['models'][number];
 export type PackageAnimationLibrary = PackageManifest['animations'][number];
 
 /** Valida um manifesto já parseado de JSON. Lança com a lista de problemas. */
