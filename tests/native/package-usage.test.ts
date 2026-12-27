@@ -89,6 +89,14 @@ describe('package-usage', () => {
       expect([...usedPackageAssets(game).models].sort()).toEqual(['meu-jogo-models/Torre.GLB', 'meu-jogo-models/caverna.glb', 'meu-jogo-models/subsolo/lago.glb']);
     });
 
+    it('/* dentro de aspas não abre comentário, e cena em pasta chamada test conta', () => {
+      put('src/globs.ts', ["const all = 'fases/*.json'", "const a = \"assets/packages/meu-jogo-models/depois-do-glob.glb\"", '/* fim */'].join('\n'));
+      put('scenes/test/arena.json', JSON.stringify({ url: 'assets/packages/meu-jogo-models/arena.glb' }));
+      const { models } = usedPackageAssets(game);
+      expect(models.has('meu-jogo-models/depois-do-glob.glb')).toBe(true);
+      expect(models.has('meu-jogo-models/arena.glb')).toBe(true);
+    });
+
     it('modelo citado e não instalado para o export, dizendo qual', () => {
       const assets = join(game, 'assets');
       expect(() => assertPackageModels(assets, usedPackageAssets(game))).not.toThrow();

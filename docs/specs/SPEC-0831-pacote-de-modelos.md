@@ -38,7 +38,7 @@ de versão não mexe na cena.
   como os materiais não usados.
 - A procura passa a incluir os `.json` soltos na raiz de `assets/` (o overlay `assets/scene-data.json` mora lá) e a ignorar `.cortex/`, que é cache.
   Vale também para os materiais.
-- Citação de modelo em comentário ou em arquivo de teste não conta: não vai no jogo e não pode derrubar o export.
+- Citação de modelo em comentário ou em teste (`tests/` na raiz e `*.test.*`) não conta: não vai no jogo e não pode derrubar o export.
 - Modelo citado que não está instalado **para o export**, com o nome do arquivo e o que fazer. Sem isso o jogo sairia sem o cenário, em silêncio.
 
 ### 4. Studio
