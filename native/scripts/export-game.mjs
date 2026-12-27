@@ -14,7 +14,7 @@ import { packDir } from './pak.mjs';
 import { cookAssets } from './cook-assets.mjs';
 import { cookTexturesOf } from './cook-textures.mjs';
 import { cookEncoderPreflight, ERR_COOK_ENCODER_INSTALL } from './cook-preflight.mjs';
-import { usedPackageMaterials, packageAssetFilter } from './package-usage.mjs';
+import { usedPackageAssets, assertPackageModels, packageAssetFilter } from './package-usage.mjs';
 import { prepareDist } from './fs-clean.mjs';
 import { whoLocks } from './who-locks.mjs';
 import { readGameConfig, steamAppIdOf } from './game-config.mjs';
@@ -279,14 +279,15 @@ if (fs.existsSync(assetsDir)) {
   // pra debug (isolar problemas de textura KTX2 no host). Prod SEMPRE cozinha.
   const skipCook = process.env.CORTEX_NO_COOK === '1';
   let packSrc = cookedDir;
+  const usedPackages = usedPackageAssets(gameDir);
+  assertPackageModels(assetsDir, usedPackages); // SPEC-0831
   if (skipCook) {
     console.log('[export] CORTEX_NO_COOK=1 — pulando cook, empacotando assets CRUS (PNG)');
     packSrc = assetsDir;
   } else {
-    // Pacotes de textura (SPEC-0641 §6): só os materiais citados pelo jogo entram.
+    // Pacotes (SPEC-0641 §6, SPEC-0831): só os materiais e modelos citados pelo jogo entram.
     // CORTEX_EXPORT_ALL_PACKAGES=1 desliga o filtro (diagnóstico).
-    const usedMaterials = usedPackageMaterials(gameDir);
-    const include = process.env.CORTEX_EXPORT_ALL_PACKAGES === '1' ? undefined : packageAssetFilter(usedMaterials);
+    const include = process.env.CORTEX_EXPORT_ALL_PACKAGES === '1' ? undefined : packageAssetFilter(usedPackages);
     // Encoder que falta ou não roda no meio do cook para o export (SPEC-0821).
     const cs = await cookAssets(assetsDir, cookedDir, cacheDir, (p) => progress({ phase: 'cook', ...p }), include, {
       cookTextures,

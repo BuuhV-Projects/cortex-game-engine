@@ -30,8 +30,8 @@
     "cancel": "Cancel"
   },
   "packages": {
-    "title": "Texture packages",
-    "subtitle": "Material libraries downloaded from GitHub into assets/packages/ (cortex.json).",
+    "title": "Packages",
+    "subtitle": "Textures, animations and models downloaded from GitHub into assets/packages/ (cortex.json).",
     "empty": "No packages declared.",
     "id_placeholder": "id (e.g. cortex-yughues-ground-textures)",
     "version_placeholder": "version (1.0.0)",
@@ -43,6 +43,7 @@
     "missing": "not installed",
     "materials": "{n} materials",
     "animations": "{n} animation libraries",
+    "models": "{n} models",
     "private": "license does not allow a public repo",
     "stage_download": "downloading…",
     "stage_extract": "extracting…",

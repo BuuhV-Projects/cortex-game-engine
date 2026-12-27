@@ -1,12 +1,12 @@
 /**
- * Export leva só os materiais de pacote que o jogo cita (SPEC-0641 §6).
+ * Export leva só os materiais (SPEC-0641 §6) e modelos (SPEC-0831) de pacote que o jogo cita.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 // @ts-expect-error — módulo .mjs do toolchain do export, sem .d.ts
-import { usedPackageMaterials, packageAssetFilter } from '../../native/scripts/package-usage.mjs';
+import { usedPackageAssets, assertPackageModels, packageAssetFilter } from '../../native/scripts/package-usage.mjs';
 // @ts-expect-error — idem
 import { cookAssets } from '../../native/scripts/cook-assets.mjs';
 
@@ -35,14 +35,14 @@ afterEach(() => rmSync(game, { recursive: true, force: true }));
 
 describe('package-usage', () => {
   it('acha os materiais citados por cena e código, ignorando node_modules', () => {
-    expect([...usedPackageMaterials(game)].sort()).toEqual([
+    expect([...usedPackageAssets(game).materials].sort()).toEqual([
       'cortex-yughues-ground-textures/clay',
       'cortex-yughues-ground-textures/grass01',
     ]);
   });
 
   it('filtro: material inteiro entra, resto do pacote fica fora, asset solto sempre entra', () => {
-    const inc = packageAssetFilter(usedPackageMaterials(game));
+    const inc = packageAssetFilter(usedPackageAssets(game));
     expect(inc('packages\\cortex-yughues-ground-textures\\materials\\grass01\\normal.png')).toBe(true);
     expect(inc('packages/cortex-yughues-ground-textures/materials/salt/color.jpg')).toBe(false);
     expect(inc('packages/cortex-yughues-ground-textures/cortex-package.json')).toBe(false);
@@ -52,12 +52,37 @@ describe('package-usage', () => {
   it('cookAssets com o filtro copia só o usado', async () => {
     const out = join(game, 'cooked');
     const stats = await cookAssets(join(game, 'assets'), out, join(game, '.cache'), undefined,
-      packageAssetFilter(usedPackageMaterials(game)));
+      packageAssetFilter(usedPackageAssets(game)));
     const pkg = join(out, 'packages/cortex-yughues-ground-textures');
     expect(existsSync(join(pkg, 'materials/grass01/normal.png'))).toBe(true);
     expect(existsSync(join(pkg, 'materials/clay/color.jpg'))).toBe(true);
     expect(existsSync(join(pkg, 'materials/salt'))).toBe(false);
     expect(existsSync(join(out, 'textures/grass.png'))).toBe(true);
     expect(stats.skipped).toBe(3); // salt (2) + manifesto
+  });
+
+  describe('modelos (SPEC-0831)', () => {
+    beforeEach(() => {
+      for (const m of ['caverna', 'subsolo/lago', 'sobra']) put(`assets/packages/meu-jogo-models/${m}.glb`);
+      put('scenes/subsolo.json', JSON.stringify({ nodes: [{ url: 'assets/packages/meu-jogo-models/caverna.glb' }] }));
+      put('assets/scene-data.json', JSON.stringify({ added: [{ url: '/assets/packages/meu-jogo-models/subsolo/lago.glb?v=2' }] }));
+      put('.cortex/velho.json', JSON.stringify({ url: 'assets/packages/meu-jogo-models/sobra.glb' }));
+    });
+
+    it('entra o .glb citado pela cena e pelo overlay; o resto e o cache ficam fora', () => {
+      const used = usedPackageAssets(game);
+      expect([...used.models].sort()).toEqual(['meu-jogo-models/caverna.glb', 'meu-jogo-models/subsolo/lago.glb']);
+      const inc = packageAssetFilter(used);
+      expect(inc('packages\\meu-jogo-models\\subsolo\\lago.glb')).toBe(true);
+      expect(inc('packages/meu-jogo-models/caverna.glb')).toBe(true);
+      expect(inc('packages/meu-jogo-models/sobra.glb')).toBe(false);
+    });
+
+    it('modelo citado e não instalado para o export, dizendo qual', () => {
+      const assets = join(game, 'assets');
+      expect(() => assertPackageModels(assets, usedPackageAssets(game))).not.toThrow();
+      rmSync(join(assets, 'packages/meu-jogo-models/caverna.glb'));
+      expect(() => assertPackageModels(assets, usedPackageAssets(game))).toThrow(/assets\/packages\/meu-jogo-models\/caverna\.glb.*Studio/);
+    });
   });
 });

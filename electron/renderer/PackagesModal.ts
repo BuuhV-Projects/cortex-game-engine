@@ -84,7 +84,7 @@ export class PackagesModal {
     const el = document.createElement('div')
     el.className = 'gs-field__label'
     const state = p.installedVersion === p.version
-      ? `${t('packages.installed')} · ${p.animations > 0 ? t('packages.animations', { n: p.animations }) : t('packages.materials', { n: p.materials })}`
+      ? `${t('packages.installed')} · ${contentsOf(p)}`
       : t('packages.missing')
     const lic = p.redistributable === false ? ` · ${t('packages.private')}` : ''
     el.textContent = `${p.name} @ ${p.version} — ${state}${lic} `
@@ -127,4 +127,10 @@ export class PackagesModal {
       return failed ? { status: 'error', error: `${failed.id}: ${failed.error}` } : undefined
     })
   }
+}
+
+/** O que o pacote instalado traz: cada tipo tem só a própria lista. */
+function contentsOf(p: PackageListItem): string {
+  if (p.models > 0) return t('packages.models', { n: p.models })
+  return p.animations > 0 ? t('packages.animations', { n: p.animations }) : t('packages.materials', { n: p.materials })
 }

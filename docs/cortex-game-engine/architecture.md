@@ -817,6 +817,9 @@ Studio sabe fazer vai num servidor MCP stdio, `mcp/`:
   `DEFAULT_PROJECT_PACKAGES` em `electron/main/engineVendor.ts`); projeto antigo acrescenta a linha. **Armadilhas:** o MCP não instala pacote (é o Studio, ao abrir o projeto); o export do jogo
   não leva o pacote de animações, e não precisa: o clipe usado fica no GLB do personagem; catálogo e GLB são gerados
   juntos e publicados juntos numa versão do pacote.
+- **Pacote de modelos** (SPEC-0831): cenário pronto e pesado, refeito a cada ajuste de arte, fica num pacote `kind: "models"` em vez do git do
+  jogo. O nó cita `assets/packages/<id>/<arquivo>.glb`; o export leva só o `.glb` citado (cena, código ou `.json` na raiz de `assets/`) e **para**
+  se ele não estiver instalado.
 - **Mocap primeiro, pose nova se faltar** (SPEC-0776): `anim_library` procura no catálogo por palavras
   (`mcp/anim/librarySearch.ts`: casa sem o sufixo `ing`/`e`/`s`, ordena por palavras casadas, postura e nome mais
   enxuto). O `anim_write_clip` aceita `baseSearch`: usa o clipe que casa **todas** as palavras; sem nenhum, as poses
