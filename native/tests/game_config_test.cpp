@@ -74,6 +74,22 @@ void testGameConfig() {
   writeFile("cortex.json", "{ \"id\": \"x\" }\n");
   CHECK(core::loadGameConfig("./", "fb").renderScale == core::kNoRenderScale);
 
+  // SPEC-0835: teto de altura do alvo; ausente, zero, negativo ou texto = não declarado.
+  writeFile("cortex.json", "{ \"id\": \"x\", \"maxRenderHeight\": 2160 }\n");
+  CHECK(core::loadGameConfig("./", "fb").maxRenderHeight == 2160.0);
+  CHECK(core::loadGameConfig("./", "fb").renderScale == core::kNoRenderScale);
+  writeFile("cortex.json", "{ \"id\": \"x\", \"renderScale\": 2, \"maxRenderHeight\": 1440 }\n");
+  CHECK(core::loadGameConfig("./", "fb").maxRenderHeight == 1440.0);
+  CHECK(core::loadGameConfig("./", "fb").renderScale == 2.0);
+  writeFile("cortex.json", "{ \"id\": \"x\", \"maxRenderHeight\": 0 }\n");
+  CHECK(core::loadGameConfig("./", "fb").maxRenderHeight == core::kNoMaxRenderHeight);
+  writeFile("cortex.json", "{ \"id\": \"x\", \"maxRenderHeight\": -2160 }\n");
+  CHECK(core::loadGameConfig("./", "fb").maxRenderHeight == core::kNoMaxRenderHeight);
+  writeFile("cortex.json", "{ \"id\": \"x\", \"maxRenderHeight\": \"4k\" }\n");
+  CHECK(core::loadGameConfig("./", "fb").maxRenderHeight == core::kNoMaxRenderHeight);
+  writeFile("cortex.json", "{ \"id\": \"x\" }\n");
+  CHECK(core::loadGameConfig("./", "fb").maxRenderHeight == core::kNoMaxRenderHeight);
+
   // Convive com os outros campos, em qualquer ordem.
   writeFile("cortex.json",
             "{\n  \"steamAppId\": 3241660,\n  \"id\": \"rush\",\n  \"debug\": true\n}\n");
@@ -104,6 +120,31 @@ void testResolveRenderScale() {
   CHECK(core::resolveRenderScale("9", kSemProjeto) == core::kMaxRenderScale);
   CHECK(core::resolveRenderScale(nullptr, 0.5) == core::kMinRenderScale);
   CHECK(core::resolveRenderScale(nullptr, 8.0) == core::kMaxRenderScale);
+
+  // SPEC-0835: sem teto declarado, a altura da janela não muda nada.
+  constexpr double kSemTeto = core::kNoMaxRenderHeight;
+  constexpr double kTeto4k = 2160.0;
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kSemTeto, 2160) == core::kDefaultRenderScale);
+  CHECK(core::resolveRenderScale(nullptr, 3.0, kSemTeto, 4320) == 3.0f);
+  // Teto acima ou igual ao alvo: a escala pedida fica.
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kTeto4k, 1080) == 2.0f);
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kTeto4k, 720) == 2.0f);
+  CHECK(core::resolveRenderScale(nullptr, 1.0, kTeto4k, 1080) == 1.0f);
+  // Teto abaixo do alvo: a escala cai até caber.
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kTeto4k, 1440) == 1.5f);
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kTeto4k, 2160) == 1.0f);
+  CHECK(core::resolveRenderScale(nullptr, 4.0, kTeto4k, 1080) == 2.0f);
+  // Razão quebrada desce ao passo de 1/16 (2160/1200 = 1,8 → 1,75; 2160/1600 = 1,35 → 1,3125).
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kTeto4k, 1200) == 1.75f);
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kTeto4k, 1600) == 1.3125f);
+  // Janela mais alta que o teto: para no piso, sem reduzir abaixo da resolução nativa.
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kTeto4k, 2880) == core::kMinRenderScale);
+  // A variável de ambiente ignora o teto; vazia conta como ausente e o teto vale.
+  CHECK(core::resolveRenderScale("2", kSemProjeto, kTeto4k, 2160) == 2.0f);
+  CHECK(core::resolveRenderScale("", kSemProjeto, kTeto4k, 2160) == 1.0f);
+  // Altura da janela desconhecida (zero ou negativa): sem conta, sem divisão por zero.
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kTeto4k, 0) == core::kDefaultRenderScale);
+  CHECK(core::resolveRenderScale(nullptr, kSemProjeto, kTeto4k, -1) == core::kDefaultRenderScale);
 }
 
 }  // namespace tests

@@ -1,0 +1,1 @@
+[restart] falha ao relançar o host; encerrando sem reabrir

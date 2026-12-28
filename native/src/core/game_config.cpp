@@ -1,5 +1,6 @@
 #include "game_config.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <limits>
@@ -134,12 +135,21 @@ GameConfig loadGameConfig(const std::string& baseDir, const std::string& fallbac
   if (name.empty()) name = id;
   return GameConfig{id, name, extractJsonBool(json, "debug"),
                     extractJsonUint(json, "steamAppId", kNoSteamAppId),
-                    extractJsonNumber(json, "renderScale", kNoRenderScale)};
+                    extractJsonNumber(json, "renderScale", kNoRenderScale),
+                    extractJsonNumber(json, "maxRenderHeight", kNoMaxRenderHeight)};
 }
 
-float resolveRenderScale(const char* envValue, double projectScale) {
+float resolveRenderScale(const char* envValue, double projectScale, double maxRenderHeight, int windowHeight) {
   float scale = projectScale > kNoRenderScale ? static_cast<float>(projectScale) : kDefaultRenderScale;
-  if (envValue != nullptr && envValue[0] != '\0') scale = static_cast<float>(std::atof(envValue));
+  const bool forced = envValue != nullptr && envValue[0] != '\0';
+  if (forced) {
+    scale = static_cast<float>(std::atof(envValue));
+  } else if (maxRenderHeight > kNoMaxRenderHeight && windowHeight > 0) {
+    // Para baixo, em passos exatos em binário: o host mede o alvo em float e o three em double, e uma escala como
+    // 1,8 daria um pixel de diferença entre cor e profundidade.
+    const float fits = static_cast<float>(std::floor(maxRenderHeight / windowHeight * kRenderScaleSteps) / kRenderScaleSteps);
+    if (scale > fits) scale = fits;
+  }
   if (scale < kMinRenderScale) scale = kMinRenderScale;
   if (scale > kMaxRenderScale) scale = kMaxRenderScale;
   return scale;

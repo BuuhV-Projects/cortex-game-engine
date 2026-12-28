@@ -318,9 +318,12 @@ int main(int argc, char** argv) {
     // renderScale) num alvo offscreen; o host faz downscale bilinear no
     // present. Mata o serrilhado dos contornos finos (moedas) que o MSAA 4x
     // sozinho não suaviza. Variável vazia conta como ausente. Precedência (SPEC-0667): CORTEX_RENDER_SCALE >
-    // `renderScale` do cortex.json > 2.0. 1.0 desliga.
+    // `renderScale` do cortex.json > 2.0. 1.0 desliga. O `maxRenderHeight` do projeto limita as duas últimas.
     {
-      gpu.renderScale = core::resolveRenderScale(SDL_getenv("CORTEX_RENDER_SCALE"), game.renderScale);
+      // `maxRenderHeight` do cortex.json (SPEC-0835): em monitor acima do teto a escala cai, e o alvo não cresce
+      // com a tela de quem joga. `gpu.height` já é a da janela (createAppWindow rodou acima).
+      gpu.renderScale = core::resolveRenderScale(SDL_getenv("CORTEX_RENDER_SCALE"), game.renderScale,
+                                                 game.maxRenderHeight, gpu.height);
     }
 
     // Deep-link de fase / query de lançamento (env CORTEX_LAUNCH_QUERY →
