@@ -58,6 +58,11 @@ o código/JSON. Lógica de jogo vive em `Systems`/`Components` (ECS).
   O `freeze` sincroniza uma vez antes de tirar do laço; `Object3DSyncSystem.unfreeze` devolve; ganhar
   componente fora do conjunto estático descongela no `_rebuild` (conferido por
   `Entity.componentsVersion`, só na troca de estrutura). Sem merge (browser/Studio), nada congela.
+- **Passo máximo (`World.maxStepMs`, ADR-0832/SPEC-0833, opt-in)** — `Infinity` por padrão: o `tick` entrega o
+  quadro inteiro (até 100 ms, teto do `GameLoop`). Com um valor finito (`game.world.maxStepMs = 1000 / 60`), o quadro
+  longo vira até 8 passos iguais e **todos os sistemas rodam uma vez por passo**: a simulação não muda com o fps.
+  Sem isso, a 10 fps o pulo do `PlatformerPhysicsSystem` sobe um terço a menos e a queda atravessa plataforma fina.
+  `onUpdate`/`onLateUpdate` continuam por quadro.
 - **Ordem do frame no `Game`** (SPEC-0351): input → `onUpdate` → `world.tick` →
   `onLateUpdate` → UI → editor → render. Quem anda o personagem é System (dentro do
   `world.tick`): lógica do jogo que **lê** esse movimento (animar pelo passo, seguir um
