@@ -1,3 +1,10 @@
+## [1.31.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.31.0...v1.31.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ecs:** passo máximo da simulação no World, por opção do jogo, para o quadro longo não mudar a física (ADR-0832, SPEC-0833) ([3051ee5](https://github.com/BuuhV-Projects/cortex-game-engine/commit/3051ee5301a458111486a526477b3928c657d087))
+
 # [1.31.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.30.3...v1.31.0) (2026-12-27)
 
 
