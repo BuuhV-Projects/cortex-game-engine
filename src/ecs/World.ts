@@ -72,9 +72,9 @@ export class World {
   private _systems: System[] = [];
   /**
    * Passo máximo da simulação, em ms (ADR-0832, SPEC-0833). `Infinity` (padrão) = desligado: o `tick` entrega o
-   * quadro inteiro. Com um valor finito, um quadro mais longo que ele é dividido em passos iguais de no máximo
+   * quadro inteiro. Com um valor finito, um `deltaTime` maior que ele é dividido em passos iguais de no máximo
    * `maxStepMs`, e a simulação deixa de depender do fps: sem isso, a 10 fps o pulo do platformer sobe um terço a
-   * menos e a queda atravessa plataforma fina.
+   * menos e a queda passa direto por plataforma fina.
    *
    * @example
    * game.world.maxStepMs = 1000 / 60;
