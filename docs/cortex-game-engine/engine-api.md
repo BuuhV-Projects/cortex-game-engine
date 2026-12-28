@@ -52,7 +52,7 @@ lado).
 
 | Símbolo | O que é |
 |---|---|
-| `World` | `.createEntity()`, `.addSystem(sys)`, `.removeSystem(Class)`, `.query(...ComponentClasses)`. |
+| `World` | `.createEntity()`, `.addSystem(sys)`, `.removeSystem(Class)`, `.query(...ComponentClasses)`. `.maxStepMs` (padrão `Infinity`): com `game.world.maxStepMs = 1000 / 60`, um quadro longo vira vários passos curtos e a física e as regras do jogo dão o mesmo resultado a 10 e a 60 fps (ADR-0832). Ligue em jogo de plataforma que precisa rodar em máquina lenta. |
 | `Entity` | `.addComponent(c)`, `.getComponent(Class)`, `.hasComponent(Class)`, `.removeComponent(Class)`. |
 | `Component` | Base — **só dados** (campos públicos), sem lógica. |
 | `System` | Base abstrata — **só lógica**. `static requiredComponents = [...]` + `update(entities, dt)`. Sem estado interno. O array `entities` é compartilhado e reaproveitado entre quadros (ADR-0676): leia, **não mute**. |

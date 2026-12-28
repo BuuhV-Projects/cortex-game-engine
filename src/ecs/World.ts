@@ -4,6 +4,10 @@ import { System } from './System.js';
 import { bumpStructureVersion, structureVersion } from './structureVersion.js';
 import { allocatedBytesReader } from '../core/perfTrace/hostStats.js';
 import { traceCountersActive, traceSystemAllocation } from '../core/perfTrace/traceCounters.js';
+import { physicsSubsteps, type PhysicsSubsteps } from '../physics/physicsSubsteps.js';
+
+/** Passos por `tick` com `maxStepMs` ligado: acima disso o resto do quadro é descartado (ADR-0832). */
+const MAX_STEPS_PER_TICK = 8;
 
 /**
  * Tipo utilitário para o construtor de uma subclasse de Component.
@@ -66,6 +70,18 @@ export class World {
    * A ordenação é feita a cada `addSystem`, portanto `tick` itera diretamente.
    */
   private _systems: System[] = [];
+  /**
+   * Passo máximo da simulação, em ms (ADR-0832, SPEC-0833). `Infinity` (padrão) = desligado: o `tick` entrega o
+   * quadro inteiro. Com um valor finito, um `deltaTime` maior que ele é dividido em passos iguais de no máximo
+   * `maxStepMs`, e a simulação deixa de depender do fps: sem isso, a 10 fps o pulo do platformer sobe um terço a
+   * menos e a queda passa direto por plataforma fina.
+   *
+   * @example
+   * game.world.maxStepMs = 1000 / 60;
+   */
+  maxStepMs = Infinity;
+  /** Scratch da divisão em passos: o `tick` roda todo quadro e não aloca. */
+  private readonly _substeps: PhysicsSubsteps = { steps: 0, step: 0 };
   /** Perfil por sistema (SPEC-0236); null = desligado, que e o default. */
   private _systemProfile: Map<string, number> | null = null;
   /** Leitor de bytes alocados do host, ligado com o perfil (SPEC-0688); null = sem medida por sistema. */
@@ -238,9 +254,23 @@ export class World {
    * Chamado pelo `GameLoop` a cada frame (passo variável) ou passo fixo de
    * física — vide ADR-0002.
    *
+   * Com {@link maxStepMs} finito, um `deltaTime` maior que ele vira vários passos iguais, e todos os systems
+   * rodam uma vez por passo (SPEC-0833).
+   *
    * @param deltaTime - Tempo decorrido desde o último tick, em ms.
    */
   tick(deltaTime: number): void {
+    const maxStep = this.maxStepMs;
+    if (!(maxStep > 0) || maxStep === Infinity || !(deltaTime > maxStep)) {
+      this._runSystems(deltaTime);
+      return;
+    }
+    const { steps, step } = physicsSubsteps(deltaTime, maxStep, MAX_STEPS_PER_TICK, this._substeps);
+    for (let i = 0; i < steps; i++) this._runSystems(step);
+  }
+
+  /** Um passo: cada system, em ordem de prioridade, com as entities que ele pede. */
+  private _runSystems(deltaTime: number): void {
     // Com o perfil por sistema ligado (SPEC-0236), cada `update` é cronometrado
     // separadamente — é a única forma de saber QUAL sistema come o `world`, que
     // o trace só reportava como um bloco de 9,3 ms.
