@@ -179,6 +179,7 @@ void testInflate();
 void testAudioDecode();
 void testAudioVoices();
 void testUiFontRegistry();
+void testTextCoverage();
 }  // namespace tests
 
 int main() {
@@ -186,6 +187,7 @@ int main() {
   tests::testAudioDecode();
   tests::testAudioVoices();
   tests::testUiFontRegistry();
+  tests::testTextCoverage();
   tests::testFormatFromString();
   tests::testWindowSizeParse();
   tests::testFormatToStringRoundtrip();

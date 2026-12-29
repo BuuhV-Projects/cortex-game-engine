@@ -1,7 +1,6 @@
 #include "text_raster.h"
 
 #include <atomic>
-#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -11,6 +10,7 @@
 #include "files.h"
 #include "font_registry.h"
 #include "perf_arraybuffer.h"
+#include "text_coverage.h"
 
 namespace shims {
 namespace {
@@ -117,7 +117,6 @@ napi_value jsRasterText(napi_env env, napi_callback_info info) {
   napi_get_null(env, &nullValue);
   const UiFont* font = findUiFont(argc >= 4 ? njs::toString(env, args[3]) : std::string());
   if (!font || argc < 2) return nullValue;
-  const stbtt_fontinfo& face = font->info;
 
   std::string text = njs::toString(env, args[0]);
   double sizePx = 16;
@@ -127,50 +126,8 @@ napi_value jsRasterText(napi_env env, napi_callback_info info) {
   const RasterOrigin origin = parseOrigin(originName);
   if (g_textLog) std::printf("[text] %s %.1fpx \"%s\"\n", originName.c_str(), sizePx, text.c_str());
 
-  // Escala por EM (não por ascent-descent): CSS `font-size: N px` mapeia o EM
-  // da fonte pra N px. `ScaleForPixelHeight` (altura ascent-descent → N) daria
-  // glifos ~15% MENORES que o DOM do Studio pro mesmo fontSize — texto do
-  // export sairia menor. `ScaleForMappingEmToPixels` casa com o CSS/DOM.
-  const float scale =
-      stbtt_ScaleForMappingEmToPixels(&face, static_cast<float>(sizePx));
-  int ascent = 0, descent = 0, lineGap = 0;
-  stbtt_GetFontVMetrics(&face, &ascent, &descent, &lineGap);
-  const int baseline = static_cast<int>(std::ceil(ascent * scale));
-  const int height =
-      static_cast<int>(std::ceil((ascent - descent) * scale)) + 2;
-
-  // 1º passo: largura total (advance + kerning)
-  const int width = static_cast<int>(std::ceil(uiTextAdvance(*font, text, static_cast<float>(sizePx)))) + 2;
-
-  // 2º passo: rasteriza em coverage (1 canal) e converte pra RGBA branco
-  std::vector<unsigned char> coverage(
-      static_cast<size_t>(width) * height, 0);
-  float penX = 1;
-  uint32_t previous = 0;
-  for (size_t i = 0; i < text.size();) {
-    uint32_t cp = nextCodepoint(text, &i);
-    if (previous)
-      penX += scale * stbtt_GetCodepointKernAdvance(
-                          &face, static_cast<int>(previous),
-                          static_cast<int>(cp));
-    int x0, y0, x1, y1;
-    stbtt_GetCodepointBitmapBox(&face, static_cast<int>(cp), scale, scale,
-                                &x0, &y0, &x1, &y1);
-    const int gw = x1 - x0, gh = y1 - y0;
-    const int destX = static_cast<int>(penX) + x0;
-    const int destY = baseline + y0;
-    if (gw > 0 && gh > 0 && destX >= 0 && destY >= 0 &&
-        destX + gw <= width && destY + gh <= height) {
-      stbtt_MakeCodepointBitmap(
-          &face, coverage.data() + destY * width + destX, gw, gh, width,
-          scale, scale, static_cast<int>(cp));
-    }
-    int advance = 0, bearing = 0;
-    stbtt_GetCodepointHMetrics(&face, static_cast<int>(cp), &advance,
-                               &bearing);
-    penX += advance * scale;
-    previous = cp;
-  }
+  const TextCoverage mask = rasterTextCoverage(*font, text, static_cast<float>(sizePx));
+  const std::vector<unsigned char>& coverage = mask.pixels;
 
   void* rgbaData = nullptr;
   napi_value rgba = nullptr;
@@ -187,9 +144,9 @@ napi_value jsRasterText(napi_env env, napi_callback_info info) {
 
   napi_value result = njs::makeObject(env);
   napi_value v = nullptr;
-  napi_create_int32(env, width, &v);
+  napi_create_int32(env, mask.width, &v);
   napi_set_named_property(env, result, "width", v);
-  napi_create_int32(env, height, &v);
+  napi_create_int32(env, mask.height, &v);
   napi_set_named_property(env, result, "height", v);
   napi_set_named_property(env, result, "rgba", rgba);
   return result;

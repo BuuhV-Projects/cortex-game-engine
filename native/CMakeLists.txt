@@ -70,6 +70,7 @@ add_executable(cortex_host
   src/physics/raycast/raycast_world.cpp
   src/shims/steam_api.cpp
   src/shims/text_raster.cpp
+  src/shims/text_coverage.cpp
   src/shims/font_registry.cpp
   src/shims/canvas_blit.cpp
   src/canvas2d/blit.cpp
@@ -403,12 +404,14 @@ add_executable(cortex_host_tests
   tests/audio_decode_test.cpp
   tests/audio_voices_test.cpp
   tests/font_registry_test.cpp
+  tests/text_coverage_test.cpp
   tests/relaunch_test.cpp
   tests/dx12_compiler_test.cpp
   tests/upload_budget_test.cpp
   tests/device_limits_test.cpp
   tests/error_scope_stack_test.cpp
   src/shims/font_registry.cpp
+  src/shims/text_coverage.cpp
   src/shims/inflate.cpp
   src/shims/audio_decode.cpp
   src/shims/audio_voices.cpp
