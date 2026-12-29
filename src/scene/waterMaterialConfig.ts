@@ -40,6 +40,8 @@ export interface WaterMaterialConfig {
   shoreFade?: number;
   /** Espuma pela inclinação da malha (0–1, SPEC-0818); 0 = desligado. */
   slopeFoam?: number;
+  /** A superfície reage a `touchWater` (SPEC-0838); padrão `false`. */
+  touches?: boolean;
   /** Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz. */
   flow?: FlowPoint[];
 }

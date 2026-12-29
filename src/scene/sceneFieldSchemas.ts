@@ -199,6 +199,8 @@ export const materialSchema = z
       roughness: z.number().min(0).max(1).optional(),
       flowFoam: z.number().min(0).max(1).optional(),
       slopeFoam: z.number().min(0).max(1).optional(),
+      // A superfície reage a `touchWater` (SPEC-0838); padrão desligado.
+      touches: z.boolean().optional(),
       // Reflexo da cena e refração do fundo (SPEC-0812): 0 = desligado, o padrão.
       reflection: z.number().min(0).max(1).optional(),
       refraction: z.number().min(0).optional(),

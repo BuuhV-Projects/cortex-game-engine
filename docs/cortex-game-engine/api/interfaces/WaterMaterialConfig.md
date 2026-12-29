@@ -74,7 +74,7 @@ Defined in: [src/scene/waterMaterialConfig.ts:31](https://github.com/BuuhV-Proje
 
 > `optional` **flow?**: [`FlowPoint`](../type-aliases/FlowPoint.md)[]
 
-Defined in: [src/scene/waterMaterialConfig.ts:44](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L44)
+Defined in: [src/scene/waterMaterialConfig.ts:46](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L46)
 
 Traçado do rio, [x, z] no espaço local da malha, da nascente para a foz.
 
@@ -161,6 +161,16 @@ Transição da margem: espessura (m) em que a superfície nasce (SPEC-0812 §Mar
 Defined in: [src/scene/waterMaterialConfig.ts:42](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L42)
 
 Espuma pela inclinação da malha (0–1, SPEC-0818); 0 = desligado.
+
+***
+
+### touches?
+
+> `optional` **touches?**: `boolean`
+
+Defined in: [src/scene/waterMaterialConfig.ts:44](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/scene/waterMaterialConfig.ts#L44)
+
+A superfície reage a `touchWater` (SPEC-0838); padrão `false`.
 
 ***
 

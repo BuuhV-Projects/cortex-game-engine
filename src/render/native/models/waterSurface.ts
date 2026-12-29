@@ -10,6 +10,7 @@ import type { Material, Mesh, Object3D, Texture } from 'three';
 import type { NativeModelDef } from './NativeModel.js';
 import { WATER_PARAM_FLOATS, WATER_ROWS, WATER_ROW_FLOATS, WATER_WGSL, type WaterRow } from './waterSurfaceWgsl.js';
 import { waterScreenWgsl } from './waterScreenWgsl.js';
+import { WATER_TOUCH_ROWS_A, WATER_TOUCH_ROWS_B } from './waterTouchWgsl.js';
 import { sceneCopy } from '../../SceneCopy.js';
 
 /** `userData.nativeMaterial` da água. */
@@ -27,6 +28,8 @@ export interface WaterSurfaceSource {
   shore: { value: Texture | null };
   /** Variante de tela (reflexo/refração, SPEC-0812): lê a cópia da cena. */
   screen?: boolean;
+  /** Toques na superfície (SPEC-0838). */
+  touches?: boolean;
 }
 
 const sources = new WeakMap<Material, WaterSurfaceSource>();
@@ -72,11 +75,18 @@ ${waterScreenWgsl('texture_depth_2d')}
 
 /** A chamada do sombreamento: o `waterShade` de sempre ou, com `screen`, o que lê a cópia da cena. */
 const SHADE_ARGS =
-  'params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon, params.slope, geoN, params.screen.w';
+  'params.body, params.deep, params.foam, params.wind, params.look, params.sun, params.sunColor, params.sky, params.horizon, params.slope, geoN, touch, params.screen.w';
 const SHADE_CALL = `waterShade(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
     ${SHADE_ARGS})`;
 const SHADE_SCREEN_CALL = `waterShadeScreen(in.world, cam, normalize(in.normal), in.wave, flow, shore, view.time,
     ${SHADE_ARGS}, in.clip.xy, view.view, view.projection, sceneColorTexture, sceneDepthTexture, params.screen)`;
+
+const mat = (rows: readonly string[]): string => `mat4x4<f32>(${rows.map((r) => `params.${r}`).join(', ')})`;
+/** Os toques no ponto da tela (SPEC-0838); a correnteza leva o centro deles. */
+const TOUCH_WGSL = `let touchFlow = length(flow.xy);
+  let touchDrift = select(vec2<f32>(0.0, 0.0), flow.xy / max(touchFlow, 0.0001) * params.wind.z, touchFlow > 0.001);
+  let touch = waterTouch(in.world.xz, view.time, touchDrift, ${mat(WATER_TOUCH_ROWS_A.slice(0, 4))}, ${mat(WATER_TOUCH_ROWS_A.slice(4))},
+    ${mat(WATER_TOUCH_ROWS_B.slice(0, 4))}, ${mat(WATER_TOUCH_ROWS_B.slice(4))});`;
 
 /** O módulo WGSL de uma variante (`fog`, `flow`, `screen`). */
 function waterModuleWgsl(variant: readonly string[]): string {
@@ -84,6 +94,7 @@ function waterModuleWgsl(variant: readonly string[]): string {
   const fog = variant.includes('fog');
   const screen = variant.includes('screen');
   const slope = variant.includes('slope');
+  const touch = variant.includes('touch');
   const rows = WATER_ROWS.map((r) => `  ${r} : vec4<f32>,`).join('\n');
   return `
 struct Params {
@@ -130,6 +141,7 @@ fn fs(in : VOut) -> @location(0) vec4<f32> {
   let mask = textureSample(shoreTexture, shoreSampler, shoreUv).x;
   ${flow ? 'let flow = in.flow;\n  let shore = max(mask, flow.z * flow.z);' : 'let flow = vec3<f32>(0.0, 0.0, 0.0);\n  let shore = mask;'}
   let geoN = ${slope ? 'normalize(in.geoN)' : 'vec3<f32>(0.0, 1.0, 0.0)'};
+  ${touch ? TOUCH_WGSL : 'let touch = vec3<f32>(0.0, 0.0, 0.0);'}
   let invView = transpose(mat3x3<f32>(view.view[0].xyz, view.view[1].xyz, view.view[2].xyz));
   let cam = -(invView * view.view[3].xyz);
   var color = ${screen ? SHADE_SCREEN_CALL : SHADE_CALL};
@@ -152,6 +164,7 @@ export const waterSurfaceModel: NativeModelDef = {
     if (hasFlow(object)) out.push('flow');
     if (hasSlope(object, material)) out.push('slope');
     if (sources.get(material)?.screen) out.push('screen');
+    if (sources.get(material)?.touches) out.push('touch');
     return out;
   },
 

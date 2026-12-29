@@ -3,11 +3,11 @@
  * entradas (posição, câmera, relógio do jogo, atributo do traçado, máscara de margem); a matemática toda é o WGSL de
  * `waterSurfaceWgsl.ts`, chamado por `wgslFn`, o mesmo que o modelo nativo `cortexWaterSurface` usa.
  */
-import { Color, DataTexture, FrontSide, Vector3, Vector4, type ColorRepresentation, type Texture } from 'three';
+import { Color, DataTexture, FrontSide, Object3D, Vector3, Vector4, type ColorRepresentation, type Material, type Mesh, type Texture } from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, max, modelWorldMatrix, modelWorldMatrixInverse,
-  modelNormalMatrix, normalGeometry,
+  mat4, modelNormalMatrix, normalGeometry, select,
   positionGeometry, screenCoordinate, texture, uniform, vec2, vec3, vec4, vertexStage, wgslFn, Fn,
 } from 'three/tsl';
 import { sceneCopy, sceneCopyTexture } from '../render/SceneCopy.js';
@@ -25,6 +25,8 @@ import {
   WATER_VIEW_Z_WGSL, waterSceneBehindWgsl, waterSceneReflectWgsl, waterSceneRefractWgsl, waterShadeScreenWgsl,
   type WaterDepthType,
 } from '../render/native/models/waterScreenWgsl.js';
+import { WATER_TOUCH_ROWS_A, WATER_TOUCH_ROWS_B, WATER_TOUCH_WGSL } from '../render/native/models/waterTouchWgsl.js';
+import { WaterTouches, type WaterTouch } from './waterTouches.js';
 
 // Registro na primeira água, não na carga do módulo: o `Materials` importa este arquivo e o `RendererClassifier`
 // importa o `Materials`, então registrar aqui na carga acessaria o `GameMaterials` antes de ele inicializar.
@@ -99,6 +101,11 @@ export interface WaterSurfaceOptions {
    * `foam`. Lê a normal da geometria.
    */
   slopeFoam?: number;
+  /**
+   * A superfície reage a toques (SPEC-0838): anéis de onda e espuma onde o jogo chamar {@link touchWater}. `false` =
+   * desligado (o padrão), e nada entra no shader.
+   */
+  touches?: boolean;
 }
 
 /** Máximo de ondas da soma Gerstner. */
@@ -199,6 +206,7 @@ const gerstnerNormalFn = fn(WATER_GERSTNER_NORMAL_WGSL, [hashFn]);
 const detailFn = fn(WATER_DETAIL_WGSL, [noisedFn]);
 const detailPairFn = fn(WATER_DETAIL_PAIR_WGSL, [detailFn]);
 const fallFoamFn = fn(WATER_FALL_FOAM_WGSL, [noisedFn]);
+const touchFn = fn(WATER_TOUCH_WGSL, [noisedFn]);
 const shadeFn = fn(WATER_SHADE_WGSL, [detailPairFn, fallFoamFn]);
 
 /** `waterShadeScreen` por tipo de profundidade (SPEC-0812), montado na primeira água de tela. */
@@ -248,10 +256,33 @@ export interface WaterSurface {
   rows: Record<WaterRow, RowUniform>;
   /** Liga a máscara de margem (`createShorelineMask`): espuma e água rasa no contorno. */
   setShoreline(mask: { texture: Texture; bounds: Vector4 }): void;
+  /** Algo bateu na superfície (só com a opção `touches`, SPEC-0838). */
+  touch(touch: WaterTouch): void;
+}
+
+const touchable = new WeakMap<Material, WaterTouches>();
+
+/**
+ * Algo bateu na água: anéis de onda e espuma no ponto (SPEC-0838). `target` é a malha da água, um pai dela ou o material.
+ * Devolve `false` se ali não há água com a opção `touches`.
+ *
+ * @example
+ * touchWater(river, { x: rabbit.x, z: 0, size: 0.35, ripple: 0.6, foam: 1 });
+ */
+export function touchWater(target: Object3D | Material, touch: WaterTouch): boolean {
+  let touches: WaterTouches | undefined;
+  if (target instanceof Object3D) {
+    target.traverse((o) => {
+      const { material } = o as Mesh;
+      if (material && !Array.isArray(material)) touches ??= touchable.get(material);
+    });
+  } else touches = touchable.get(target);
+  touches?.add(touch);
+  return touches !== undefined;
 }
 
 /** Linhas do material a partir das opções. */
-function materialRows(o: WaterSurfaceOptions): Record<Exclude<WaterRow, 'sun' | 'sunColor' | 'sky' | 'horizon'>, Vector4> {
+function materialRows(o: WaterSurfaceOptions): Record<Exclude<WaterRow, 'sun' | 'sunColor' | 'sky' | 'horizon' | `touch${string}`>, Vector4> {
   const d = WATER_SURFACE_DEFAULTS;
   const [wx, wz] = o.windDirection ?? d.windDirection;
   const windLength = Math.hypot(wx, wz) || 1;
@@ -275,6 +306,17 @@ function materialRows(o: WaterSurfaceOptions): Record<Exclude<WaterRow, 'sun' | 
   };
 }
 
+/** Os toques no ponto da tela; a correnteza leva o centro deles. */
+function touchNode(rows: Record<WaterRow, RowUniform>, pos: Node, flow: Node): Node {
+  const m = (names: readonly WaterRow[]): Node => (mat4 as Node)(...names.map((n) => rows[n]));
+  const long: Node = flow.xy.length();
+  const drift = (select as Node)(long.greaterThan(0.001), flow.xy.div((max as Node)(long, 0.0001)).mul(rows.wind.z), vec2(0, 0));
+  return touchFn({
+    p: pos.xz, t: shaderTime, drift, a0: m(WATER_TOUCH_ROWS_A.slice(0, 4)), a1: m(WATER_TOUCH_ROWS_A.slice(4)),
+    b0: m(WATER_TOUCH_ROWS_B.slice(0, 4)), b1: m(WATER_TOUCH_ROWS_B.slice(4)),
+  });
+}
+
 /**
  * Monta a água: `MeshBasicNodeMaterial` transparente com as ondas no vértice e o sombreamento no fragmento.
  *
@@ -283,7 +325,14 @@ function materialRows(o: WaterSurfaceOptions): Record<Exclude<WaterRow, 'sun' | 
  */
 export function createWaterSurfaceMaterial(options: WaterSurfaceOptions = {}): WaterSurface {
   registerWaterModel();
-  const own = materialRows(options);
+  const touches = new WaterTouches();
+  const own = {
+    ...materialRows(options),
+    ...Object.fromEntries<Vector4>([
+      ...WATER_TOUCH_ROWS_A.map((k, i): [string, Vector4] => [k, touches.a[i]]),
+      ...WATER_TOUCH_ROWS_B.map((k, i): [string, Vector4] => [k, touches.b[i]]),
+    ]),
+  };
   const rows = {
     ...Object.fromEntries(Object.entries(own).map(([k, v]) => [k, uniform(v)])),
     ...lighting,
@@ -316,7 +365,7 @@ export function createWaterSurfaceMaterial(options: WaterSurfaceOptions = {}): W
     pos: worldPos, cam: cameraPosition, baseNormal: normalFold.xyz.normalize(), wave: vec2(normalFold.w, height), flow,
     shore: shoreAmount, t: shaderTime, body: rows.body, deep: rows.deep, foamRow: rows.foam, wind: rows.wind,
     look: rows.look, sun: rows.sun, sunColor: rows.sunColor, sky: rows.sky, horizon: rows.horizon, slope: rows.slope, geoN,
-    shoreFade: rows.screen.w,
+    shoreFade: rows.screen.w, touch: options.touches ? touchNode(rows, worldPos, flow) : vec3(0, 0, 0),
   };
   // variante de tela só com a opção (SPEC-0812): sem ela, o `waterShade` de sempre, sem cópia da cena
   const screen = (options.reflection ?? 0) > 0 || (options.refraction ?? 0) > 0;
@@ -330,11 +379,13 @@ export function createWaterSurfaceMaterial(options: WaterSurfaceOptions = {}): W
   material.colorNode = vec4(shaded.xyz, 1);
   material.opacityNode = shaded.w;
   material.userData[NATIVE_MATERIAL_KEY] = WATER_SURFACE_MATERIAL;
-  setWaterSurfaceSource(material, { rows, shore, screen });
+  setWaterSurfaceSource(material, { rows, shore, screen, touches: options.touches === true });
+  if (options.touches) touchable.set(material, touches);
 
   return {
     material,
     rows,
+    touch: (touch) => touches.add(touch),
     setShoreline(next) {
       shore.value = next.texture;
       rows.shoreBounds.value.copy(next.bounds);

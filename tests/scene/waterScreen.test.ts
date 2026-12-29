@@ -47,7 +47,7 @@ describe('água sem a opção: a de antes (SPEC-0812)', () => {
     expect(code).not.toContain('waterShadeScreen');
     expect(code).toContain('waterShade(in.world, cam');
     // a margem vale também sem a variante de tela (sem PostFX)
-    expect(code).toContain('params.horizon, params.slope, geoN, params.screen.w)');
+    expect(code).toContain('params.horizon, params.slope, geoN, touch, params.screen.w)');
   });
 });
 
