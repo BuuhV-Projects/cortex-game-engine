@@ -1,3 +1,10 @@
+# [1.33.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.32.1...v1.33.0) (2026-12-29)
+
+
+### Features
+
+* **render:** água realista reage a toques com ondas e espuma, por opção (ADR-0837, SPEC-0838) ([7bb4823](https://github.com/BuuhV-Projects/cortex-game-engine/commit/7bb4823e0b72f0f0cf971ccc8bc4ac8bfacae9be))
+
 ## [1.32.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.32.0...v1.32.1) (2026-12-29)
 
 
