@@ -1,3 +1,10 @@
+# [1.32.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.31.1...v1.32.0) (2026-12-29)
+
+
+### Features
+
+* **native:** teto de altura do alvo de render declarado no cortex.json, para o custo não crescer com o monitor (ADR-0834, SPEC-0835) ([e4b1ab4](https://github.com/BuuhV-Projects/cortex-game-engine/commit/e4b1ab489b41ff2a2178abb47f20526091c4bf17))
+
 ## [1.31.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.31.0...v1.31.1) (2026-12-28)
 
 
