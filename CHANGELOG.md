@@ -1,3 +1,10 @@
+## [1.32.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.32.0...v1.32.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **native:** letra que passa da borda da máscara do texto é recortada em vez de sumir (SPEC-0836) ([6395dec](https://github.com/BuuhV-Projects/cortex-game-engine/commit/6395dec30abd441c28eae0ddafe2f3586f257841))
+
 # [1.32.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.31.1...v1.32.0) (2026-12-29)
 
 
