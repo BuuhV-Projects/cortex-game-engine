@@ -1290,6 +1290,10 @@ crista e margem). A espessura da água vem da geometria; com `refraction`, da pr
   inclina, de ~20° (nada) a ~50° (inteira). Cachoeira e corredeira espumam na mesma lâmina do rio, sem cortar em outro
   nó: a espuma cresce do lábio para a face e some no pé, com a mesma espuma da água amostrada no plano da face e
   rolando para baixo. A normal da lâmina é suavizada (a do nó `mesh` é por face). Não depende de `foam`; lê a normal da geometria.
+- **Toques** (ADR-0837, SPEC-0838): `touches: true` (desligado por padrão) deixa a água reagir a quem entra, nada ou cai
+  nela. `touchWater(malhaOuPaiOuMaterial, { x, z, size?, ripple?, foam?, seconds? })` abre anéis de onda e uma mancha de
+  espuma rendada que descem com a correnteza e se desfazem. Até 8 vivos por material; o nono ocupa o lugar do mais
+  antigo. Só muda o sombreamento: não move vértice. Devolve `false` se ali não há água com `touches`.
 - **Sol e céu:** `setWaterLighting({ sunDirection, sunColor, sunIntensity, skyColor, horizonColor })` vale para todas
   as águas; chame ao mudar a hora.
 - Baixo nível: `createWaterSurfaceMaterial(options)` → `{ material, rows, setShoreline }` (`rows.*.value` muda ao vivo

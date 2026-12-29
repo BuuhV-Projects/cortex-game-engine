@@ -67,7 +67,7 @@ describe('espuma pela inclinação (SPEC-0818)', () => {
     expect(WATER_SHADE_WGSL).toContain('* foamRow.w + steepE');
     // some na borda da lâmina só na água que cai (steep = 0: fator 1)
     expect(WATER_SHADE_WGSL).toContain('let edgeFade = mix(1.0, smoothstep(0.0, 0.3, thickness) * (1.0 - smoothstep(0.45, 1.0, shore)), steep);');
-    expect(waterShadeScreenWgsl('texture_depth_2d')).toContain('slope: vec4<f32>, geoN: vec3<f32>, shoreFade: f32,');
+    expect(waterShadeScreenWgsl('texture_depth_2d')).toContain('slope: vec4<f32>, geoN: vec3<f32>, touch: vec3<f32>, shoreFade: f32,');
     expect(slopeRow(buildWaterMaterial({ type: 'realisticWater', slopeFoam: 0.5 }))[0]).toBeCloseTo(0.5);
   });
 

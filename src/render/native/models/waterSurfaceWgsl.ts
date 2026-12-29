@@ -8,6 +8,8 @@
  * respeita as dependências (WGSL aceita qualquer ordem, mas o leitor agradece).
  */
 
+import { WATER_TOUCH_ROWS_A, WATER_TOUCH_ROWS_B, WATER_TOUCH_WGSL } from './waterTouchWgsl.js';
+
 /** Hash 2D → [0, 1) (o `hash21` da referência). */
 export const WATER_HASH_WGSL = /* wgsl */ `fn waterHash(q: vec2<f32>) -> f32 {
   var p = fract(q * vec2<f32>(123.34, 456.21));
@@ -148,7 +150,7 @@ export const WATER_FALL_FOAM_WGSL = /* wgsl */ `fn waterFallFoam(p: vec2<f32>, t
  * são as da tabela da SPEC. `shoreFade` (SPEC-0812 §Margem): espessura (m) em que a superfície nasce na margem; 0 = a
  * água de antes.
  */
-export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: vec3<f32>, baseNormal: vec3<f32>, wave: vec2<f32>, flow: vec3<f32>, shore: f32, t: f32, body: vec4<f32>, deep: vec4<f32>, foamRow: vec4<f32>, wind: vec4<f32>, look: vec4<f32>, sun: vec4<f32>, sunColor: vec4<f32>, sky: vec4<f32>, horizon: vec4<f32>, slope: vec4<f32>, geoN: vec3<f32>, shoreFade: f32) -> vec4<f32> {
+export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: vec3<f32>, baseNormal: vec3<f32>, wave: vec2<f32>, flow: vec3<f32>, shore: f32, t: f32, body: vec4<f32>, deep: vec4<f32>, foamRow: vec4<f32>, wind: vec4<f32>, look: vec4<f32>, sun: vec4<f32>, sunColor: vec4<f32>, sky: vec4<f32>, horizon: vec4<f32>, slope: vec4<f32>, geoN: vec3<f32>, touch: vec3<f32>, shoreFade: f32) -> vec4<f32> {
   let L = normalize(sun.xyz);
   let toCam = cam - pos;
   let dist = max(length(toCam), 0.0001);
@@ -173,7 +175,7 @@ export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: v
     let dir = normalize(wind.xy + vec2<f32>(0.00001, 0.0));
     detail = waterDetailPair(pos.xz - dir * wind.z * t, dir * t * 0.6, wind.w, look.x, fade);
   }
-  var N = normalize(vec3<f32>(baseNormal.x + detail.x, baseNormal.y, baseNormal.z + detail.y));
+  var N = normalize(vec3<f32>(baseNormal.x + detail.x + touch.x, baseNormal.y, baseNormal.z + detail.y + touch.y));
   if (dot(N, V) < 0.0) { N = -N; }
   let R = reflect(-V, N);
   let skyCol = mix(horizon.rgb, sky.rgb, sqrt(abs(R.y)));
@@ -230,7 +232,9 @@ export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: v
   // atrás dela (a espessura; com refração é a real, até o chão), que é onde o barranco corta a lâmina. Senão ela fica
   // opaca até o corte e mostra uma linha seca; com steep = 0 nada muda
   let edgeFade = mix(1.0, smoothstep(0.0, 0.3, thickness) * (1.0 - smoothstep(0.45, 1.0, shore)), steep);
-  let foam = smoothstep(thr - 0.2, thr + 0.2, foamTex) * smoothstep(0.0, 0.12, energy) * 0.95 * edgeFade;
+  let ownFoam = smoothstep(thr - 0.2, thr + 0.2, foamTex) * smoothstep(0.0, 0.12, energy) * 0.95 * edgeFade;
+  // espuma dos toques (SPEC-0838); sem eles, touch e zero
+  let foam = max(ownFoam, touch.z * 0.7);
   let foamCol = foamRow.rgb * (0.55 + 0.5 * max(dot(baseNormal, L), 0.0)) * (0.4 + 0.6 * sunElev);
   rgb = mix(rgb, foamCol, foam);
   alpha = mix(alpha, 1.0, foam);
@@ -240,17 +244,17 @@ export const WATER_SHADE_WGSL = /* wgsl */ `fn waterShade(pos: vec3<f32>, cam: v
 /** As funções na ordem de dependência: o módulo inteiro que o modelo nativo concatena. */
 export const WATER_WGSL = [
   WATER_HASH_WGSL, WATER_NOISED_WGSL, WATER_GERSTNER_WGSL, WATER_GERSTNER_NORMAL_WGSL,
-  WATER_DETAIL_WGSL, WATER_DETAIL_PAIR_WGSL, WATER_FALL_FOAM_WGSL, WATER_SHADE_WGSL,
+  WATER_DETAIL_WGSL, WATER_DETAIL_PAIR_WGSL, WATER_FALL_FOAM_WGSL, WATER_TOUCH_WGSL, WATER_SHADE_WGSL,
 ].join('\n\n');
 
 /**
  * Linhas `vec4` dos parâmetros (SPEC-0808, tabela), na ordem do bloco do material nativo. `screen` = (reflection,
  * refraction, profundidade válida, shoreFade) (SPEC-0812): as três primeiras só a variante de tela lê. `slope` =
- * (slopeFoam, desde, até, 0), a espuma pela inclinação (SPEC-0818).
+ * (slopeFoam, desde, até, 0), a espuma pela inclinação (SPEC-0818). `touchA*`/`touchB*` = os toques (SPEC-0838).
  */
 export const WATER_ROWS = [
   'body', 'deep', 'foam', 'wind', 'look', 'waves', 'shape', 'sun', 'sunColor', 'sky', 'horizon', 'shoreBounds', 'screen',
-  'slope',
+  'slope', ...WATER_TOUCH_ROWS_A, ...WATER_TOUCH_ROWS_B,
 ] as const;
 export type WaterRow = (typeof WATER_ROWS)[number];
 /** Floats por linha (std140). */

@@ -164,6 +164,7 @@ export * from './scene/Water.js';
 // Água realista (ADR-0807, SPEC-0808): oceano `RealisticWater` e rio (`material: { type: 'realisticWater' }`).
 export * from './scene/RealisticWater.js';
 export * from './scene/WaterSurfaceMaterial.js';
+export * from './scene/waterTouches.js';
 export * from './scene/waterFlow.js';
 export * from './scene/waterMaterialConfig.js';
 export * from './scene/Particles.js';

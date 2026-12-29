@@ -110,6 +110,7 @@
 - [VehicleLean](classes/VehicleLean.md)
 - [VehicleSeatAttachmentComponent](classes/VehicleSeatAttachmentComponent.md)
 - [Water](classes/Water.md)
+- [WaterTouches](classes/WaterTouches.md)
 - [World](classes/World.md)
 
 ## Interfaces
@@ -324,6 +325,7 @@
 - [WaterOptions](interfaces/WaterOptions.md)
 - [WaterSurface](interfaces/WaterSurface.md)
 - [WaterSurfaceOptions](interfaces/WaterSurfaceOptions.md)
+- [WaterTouch](interfaces/WaterTouch.md)
 - [WindGlobals](interfaces/WindGlobals.md)
 
 ## Type Aliases
@@ -494,6 +496,7 @@
 - [WATER\_FLOW\_DEFAULTS](variables/WATER_FLOW_DEFAULTS.md)
 - [WATER\_MAX\_WAVES](variables/WATER_MAX_WAVES.md)
 - [WATER\_SURFACE\_DEFAULTS](variables/WATER_SURFACE_DEFAULTS.md)
+- [WATER\_TOUCH\_DEFAULTS](variables/WATER_TOUCH_DEFAULTS.md)
 - [WATER\_USER\_DATA](variables/WATER_USER_DATA.md)
 
 ## Functions
@@ -740,6 +743,7 @@
 - [terrainHeightfield](functions/terrainHeightfield.md)
 - [toBufferGeometry](functions/toBufferGeometry.md)
 - [toNativeUnderwater](functions/toNativeUnderwater.md)
+- [touchWater](functions/touchWater.md)
 - [uiFontShorthand](functions/uiFontShorthand.md)
 - [uiScale](functions/uiScale.md)
 - [underwaterColorize](functions/underwaterColorize.md)

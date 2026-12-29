@@ -129,6 +129,7 @@ export const VENDOR_TYPE_MODULES = {
     'WaterShoreline',
     'RealisticWater',
     'WaterSurfaceMaterial',
+    'waterTouches',
     'waterFlow',
     'waterMaterialConfig',
     'Particles',

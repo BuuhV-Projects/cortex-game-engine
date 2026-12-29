@@ -312,6 +312,9 @@ senão o **editor do Studio** não resolve o tipo (runtime funciona, IntelliSens
   jogo = `view.time` do nativo).
   O detalhe das normais usa ruído suave atenuado pela distância (SPEC-0284):
   senoides curtas e regulares produziam faixas repetidas de brilho no mar aberto.
+- **Toques na água (ADR-0837 / SPEC-0838, opt-in `touches`):** `touchWater()` escreve num pool circular de 8 (`waterTouches.ts`),
+  duas linhas `vec4` por toque no fim do bloco do material; o `waterTouch` (`waterTouchWgsl.ts`) devolve inclinação e espuma, que
+  o `waterShade` recebe em `touch` (zero constante sem a opção). Nada roda por quadro na CPU: a idade sai do `shaderTime`.
 - **Espuma pela inclinação (ADR-0817 / SPEC-0818, opt-in `slopeFoam`):** o `waterShade` recebe a linha `slope` e o Y
   normal da malha (`geoN`): soma `slopeFoam · smoothstep(1−cos 20°, 1−cos 50°, 1 − geoN.y)` à energia da espuma e, nas
   faces inclinadas, troca a textura pela `waterFallFoam` (a mesma espuma, nos planos verticais do mundo, rolando para
