@@ -23,6 +23,7 @@ const MAGIC = Buffer.from('CXP1', 'ascii');
 export const PAK_KEY = Buffer.from('CortexNative-pak-scramble-key-v1', 'ascii');
 const FLAG_SCRAMBLED = 1;
 const HEADER = 16;
+const MAX_OFFSET = 0xffffffff;
 
 /** XOR in-place; `filePos` = posição absoluta de buf[0] no arquivo (>=16). */
 function scramble(buf, filePos) {
@@ -48,24 +49,53 @@ function walk(dir, prefix) {
  * 'assets/' → o jogo pede `assets/kit/bee.glb`). Devolve {files, bytes}.
  */
 export function packDir(srcDir, outFile, prefix = '') {
-  const files = walk(srcDir, prefix);
-
-  const chunks = [];
-  const index = [];
   let offset = 0;
-  for (const f of files) {
-    const data = fs.readFileSync(f.abs);
-    index.push({ key: f.key, offset, size: data.length });
-    chunks.push(data);
-    offset += data.length;
-  }
-  const blob = Buffer.concat(chunks);
+  // a própria saída pode estar dentro da pasta, de uma vez anterior
+  const target = path.resolve(outFile);
+  const files = walk(srcDir, prefix).filter((f) => path.resolve(f.abs) !== target);
+  const index = files.map((f) => {
+    const entry = { ...f, offset, size: fs.statSync(f.abs).size };
+    offset += entry.size;
+    return entry;
+  });
 
-  // Índice binário: count + entradas.
+  const indexBuf = encodeIndex(index, offset);
+  const indexOffset = HEADER + offset;
+  const bytes = indexOffset + indexBuf.length;
+
+  const header = Buffer.alloc(HEADER);
+  MAGIC.copy(header, 0);
+  header.writeUInt32LE(indexOffset, 4);
+  header.writeUInt32LE(indexBuf.length, 8);
+  header.writeUInt32LE(FLAG_SCRAMBLED, 12);
+
+  // Um arquivo por vez (SPEC-0839): o Node não grava mais de 2 GB numa escrita só.
+  const out = fs.openSync(outFile, 'w');
+  try {
+    fs.writeFileSync(out, header);
+    for (const e of index) {
+      const data = fs.readFileSync(e.abs);
+      if (data.length !== e.size) throw new Error(`[pak] ${e.key} mudou de tamanho durante o empacotamento`);
+      scramble(data, HEADER + e.offset);
+      fs.writeFileSync(out, data);
+    }
+    scramble(indexBuf, indexOffset);
+    fs.writeFileSync(out, indexBuf);
+  } finally {
+    fs.closeSync(out);
+  }
+  return { files: index.length, bytes };
+}
+
+/** Índice binário; recusa o que não cabe nos offsets u32, que sairiam corrompidos em silêncio. */
+function encodeIndex(index, dataBytes) {
   const parts = [];
   const count = Buffer.alloc(4);
   count.writeUInt32LE(index.length, 0);
   parts.push(count);
+  if (HEADER + dataBytes > MAX_OFFSET) {
+    throw new Error(`[pak] ${(dataBytes / 1e9).toFixed(2)} GB de assets: o formato vai até ${(MAX_OFFSET / 1e9).toFixed(2)} GB (SPEC-0839)`);
+  }
   for (const e of index) {
     const key = Buffer.from(e.key, 'utf8');
     const pathLen = Buffer.alloc(2);
@@ -75,18 +105,5 @@ export function packDir(srcDir, outFile, prefix = '') {
     nums.writeUInt32LE(e.size, 4);
     parts.push(pathLen, key, nums);
   }
-  const indexBuf = Buffer.concat(parts);
-
-  const indexOffset = HEADER + blob.length;
-  scramble(blob, HEADER);
-  scramble(indexBuf, indexOffset);
-
-  const header = Buffer.alloc(HEADER);
-  MAGIC.copy(header, 0);
-  header.writeUInt32LE(indexOffset, 4);
-  header.writeUInt32LE(indexBuf.length, 8);
-  header.writeUInt32LE(FLAG_SCRAMBLED, 12);
-
-  fs.writeFileSync(outFile, Buffer.concat([header, blob, indexBuf]));
-  return { files: files.length, bytes: indexOffset + indexBuf.length };
+  return Buffer.concat(parts);
 }

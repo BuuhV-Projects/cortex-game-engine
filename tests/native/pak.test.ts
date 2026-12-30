@@ -90,3 +90,19 @@ describe('pak (container de assets, ADR-0104)', () => {
     expect(raw.includes(Buffer.from('assets/kit/bee.glb', 'utf8'))).toBe(false);
   });
 });
+
+it('acima de 4 GB recusa antes de gravar: a posição não cabe no índice (SPEC-0839)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pak-grande-'));
+  try {
+    const src = path.join(dir, 'assets');
+    fs.mkdirSync(src);
+    fs.closeSync(fs.openSync(path.join(src, 'enorme.bin'), 'w'));
+    // só o tamanho importa: o arquivo não chega a ser lido
+    fs.truncateSync(path.join(src, 'enorme.bin'), 2 ** 32);
+    const out = path.join(dir, 'assets.pak');
+    expect(() => packDir(src, out, 'assets/')).toThrow(/SPEC-0839/);
+    expect(fs.existsSync(out)).toBe(false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

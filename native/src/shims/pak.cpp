@@ -36,6 +36,15 @@ uint16_t readU16(const unsigned char* p) {
   return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
 }
 
+// `long` tem 32 bits com sinal no Windows: acima de 2 GB o fseek comum erra (SPEC-0839).
+void seekTo(FILE* f, uint32_t pos) {
+#ifdef _WIN32
+  _fseeki64(f, static_cast<__int64>(pos), SEEK_SET);
+#else
+  fseeko(f, static_cast<off_t>(pos), SEEK_SET);
+#endif
+}
+
 // XOR in-place; `filePos` = posição absoluta de buf[0] no arquivo (>= HEADER).
 void unscramble(unsigned char* buf, size_t len, uint32_t filePos) {
   for (size_t i = 0; i < len; i++) {
@@ -60,7 +69,7 @@ bool loadPak(const std::string& pakPath) {
   g_scrambled = (readU32(header + 12) & 1u) != 0;
 
   std::vector<unsigned char> idx(indexSize);
-  std::fseek(f, static_cast<long>(indexOffset), SEEK_SET);
+  seekTo(f, indexOffset);
   const bool ok = std::fread(idx.data(), 1, indexSize, f) == indexSize;
   std::fclose(f);
   if (!ok || indexSize < 4) return false;
@@ -96,7 +105,7 @@ bool readPakBytes(const std::string& relPath, std::vector<uint8_t>& out) {
   if (!f) return false;
   const uint32_t filePos = HEADER + it->second.offset;
   const uint32_t size = it->second.size;
-  std::fseek(f, static_cast<long>(filePos), SEEK_SET);
+  seekTo(f, filePos);
   out.resize(size);
   if (size > 0) {
     std::fread(out.data(), 1, size, f);
