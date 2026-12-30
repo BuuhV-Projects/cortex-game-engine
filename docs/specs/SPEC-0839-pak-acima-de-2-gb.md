@@ -16,8 +16,9 @@ Um jogo real (Backstitch) chegou a 2,29 GB e deixou de exportar.
 
 ## Decisão
 
-- **Gravar um arquivo por vez**, já embaralhado, direto no disco; o cabeçalho entra por último, no lugar reservado no começo. Os bytes do pacote são
-  os mesmos de antes.
+- **Ler e gravar em pedaços de 64 MB**, já embaralhados, direto no disco: nem o pacote nem um arquivo sozinho esbarra no limite de 2 GB do Node.
+  O cabeçalho sai primeiro, porque as posições vêm só dos tamanhos. Os bytes do pacote são os mesmos de antes.
+- **Gravar em `<saída>.partial` e renomear no fim:** se falhar no meio (disco cheio, arquivo que mudou), o pacote anterior fica como estava.
 - **Recusar antes de gravar** o que passa de 4 GB, com o tamanho na mensagem: `u32` estourado geraria um pacote corrompido em silêncio.
 - **Ler com posição de 64 bits** (`_fseeki64` no Windows, `fseeko` nos demais).
 - O formato não muda: pacote antigo abre no host novo.
@@ -27,3 +28,5 @@ Um jogo real (Backstitch) chegou a 2,29 GB e deixou de exportar.
 - Pacote pequeno sai igual, byte a byte, ao da versão anterior.
 - Mais de 4 GB: erro claro, sem arquivo gravado.
 - Export de 2,29 GB grava e o jogo abre lendo arquivos que estão depois da marca de 2 GB.
+  Conferido à mão: o teste automático não cria pacotes desse tamanho, e a leitura em C++ não tem teste próprio.
+- Falha no meio da gravação não deixa pacote truncado.

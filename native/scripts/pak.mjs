@@ -24,6 +24,8 @@ export const PAK_KEY = Buffer.from('CortexNative-pak-scramble-key-v1', 'ascii');
 const FLAG_SCRAMBLED = 1;
 const HEADER = 16;
 const MAX_OFFSET = 0xffffffff;
+/** Quanto se lê e grava por vez: o Node recusa mais de 2 GB numa chamada só. */
+const CHUNK_BYTES = 64 * 1024 * 1024;
 
 /** XOR in-place; `filePos` = posição absoluta de buf[0] no arquivo (>=16). */
 function scramble(buf, filePos) {
@@ -47,12 +49,14 @@ function walk(dir, prefix) {
 /**
  * Empacota `srcDir` em `outFile`. `prefix` vai na frente das chaves (ex.:
  * 'assets/' → o jogo pede `assets/kit/bee.glb`). Devolve {files, bytes}.
+ * Se falhar no meio, `outFile` fica como estava.
  */
-export function packDir(srcDir, outFile, prefix = '') {
+export function packDir(srcDir, outFile, prefix = '', chunkBytes = CHUNK_BYTES) {
   let offset = 0;
+  const partial = `${outFile}.partial`;
   // a própria saída pode estar dentro da pasta, de uma vez anterior
-  const target = path.resolve(outFile);
-  const files = walk(srcDir, prefix).filter((f) => path.resolve(f.abs) !== target);
+  const own = [outFile, partial].map((f) => path.resolve(f));
+  const files = walk(srcDir, prefix).filter((f) => !own.includes(path.resolve(f.abs)));
   const index = files.map((f) => {
     const entry = { ...f, offset, size: fs.statSync(f.abs).size };
     offset += entry.size;
@@ -69,22 +73,43 @@ export function packDir(srcDir, outFile, prefix = '') {
   header.writeUInt32LE(indexBuf.length, 8);
   header.writeUInt32LE(FLAG_SCRAMBLED, 12);
 
-  // Um arquivo por vez (SPEC-0839): o Node não grava mais de 2 GB numa escrita só.
-  const out = fs.openSync(outFile, 'w');
+  // Em pedaços e num arquivo à parte (SPEC-0839): só vira o pacote quando está completo.
   try {
-    fs.writeFileSync(out, header);
-    for (const e of index) {
-      const data = fs.readFileSync(e.abs);
-      if (data.length !== e.size) throw new Error(`[pak] ${e.key} mudou de tamanho durante o empacotamento`);
-      scramble(data, HEADER + e.offset);
-      fs.writeFileSync(out, data);
+    const out = fs.openSync(partial, 'w');
+    try {
+      fs.writeFileSync(out, header);
+      const chunk = Buffer.allocUnsafe(Math.max(1, Math.min(chunkBytes, offset)));
+      for (const e of index) appendFile(out, e, chunk);
+      scramble(indexBuf, indexOffset);
+      fs.writeFileSync(out, indexBuf);
+    } finally {
+      fs.closeSync(out);
     }
-    scramble(indexBuf, indexOffset);
-    fs.writeFileSync(out, indexBuf);
-  } finally {
-    fs.closeSync(out);
+    fs.renameSync(partial, outFile);
+  } catch (error) {
+    fs.rmSync(partial, { force: true });
+    throw error;
   }
   return { files: index.length, bytes };
+}
+
+/** Copia um arquivo para o pacote, embaralhado, um `chunk` por vez. */
+function appendFile(out, entry, chunk) {
+  const changed = () => new Error(`[pak] ${entry.key} mudou de tamanho durante o empacotamento`);
+  const src = fs.openSync(entry.abs, 'r');
+  try {
+    if (fs.fstatSync(src).size !== entry.size) throw changed();
+    for (let done = 0; done < entry.size; ) {
+      const read = fs.readSync(src, chunk, 0, Math.min(chunk.length, entry.size - done), null);
+      if (read === 0) throw changed();
+      const data = chunk.subarray(0, read);
+      scramble(data, HEADER + entry.offset + done);
+      fs.writeFileSync(out, data);
+      done += read;
+    }
+  } finally {
+    fs.closeSync(src);
+  }
 }
 
 /** Índice binário; recusa o que não cabe nos offsets u32, que sairiam corrompidos em silêncio. */
