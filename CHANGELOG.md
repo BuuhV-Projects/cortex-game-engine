@@ -1,3 +1,12 @@
+## [1.33.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.33.0...v1.33.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **nativo:** falha ao posicionar no pacote responde que o arquivo não está lá (SPEC-0839) ([e08fd5a](https://github.com/BuuhV-Projects/cortex-game-engine/commit/e08fd5ab40d74404044da09ed28fac6919db27f8))
+* **nativo:** o pacote do export passa de 2 GB (SPEC-0839) ([e29c4ef](https://github.com/BuuhV-Projects/cortex-game-engine/commit/e29c4ef681228168462d1ccd1057af7f18665ae6))
+* **nativo:** o pacote é gravado em pedaços e só vale quando está completo (SPEC-0839) ([437b7de](https://github.com/BuuhV-Projects/cortex-game-engine/commit/437b7dee056b28f00d7b051ee42285289e081be4))
+
 # [1.33.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.32.1...v1.33.0) (2026-12-29)
 
 
