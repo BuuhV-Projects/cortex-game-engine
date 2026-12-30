@@ -3,8 +3,6 @@
 // Barreira contra extração casual (não é criptografia — ver o .mjs).
 #pragma once
 
-#include <node_api.h>
-
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -15,14 +13,10 @@ namespace shims {
 // segue lendo arquivos soltos do disco — modo dev).
 bool loadPak(const std::string& pakPath);
 
-// Lê um arquivo do pak pela chave relativa (ex.: "assets/kit/bee.glb"), já
-// desembaralhado. Devolve o ArrayBuffer, ou `nullptr` se a chave não está no
-// pak (o chamador cai pro disco).
-napi_value readPakFile(napi_env env, const std::string& relPath);
-
 // Lê os bytes de um arquivo do pak (desembaralhados), SEM NAPI — chamável de
 // qualquer thread (fopen próprio por chamada; o índice é read-only após o boot).
-// `false` se a chave não está no pak. Base da leitura assíncrona (M-perf-3).
+// `relPath` = chave relativa (ex.: "assets/kit/bee.glb"). `false` se ela não
+// está no pak ou se ele está truncado. Base da leitura assíncrona (M-perf-3).
 bool readPakBytes(const std::string& relPath, std::vector<uint8_t>& out);
 
 }  // namespace shims

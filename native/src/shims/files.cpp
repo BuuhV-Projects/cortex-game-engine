@@ -2,6 +2,8 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <vector>
 
 #include "../napi/napi_util.h"
 #include "pak.h"
@@ -33,6 +35,18 @@ std::string diskPath(const std::string& rel) {
     if (c == '/') c = '\\';
   }
   return g_baseDir + path;
+}
+
+// Arquivo do assets.pak como ArrayBuffer; `nullptr` se não está lá (cai pro disco).
+napi_value readPakFile(napi_env env, const std::string& relPath) {
+  std::vector<uint8_t> bytes;
+  if (!readPakBytes(relPath, bytes)) return nullptr;  // não está no pak
+  void* data = nullptr;
+  napi_value arrayBuffer = nullptr;
+  napi_create_arraybuffer(env, bytes.size(), &data, &arrayBuffer);
+  trackArrayBufferBytes(ArrayBufferSource::kPak, bytes.size());
+  if (data && !bytes.empty()) std::memcpy(data, bytes.data(), bytes.size());
+  return arrayBuffer;
 }
 
 napi_value jsReadFile(napi_env env, napi_callback_info info) {

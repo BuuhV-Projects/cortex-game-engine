@@ -6,9 +6,6 @@
 #include <map>
 #include <vector>
 
-#include "../napi/napi_util.h"
-#include "perf_arraybuffer.h"
-
 namespace shims {
 namespace {
 
@@ -36,6 +33,16 @@ uint16_t readU16(const unsigned char* p) {
   return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
 }
 
+// `long` tem 32 bits com sinal no Windows: acima de 2 GB o fseek comum erra (SPEC-0839).
+bool seekTo(FILE* f, uint32_t pos) {
+#ifdef _WIN32
+  return _fseeki64(f, static_cast<__int64>(pos), SEEK_SET) == 0;
+#else
+  static_assert(sizeof(off_t) >= 8, "compile com _FILE_OFFSET_BITS=64");
+  return fseeko(f, static_cast<off_t>(pos), SEEK_SET) == 0;
+#endif
+}
+
 // XOR in-place; `filePos` = posição absoluta de buf[0] no arquivo (>= HEADER).
 void unscramble(unsigned char* buf, size_t len, uint32_t filePos) {
   for (size_t i = 0; i < len; i++) {
@@ -60,8 +67,7 @@ bool loadPak(const std::string& pakPath) {
   g_scrambled = (readU32(header + 12) & 1u) != 0;
 
   std::vector<unsigned char> idx(indexSize);
-  std::fseek(f, static_cast<long>(indexOffset), SEEK_SET);
-  const bool ok = std::fread(idx.data(), 1, indexSize, f) == indexSize;
+  const bool ok = seekTo(f, indexOffset) && std::fread(idx.data(), 1, indexSize, f) == indexSize;
   std::fclose(f);
   if (!ok || indexSize < 4) return false;
   if (g_scrambled) unscramble(idx.data(), idx.size(), indexOffset);
@@ -96,25 +102,12 @@ bool readPakBytes(const std::string& relPath, std::vector<uint8_t>& out) {
   if (!f) return false;
   const uint32_t filePos = HEADER + it->second.offset;
   const uint32_t size = it->second.size;
-  std::fseek(f, static_cast<long>(filePos), SEEK_SET);
   out.resize(size);
-  if (size > 0) {
-    std::fread(out.data(), 1, size, f);
-    if (g_scrambled) unscramble(out.data(), size, filePos);
-  }
+  // pak truncado: melhor "não achei" do que um asset com lixo no fim
+  const bool ok = size == 0 || (seekTo(f, filePos) && std::fread(out.data(), 1, size, f) == size);
+  if (ok && g_scrambled) unscramble(out.data(), size, filePos);
   std::fclose(f);
-  return true;
-}
-
-napi_value readPakFile(napi_env env, const std::string& relPath) {
-  std::vector<uint8_t> bytes;
-  if (!readPakBytes(relPath, bytes)) return nullptr;  // não está no pak
-  void* data = nullptr;
-  napi_value arrayBuffer = nullptr;
-  napi_create_arraybuffer(env, bytes.size(), &data, &arrayBuffer);
-  trackArrayBufferBytes(ArrayBufferSource::kPak, bytes.size());
-  if (data && !bytes.empty()) std::memcpy(data, bytes.data(), bytes.size());
-  return arrayBuffer;
+  return ok;
 }
 
 }  // namespace shims

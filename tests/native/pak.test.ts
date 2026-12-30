@@ -4,7 +4,7 @@
  * mesmo XOR, mesmo índice binário. Se este teste passar, o formato é
  * auto-consistente e o reader nativo (que segue as MESMAS regras) resolve.
  */
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -88,5 +88,36 @@ describe('pak (container de assets, ADR-0104)', () => {
     expect(raw.includes(Buffer.from('conteúdo A', 'utf8'))).toBe(false);
     // Nem a chave do índice.
     expect(raw.includes(Buffer.from('assets/kit/bee.glb', 'utf8'))).toBe(false);
+  });
+
+  describe('pacotes grandes (SPEC-0839)', () => {
+    /** Finge o tamanho dos arquivos: criar 4 GB de verdade pode encher o disco do runner. */
+    const fakeSize = (size: number): void => {
+      vi.spyOn(fs, 'statSync').mockReturnValue({ size } as fs.Stats);
+    };
+    afterEach(() => vi.restoreAllMocks());
+
+    it('gravar em pedaços dá o mesmo pacote, byte a byte', () => {
+      packDir(dir, out, 'assets/');
+      const whole = fs.readFileSync(out);
+      packDir(dir, out, 'assets/', 3);
+      expect(fs.readFileSync(out).equals(whole)).toBe(true);
+    });
+
+    it('acima de 4 GB recusa antes de gravar: a posição não cabe no índice', () => {
+      const big = path.join(dir, 'grande.pak');
+      fakeSize(2 ** 32);
+      expect(() => packDir(dir, big, 'assets/')).toThrow(/SPEC-0839/);
+      expect(fs.existsSync(big)).toBe(false);
+    });
+
+    it('se falhar no meio, o pacote anterior fica inteiro e não sobra resto', () => {
+      packDir(dir, out, 'assets/');
+      const before = fs.readFileSync(out);
+      fakeSize(5);
+      expect(() => packDir(dir, out, 'assets/')).toThrow(/mudou de tamanho/);
+      expect(fs.readFileSync(out).equals(before)).toBe(true);
+      expect(fs.existsSync(`${out}.partial`)).toBe(false);
+    });
   });
 });
