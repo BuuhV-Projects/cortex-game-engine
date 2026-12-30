@@ -33,6 +33,7 @@ void testRaycastGradeNoMundoERecusa();
 void testRaycastBateComOGoldenDoJs();
 void testFormatFromString();
 void testWindowSizeParse();
+void testPakReadsPastTwoGigabytes();
 void testGcGenerationFromName();
 void testGcTotalsSeparateGenerations();
 void testGcOccupancyTargetKeepsMarginBelowCap();
@@ -190,6 +191,7 @@ int main() {
   tests::testTextCoverage();
   tests::testFormatFromString();
   tests::testWindowSizeParse();
+  tests::testPakReadsPastTwoGigabytes();
   tests::testFormatToStringRoundtrip();
   tests::testBc7Math();
   tests::testAppendPerfLog();

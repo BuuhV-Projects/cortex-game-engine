@@ -6,9 +6,6 @@
 #include <map>
 #include <vector>
 
-#include "../napi/napi_util.h"
-#include "perf_arraybuffer.h"
-
 namespace shims {
 namespace {
 
@@ -41,6 +38,7 @@ void seekTo(FILE* f, uint32_t pos) {
 #ifdef _WIN32
   _fseeki64(f, static_cast<__int64>(pos), SEEK_SET);
 #else
+  static_assert(sizeof(off_t) >= 8, "compile com _FILE_OFFSET_BITS=64");
   fseeko(f, static_cast<off_t>(pos), SEEK_SET);
 #endif
 }
@@ -107,23 +105,11 @@ bool readPakBytes(const std::string& relPath, std::vector<uint8_t>& out) {
   const uint32_t size = it->second.size;
   seekTo(f, filePos);
   out.resize(size);
-  if (size > 0) {
-    std::fread(out.data(), 1, size, f);
-    if (g_scrambled) unscramble(out.data(), size, filePos);
-  }
+  // pak truncado: melhor "não achei" do que um asset com lixo no fim
+  const bool ok = size == 0 || std::fread(out.data(), 1, size, f) == size;
+  if (ok && g_scrambled) unscramble(out.data(), size, filePos);
   std::fclose(f);
-  return true;
-}
-
-napi_value readPakFile(napi_env env, const std::string& relPath) {
-  std::vector<uint8_t> bytes;
-  if (!readPakBytes(relPath, bytes)) return nullptr;  // não está no pak
-  void* data = nullptr;
-  napi_value arrayBuffer = nullptr;
-  napi_create_arraybuffer(env, bytes.size(), &data, &arrayBuffer);
-  trackArrayBufferBytes(ArrayBufferSource::kPak, bytes.size());
-  if (data && !bytes.empty()) std::memcpy(data, bytes.data(), bytes.size());
-  return arrayBuffer;
+  return ok;
 }
 
 }  // namespace shims

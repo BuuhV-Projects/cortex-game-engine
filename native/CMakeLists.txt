@@ -410,6 +410,8 @@ add_executable(cortex_host_tests
   tests/upload_budget_test.cpp
   tests/device_limits_test.cpp
   tests/error_scope_stack_test.cpp
+  tests/pak_test.cpp
+  src/shims/pak.cpp
   src/shims/font_registry.cpp
   src/shims/text_coverage.cpp
   src/shims/inflate.cpp

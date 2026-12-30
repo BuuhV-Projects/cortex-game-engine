@@ -21,6 +21,8 @@ Um jogo real (Backstitch) chegou a 2,29 GB e deixou de exportar.
 - **Gravar em `<saída>.partial` e renomear no fim:** se falhar no meio (disco cheio, arquivo que mudou), o pacote anterior fica como estava.
 - **Recusar antes de gravar** o que passa de 4 GB, com o tamanho na mensagem: `u32` estourado geraria um pacote corrompido em silêncio.
 - **Ler com posição de 64 bits** (`_fseeki64` no Windows, `fseeko` nos demais).
+- **Pacote truncado:** o host responde que o arquivo não está lá, em vez de entregar um asset com lixo no fim.
+- `pak.cpp` fica sem NAPI (a conversão em `ArrayBuffer` foi para `files.cpp`), para a leitura ter teste próprio.
 - O formato não muda: pacote antigo abre no host novo.
 
 ## Aceite
@@ -28,5 +30,5 @@ Um jogo real (Backstitch) chegou a 2,29 GB e deixou de exportar.
 - Pacote pequeno sai igual, byte a byte, ao da versão anterior.
 - Mais de 4 GB: erro claro, sem arquivo gravado.
 - Export de 2,29 GB grava e o jogo abre lendo arquivos que estão depois da marca de 2 GB.
-  Conferido à mão: o teste automático não cria pacotes desse tamanho, e a leitura em C++ não tem teste próprio.
+  A leitura tem teste em C++ (`native/tests/pak_test.cpp`, num arquivo esparso de 2,2 GB); a gravação desse tamanho é conferida à mão.
 - Falha no meio da gravação não deixa pacote truncado.
