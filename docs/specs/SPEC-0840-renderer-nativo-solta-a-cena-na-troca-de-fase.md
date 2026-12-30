@@ -55,5 +55,7 @@ geometria e os grupos de textura. O lugar da malha no buffer de objetos também 
   | 7 | 3567 MB | 2284 MB | 10690 | 737 |
   | 8 | 3567 MB | 2286 MB | 14471 | 2518 |
 
-  "Antes" já tinha o `releaseSubtree`; sem nenhuma das duas correções a oitava troca chegava a 4588 MB. "Vivos" é criados menos release no `perf-log.txt`, e oscila com o momento em que o GC
-  rodou. O único degrau que resta (256 MB na quarta troca, a fase maior) é um bloco do alocador; as quatro trocas seguintes não sobem.
+  "Antes" já tinha o `releaseSubtree`, mas não o aviso ao provedor. "Vivos" é criados menos release no `perf-log.txt`, e oscila com o momento em que o GC rodou. O único degrau que resta
+  (256 MB na quarta troca, a fase maior) é um bloco do alocador; as quatro trocas seguintes não sobem.
+- As duas correções são necessárias. Só com o aviso ao provedor (sem o `releaseSubtree`), os wrappers JS são coletados (vivos entre 83 e 4028) mas a VRAM segue subindo, 2022 → 3307 MB nas
+  mesmas oito trocas: as receitas no host seguram os buffers por contagem de referência.
