@@ -120,6 +120,38 @@ describe('CasterGeometryRegistry — ciclo de vida (ADR-0692)', () => {
     expect(chamadas.unregister).not.toHaveBeenCalled();
   });
 
+  it('dispose do registro faz o provedor esquecer as cópias só da sombra, mesmo da geometria descartada depois', () => {
+    instalarRegistroFalso();
+    const { device, store, fonte } = provedorNativo();
+    const g = triangulo();
+    const registro = new CasterGeometryRegistry();
+    registro.atualizar(cenaCom(g), backendVazio, [], fonte);
+    // Troca de fase: o passe morre antes de o cache de assets descartar a geometria (SPEC-0840).
+    registro.dispose();
+    g.getAttribute('position').needsUpdate = true;
+    const escritas = device.queue.writeBuffer.mock.calls.length;
+    store.refreshShadowSources();
+    // Sem o aviso, a fonte ficava no conjunto forte do store: array na RAM e buffer na GPU até o fim do processo.
+    expect(device.queue.writeBuffer.mock.calls.length).toBe(escritas);
+    expect((store as unknown as { _shadowOnly: Set<unknown> })._shadowOnly.size).toBe(0);
+    g.dispose();
+  });
+
+  it('a pendente também é esquecida pelo provedor no dispose do registro', () => {
+    instalarRegistroFalso();
+    const esquecidas: unknown[] = [];
+    const semBuffer: ShadowGeometrySource = {
+      kind: 'falso', uploadedBytes: 0, buffers: () => null, uv: () => false, texture: () => null,
+      forget: (geometria) => void esquecidas.push(geometria),
+    };
+    const g = triangulo();
+    const registro = new CasterGeometryRegistry();
+    registro.atualizar(cenaCom(g), backendVazio, [], semBuffer);
+    expect(registro.estado(g)).toBe('pendente');
+    registro.dispose();
+    expect(esquecidas).toEqual([g]);
+  });
+
   it('geometria sem position fica pendente e entra quando ganha dados', () => {
     const { registradas } = instalarRegistroFalso();
     const { fonte } = provedorNativo();

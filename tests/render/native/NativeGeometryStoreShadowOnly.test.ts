@@ -105,6 +105,31 @@ describe('NativeGeometryStore — cópias só da sombra (ADR-0692)', () => {
     expect(device.queue.writeBuffer.mock.calls.length).toBe(writes);
   });
 
+  it('fonte esquecida e pedida de novo (geometria residente, outra fase) volta a ser acompanhada, sem subir outra vez', () => {
+    const device = fakeDevice();
+    const store = new NativeGeometryStore(device, fakeHost());
+    const g = triangle();
+    const first = store.shadowBuffers(asLike(g), true) as { vertexBuffer: unknown };
+    store.forgetShadowSources(asLike(g));
+    const again = store.shadowBuffers(asLike(g), false) as { vertexBuffer: unknown };
+    expect(again.vertexBuffer).toBe(first.vertexBuffer);
+    expect(device.createBuffer).toHaveBeenCalledTimes(2);
+    const writes = device.queue.writeBuffer.mock.calls.length;
+    g.getAttribute('position').needsUpdate = true;
+    store.refreshShadowSources();
+    expect(device.queue.writeBuffer.mock.calls.length).toBe(writes + 1);
+  });
+
+  it('fonte do desenho principal pedida pela sombra não entra no acompanhamento da sombra', () => {
+    const device = fakeDevice();
+    const store = new NativeGeometryStore(device, fakeHost());
+    const g = triangle();
+    store.geometry(asLike(g), ['position']);
+    store.shadowBuffers(asLike(g), false);
+    store.shadowBuffers(asLike(g), true);
+    expect((store as unknown as { _shadowOnly: Set<unknown> })._shadowOnly.size).toBe(0);
+  });
+
   it('refreshGeometry de índice uint16 ímpar escreve com padding e não reescreve pela sombra', () => {
     const device = fakeDevice();
     const store = new NativeGeometryStore(device, fakeHost());
