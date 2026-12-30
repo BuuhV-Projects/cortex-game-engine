@@ -16,7 +16,7 @@
  * Host only, off by default: `?nativeRenderer=1` (needs the RS1 on), `?nativeRendererModels=`
  * limits the models. Refusal is per object: the three keeps everything not taken.
  */
-import { Matrix3, type Layers, type Material, type Object3D } from 'three';
+import { type Layers, type Material, type Object3D } from 'three';
 import { debug } from '../../core/debug.js';
 import { traceNativeRefusal } from '../../core/perfTrace/traceCounters.js';
 import type { DrawBatchBridge } from '../DrawBatch.js';
@@ -29,7 +29,7 @@ import { shaderTime } from './ShaderClock.js';
 import { NATIVE_MODELS } from './models/index.js';
 import { FRAME_BLOCKS, countCsmReceiver } from './frame/index.js';
 import type { FrameBlock, FrameBlockFactory } from './frame/FrameBlock.js';
-import { OBJECT_FLOATS, OBJECT_NORMAL_AT, VIEW_FLOATS, VIEW_TIME_AT, type NativeModelDef } from './models/NativeModel.js';
+import { VIEW_FLOATS, VIEW_TIME_AT, type NativeModelDef } from './models/NativeModel.js';
 import { NativeGeometryStore } from './NativeGeometryStore.js';
 import { NativeShadowSource } from './NativeShadowSource.js';
 import { setActiveShadowSource } from '../ShadowGeometrySource.js';
@@ -37,12 +37,12 @@ import { sceneCopy, type SceneCopyRenderer } from '../SceneCopy.js';
 import { NO_TARGET, RecipeTarget } from './NativeRecipeTarget.js';
 import { NativeMaterialStore } from './NativeMaterialStore.js';
 import { NativePipelineStore, type NativeLayouts } from './NativePipelineStore.js';
-import { drawParameters, objectBlockBytes, writeWindBlock } from './nativeInstanceData.js';
+import { drawParameters, objectBlockBytes, writeMatrixBlock, writeWindBlock } from './nativeInstanceData.js';
 import {
   BUFFER_COPY_DST, BUFFER_UNIFORM, BUILTIN_SEMANTICS, CORE_FEATURES, CORE_SUPPORTED, DEPTH_ONLY_QUERY,
-  EARLY_REPORT_FRAME, FLOAT_BYTES, LESS_EQUAL_DEPTH, MAT3_COLUMNS, MAT4_FLOATS, MS_DIGITS, NO_FOG_FAR, NO_FOG_NEAR,
+  EARLY_REPORT_FRAME, FLOAT_BYTES, LESS_EQUAL_DEPTH, MAT4_FLOATS, MS_DIGITS, NO_FOG_FAR, NO_FOG_NEAR,
   NO_RECIPE, NO_TONE_MAPPING, NORMAL_BLENDING, OBJECT_SEMANTICS, OBJECT_SLOTS_PER_CHUNK, REPORT_FRAMES, REPORT_REASONS,
-  RETRY_REASONS, ROW_FLOATS, SKIN_SEMANTICS, STAGE_FRAGMENT, STAGE_VERTEX, TINT_QUERY,
+  RETRY_REASONS, SKIN_SEMANTICS, STAGE_FRAGMENT, STAGE_VERTEX, TINT_QUERY,
   UNIFORM_ALIGN_BYTES, drawState, nativePrecompileRequested, nativeRendererModels,
   type GeometryLike, type Gpu, type Inst, type RecipeRecord, type NativeRendererHost, type NativeRendererStats, type Refusal,
 } from './nativeRendererShared.js';
@@ -70,13 +70,11 @@ export class NativeRenderer implements NativeDrawer {
   private _frameVersions = '';
   /** Bumped when group 1 is rebuilt: recipes recorded with the old group are stale. */
   private _frameGeneration = 0;
-  private readonly _normal = new Matrix3();
   private readonly _layouts: NativeLayouts;
   private readonly _allowed: Set<string> | null;
   private readonly _chunks: Gpu[] = [];
   private readonly _freeSlots: number[] = [];
   private _slotCount = 0;
-  private readonly _objectScratch = new Float32Array(OBJECT_FLOATS);
   private _frame = 0;
   /** `scene.fog` of the current frame: linear, none, or another kind (refused). */
   private _fog: 'linear' | 'none' | 'other' = 'none';
@@ -346,6 +344,18 @@ export class NativeRenderer implements NativeDrawer {
   }
 
   /**
+   * A subtree is being disposed (SPEC-0840): drops the instances of every object in it. The three fires `removed` only
+   * on the object taken from its parent, so nested meshes kept their recipes, and the host kept their buffers.
+   */
+  releaseSubtree(root: Object3D): void {
+    root.traverse((object) => {
+      const known = this._byObject.get(object);
+      if (known !== undefined && 'mat' in known) this._dropInstance(known);
+      this._byObject.delete(object);
+    });
+  }
+
+  /**
    * Per frame: material snapshot (once per material), buffer versions, draw range and instance
    * count, matrix (skipped when `worldVersion` is the one adopted: same matrix, SPEC-0682). `false` = a
    * source array was replaced: the instance has to be rebuilt.
@@ -363,30 +373,7 @@ export class NativeRenderer implements NativeDrawer {
     if (worldVersion > NO_VERSION && inst.worldVersion === worldVersion) return true;
     // The matrix read below is the one of this version (nothing writes it during the projection).
     inst.worldVersion = worldVersion;
-    const e = inst.object.matrixWorld.elements;
-    const last = inst.last;
-    let moved = false;
-    for (let i = 0; i < MAT4_FLOATS; i++) {
-      if (Math.fround(e[i]!) !== last[i]) {
-        moved = true;
-        break;
-      }
-    }
-    if (!moved) return true;
-    for (let i = 0; i < MAT4_FLOATS; i++) last[i] = e[i]!;
-    const o = this._objectScratch;
-    o.set(last);
-    // Normal matrix in double on the CPU, like the three's modelNormalMatrix.
-    const n = this._normal.getNormalMatrix(inst.object.matrixWorld).elements;
-    for (let col = 0; col < MAT3_COLUMNS; col++) {
-      const at = OBJECT_NORMAL_AT + col * ROW_FLOATS;
-      o[at] = n[col * MAT3_COLUMNS]!;
-      o[at + 1] = n[col * MAT3_COLUMNS + 1]!;
-      o[at + 2] = n[col * MAT3_COLUMNS + 2]!;
-      o[at + 3] = 0;
-    }
-    this._device.queue.writeBuffer(inst.chunk, (inst.slot % OBJECT_SLOTS_PER_CHUNK) * UNIFORM_ALIGN_BYTES, this._objectScratch);
-    this.stats.moved++;
+    if (writeMatrixBlock(this._device, inst)) this.stats.moved++;
     return true;
   }
 
@@ -474,6 +461,11 @@ export function createNativeRenderer(renderer: unknown, bridge: DrawBatchBridge 
 }
 
 let active: NativeRenderer | null = null;
+
+/** {@link NativeRenderer.releaseSubtree} on the active renderer; no-op without one (browser, option off). */
+export function releaseNativeSubtree(root: Object3D): void {
+  active?.releaseSubtree(root);
+}
 
 /**
  * Called by `Game` for the warm-up frame (SPEC-0585): runs `draw` and, with `?nativePrecompile=1`,
