@@ -1,8 +1,10 @@
 // Testes do leitor do assets.pak acima de 2 GB (SPEC-0839). O arquivo é esparso:
 // tem 2,2 GB de posição e poucos KB no disco.
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <winioctl.h>
+#endif
 
 #include <cstdint>
 #include <cstdio>
@@ -33,6 +35,7 @@ void putEntry(std::string& out, const std::string& key, uint32_t offset, uint32_
   put(out, size, 4);
 }
 
+#ifdef _WIN32
 bool createSparse(const char* path) {
   HANDLE file = CreateFileA(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
   if (file == INVALID_HANDLE_VALUE) return false;
@@ -41,6 +44,17 @@ bool createSparse(const char* path) {
   CloseHandle(file);
   return ok;
 }
+
+bool seekFar(FILE* f, uint32_t pos) { return _fseeki64(f, static_cast<__int64>(pos), SEEK_SET) == 0; }
+#else
+// fora do Windows, pular a posição já deixa o arquivo esparso
+bool createSparse(const char* path) {
+  FILE* f = std::fopen(path, "wb");
+  return f && std::fclose(f) == 0;
+}
+
+bool seekFar(FILE* f, uint32_t pos) { return fseeko(f, static_cast<off_t>(pos), SEEK_SET) == 0; }
+#endif
 
 bool writeFarPak() {
   std::string index;
@@ -56,7 +70,7 @@ bool writeFarPak() {
   FILE* f = std::fopen(kPakPath, "r+b");
   if (!f) return false;
   bool ok = std::fwrite(header.data(), 1, header.size(), f) == header.size();
-  ok = ok && _fseeki64(f, static_cast<__int64>(kHeaderSize) + kFarOffset, SEEK_SET) == 0;
+  ok = ok && seekFar(f, kHeaderSize + kFarOffset);
   ok = ok && std::fwrite(kText, 1, kTextSize, f) == kTextSize;
   ok = ok && std::fwrite(index.data(), 1, index.size(), f) == index.size();
   return std::fclose(f) == 0 && ok;

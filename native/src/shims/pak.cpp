@@ -34,12 +34,12 @@ uint16_t readU16(const unsigned char* p) {
 }
 
 // `long` tem 32 bits com sinal no Windows: acima de 2 GB o fseek comum erra (SPEC-0839).
-void seekTo(FILE* f, uint32_t pos) {
+bool seekTo(FILE* f, uint32_t pos) {
 #ifdef _WIN32
-  _fseeki64(f, static_cast<__int64>(pos), SEEK_SET);
+  return _fseeki64(f, static_cast<__int64>(pos), SEEK_SET) == 0;
 #else
   static_assert(sizeof(off_t) >= 8, "compile com _FILE_OFFSET_BITS=64");
-  fseeko(f, static_cast<off_t>(pos), SEEK_SET);
+  return fseeko(f, static_cast<off_t>(pos), SEEK_SET) == 0;
 #endif
 }
 
@@ -67,8 +67,7 @@ bool loadPak(const std::string& pakPath) {
   g_scrambled = (readU32(header + 12) & 1u) != 0;
 
   std::vector<unsigned char> idx(indexSize);
-  seekTo(f, indexOffset);
-  const bool ok = std::fread(idx.data(), 1, indexSize, f) == indexSize;
+  const bool ok = seekTo(f, indexOffset) && std::fread(idx.data(), 1, indexSize, f) == indexSize;
   std::fclose(f);
   if (!ok || indexSize < 4) return false;
   if (g_scrambled) unscramble(idx.data(), idx.size(), indexOffset);
@@ -103,10 +102,9 @@ bool readPakBytes(const std::string& relPath, std::vector<uint8_t>& out) {
   if (!f) return false;
   const uint32_t filePos = HEADER + it->second.offset;
   const uint32_t size = it->second.size;
-  seekTo(f, filePos);
   out.resize(size);
   // pak truncado: melhor "não achei" do que um asset com lixo no fim
-  const bool ok = size == 0 || std::fread(out.data(), 1, size, f) == size;
+  const bool ok = size == 0 || (seekTo(f, filePos) && std::fread(out.data(), 1, size, f) == size);
   if (ok && g_scrambled) unscramble(out.data(), size, filePos);
   std::fclose(f);
   return ok;
