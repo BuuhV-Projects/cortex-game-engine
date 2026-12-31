@@ -48,6 +48,8 @@ interface SourceBuffer {
   array: ArrayBufferView;
   seen: number;
   usage: number;
+  /** A main-draw state reads this buffer and keeps it current (`refreshSet`); otherwise it is the shadow pass's alone. */
+  main: boolean;
 }
 
 /** A source of a GPU buffer: an attribute, an `InterleavedBuffer` or an index. */
@@ -132,8 +134,7 @@ export class NativeGeometryStore {
         slot = geo.buffers.length;
         bySource.set(source, slot);
         geo.buffers.push(this._bufferFor(source, array, BUFFER_VERTEX));
-        // The main draw owns the source now: `refreshSet` keeps it current.
-        this._shadowOnly.delete(source);
+        this._takeForMain(source);
         geo.sources.push({ src: source, array, seen: source.version });
         geo.layouts.push({ arrayStride: stride, stepMode, attributes: [] });
       }
@@ -144,7 +145,7 @@ export class NativeGeometryStore {
       const idx = geometry.index;
       geo.index32 = !(idx.array instanceof Uint16Array);
       geo.index = this._bufferFor(idx, idx.array, BUFFER_INDEX);
-      this._shadowOnly.delete(idx);
+      this._takeForMain(idx);
       geo.indexSource = idx;
       geo.indexSeen = idx.version;
     }
@@ -263,7 +264,17 @@ export class NativeGeometryStore {
     if (this._shadowOnly.size > 0) this._shadowOnly.forEach(this._refreshShadowOnly);
   }
 
-  /** The geometry was disposed: stop refreshing its shadow-only sources (they would hold its arrays, SPEC-0289). */
+  /** The main draw owns the source now: `refreshSet` keeps it current. */
+  private _takeForMain(source: BufferSource): void {
+    this._bySource.get(source)!.main = true;
+    this._shadowOnly.delete(source);
+  }
+
+  /**
+   * The geometry was disposed, or its caster registry ended (scene change, SPEC-0840): stop refreshing its shadow-only
+   * sources. The set holds them strongly, so a source left here keeps its CPU array and its GPU buffer for good
+   * (SPEC-0289). The buffer stays cached per source: one asked for again comes back to the set (`_sourceBuffer`).
+   */
   forgetShadowSources(geometry: GeometryLike): void {
     if (this._shadowOnly.size === 0) return;
     const pos = geometry.attributes['position'];
@@ -300,13 +311,21 @@ export class NativeGeometryStore {
     const known = this._bySource.get(source);
     if (upload) {
       const buffer = this._bufferFor(source, array, usage);
-      // A new upload here is the shadow pass's alone until a main-draw state takes the source.
-      if (this._bySource.get(source) !== known) this._shadowOnly.add(source);
+      this._keepForShadow(source);
       return buffer;
     }
     if (!known || known.array !== array || (known.usage & usage) !== usage) return null;
     this._refreshSource(source, known);
+    this._keepForShadow(source);
     return known.buffer;
+  }
+
+  /**
+   * A buffer the shadow pass reads that no main-draw state keeps current is the shadow pass's to refresh: a new
+   * upload, or one forgotten at a scene change whose geometry lived on (resident cache) and is asked for again.
+   */
+  private _keepForShadow(source: BufferSource): void {
+    if (!this._bySource.get(source)!.main) this._shadowOnly.add(source);
   }
 
   /**
@@ -321,7 +340,9 @@ export class NativeGeometryStore {
     }
     // A source read as vertex AND index (rare) keeps both usages in one buffer.
     const flags = usage | (known && known.array === array ? known.usage : 0);
-    const entry: SourceBuffer = { buffer: this._uploadBuffer(array, flags), array, seen: source.version, usage: flags };
+    const entry: SourceBuffer = {
+      buffer: this._uploadBuffer(array, flags), array, seen: source.version, usage: flags, main: known?.main === true,
+    };
     this._bySource.set(source, entry);
     if (known) this._replacedListeners.forEach((listener) => listener(source));
     return entry.buffer;

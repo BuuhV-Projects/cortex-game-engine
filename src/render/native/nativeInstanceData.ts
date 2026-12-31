@@ -1,13 +1,13 @@
 /**
  * Dados por instância do renderer nativo que saíram do `NativeRenderer.ts` (SPEC-0668: arquivo ≤ 500 linhas): o
- * intervalo de desenho (o `getDrawParameters` do `three`) e o bloco do vento (SPEC-0795) depois das matrizes do objeto.
+ * intervalo de desenho (o `getDrawParameters` do `three`), as matrizes do objeto e o bloco do vento (SPEC-0795) depois delas.
  */
-import type { Object3D } from 'three';
-import { OBJECT_FLOATS, OBJECT_WIND_FLOATS } from './models/NativeModel.js';
+import { Matrix3, type Object3D } from 'three';
+import { OBJECT_FLOATS, OBJECT_NORMAL_AT, OBJECT_WIND_FLOATS } from './models/NativeModel.js';
 import { windGlobals, windVersion } from './WindGlobals.js';
 import { WIND_MATERIAL_KEY } from './windFormula.js';
 import {
-  FLOAT_BYTES, OBJECT_SLOTS_PER_CHUNK, TRIANGLE_VERTICES, UNIFORM_ALIGN_BYTES, type GeometryLike, type Gpu, type Inst,
+  FLOAT_BYTES, MAT3_COLUMNS, MAT4_FLOATS, OBJECT_SLOTS_PER_CHUNK, ROW_FLOATS, TRIANGLE_VERTICES, UNIFORM_ALIGN_BYTES, type GeometryLike, type Gpu, type Inst,
 } from './nativeRendererShared.js';
 
 /** Parâmetros por material do vento (`userData.cortexWind`, ver `VegetationWind.ts`). */
@@ -23,6 +23,36 @@ const windScratch = new Float32Array(OBJECT_WIND_FLOATS);
 /** Bytes do bloco do objeto ligados no grupo 3: as matrizes, mais o vento quando o objeto o tem. */
 export function objectBlockBytes(wind: boolean): number {
   return (OBJECT_FLOATS + (wind ? OBJECT_WIND_FLOATS : 0)) * FLOAT_BYTES;
+}
+
+const normalScratch = new Matrix3();
+const objectScratch = new Float32Array(OBJECT_FLOATS);
+
+/** Grava a matriz de mundo e a normal do objeto, só se a matriz mudou. `true` = gravou. */
+export function writeMatrixBlock(device: Gpu, inst: Inst): boolean {
+  const e = inst.object.matrixWorld.elements;
+  const last = inst.last;
+  let moved = false;
+  for (let i = 0; i < MAT4_FLOATS; i++) {
+    if (Math.fround(e[i]!) !== last[i]) {
+      moved = true;
+      break;
+    }
+  }
+  if (!moved) return false;
+  for (let i = 0; i < MAT4_FLOATS; i++) last[i] = e[i]!;
+  objectScratch.set(last);
+  // Normal matrix in double on the CPU, like the three's modelNormalMatrix.
+  const n = normalScratch.getNormalMatrix(inst.object.matrixWorld).elements;
+  for (let col = 0; col < MAT3_COLUMNS; col++) {
+    const at = OBJECT_NORMAL_AT + col * ROW_FLOATS;
+    objectScratch[at] = n[col * MAT3_COLUMNS]!;
+    objectScratch[at + 1] = n[col * MAT3_COLUMNS + 1]!;
+    objectScratch[at + 2] = n[col * MAT3_COLUMNS + 2]!;
+    objectScratch[at + 3] = 0;
+  }
+  device.queue.writeBuffer(inst.chunk, (inst.slot % OBJECT_SLOTS_PER_CHUNK) * UNIFORM_ALIGN_BYTES, objectScratch);
+  return true;
 }
 
 /**

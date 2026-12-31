@@ -1641,6 +1641,10 @@ Substitui o `three` no desenho do export **por objeto**, a caminho de 0 recusas 
   NativeRenderer o `three` nunca sobe os buffers dos objetos que o nativo desenha, e ler só o
   `backend.get(...).buffer` dava `geometria-ausente` em toda cascata (ADR-0692). Custo medido nas
   seções `shadowBlock`/`csmNative`/`shadowRegistry`/`shadowAlphaClip`/`shadowDraw` do perf-trace.
+  ⚠️ Vazamento na troca de fase (SPEC-0840): as cópias que só a sombra usa ficam num conjunto FORTE do store
+  (`_shadowOnly`). Quem encerra um `CasterGeometryRegistry` passa pelo `limpar`/`dispose` dele, que manda o
+  provedor esquecê-las; largar só os ouvintes de `dispose` deixava presos o array e o buffer de vértices de
+  toda geometria da fase.
 - **Luz (R1.2, SPEC-0535)**: modelo `lambert` (`models/lambert.ts` exporta as partes comuns) e
   `standard` (com a LUT DFG do `three`, copiada porque é privada do módulo dele). O `standard`
   cobre o que o GLTFLoader cria de um kit do Blender (SPEC-0659): `MeshPhysical` só com

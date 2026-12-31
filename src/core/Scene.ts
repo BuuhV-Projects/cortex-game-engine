@@ -11,6 +11,7 @@
 
 import * as THREE from 'three';
 import { PMREMGenerator } from 'three/webgpu';
+import { releaseNativeSubtree } from '../render/native/NativeRenderer.js';
 
 // ─── Classe Scene ──────────────────────────────────────────────────────────────
 
@@ -133,6 +134,8 @@ export class Scene {
     for (const child of [...this._scene.children]) {
       const ud = child.userData as Record<string, unknown>;
       if (ud['editorInternal'] === true || ud['cortexKeep'] === true) continue; // overlay do editor: sobrevive
+      // As receitas do renderer nativo seguram a geometria no host: o `dispose` abaixo não as alcança (SPEC-0840).
+      releaseNativeSubtree(child);
       child.traverse((obj) => {
         const mesh = obj as Partial<THREE.Mesh>;
         if (!cached(mesh.geometry)) mesh.geometry?.dispose();

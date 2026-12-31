@@ -118,8 +118,8 @@ export interface RegistroDeCasters {
 export class CasterGeometryRegistry {
   /** Geometrias ainda sem buffer. `null` = a cena nem foi varrida. */
   private _pendentes: Set<THREE.BufferGeometry> | null = null;
-  /** id → remover o ouvinte de `dispose`, para não vazar o ouvinte. */
-  private readonly _registradas = new Map<number, () => void>();
+  /** id → a geometria e como parar de ouvir o `dispose` dela (para não vazar o ouvinte). */
+  private readonly _registradas = new Map<number, { geometria: THREE.BufferGeometry; parar: () => void }>();
   /** Recusa permanente do provedor (formato), para o relato dizer POR QUE falta. */
   private _recusadas = new WeakMap<THREE.BufferGeometry, string>();
   private _totalRecusadas = 0;
@@ -227,14 +227,23 @@ export class CasterGeometryRegistry {
     return this._recusadas.get(geometria) ?? 'desconhecida';
   }
 
-  /** Esquece tudo (troca de cena). Não libera buffer nenhum — não são nossos. */
+  /**
+   * Esquece tudo (troca de cena). Não libera buffer nenhum — não são nossos. O provedor esquece as cópias que só a
+   * sombra usava de cada geometria (SPEC-0840): daqui em diante ninguém ouve o `dispose` delas, e sem este aviso o
+   * provedor as manteria em dia para sempre, com o array na RAM e o buffer na GPU.
+   */
   limpar(): void {
-    for (const remover of this._registradas.values()) remover();
+    const fonte = this._fonte;
+    for (const { geometria, parar } of this._registradas.values()) {
+      parar();
+      fonte?.forget?.(geometria);
+    }
     this._registradas.clear();
     for (const remover of this._ouvintesDeRecusa.values()) remover();
     this._ouvintesDeRecusa.clear();
     for (const geometria of this._pendentes ?? []) {
       (geometria as GeometriaComEventos).removeEventListener?.('dispose', this._aoDescartarPendente);
+      fonte?.forget?.(geometria);
     }
     this._pendentes = null;
     this._recusadas = new WeakMap();
@@ -251,8 +260,6 @@ export class CasterGeometryRegistry {
   dispose(): void {
     this._desouvir?.();
     this._desouvir = null;
-    this._fonte = null;
-    this._fonteRelatada = null;
     // O host faz AddRef do que guarda (ADR-0692): sem o unregister, os buffers deste registro ficariam presos até o
     // fim do processo, mesmo com a cena descartada.
     const api = ponte();
@@ -261,6 +268,8 @@ export class CasterGeometryRegistry {
       for (const id of this._ouvintesDeRecusa.keys()) api.unregister(id);
     }
     this.limpar();
+    this._fonte = null;
+    this._fonteRelatada = null;
   }
 
   /**
@@ -378,9 +387,7 @@ export class CasterGeometryRegistry {
       this._fonte?.forget?.(geometria);
     };
     comEventos.addEventListener?.('dispose', aoDescartar);
-    this._registradas.set(id, () => {
-      comEventos.removeEventListener?.('dispose', aoDescartar);
-    });
+    this._registradas.set(id, { geometria, parar: () => comEventos.removeEventListener?.('dispose', aoDescartar) });
     for (const fonte of fontesDe(geometria)) {
       let geometrias = this._porFonte.get(fonte);
       if (!geometrias) this._porFonte.set(fonte, (geometrias = new Set()));
@@ -390,7 +397,7 @@ export class CasterGeometryRegistry {
 
   /** Larga o vínculo de um id (o ouvinte de `dispose` e as fontes). */
   private _esquecer(id: number, geometria: THREE.BufferGeometry): void {
-    this._registradas.get(id)?.();
+    this._registradas.get(id)?.parar();
     this._registradas.delete(id);
     for (const fonte of fontesDe(geometria)) this._porFonte.get(fonte)?.delete(geometria);
   }
