@@ -1,3 +1,10 @@
+## [1.33.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.33.1...v1.33.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **nativo:** o registro de casters manda o provedor esquecer as cópias só da sombra na troca de fase (SPEC-0840) ([27bff67](https://github.com/BuuhV-Projects/cortex-game-engine/commit/27bff67c1554bf4b92a2dc2d7d20f938d8721045))
+
 ## [1.33.1](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.33.0...v1.33.1) (2026-12-30)
 
 
