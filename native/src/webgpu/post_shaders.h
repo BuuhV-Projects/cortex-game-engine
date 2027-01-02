@@ -36,6 +36,12 @@ extern const char* const kDofRadiusWgsl;
 /** Mistura do desfoque no composite: bindings 10 e 11 e `depthOfField`. */
 extern const char* const kDofCompositeWgsl;
 
+/** Gotas na lente (SPEC-0842): `lensDrops(uv)` → uv entortada, sombra, brilho. */
+extern const char* const kLensDropsWgsl;
+
+/** Linha do composite HDR que dá a UV da cena (tem que existir uma vez só). */
+extern const char* const kLensAnchor;
+
 /** Passes do desfoque: `fsPrepare`, `fsTile`, `fsFar`, `fsNear`, bindings 0..5. */
 extern const char* const kDofWgsl;
 
@@ -59,8 +65,8 @@ extern const char* const kPostAnchor;
 
 /**
  * Módulo completo do composite com a cadeia:
- * `kUnderwaterWgsl` + a cadeia + `kHdrBlitShader` com {@link kPostAnchor} trocada.
- * Vazio se a âncora não aparece exatamente uma vez (o teste pega).
+ * `kUnderwaterWgsl` + a cadeia + `kHdrBlitShader` com {@link kPostAnchor} e {@link kLensAnchor} trocadas.
+ * Vazio se uma âncora não aparece exatamente uma vez (o teste pega).
  */
 std::string buildPostCompositeWgsl();
 

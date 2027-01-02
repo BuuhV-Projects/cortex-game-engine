@@ -6,7 +6,7 @@
 
 # Interface: SunShaftsConfig
 
-Defined in: [src/core/postfx/effects.ts:54](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L54)
+Defined in: [src/core/postfx/effects.ts:55](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L55)
 
 Raios de sol/lua em tela (SPEC-0793).
 
@@ -16,7 +16,7 @@ Raios de sol/lua em tela (SPEC-0793).
 
 > `optional` **color?**: `ColorRepresentation`
 
-Defined in: [src/core/postfx/effects.ts:66](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L66)
+Defined in: [src/core/postfx/effects.ts:67](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L67)
 
 Cor dos raios (linear).
 
@@ -32,7 +32,7 @@ branco
 
 > `optional` **decay?**: `number`
 
-Defined in: [src/core/postfx/effects.ts:60](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L60)
+Defined in: [src/core/postfx/effects.ts:61](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L61)
 
 Queda do peso a cada amostra do desfoque radial [0..1].
 
@@ -48,7 +48,7 @@ Queda do peso a cada amostra do desfoque radial [0..1].
 
 > `optional` **intensity?**: `number`
 
-Defined in: [src/core/postfx/effects.ts:58](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L58)
+Defined in: [src/core/postfx/effects.ts:59](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L59)
 
 Força dos raios somados na cor HDR; 0 desliga.
 
@@ -64,7 +64,7 @@ Força dos raios somados na cor HDR; 0 desliga.
 
 > `optional` **maxLuminance?**: `number`
 
-Defined in: [src/core/postfx/effects.ts:71](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L71)
+Defined in: [src/core/postfx/effects.ts:72](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L72)
 
 Teto da luminância HDR do céu que entra na máscara, acima do limiar (SPEC-0803). Um sol de HDRI de dia passa
 de dezenas de milhares e lava a tela; de 2 a 8 segura o clarão. 0 = sem teto.
@@ -81,7 +81,7 @@ de dezenas de milhares e lava a tela; de 2 a 8 segura o clarão. 0 = sem teto.
 
 > `optional` **samples?**: `number`
 
-Defined in: [src/core/postfx/effects.ts:64](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L64)
+Defined in: [src/core/postfx/effects.ts:65](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L65)
 
 Amostras do desfoque radial (host: até 64).
 
@@ -97,7 +97,7 @@ Amostras do desfoque radial (host: até 64).
 
 > **source**: `Object3D`
 
-Defined in: [src/core/postfx/effects.ts:56](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L56)
+Defined in: [src/core/postfx/effects.ts:57](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L57)
 
 Luz direcional (sol/lua): a direção sai do objeto a cada quadro.
 
@@ -107,7 +107,7 @@ Luz direcional (sol/lua): a direção sai do objeto a cada quadro.
 
 > `optional` **weight?**: `number`
 
-Defined in: [src/core/postfx/effects.ts:62](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L62)
+Defined in: [src/core/postfx/effects.ts:63](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L63)
 
 Peso inicial de cada amostra [0..1].
 

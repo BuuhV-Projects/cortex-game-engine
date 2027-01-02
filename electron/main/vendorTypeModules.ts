@@ -39,7 +39,7 @@ export const VENDOR_TYPE_MODULES = {
     'achievements',
   ],
   // Pós atmosférico (ADR-0789): tipos das opções do PostFX e a RT HDR do Renderer.
-  'core/postfx': ['effects', 'SceneHdrTarget'],
+  'core/postfx': ['effects', 'lensDrops', 'SceneHdrTarget'],
   // Ações de input remapeáveis + tela de Controles (ADR-0164 / SPEC-0165).
   input: [
     'bindings',

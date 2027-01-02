@@ -22,6 +22,8 @@ void testPostGodraysPesosDoDesfoque();
 void testPostDofRaioIgualAoDoJs();
 void testPostDofLayoutEPlano();
 void testPostDofWgsl();
+void testPostLensLayout();
+void testPostLensWgsl();
 void testRaycastLadoDaFace();
 void testRaycastMatrizComEscalaNaoUniforme();
 void testRaycastBvhIgualForcaBruta();
@@ -353,6 +355,8 @@ int main() {
   tests::testPostDofRaioIgualAoDoJs();
   tests::testPostDofLayoutEPlano();
   tests::testPostDofWgsl();
+  tests::testPostLensLayout();
+  tests::testPostLensWgsl();
   tests::testRaycastLadoDaFace();
   tests::testRaycastMatrizComEscalaNaoUniforme();
   tests::testRaycastBvhIgualForcaBruta();

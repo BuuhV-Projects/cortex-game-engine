@@ -6,7 +6,7 @@
 
 # Interface: VignetteConfig
 
-Defined in: [src/core/PostFX.ts:61](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L61)
+Defined in: [src/core/PostFX.ts:63](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L63)
 
 Ajustes da vinheta (escurecimento das bordas).
 
@@ -16,7 +16,7 @@ Ajustes da vinheta (escurecimento das bordas).
 
 > `optional` **inner?**: `number`
 
-Defined in: [src/core/PostFX.ts:65](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L65)
+Defined in: [src/core/PostFX.ts:67](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L67)
 
 Raio (em UV de tela, do centro) onde a vinheta começa.
 
@@ -32,7 +32,7 @@ Raio (em UV de tela, do centro) onde a vinheta começa.
 
 > `optional` **intensity?**: `number`
 
-Defined in: [src/core/PostFX.ts:63](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L63)
+Defined in: [src/core/PostFX.ts:65](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L65)
 
 Força do escurecimento [0..1].
 
@@ -48,7 +48,7 @@ Força do escurecimento [0..1].
 
 > `optional` **outer?**: `number`
 
-Defined in: [src/core/PostFX.ts:67](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L67)
+Defined in: [src/core/PostFX.ts:69](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L69)
 
 Raio onde a vinheta fica no máximo.
 

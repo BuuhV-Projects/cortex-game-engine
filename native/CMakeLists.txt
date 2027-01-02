@@ -133,6 +133,7 @@ add_executable(cortex_host
   src/webgpu/post_pass.cpp
   src/webgpu/post_shaders.cpp
   src/webgpu/post_dof_shader.cpp
+  src/webgpu/post_lens_shader.cpp
   src/webgpu/supersample.cpp
   src/webgpu/underwater.cpp
   src/webgpu/underwater_params.cpp
@@ -396,6 +397,7 @@ add_executable(cortex_host_tests
   tests/post_ao_test.cpp
   tests/post_godrays_test.cpp
   tests/post_dof_test.cpp
+  tests/post_lens_test.cpp
   tests/raycast_test.cpp
   tests/raycast_parity_test.cpp
   tests/raycast_grid_test.cpp
@@ -428,6 +430,7 @@ add_executable(cortex_host_tests
   src/webgpu/post_math.cpp
   src/webgpu/post_shaders.cpp
   src/webgpu/post_dof_shader.cpp
+  src/webgpu/post_lens_shader.cpp
   src/webgpu/blit_shaders.cpp
   src/webgpu/device_limits.cpp
   src/webgpu/error_scope_stack.cpp

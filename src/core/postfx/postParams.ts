@@ -42,8 +42,12 @@ export const POST_PARAMS = {
   HORIZON_FOG: 84,
   /** desfoque (SPEC-0826): foco (m), faixa nítida (m), raio no infinito (0 = desligado), teto do raio. */
   DOF: 88,
-  /** Total de floats (368 B). */
-  COUNT: 92,
+  /** gotas na lente (SPEC-0842): quantas, reservado ×3. */
+  LENS_COUNT: 92,
+  /** 16 gotas: centro na tela (u, v), raio (fração da altura), semente. */
+  LENS: 96,
+  /** Total de floats (640 B). */
+  COUNT: 160,
 } as const;
 
 const _dir = new THREE.Vector3();
@@ -103,5 +107,10 @@ export function packPostParams(out: Float32Array, camera: THREE.Camera, fx: Dept
   }
   const dof = fx.depthOfField;
   if (dof) put(out, POST_PARAMS.DOF, dof.focusDistance, dof.focusRange, dof.blur, dof.maxBlur);
+  const lens = fx.lensDrops;
+  if (lens) {
+    out[POST_PARAMS.LENS_COUNT] = lens.count;
+    out.set(lens.data, POST_PARAMS.LENS);
+  }
   return out;
 }
