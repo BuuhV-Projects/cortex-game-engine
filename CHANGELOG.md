@@ -1,3 +1,10 @@
+# [1.35.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.34.0...v1.35.0) (2027-01-02)
+
+
+### Features
+
+* **postfx:** chuva em fios finos no composite final e gota na lente com cauda (ADR-0843, SPEC-0844, SPEC-0842) ([af72c48](https://github.com/BuuhV-Projects/cortex-game-engine/commit/af72c4877f4d50635e3594b83818c71e43e9419b))
+
 # [1.34.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.33.2...v1.34.0) (2027-01-02)
 
 
