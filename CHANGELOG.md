@@ -1,3 +1,10 @@
+# [1.34.0](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.33.2...v1.34.0) (2027-01-02)
+
+
+### Features
+
+* **postfx:** gotas de água na lente, por opção, entortando a imagem no composite final (ADR-0841, SPEC-0842) ([c16ac0d](https://github.com/BuuhV-Projects/cortex-game-engine/commit/c16ac0d31b408afa9230ef03752c4945237bd576))
+
 ## [1.33.2](https://github.com/BuuhV-Projects/cortex-game-engine/compare/v1.33.1...v1.33.2) (2026-12-31)
 
 
