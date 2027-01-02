@@ -29,6 +29,8 @@ bool sanitizePostParams(const float* data, size_t count, PostParamsUniform& out)
   if (out.shafts[0] > 0.0f) {
     out.shafts[kShaftSamplesIndex] = clampSamples(out.shafts[kShaftSamplesIndex], kMaxShaftSamples);
   }
+  // a contagem vira o laço do shader: nunca passa do array
+  out.lensCount[0] = std::fmin(std::fmax(out.lensCount[0], 0.0f), static_cast<float>(kMaxLensDrops));
   return true;
 }
 

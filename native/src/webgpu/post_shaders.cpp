@@ -26,6 +26,8 @@ struct Post {
   projection : mat4x4f,
   horizonFog : vec4f,   // rgb, seno da altura da faixa (0 = desligada)
   dof : vec4f,          // foco (m), faixa nítida (m), raio no infinito (0 = desligado), teto do raio
+  lensCount : vec4f,    // gotas na lente, -
+  lens : array<vec4f, 16>,  // centro (uv), raio, semente
 };
 
 // Profundidade no texel da UV (a RT HDR pode ter outro tamanho que o alvo).
@@ -342,7 +344,16 @@ const char* const kPostAnchor = "var hdr = scene + bloomC * params.strength;";
 
 namespace {
 
-constexpr const char* kPostReplacement = "var hdr = postScene(scene, sceneUv) + bloomC * params.strength;";
+constexpr const char* kPostReplacement = "var hdr = postScene(scene, sceneUv) + bloomC * params.strength;\n  hdr = hdr * lens.z + lens.w;";
+constexpr const char* kLensReplacement = "let lens = lensDrops(in.uv);\n  let sceneUv = underwaterUv(lens.xy);";
+
+/** Troca `anchor` se ela aparece exatamente uma vez. */
+bool replaceOnce(std::string& code, const std::string& anchor, const char* replacement) {
+  const size_t at = code.find(anchor);
+  if (at == std::string::npos || code.find(anchor, at + 1) != std::string::npos) return false;
+  code.replace(at, anchor.size(), replacement);
+  return true;
+}
 
 }  // namespace
 
@@ -354,12 +365,9 @@ std::string buildHdrCompositeWgsl() { return std::string(kUnderwaterWgsl) + kHdr
 
 std::string buildPostCompositeWgsl() {
   std::string hdr = kHdrBlitShader;
-  const std::string anchor = kPostAnchor;
-  const size_t at = hdr.find(anchor);
-  if (at == std::string::npos || hdr.find(anchor, at + 1) != std::string::npos) return {};
-  hdr.replace(at, anchor.size(), kPostReplacement);
+  if (!replaceOnce(hdr, kPostAnchor, kPostReplacement) || !replaceOnce(hdr, kLensAnchor, kLensReplacement)) return {};
   return std::string(kUnderwaterWgsl) + kPostCommonWgsl + kPostBindingsWgsl + kPostFogWgsl + kDofRadiusWgsl +
-         kDofCompositeWgsl + kPostSceneWgsl + hdr;
+         kDofCompositeWgsl + kPostSceneWgsl + kLensDropsWgsl + hdr;
 }
 
 unsigned long long fnv1a64(const std::string& text) {

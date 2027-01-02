@@ -41,11 +41,13 @@ import {
   applyHorizonFog,
   applySunShafts,
   type AOConfig, type DepthOfFieldConfig, type HeightFogConfig, type HorizonFogConfig, type SunShaftsConfig } from './postfx/effects.js';
+import { applyLensDrops, type LensDrop } from './postfx/lensDrops.js';
 import { createPostParams, packPostParams } from './postfx/postParams.js';
 import { BrowserDepthEffects } from './postfx/BrowserDepthEffects.js';
 import { sceneCopy } from '../render/SceneCopy.js';
 
 export type { AOConfig, DepthOfFieldConfig, HeightFogConfig, HorizonFogConfig, SunShaftsConfig } from './postfx/effects.js';
+export { MAX_LENS_DROPS, type LensDrop } from './postfx/lensDrops.js';
 
 /** Ajustes do bloom. Alteráveis em runtime via `postfx.bloom`. */
 export interface BloomConfig {
@@ -117,6 +119,11 @@ export interface PostFXOptions {
    * frente e no fundo. Desligado sem o campo; `setDepthOfField` ajusta ao vivo.
    */
   depthOfField?: DepthOfFieldConfig;
+  /**
+   * Gotas de água na lente (SPEC-0842): cada uma mostra a cena entortada, de cabeça para baixo. `true` só monta o
+   * efeito; quem põe as gotas é `setLensDrops`. @default false
+   */
+  lensDrops?: boolean;
 }
 
 /** Nó de bloom — expõe `strength`/`radius`/`threshold` (UniformNode com `.value`). */
@@ -381,6 +388,16 @@ export class PostFX {
   /** Ajusta o desfoque de profundidade ao vivo. Sem `depthOfField` no construtor, não faz nada. */
   setDepthOfField(partial: DepthOfFieldConfig): void {
     if (this._fx.depthOfField) applyDepthOfField(this._fx.depthOfField, partial);
+  }
+
+  /**
+   * Gotas na lente neste quadro (até `MAX_LENS_DROPS`; `[]` limpa). Sem `lensDrops` no construtor, não faz nada.
+   *
+   * @example
+   * postfx.setLensDrops([{ x: 0.7, y: 0.3, radius: 0.008 }]);
+   */
+  setLensDrops(drops: readonly LensDrop[]): void {
+    if (this._fx.lensDrops) applyLensDrops(this._fx.lensDrops, drops);
   }
 
   /**

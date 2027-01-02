@@ -14,7 +14,9 @@
 namespace webgpu {
 
 /** Floats do `Float32Array` de params (= POST_PARAMS.COUNT no JS). */
-constexpr size_t kPostParamsFloats = 92;
+constexpr size_t kPostParamsFloats = 160;
+/** Teto de gotas na lente (= MAX_LENS_DROPS do JS; tamanho do array no WGSL). */
+constexpr int kMaxLensDrops = 16;
 /** Teto de amostras do AO no host (o núcleo do WGSL tem este tamanho). */
 constexpr int kMaxAoSamples = 16;
 /** Teto de amostras do desfoque radial dos raios. */
@@ -25,7 +27,7 @@ constexpr int kFogDensityIndex = 3;
 /** Índice do raio no infinito no bloco `dof`. */
 constexpr int kDofBlurIndex = 2;
 
-/** Casa com `struct Post` do WGSL: 23 vec4 = 368 B. Índices = POST_PARAMS do JS. */
+/** Casa com `struct Post` do WGSL: 40 vec4 = 640 B. Índices = POST_PARAMS do JS. */
 struct PostParamsUniform {
   float invProjection[16];  // 0   projeção inversa (coluna)
   float cameraWorld[16];    // 16  camera.matrixWorld (coluna)
@@ -41,8 +43,10 @@ struct PostParamsUniform {
   float projection[16];     // 68  projeção (coluna): o AO projeta as amostras na tela
   float horizonFog[4];      // 84  névoa do horizonte (SPEC-0815): cor rgb, seno da altura (0 = desligada)
   float dof[4];             // 88  desfoque (SPEC-0826): foco (m), faixa nítida (m), raio (0 = desligado), teto
+  float lensCount[4];       // 92  gotas na lente (SPEC-0842): quantas, -
+  float lens[kMaxLensDrops * 4];  // 96  centro (u, v), raio (fração da altura), semente
 };
-static_assert(sizeof(PostParamsUniform) == kPostParamsFloats * sizeof(float), "params do pós têm 368 B");
+static_assert(sizeof(PostParamsUniform) == kPostParamsFloats * sizeof(float), "params do pós têm 640 B");
 
 /**
  * Copia `count` floats de `data` para `out`, com NaN/infinito virando 0 e as

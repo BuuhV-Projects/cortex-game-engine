@@ -33,16 +33,15 @@ describe('desfoque de profundidade', () => {
     expect(fx.depthOfField).toEqual({ focusDistance: 0, focusRange: 0, blur: 0, maxBlur: DOF_MAX_BLUR });
   });
 
-  it('params: bloco no fim; sem a opção ele vai zerado e o resto não muda', () => {
+  it('params: bloco próprio; sem a opção ele vai zerado e o resto não muda', () => {
     const camera = new THREE.PerspectiveCamera();
     const fog = { density: 0.02 };
     const before = packPostParams(createPostParams(), camera, new DepthEffects({ heightFog: fog }));
     const after = packPostParams(createPostParams(), camera, new DepthEffects({
       heightFog: fog, depthOfField: { focusDistance: 2.5, focusRange: 0.5, blur: 0.0125, maxBlur: 0.025 },
     }));
-    expect(POST_PARAMS.COUNT).toBe(POST_PARAMS.DOF + 4);
     expect(after.subarray(0, POST_PARAMS.DOF)).toEqual(before.subarray(0, POST_PARAMS.DOF));
-    expect(Array.from(before.subarray(POST_PARAMS.DOF))).toEqual([0, 0, 0, 0]);
-    expect(Array.from(after.subarray(POST_PARAMS.DOF))).toEqual([2.5, 0.5, 0.0125, 0.025].map(Math.fround));
+    expect(Array.from(before.subarray(POST_PARAMS.DOF, POST_PARAMS.DOF + 4))).toEqual([0, 0, 0, 0]);
+    expect(Array.from(after.subarray(POST_PARAMS.DOF, POST_PARAMS.DOF + 4))).toEqual([2.5, 0.5, 0.0125, 0.025].map(Math.fround));
   });
 });

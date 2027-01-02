@@ -11,6 +11,7 @@
  */
 
 import * as THREE from 'three';
+import { createLensDrops, type ResolvedLensDrops } from './lensDrops.js';
 
 /** Oclusão de ambiente pela profundidade (SPEC-0791). */
 export interface AOConfig {
@@ -192,6 +193,7 @@ export interface DepthEffectOptions {
   horizonFog?: HorizonFogConfig;
   sunShafts?: SunShaftsConfig;
   depthOfField?: DepthOfFieldConfig;
+  lensDrops?: boolean;
 }
 
 /**
@@ -205,6 +207,8 @@ export class DepthEffects {
   readonly horizonFog: ResolvedHorizonFog | null;
   readonly sunShafts: ResolvedSunShafts | null;
   readonly depthOfField: ResolvedDepthOfField | null;
+  /** Não lê profundidade, mas viaja no mesmo canal (SPEC-0842). */
+  readonly lensDrops: ResolvedLensDrops | null;
 
   constructor(options: DepthEffectOptions) {
     this.ao = options.ao ? { ...AO_DEFAULTS } : null;
@@ -232,13 +236,14 @@ export class DepthEffects {
     }
     this.depthOfField = options.depthOfField ? { ...DOF_DEFAULTS } : null;
     if (this.depthOfField && options.depthOfField) applyDepthOfField(this.depthOfField, options.depthOfField);
+    this.lensDrops = options.lensDrops ? createLensDrops() : null;
   }
 
   /** Algum efeito foi pedido? Só então a RT HDR ganha profundidade e o host recebe `params`. */
   get any(): boolean {
     return (
       this.ao !== null || this.heightFog !== null || this.horizonFog !== null || this.sunShafts !== null ||
-      this.depthOfField !== null
+      this.depthOfField !== null || this.lensDrops !== null
     );
   }
 
