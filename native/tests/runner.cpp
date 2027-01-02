@@ -24,6 +24,7 @@ void testPostDofLayoutEPlano();
 void testPostDofWgsl();
 void testPostLensLayout();
 void testPostLensWgsl();
+void testPostRain();
 void testRaycastLadoDaFace();
 void testRaycastMatrizComEscalaNaoUniforme();
 void testRaycastBvhIgualForcaBruta();
@@ -357,6 +358,7 @@ int main() {
   tests::testPostDofWgsl();
   tests::testPostLensLayout();
   tests::testPostLensWgsl();
+  tests::testPostRain();
   tests::testRaycastLadoDaFace();
   tests::testRaycastMatrizComEscalaNaoUniforme();
   tests::testRaycastBvhIgualForcaBruta();

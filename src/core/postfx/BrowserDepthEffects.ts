@@ -28,6 +28,7 @@ import {
   type HorizonFogUniforms,
 } from './horizonFogNode.js';
 import { createLensDropsUniforms, lensDropsNode, writeLensDropsUniforms, type LensDropsUniforms } from './lensDropsNode.js';
+import { createRainUniforms, rainNode, writeRainUniforms, type RainUniforms } from './rainNode.js';
 import { projectSun, sunDirection, type SunScreen } from './sunProjection.js';
 import {
   createSunShaftsUniforms,
@@ -74,6 +75,7 @@ export class BrowserDepthEffects {
   /** Nós dos raios, montados no primeiro `apply` (os grafos com e sem água dividem a máscara). */
   private _shafts: SunShaftsNodes | null = null;
   private readonly _dof: DepthOfFieldUniforms | null;
+  private readonly _rain: RainUniforms | null;
   private readonly _lens: LensDropsUniforms | null;
   /** Alvos do desfoque e das gotas de cada grafo montado (com e sem água). */
   private readonly _targets: { dispose(): void }[] = [];
@@ -93,12 +95,13 @@ export class BrowserDepthEffects {
       this._aoIntensity = TSL.uniform(fx.ao.intensity) as unknown as { value: number };
     }
     this._dof = fx.depthOfField ? createDepthOfFieldUniforms(fx.depthOfField) : null;
+    this._rain = fx.rain ? createRainUniforms() : null;
     this._lens = fx.lensDrops ? createLensDropsUniforms() : null;
     this._shaftUniforms = fx.sunShafts ? createSunShaftsUniforms() : null;
     this.update();
   }
 
-  /** `color` (HDR) com os efeitos pedidos, na ordem AO → neblina → desfoque → raios → gotas na lente. */
+  /** `color` (HDR) com os efeitos pedidos, na ordem AO → neblina → desfoque → raios → chuva → gotas na lente. */
   apply(color: Node): Node {
     const t = TSL as Node;
     let node = color;
@@ -117,6 +120,7 @@ export class BrowserDepthEffects {
       this._shafts ??= sunShaftsNode(color, this._depth, this._shaftUniforms);
       node = t.vec4(node.rgb.add(this._shafts.shafts), node.a);
     }
+    if (this._rain) node = rainNode(node, this._depth, this._camera, this._rain);
     if (this._lens) {
       const lens = lensDropsNode(node, this._lens);
       this._targets.push(lens.target);
@@ -132,6 +136,7 @@ export class BrowserDepthEffects {
     if (this._fog && this._fx.heightFog) writeHeightFogUniforms(this._fog, this._fx.heightFog, sun);
     if (this._horizon && this._fx.horizonFog) writeHorizonFogUniforms(this._horizon, this._fx.horizonFog, this._camera);
     if (this._dof && this._fx.depthOfField) writeDepthOfFieldUniforms(this._dof, this._fx.depthOfField);
+    if (this._rain && this._fx.rain) writeRainUniforms(this._rain, this._fx.rain);
     if (this._lens && this._fx.lensDrops) writeLensDropsUniforms(this._lens, this._fx.lensDrops);
     const shafts = this._fx.sunShafts;
     if (this._shaftUniforms && shafts && sun) {

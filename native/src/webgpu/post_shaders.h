@@ -36,6 +36,9 @@ extern const char* const kDofRadiusWgsl;
 /** Mistura do desfoque no composite: bindings 10 e 11 e `depthOfField`. */
 extern const char* const kDofCompositeWgsl;
 
+/** Chuva (SPEC-0844): `rainOver(cor, uv)`, depois do desfoque. */
+extern const char* const kRainWgsl;
+
 /** Gotas na lente (SPEC-0842): `lensDrops(uv)` → uv entortada, sombra, brilho. */
 extern const char* const kLensDropsWgsl;
 

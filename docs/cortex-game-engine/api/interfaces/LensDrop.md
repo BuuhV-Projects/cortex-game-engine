@@ -38,6 +38,23 @@ Torce o contorno: a mesma semente dá a mesma forma.
 
 ***
 
+### tail?
+
+> `optional` **tail?**: `number`
+
+Defined in: [src/core/postfx/lensDrops.ts:20](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/lensDrops.ts#L20)
+
+Até onde a gota sobe acima do centro, em raios: 1 é redonda; escorrendo, de 3 a 8 ela afina atrás e deixa um
+rastro que perde volume.
+
+#### Default
+
+```ts
+1
+```
+
+***
+
 ### x
 
 > **x**: `number`

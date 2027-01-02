@@ -6,7 +6,7 @@
 
 # Interface: PostFXOptions
 
-Defined in: [src/core/PostFX.ts:72](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L72)
+Defined in: [src/core/PostFX.ts:74](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L74)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [src/core/PostFX.ts:72](https://github.com/BuuhV-Projects/cortex-gam
 
 > `optional` **ao?**: [`AOConfig`](AOConfig.md)
 
-Defined in: [src/core/PostFX.ts:100](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L100)
+Defined in: [src/core/PostFX.ts:102](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L102)
 
 Oclusão de ambiente pela profundidade (SPEC-0791). Desligada sem o campo;
 `setAO` ajusta ao vivo (`intensity` 0 desliga sem recompilar).
@@ -25,7 +25,7 @@ Oclusão de ambiente pela profundidade (SPEC-0791). Desligada sem o campo;
 
 > `optional` **bloom?**: `boolean` \| [`BloomConfig`](BloomConfig.md)
 
-Defined in: [src/core/PostFX.ts:74](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L74)
+Defined in: [src/core/PostFX.ts:76](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L76)
 
 Liga o bloom. `true` usa defaults; objeto ajusta os parâmetros.
 
@@ -41,7 +41,7 @@ false
 
 > `optional` **depthOfField?**: [`DepthOfFieldConfig`](DepthOfFieldConfig.md)
 
-Defined in: [src/core/PostFX.ts:121](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L121)
+Defined in: [src/core/PostFX.ts:123](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L123)
 
 Desfoque de profundidade (SPEC-0826): nítido em `focusDistance`, desfocado na
 frente e no fundo. Desligado sem o campo; `setDepthOfField` ajusta ao vivo.
@@ -52,7 +52,7 @@ frente e no fundo. Desligado sem o campo; `setDepthOfField` ajusta ao vivo.
 
 > `optional` **exposure?**: `number`
 
-Defined in: [src/core/PostFX.ts:85](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L85)
+Defined in: [src/core/PostFX.ts:87](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L87)
 
 Exposição do tone mapping. Quando omitido, mantém a do renderer.
 
@@ -62,7 +62,7 @@ Exposição do tone mapping. Quando omitido, mantém a do renderer.
 
 > `optional` **fxaa?**: `boolean`
 
-Defined in: [src/core/PostFX.ts:78](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L78)
+Defined in: [src/core/PostFX.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L80)
 
 Liga o FXAA (anti-aliasing de pós-processamento).
 
@@ -78,7 +78,7 @@ false
 
 > `optional` **heightFog?**: [`HeightFogConfig`](HeightFogConfig.md)
 
-Defined in: [src/core/PostFX.ts:105](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L105)
+Defined in: [src/core/PostFX.ts:107](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L107)
 
 Neblina de altura com dispersão do sol/lua (SPEC-0792). Desligada sem o campo;
 `setHeightFog` ajusta ao vivo. Convive com a `scene.fog` linear.
@@ -89,7 +89,7 @@ Neblina de altura com dispersão do sol/lua (SPEC-0792). Desligada sem o campo;
 
 > `optional` **horizonFog?**: [`HorizonFogConfig`](HorizonFogConfig.md)
 
-Defined in: [src/core/PostFX.ts:111](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L111)
+Defined in: [src/core/PostFX.ts:113](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L113)
 
 Névoa no pé do céu (SPEC-0815): o céu perto do horizonte puxado para a cor da
 `scene.fog`, para o fim da névoa linear não virar uma linha reta. Desligada sem
@@ -101,7 +101,7 @@ o campo; `setHorizonFog` ajusta ao vivo.
 
 > `optional` **lensDrops?**: `boolean`
 
-Defined in: [src/core/PostFX.ts:126](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L126)
+Defined in: [src/core/PostFX.ts:128](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L128)
 
 Gotas de água na lente (SPEC-0842): cada uma mostra a cena entortada, de cabeça para baixo. `true` só monta o
 efeito; quem põe as gotas é `setLensDrops`.
@@ -114,11 +114,22 @@ false
 
 ***
 
+### rain?
+
+> `optional` **rain?**: [`RainConfig`](RainConfig.md)
+
+Defined in: [src/core/PostFX.ts:133](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L133)
+
+Chuva em fios finos (SPEC-0844), desenhada depois do desfoque e cortada pela profundidade da cena. Para câmera que
+anda sem girar muito. Desligada sem o campo; `setRain` ajusta ao vivo.
+
+***
+
 ### sunShafts?
 
 > `optional` **sunShafts?**: [`SunShaftsConfig`](SunShaftsConfig.md)
 
-Defined in: [src/core/PostFX.ts:116](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L116)
+Defined in: [src/core/PostFX.ts:118](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L118)
 
 Raios de sol/lua em tela (SPEC-0793). Desligados sem o campo; `setSunShafts`
 ajusta ao vivo. A direção do astro sai da `source` a cada quadro.
@@ -129,7 +140,7 @@ ajusta ao vivo. A direção do astro sai da `source` a cada quadro.
 
 > `optional` **toneMapping?**: `ToneMapping`
 
-Defined in: [src/core/PostFX.ts:83](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L83)
+Defined in: [src/core/PostFX.ts:85](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L85)
 
 Tone mapping aplicado na saída (ex.: `THREE.ACESFilmicToneMapping`,
 `THREE.AgXToneMapping`). Quando omitido, mantém o do renderer.
@@ -140,7 +151,7 @@ Tone mapping aplicado na saída (ex.: `THREE.ACESFilmicToneMapping`,
 
 > `optional` **underwater?**: `boolean`
 
-Defined in: [src/core/PostFX.ts:95](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L95)
+Defined in: [src/core/PostFX.ts:97](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L97)
 
 Monta no grafo o efeito embaixo d'água de `renderer.setUnderwater` (SPEC-0726).
 Só vale no navegador: no host o efeito é sempre do composite do C++, com ou sem
@@ -162,7 +173,7 @@ true
 
 > `optional` **vignette?**: `boolean` \| [`VignetteConfig`](VignetteConfig.md)
 
-Defined in: [src/core/PostFX.ts:76](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L76)
+Defined in: [src/core/PostFX.ts:78](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L78)
 
 Liga a vinheta. `true` usa defaults; objeto ajusta os parâmetros.
 

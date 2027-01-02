@@ -16,12 +16,14 @@ describe('gotas na lente', () => {
     expect(params.subarray(POST_PARAMS.LENS_COUNT).every((v) => v === 0)).toBe(true);
   });
 
-  it('o bloco vai no fim: quantas e as gotas; o resto não muda', () => {
+  it('bloco próprio: quantas e as gotas; o resto não muda', () => {
     const fx = new DepthEffects({ lensDrops: true });
     expect(fx.any).toBe(true);
-    applyLensDrops(fx.lensDrops!, [{ x: 0.5, y: 0.25, radius: 0.125, seed: 2 }, { x: 1, y: 0, radius: 0.0625 }]);
+    applyLensDrops(fx.lensDrops!, [{ x: 0.5, y: 0.25, radius: 0.125, seed: 2 }, { x: 1, y: 0, radius: 0.0625, tail: 6 }]);
     const params = packPostParams(createPostParams(), camera, fx);
-    expect(POST_PARAMS.COUNT).toBe(POST_PARAMS.LENS + MAX_LENS_DROPS * 4);
+    expect(POST_PARAMS.LENS_TAIL).toBe(POST_PARAMS.LENS + MAX_LENS_DROPS * 4);
+    expect(POST_PARAMS.RAIN).toBe(POST_PARAMS.LENS_TAIL + MAX_LENS_DROPS);
+    expect(Array.from(params.subarray(POST_PARAMS.LENS_TAIL, POST_PARAMS.LENS_TAIL + 2))).toEqual([1, 6]);
     expect(params[POST_PARAMS.LENS_COUNT]).toBe(2);
     expect(Array.from(params.subarray(POST_PARAMS.LENS, POST_PARAMS.LENS + 8))).toEqual([0.5, 0.25, 0.125, 2, 1, 0, 0.0625, 0]);
     const plain = packPostParams(createPostParams(), camera, new DepthEffects({ ao: {} }));

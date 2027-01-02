@@ -14,7 +14,7 @@
 namespace webgpu {
 
 /** Floats do `Float32Array` de params (= POST_PARAMS.COUNT no JS). */
-constexpr size_t kPostParamsFloats = 160;
+constexpr size_t kPostParamsFloats = 260;
 /** Teto de gotas na lente (= MAX_LENS_DROPS do JS; tamanho do array no WGSL). */
 constexpr int kMaxLensDrops = 16;
 /** Teto de amostras do AO no host (o núcleo do WGSL tem este tamanho). */
@@ -27,7 +27,7 @@ constexpr int kFogDensityIndex = 3;
 /** Índice do raio no infinito no bloco `dof`. */
 constexpr int kDofBlurIndex = 2;
 
-/** Casa com `struct Post` do WGSL: 40 vec4 = 640 B. Índices = POST_PARAMS do JS. */
+/** Casa com `struct Post` do WGSL: 65 vec4 = 1040 B. Índices = POST_PARAMS do JS. */
 struct PostParamsUniform {
   float invProjection[16];  // 0   projeção inversa (coluna)
   float cameraWorld[16];    // 16  camera.matrixWorld (coluna)
@@ -45,8 +45,15 @@ struct PostParamsUniform {
   float dof[4];             // 88  desfoque (SPEC-0826): foco (m), faixa nítida (m), raio (0 = desligado), teto
   float lensCount[4];       // 92  gotas na lente (SPEC-0842): quantas, -
   float lens[kMaxLensDrops * 4];  // 96  centro (u, v), raio (fração da altura), semente
+  float lensTail[kMaxLensDrops];  // 160 cauda de cada gota (raios)
+  float rainA[4];           // 176 chuva (SPEC-0844): quanto, opacidade (0 = desligada), tempo, inclinação
+  float rainB[4];           // 180 velocidade, comprimento, largura, distância do fundo
+  float rainC[4];           // 184 perto, longe, cobertura: meia largura, meia profundidade
+  float rainD[4];           // 188 cobertura: x, y, z; quanto no fundo
+  float rainColor[4];       // 192 cor rgb, -
+  float rainZones[64];      // 196 16 zonas: de, até, quanto, -
 };
-static_assert(sizeof(PostParamsUniform) == kPostParamsFloats * sizeof(float), "params do pós têm 640 B");
+static_assert(sizeof(PostParamsUniform) == kPostParamsFloats * sizeof(float), "params do pós têm 1040 B");
 
 /**
  * Copia `count` floats de `data` para `out`, com NaN/infinito virando 0 e as

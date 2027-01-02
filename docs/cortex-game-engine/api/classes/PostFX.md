@@ -6,7 +6,7 @@
 
 # Class: PostFX
 
-Defined in: [src/core/PostFX.ts:140](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L140)
+Defined in: [src/core/PostFX.ts:147](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L147)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [src/core/PostFX.ts:140](https://github.com/BuuhV-Projects/cortex-ga
 
 > **new PostFX**(`renderer`, `scene`, `camera`, `options?`): `PostFX`
 
-Defined in: [src/core/PostFX.ts:187](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L187)
+Defined in: [src/core/PostFX.ts:194](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L194)
 
 #### Parameters
 
@@ -68,7 +68,7 @@ postfx.render();
 
 > **get** **bloom**(): `BloomNode` \| `null`
 
-Defined in: [src/core/PostFX.ts:407](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L407)
+Defined in: [src/core/PostFX.ts:424](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L424)
 
 Nó de bloom (ou `null` se desligado), pra ajuste em runtime:
 `postfx.bloom?.strength.value = 1.2`.
@@ -83,7 +83,7 @@ Nó de bloom (ou `null` se desligado), pra ajuste em runtime:
 
 > **dispose**(): `void`
 
-Defined in: [src/core/PostFX.ts:425](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L425)
+Defined in: [src/core/PostFX.ts:442](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L442)
 
 Libera os recursos GPU do pipeline.
 
@@ -97,7 +97,7 @@ Libera os recursos GPU do pipeline.
 
 > **render**(): `void`
 
-Defined in: [src/core/PostFX.ts:306](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L306)
+Defined in: [src/core/PostFX.ts:313](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L313)
 
 #### Returns
 
@@ -109,7 +109,7 @@ Defined in: [src/core/PostFX.ts:306](https://github.com/BuuhV-Projects/cortex-ga
 
 > **setAO**(`partial`): `void`
 
-Defined in: [src/core/PostFX.ts:369](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L369)
+Defined in: [src/core/PostFX.ts:376](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L376)
 
 Ajusta a oclusão de ambiente ao vivo. Sem `ao` no construtor, não faz nada.
 
@@ -129,7 +129,7 @@ Ajusta a oclusão de ambiente ao vivo. Sem `ao` no construtor, não faz nada.
 
 > **setDepthOfField**(`partial`): `void`
 
-Defined in: [src/core/PostFX.ts:389](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L389)
+Defined in: [src/core/PostFX.ts:396](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L396)
 
 Ajusta o desfoque de profundidade ao vivo. Sem `depthOfField` no construtor, não faz nada.
 
@@ -149,7 +149,7 @@ Ajusta o desfoque de profundidade ao vivo. Sem `depthOfField` no construtor, nã
 
 > **setExposure**(`exposure`): `void`
 
-Defined in: [src/core/PostFX.ts:416](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L416)
+Defined in: [src/core/PostFX.ts:433](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L433)
 
 Troca a exposição do tone mapping em runtime (ex.: `TimeOfDay`, SPEC-0796). No browser o `renderOutput`
 lê a `toneMappingExposure` do renderer a cada quadro; no host a exposição mora no composite do C++, então a
@@ -171,7 +171,7 @@ config é reenviada — só se mudou e só enquanto este `PostFX` é o dono do h
 
 > **setHeightFog**(`partial`): `void`
 
-Defined in: [src/core/PostFX.ts:374](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L374)
+Defined in: [src/core/PostFX.ts:381](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L381)
 
 Ajusta a neblina de altura ao vivo. Sem `heightFog` no construtor, não faz nada.
 
@@ -191,7 +191,7 @@ Ajusta a neblina de altura ao vivo. Sem `heightFog` no construtor, não faz nada
 
 > **setHorizonFog**(`partial`): `void`
 
-Defined in: [src/core/PostFX.ts:379](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L379)
+Defined in: [src/core/PostFX.ts:386](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L386)
 
 Ajusta a névoa do horizonte ao vivo. Sem `horizonFog` no construtor, não faz nada.
 
@@ -211,7 +211,7 @@ Ajusta a névoa do horizonte ao vivo. Sem `horizonFog` no construtor, não faz n
 
 > **setLensDrops**(`drops`): `void`
 
-Defined in: [src/core/PostFX.ts:399](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L399)
+Defined in: [src/core/PostFX.ts:406](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L406)
 
 Gotas na lente neste quadro (até `MAX_LENS_DROPS`; `[]` limpa). Sem `lensDrops` no construtor, não faz nada.
 
@@ -233,11 +233,37 @@ postfx.setLensDrops([{ x: 0.7, y: 0.3, radius: 0.008 }]);
 
 ***
 
+### setRain()
+
+> **setRain**(`partial`): `void`
+
+Defined in: [src/core/PostFX.ts:416](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L416)
+
+Ajusta a chuva ao vivo: no mínimo o `time`, a cada quadro. Sem `rain` no construtor, não faz nada.
+
+#### Parameters
+
+##### partial
+
+[`RainConfig`](../interfaces/RainConfig.md)
+
+#### Returns
+
+`void`
+
+#### Example
+
+```ts
+postfx.setRain({ time: seconds, cover: umbrellaOpen ? { x, y, z: 0, half: 0.2, depth: 0.4 } : null });
+```
+
+***
+
 ### setSunShafts()
 
 > **setSunShafts**(`partial`): `void`
 
-Defined in: [src/core/PostFX.ts:384](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L384)
+Defined in: [src/core/PostFX.ts:391](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/PostFX.ts#L391)
 
 Ajusta os raios de sol/lua ao vivo. Sem `sunShafts` no construtor, não faz nada.
 
