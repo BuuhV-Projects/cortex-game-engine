@@ -34,3 +34,14 @@ Sem `rain` no construtor, `setRain` não faz nada. `setRain` é parcial; `cover:
 
 - JS: padrões e limites, empacotamento, opção desligada, cópia literal do WGSL no host.
 - C++: layout, lugar no composite (depois do desfoque), composite sem a cadeia intocado.
+
+## Medição
+
+Export do Backstitch, 1080p, AMD Radeon RX 6600, mesmo ponto sob aguaceiro, três rodadas com a chuva alternadas com três sem (mediana do `gpu-work`, três janelas por rodada):
+
+| | com chuva | sem chuva |
+|---|---|---|
+| mediana | 9,94 a 10,20 ms | 9,74 a 9,97 ms |
+| média das medianas | 10,01 ms | 9,83 ms |
+
+A chuva custa cerca de 0,2 ms por quadro. O p95 oscila de 10 a 16 ms nos dois casos, então os picos não são dela.
