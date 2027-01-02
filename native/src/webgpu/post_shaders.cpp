@@ -28,6 +28,13 @@ struct Post {
   dof : vec4f,          // foco (m), faixa nítida (m), raio no infinito (0 = desligado), teto do raio
   lensCount : vec4f,    // gotas na lente, -
   lens : array<vec4f, 16>,  // centro (uv), raio, semente
+  lensTail : array<vec4f, 4>,  // cauda de cada gota (raios)
+  rainA : vec4f,        // chuva: quanto, opacidade (0 = desligada), tempo, inclinação
+  rainB : vec4f,        // velocidade, comprimento, largura, distância do fundo
+  rainC : vec4f,        // perto, longe, cobertura: meia largura, meia profundidade
+  rainD : vec4f,        // cobertura: x, y, z; quanto no fundo
+  rainColor : vec4f,
+  rainZones : array<mat4x4f, 4>,
 };
 
 // Profundidade no texel da UV (a RT HDR pode ter outro tamanho que o alvo).
@@ -344,7 +351,7 @@ const char* const kPostAnchor = "var hdr = scene + bloomC * params.strength;";
 
 namespace {
 
-constexpr const char* kPostReplacement = "var hdr = postScene(scene, sceneUv) + bloomC * params.strength;\n  hdr = hdr * lens.z + lens.w;";
+constexpr const char* kPostReplacement = "var hdr = rainOver(postScene(scene, sceneUv), sceneUv) + bloomC * params.strength;\n  hdr = hdr * lens.z + lens.w;";
 constexpr const char* kLensReplacement = "let lens = lensDrops(in.uv);\n  let sceneUv = underwaterUv(lens.xy);";
 
 /** Troca `anchor` se ela aparece exatamente uma vez. */
@@ -367,7 +374,7 @@ std::string buildPostCompositeWgsl() {
   std::string hdr = kHdrBlitShader;
   if (!replaceOnce(hdr, kPostAnchor, kPostReplacement) || !replaceOnce(hdr, kLensAnchor, kLensReplacement)) return {};
   return std::string(kUnderwaterWgsl) + kPostCommonWgsl + kPostBindingsWgsl + kPostFogWgsl + kDofRadiusWgsl +
-         kDofCompositeWgsl + kPostSceneWgsl + kLensDropsWgsl + hdr;
+         kDofCompositeWgsl + kPostSceneWgsl + kRainWgsl + kLensDropsWgsl + hdr;
 }
 
 unsigned long long fnv1a64(const std::string& text) {

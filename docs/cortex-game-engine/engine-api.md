@@ -1939,7 +1939,7 @@ O engine é WebGPU-only, então **não** existe `EffectComposer` (esse é WebGL)
   `ReinhardToneMapping`, `CineonToneMapping`, `ACESFilmicToneMapping`,
   `AgXToneMapping`, `NeutralToneMapping`.
 
-### Efeitos de profundidade: AO, neblina de altura, névoa do horizonte, raios de sol/lua, desfoque, gotas na lente — ADR-0789 / SPEC-0790 a 0793, SPEC-0815, SPEC-0826, SPEC-0842
+### Efeitos de profundidade: AO, neblina de altura, névoa do horizonte, raios de sol/lua, desfoque, gotas na lente, chuva — ADR-0789 / SPEC-0790 a 0793, SPEC-0815, SPEC-0826, SPEC-0842, SPEC-0844
 
 **PostFX: efeitos de profundidade (opt-in, ADR-0789).** Desligados sem o campo; navegador (TSL) e host nativo (C++) com paridade aproximada.
 - `ao?: AOConfig`: oclusão de ambiente pela profundidade, em meia resolução. `{ intensity = 1, radius = 1 (m), samples = 8 }` (host: até 16).
@@ -1947,7 +1947,8 @@ O engine é WebGPU-only, então **não** existe `EffectComposer` (esse é WebGL)
 - `horizonFog?: HorizonFogConfig`: névoa no pé do céu (SPEC-0815). Só nos pixels de céu, puxa o céu perto do horizonte para `color` (passe a da `scene.fog`), cheio no horizonte e sumindo até `height` graus. `{ color = 0xb0b8c0, height = 8 (0..90; 0 desliga) }`. Fecha a linha reta entre o fim da névoa linear e o céu, vista do alto.
 - `sunShafts?: SunShaftsConfig`: raios de sol/lua em tela. `{ source (DirectionalLight, obrigatório), intensity = 1, decay = 0.95, weight = 0.4, samples = 32 (host: até 64), color = branco, maxLuminance = 0 }`. `maxLuminance` é o teto da luminância HDR do céu na máscara (0 = sem teto): com céu HDRI de dia, use de 2 a 8 para o sol não lavar a tela (SPEC-0803). A `source` também dá a direção da dispersão da neblina quando ela não tem a própria.
 - `depthOfField?: DepthOfFieldConfig`: desfoque de profundidade (SPEC-0826), nítido em `focusDistance` e desfocado na frente e no fundo. `{ focusDistance = 10 (m), focusRange = 0 (m de faixa toda nítida), blur = 0.01 (raio no infinito, fração da altura da tela), maxBlur = 0.02 (teto, até 0.05) }`. Mesma conta no Studio e no export. Em 2.5D, use a distância da câmera ao plano de jogo. Transparente recebe o desfoque do que está atrás dele.
-- `lensDrops?: boolean`: gotas de água na lente (SPEC-0842), cada uma mostrando a cena entortada e de cabeça para baixo. O jogo diz onde estão, por quadro: `setLensDrops([{ x, y, radius, seed }])` (`x`/`y` de 0 a 1 a partir do canto de cima à esquerda, `radius` em fração da altura da tela, até `MAX_LENS_DROPS` = 16; `[]` limpa). A UI não entorta.
+- `lensDrops?: boolean`: gotas de água na lente (SPEC-0842), cada uma mostrando a cena entortada e de cabeça para baixo. O jogo diz onde estão, por quadro: `setLensDrops([{ x, y, radius, seed, tail }])` (`x`/`y` de 0 a 1 a partir do canto de cima à esquerda, `radius` em fração da altura da tela, `tail` = cauda da gota que escorre, em raios, 1 = redonda, até `MAX_LENS_DROPS` = 16; `[]` limpa). A UI não entorta.
+- `rain?: RainConfig`: chuva em fios finos (SPEC-0844), depois do desfoque e cortada pela profundidade. `{ amount = 1, zones (até 16 `{ from, to, amount }` no X do mundo), backDistance, backAmount, cover (guarda-chuva), color, opacity = 0.6, speed = 8, length = 0.3, width = 0.0014, slant = 0, near = 1.2, far = 12 }`. O jogo anda o relógio: `setRain({ time })` por quadro. Para câmera que anda sem girar muito (2.5D).
 - Ao vivo: `setAO(partial)`, `setHeightFog(partial)`, `setHorizonFog(partial)`, `setSunShafts(partial)`, `setDepthOfField(partial)` (intensidade, densidade ou `blur` 0 desliga sem recompilar) e `setExposure(v)` (vale também sem efeito de profundidade).
 - `Renderer.renderSceneHDRFrame(scene, camera, withDepth)` → `{ color, depth }` (uso interno do pós nativo).
 Receita:

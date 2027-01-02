@@ -13,6 +13,7 @@ void testPostLensLayout() {
   constexpr size_t kLens = 96;       // POST_PARAMS.LENS do JS
   CHECK(offsetof(webgpu::PostParamsUniform, lensCount) == kLensCount * sizeof(float));
   CHECK(offsetof(webgpu::PostParamsUniform, lens) == kLens * sizeof(float));
+  CHECK(offsetof(webgpu::PostParamsUniform, lensTail) == 160 * sizeof(float));  // POST_PARAMS.LENS_TAIL
   float data[webgpu::kPostParamsFloats] = {};
   webgpu::PostParamsUniform p{};
   data[kLensCount] = 999.0f;

@@ -42,12 +42,14 @@ import {
   applySunShafts,
   type AOConfig, type DepthOfFieldConfig, type HeightFogConfig, type HorizonFogConfig, type SunShaftsConfig } from './postfx/effects.js';
 import { applyLensDrops, type LensDrop } from './postfx/lensDrops.js';
+import { applyRain, type RainConfig } from './postfx/rain.js';
 import { createPostParams, packPostParams } from './postfx/postParams.js';
 import { BrowserDepthEffects } from './postfx/BrowserDepthEffects.js';
 import { sceneCopy } from '../render/SceneCopy.js';
 
 export type { AOConfig, DepthOfFieldConfig, HeightFogConfig, HorizonFogConfig, SunShaftsConfig } from './postfx/effects.js';
 export { MAX_LENS_DROPS, type LensDrop } from './postfx/lensDrops.js';
+export { MAX_RAIN_ZONES, type RainConfig, type RainCover, type RainZone } from './postfx/rain.js';
 
 /** Ajustes do bloom. Alteráveis em runtime via `postfx.bloom`. */
 export interface BloomConfig {
@@ -124,6 +126,11 @@ export interface PostFXOptions {
    * efeito; quem põe as gotas é `setLensDrops`. @default false
    */
   lensDrops?: boolean;
+  /**
+   * Chuva em fios finos (SPEC-0844), desenhada depois do desfoque e cortada pela profundidade da cena. Para câmera que
+   * anda sem girar muito. Desligada sem o campo; `setRain` ajusta ao vivo.
+   */
+  rain?: RainConfig;
 }
 
 /** Nó de bloom — expõe `strength`/`radius`/`threshold` (UniformNode com `.value`). */
@@ -398,6 +405,16 @@ export class PostFX {
    */
   setLensDrops(drops: readonly LensDrop[]): void {
     if (this._fx.lensDrops) applyLensDrops(this._fx.lensDrops, drops);
+  }
+
+  /**
+   * Ajusta a chuva ao vivo: no mínimo o `time`, a cada quadro. Sem `rain` no construtor, não faz nada.
+   *
+   * @example
+   * postfx.setRain({ time: seconds, cover: umbrellaOpen ? { x, y, z: 0, half: 0.2, depth: 0.4 } : null });
+   */
+  setRain(partial: RainConfig): void {
+    if (this._fx.rain) applyRain(this._fx.rain, partial);
   }
 
   /**

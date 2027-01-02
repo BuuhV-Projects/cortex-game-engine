@@ -46,8 +46,12 @@ export const POST_PARAMS = {
   LENS_COUNT: 92,
   /** 16 gotas: centro na tela (u, v), raio (fração da altura), semente. */
   LENS: 96,
-  /** Total de floats (640 B). */
-  COUNT: 160,
+  /** cauda de cada gota (raios). */
+  LENS_TAIL: 160,
+  /** chuva (SPEC-0844): 5 blocos e 16 zonas, na ordem de `RAIN_DATA`. */
+  RAIN: 176,
+  /** Total de floats (1040 B). */
+  COUNT: 260,
 } as const;
 
 const _dir = new THREE.Vector3();
@@ -111,6 +115,8 @@ export function packPostParams(out: Float32Array, camera: THREE.Camera, fx: Dept
   if (lens) {
     out[POST_PARAMS.LENS_COUNT] = lens.count;
     out.set(lens.data, POST_PARAMS.LENS);
+    out.set(lens.tails, POST_PARAMS.LENS_TAIL);
   }
+  if (fx.rain) out.set(fx.rain.data, POST_PARAMS.RAIN);
   return out;
 }

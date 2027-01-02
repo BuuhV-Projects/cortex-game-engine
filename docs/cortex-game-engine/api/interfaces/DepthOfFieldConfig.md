@@ -6,7 +6,7 @@
 
 # Interface: DepthOfFieldConfig
 
-Defined in: [src/core/postfx/effects.ts:76](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L76)
+Defined in: [src/core/postfx/effects.ts:77](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L77)
 
 Desfoque de profundidade (SPEC-0826): nítido no foco, desfocado na frente e no fundo.
 
@@ -16,7 +16,7 @@ Desfoque de profundidade (SPEC-0826): nítido no foco, desfocado na frente e no 
 
 > `optional` **blur?**: `number`
 
-Defined in: [src/core/postfx/effects.ts:82](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L82)
+Defined in: [src/core/postfx/effects.ts:83](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L83)
 
 Raio do desfoque no infinito, em fração da altura da tela; 0 desliga.
 
@@ -32,7 +32,7 @@ Raio do desfoque no infinito, em fração da altura da tela; 0 desliga.
 
 > `optional` **focusDistance?**: `number`
 
-Defined in: [src/core/postfx/effects.ts:78](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L78)
+Defined in: [src/core/postfx/effects.ts:79](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L79)
 
 Distância da câmera ao plano nítido (m).
 
@@ -48,7 +48,7 @@ Distância da câmera ao plano nítido (m).
 
 > `optional` **focusRange?**: `number`
 
-Defined in: [src/core/postfx/effects.ts:80](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L80)
+Defined in: [src/core/postfx/effects.ts:81](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L81)
 
 Espessura da faixa toda nítida, em volta do foco (m).
 
@@ -64,7 +64,7 @@ Espessura da faixa toda nítida, em volta do foco (m).
 
 > `optional` **maxBlur?**: `number`
 
-Defined in: [src/core/postfx/effects.ts:84](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L84)
+Defined in: [src/core/postfx/effects.ts:85](https://github.com/BuuhV-Projects/cortex-game-engine/blob/main/src/core/postfx/effects.ts#L85)
 
 Teto do raio (fração da altura): segura o que está colado na câmera.
 
